@@ -1,2 +1,28 @@
-# Depolarizing-Capacity
-One-way entanglement distillation and the qubit depolarizing channel, 0 ≤ p ≤ 1/4. Research notes, proofs, certificates and open problems.
+# Depolarizing Capacity
+
+**退极化信道的单向蒸馏率与量子容量**　研究记录 · 2026-12-13
+
+从 [总报告 HANDOFF_CN.md](HANDOFF_CN.md) 开始。第 1 节定义原问题，第 2 节列出整个参数区间，第 3–7 节给出关键推导，第 8 节区分物理机制与猜想，第 9 节有可直接交给独立 Codex Work 的研究指令。
+
+[逐篇索引与版本关系](INDEX_CN.md)　·　[复算记录及来源指纹](VERIFY_CN.md)　·　[整数区间复核](check_report.js)
+
+$$
+\mathcal N_p(\rho)=(1-p)\rho+\frac p3\sum_{P=X,Y,Z}P\rho P,\qquad
+R(p)=\mathsf R_\to(p)=Q(\mathcal N_p).
+$$
+
+这里 $p$ 是三种非恒等 Pauli 错误的总概率。令 $H=1-h_2(p)-p\log_2 3$。速率单位是 ebit/输入对或 qubit/次。
+
+| 位置 | 当前研究稿能支持的判断 |
+|---|---|
+| $0\le p\le p_L=0.03158327589\ldots$ | 项目推导给出一般编码的 $R=H$，尚待独立同行复核 |
+| $p_L<p\le p_\times=0.18384175031\ldots$ | 一般编码等号开放。$p=.10$ 的最新上端为 $0.372718934084078$ |
+| $p_\times<p<p_h=0.18928962491\ldots$ | 真实编码严格 $R>H>0$ |
+| $p_h\le p<1/4$ | $H\le0$，已有正容量点。完整的正性范围与精确函数开放 |
+| $p=1/4$ | 反可降解给 $R=0$ |
+
+**两端的证据不对称。** 左端随机环空间码的双侧估计给无辅助超额的下界。右端对称侧信道辅助容量的双侧估计给无辅助容量的上界。一般容量的双 BKT 猜想和全区间函数均未证明。
+
+**本版范围**　当前分支提供总报告、原稿定位、验证记录及独立数值复核。索引中的数字目录描述原稿包展开后的布局，完整原始档案尚未全部提交。已有资料第 24 轮独立原稿缺失。报告中的“项目证明”不代表已通过同行评审。
+
+直接运行 `node check_report.js` 可核对四个关键根、试点换算、尾上界更新和指数常数平方比。
