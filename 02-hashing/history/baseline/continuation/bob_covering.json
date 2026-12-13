@@ -1,0 +1,29 @@
+{
+  "masked_log_BKM_false_surplus_per_site_lower": "0.0543812076065891472",
+  "p": "1/10",
+  "data_qubits": 192,
+  "parity_checks": 16,
+  "tag_qubits": 6,
+  "code_dimension_log2": 182,
+  "parity_rows_hex": [
+    "0xca118783593942a447eaa0992cb6916d86dc283cf0480ff9",
+    "0xf5ec52ed0108847512e1bc7656670b141509bb0a9bf13331",
+    "0x2a095ee82bb2997659ba1b0d5c9061582909406c2e416788",
+    "0x9a1e40b458151a9959e2d15364c7a5005d32fe61985fb4e7",
+    "0x13e783e7eb04b39b68b4aef73eaabe171d8a4eace693ae2d",
+    "0x3b041641178854f2260df25453fe2e85142c836478068577",
+    "0x59ec8712e8e3574f00a154d85ed8abcc35c719c2add9ca88",
+    "0x6e704245a4ff91e3e7949b80dcb0b82ec0290103855dbf55",
+    "0x2cd552a09ddbef12de1b1471320a88ea37a788d106762832",
+    "0x9ed89eddd6846325b600e6129ec04ece4350cc1721e52f21",
+    "0xee889fe46f2c7a8c627bf3225fac9cb6e34acb115ee347dd",
+    "0x43f2f1936e85df0875927b0fe339d309a930d55d9545f0f3",
+    "0xfcc1c0c8b0cdf20a990d3cd8381df22f050c86bd84e0164b",
+    "0x78f6d82486ea0214b5c34e7e77ca4499e07cb5793e7fb97b",
+    "0xa92fa271dbc529331dcd327f761e07cb7b7e8913655c1d15",
+    "0xc44a66f4cf25e3465cbe4f50bdbcda989672be1a7fed0bb9"
+  ],
+  "bulk_chi_square_upper": "5.466322772837E-7",
+  "Bob_half_trace_upper": "0.0159946729220823671",
+  "Bob_collision_factor_lower": "55.0226538899640571951"
+}

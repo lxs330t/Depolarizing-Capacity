@@ -1,0 +1,27 @@
+Checked sources and previous archive.
+====== verify_cycle.py
+Exhaustive labeled socket pairings checked: 2137
+px, z*, sigma^2, g', Bg, BL: 0.18384175031498046 1.7548776662466925 5.261847976808081 6.356408140915276 2.547851005008146 1.0105740448950986
+Max finite equality discrepancy: 1.554312234475219e-14
+====== certify_left.py
+p  m  certified lower bound on Q-H, bit/use
+0.183842 781 77071e-903
+0.18385 136 101420e-173
+0.1839 51 62286e-75
+0.184 31 549622e-52
+0.185 12 17622e-26
+0.186 9 29117e-22
+0.187 7 47086e-20
+0.188 6 101542e-19
+0.189 6 81084e-18
+0.1892896249 5 124925e-18
+0.19 5 53178e-17
+====== verify_right.py
+Taylor coefficients and root bracket verified with exact rationals
+b-, b+, n sqrt(eps) bound 1.295115789953362 1.2981102813264878 1.5285247968896223
+48 noncommuting lift tests, 15 local curvature tests. Max residual 1.1368683772161603e-13
+====== verify_filter.py
+30 direct Schur tests, 4 integral checks. Max discrepancy 8.881784197001252e-14
+====== verify_physical.py
+162 random pure pairs. Max discrepancy 1.2212453270876722e-15
+All finite checks passed. Analytical results require separate review.

@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,xcolor}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\Dt}{\mathcal D}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rel}[2]{D(#1\Vert #2)}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\title{An exact low-noise interval for the quantum capacity of unital qubit channels}
+\author{Research draft for independent verification}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a sufficient condition for a qubit Pauli channel to have quantum capacity equal to the hashing rate. For the depolarizing channel it covers total nonidentity probability through $0.0315832758935584\ldots$. The same interval suffices for every allocation among the three Pauli errors. The proof compares environment and receiver relative entropies for arbitrary input states at every block length. Its central step applies a spectral cutoff at the receiver and transports it to a positive input by acting on amplitudes. The argument also gives a strict separation of private and quantum capacities throughout the nonzero part of the depolarizing interval. The largest interval of equality remains open.
+\end{abstract}
+
+\section{Statement}
+We use nats for entropy $S$ and relative entropy $D$, and bits for capacities and coherent information. Write $\pi_n=I/2^n$. The Pauli channel $\N(\rho)=\sum_{j=0}^3w_jP_j\rho P_j$ has $P_0=I$, $(P_1,P_2,P_3)=(X,Y,Z)$, and $w=(1-p,x_1,x_2,x_3)$ with $\sum_i x_i=p$. Put
+\[
+ g(b)=((1-b)^{2/3}+b^{2/3})^3,\qquad k(b)=\frac{g(b)}{2-g(b)} .
+\]
+For $\{i,j,l\}=\{1,2,3\}$ define
+\[
+ b_i=p-x_i,\qquad \eta_i=1-2b_i,\qquad
+ \nu_i=2\sqrt{(1-p)x_i}+2\sqrt{x_jx_l}.
+\]
+For $n$ uses let $B=\N^{\otimes n}(\rho)$, $E=(\N^c)^{\otimes n}(\rho)$ and $W_n=(\N^c)^{\otimes n}(\pi_n)$, using the Pauli error register as environment.
+
+\begin{theorem}\label{th}
+Suppose $0\le b_i<1/2$ and $\sum_i\nu_i k(b_i)\le1$. Choose probabilities $t_i\ge\nu_i k(b_i)$ and write $\mu=\max_i t_i$. For every $n$ and every input $\rho$,
+\begin{equation}\label{eq:main}
+ \rel{E}{W_n}\le \frac{2\mu}{1+\mu}\rel{B}{\pi_n},
+ \qquad Q(\N)=1-H(w)/\ln2.
+\end{equation}
+Here $H$ denotes Shannon entropy in nats. Quantum capacity is additive for any finite product of channels satisfying this condition.
+\end{theorem}
+
+Indeed $\operatorname{diag}E=W_n=\operatorname{diag}(w)^{\otimes n}$, where the first equality treats a diagonal as a diagonal matrix. Thus for $R_h=1-H(w)/\ln2$,
+\begin{equation}\label{eq:balance}
+ (I_c-nR_h)\ln2=\rel E{W_n}-\rel B{\pi_n}.
+\end{equation}
+The maximally mixed input attains $nR_h$, and the regularized coding theorem \cite{dev} gives the capacity assertion from the entropy inequality. When $\mu<1$, equality at finite block length forces $B=\pi_n$, hence $\rho=\pi_n$ by invertibility of all Bloch multipliers.
+
+\begin{corollary}\label{dep}
+Set $\nu=2\sqrt{(1-p)p/3}+2p/3$. Let $p_L$ be the root in $(0,1/4)$ of
+\[
+ (1+3\nu)g(2p/3)=2.
+\]
+For $0\le p\le p_L$ and $x_i=p/3$, the prefactor in \eqref{eq:main} can be taken to be $1/2$. In particular $Q=1-h_2(p)-p\log_2 3$. More generally, every unital qubit channel with normalized Choi state $J$ satisfying $1-\lambda_{\max}(J)\le p_L$ has $Q=1-S(J)/\ln2$.
+\end{corollary}
+The left side of the root equation is strictly increasing. The endpoints $0.0315832758935583$ and $0.0315832758935585$ bracket the root, as can be checked by outward rounding of square and cube roots. Earlier low-noise estimates include \cite{lls}. Our sufficient condition is designed to control the regularization at fixed noise.
+
+\section{A binary harmonic inequality}
+Let $T_r$ be binary noise of flip probability $(1-r)/2$. For product spaces we use the same notation with a vector of coordinate parameters. Function norms use uniform probability.
+
+\begin{lemma}\label{lem}
+If $0\le r\le1$, $0\le b<1/2$, $\eta=1-2b$, and $(1+r^2)g(b)\le2$, then for each positive function $f$ on two points there is a positive $h$ such that
+\begin{equation}\label{harm}
+ T_r f\le (T_\eta(1/h))^{-1},\qquad \|h\|_2\le\|f\|_2 .
+\end{equation}
+The assertion holds on a product of any number of bits with individually admissible parameters.
+\end{lemma}
+\begin{proof}
+For $b=0$ take $h=T_r f$. For $r=0$ use the constant mean. Otherwise normalize and exchange points to write $f_\pm=1\pm s$, $0\le s<1$. Set $a=1-b$, $C=a^{2/3}+b^{2/3}$, $z=rs$ and $z_0=\eta(a^{1/3}-b^{1/3})/(a^{1/3}+b^{1/3})$.
+
+For $z\ge z_0$ take $(h_+,h_-)=(1+z)C(a^{1/3},b^{1/3})$. The two harmonic means are $1+z$ and $(1+z)(1-z_0)/(1+z_0)\ge 1-z$. Also
+\[
+ \|h\|_2^2=\tfrac12C^3(1+rs)^2\le\tfrac12 C^3(1+r^2)(1+s^2)\le1+s^2.
+\]
+For $z\le z_0$ set $h_\pm=(1-z^2)/(1\mp z/\eta)$. Both harmonic constraints are tight. For $x=z^2/\eta^2$ differentiation gives
+\[
+ \frac{d}{dx}\frac{\|h\|_2^2-1}{x}
+ =\frac{(1-\eta^2)[5-\eta^2-(3\eta^2+1)x]}{(1-x)^3}\ge0 .
+\]
+It suffices to test $\|h\|_2^2\le1+z^2/r^2$ at $z=z_0$, where the formulas coincide. The preceding norm estimate works even if $z_0/r>1$.
+
+Write $J_i h=(T_{\eta_i,i}(1/h))^{-1}$ and $T_i=T_{r_i,i}$. Each $J_i$ is monotone and concave since $(\sum p_j/v_j)^{-1}=\inf_{\sum p_j c_j=1}\sum p_j c_j^2v_j$. For $i\ne j$ we have $T_j J_i\le J_i T_j$. Apply the one-bit construction on every first-coordinate fiber to get $h_1$. Move all remaining $T_j$ inside $J_1$, then repeat on the second-coordinate fibers of $h_1$. Iteration gives $T_m\cdots T_1f\le J_1\cdots J_m h_m$ with nonincreasing norms. Consecutive reciprocals cancel in the composition of the $J_i$.
+\end{proof}
+
+\section{A bound for arbitrary amplitudes}
+For $m$ qubits let $d=2^m$ and $\tau=\Tr/d$. Use Hermitian Pauli strings $P_e$ with product probabilities $w_e$. Let $L_e$ be arbitrary complex matrices of common shape $d\times d'$, and put
+\[
+ A=\sum_e\sqrt{w_e}P_eL_e,\quad Z=AA^\dagger,\quad V=\sum_eL_eL_e^\dagger.
+\]
+Fix a product of Pauli eigenbases, and write $z,v$ for the diagonal functions of $Z,V$. In this basis $P_e$ permutes rows by a binary translation $s_e$ up to phases. At a coordinate with axis $i$ the flip probability is $b_i$. Set $r_i^2=\nu_i/t_i$ for axes of positive probability. By assumption these are admissible in Lemma~\ref{lem}. For a positive test $f$ take $h$ from that lemma with parameters given by the axes. Weighted Cauchy--Schwarz on row $x$ yields
+\[
+ z(x)\le T_\eta(1/h)(x)\sum_e h(x\oplus s_e)
+             \|L_e(x\oplus s_e,\,\cdot\,)\|_2^2 .
+\]
+Multiply by $T_r f$ and average over $x$. Translating separately for each $e$ gives
+\[
+ \langle T_r z,f\rangle\le\langle v,h\rangle\le\|v\|_2\|f\|_2.
+\]
+Since $T_r z$ is nonnegative this implies $\|T_r z\|_2^2\le\|v\|_2^2$.
+
+Now choose axes independently with probabilities $t_i$. A Pauli word $P$ survives on the diagonal when its nonidentity letters match the chosen axes. The surviving words are distinct Walsh characters. Put $\nu_0=t_0=1$ as weights on identity letters only. Parseval gives
+\begin{equation}\label{parseval}
+ \sum_P\Big(\prod_j\nu_{P_j}\Big)|\tau(PZ)|^2
+ \le\sum_P\Big(\prod_j t_{P_j}\Big)|\tau(PV)|^2
+ \le\|\Dt_{\sqrt\mu}^{\otimes m}(V)\|_{2,\tau}^2 ,
+\end{equation}
+where $\Dt_t$ denotes qubit depolarization with Bloch multiplier $t$ and $\|V\|_{u,\tau}=(\tau|V|^u)^{1/u}$. Qubit hypercontractivity \cite{mo,king} bounds the last expression by $(\tau V^{1+\mu})^{2/(1+\mu)}$. The weaker bound $\tau V^2$ already suffices for the capacity identity.
+
+Write $\Phi_m=(\N^c)^{\otimes m}$. Its entries are
+$\Phi_m(Z/d)_{ef}=\sqrt{w_e w_f}\tau(P_fP_eZ)$. Group pairs by their Pauli difference, ignoring phases after taking absolute squares. Each single-site difference $i\ne0$ contributes $\sum_e\sqrt{w_e w_{e+i}}=\nu_i$ on that site. Consequently \eqref{parseval} gives
+\begin{equation}\label{ampl}
+ \Tr\!\left[\left(W_m^{-1/4}\Phi_m(Z/d)W_m^{-1/4}\right)^2\right]
+ \le(\tau V^{1+\mu})^{2/(1+\mu)} .
+\end{equation}
+All inverses on the environment are restricted to the support of the reference.
+
+\section{A spectral cutoff transported through the amplitudes}
+Fix $n$ and any input $\rho$. The following copies are independent copies of this entire block. Write $m=nl$, $X=d\rho^{\otimes l}$, $Y=dB^{\otimes l}$ and $d_B=D(B\Vert\pi_n)$. With $\epsilon>0$ fixed take
+\[
+ s=e^{l(d_B+\epsilon)},\qquad \Pi=\mathbf1_{\{Y\le sI\}},
+ \qquad \alpha_l=\tau Y(I-\Pi).
+\]
+The law of large numbers for the log likelihood in the eigenbasis of $B$ gives $\alpha_l\to0$. Choose
+\[
+ L_e=\sqrt{w_e}\,\Pi P_e\sqrt X .
+\]
+This makes $V=\Pi Y\Pi$ and $A=\N^{\otimes m}(\Pi)\sqrt X$. Since $V\le sI$ and $\tau V\le1$, the right hand side of \eqref{ampl} is at most $s^{2\mu/(1+\mu)}$. Also $M=\N^{\otimes m}(\Pi)$ is a positive contraction and $\N$ is self-adjoint. Thus
+\[
+ d^{-1}\|A-\sqrt X\|_{\rm HS}^2=\tau X(I-M)^2
+ \le\tau X(I-M)=\alpha_l.
+\]
+Schatten H\"older and $\|A\|_{\rm HS}\le\sqrt d$ imply
+$\|Z/d-\rho^{\otimes l}\|_1\le2\sqrt{\alpha_l}$. In particular $u_l=\tau Z\to1$.
+The environment $E'=\Phi_m(Z/(du_l))$ of a normalized physical input has $\|E'-E^{\otimes l}\|_1\le4\sqrt{\alpha_l}$.
+
+Monotonicity of sandwiched R\'enyi divergence in its order \cite{renyi} and \eqref{ampl} show that
+\[
+ \rel{E'}{W_m}\le\ln\Tr[(W_m^{-1/4}E' W_m^{-1/4})^2]
+ \le \frac{2\mu}{1+\mu}l(d_B+\epsilon)-2\ln u_l .
+\]
+Both environmental states have the same diagonal $W_m$. Their relative entropies against $W_m$ differ by an entropy difference of size $o(l)$, by continuity \cite{aud} and $\ln\dim E^{\otimes l}\le nl\ln4$ with $n$ fixed. Divide by $l$, let $l$ tend to infinity, then send $\epsilon$ to zero. This proves \eqref{eq:main}. The argument allows different Pauli probabilities at different sites by choosing the axis distribution separately at each site and taking the maximum $\mu$. Applying it to copies of any fixed finite product proves additivity.
+
+\section{The isotropic case and biased errors}
+In the isotropic case $t_i=1/3$ works exactly when $3\nu k(2p/3)\le1$, proving the first part of Corollary~\ref{dep}. In fact put $c=3\nu k(2p/3)$. For $0<c\le1$, run Lemma~\ref{lem} at $r^2=1/k(2p/3)$ instead. With the cutoff above this gives
+$\|U\|_{2,\tau}^2\le s^{1/2}$ for $U=\Dt_{\sqrt{\nu/c}}^{\otimes m}(Z)$ and $\tau U=u_l$. The required collision expression is now bounded by
+\[
+ \|\Dt_{\sqrt c}^{\otimes m}(U)\|_{2,\tau}^2
+ \le\|U\|_{1+c,\tau}^2
+ \le u_l^{2(1-c)/(1+c)}s^{c/(1+c)}
+\]
+by hypercontractivity and interpolation. Thus $D(E\Vert W_n)\le cD(B\Vert\pi_n)/(1+c)$, with $c/(1+c)\sim 2\sqrt{3p}$ as $p\downarrow0$.
+
+For biased errors, $2\sqrt{x_jx_l}\le p-x_i$ gives $\nu_i k(b_i)\le f(x_i)$ where
+\[
+ f(x)=m(x)k(p-x),\quad m(x)=2\sqrt{(1-p)x}+p-x.
+\]
+We show $f$ is concave for $p\le0.032$. For $b=p-x$ and $y=(b/(1-b))^{1/3}\in(0,1/3)$,
+\[
+ g=\frac{(1+y^2)^3}{(1+y^3)^2},\qquad
+ g'(b)=\frac{2(1+y^2)^2(1-y)}{y(1+y^3)},\qquad
+ k'(b)=\frac{2g'(b)}{(2-g)^2}>0 .
+\]
+The derivative of $\ln k'(b)$ with respect to $y$ is
+\[
+ \frac{4y}{1+y^2}-\frac1{1-y}-\frac1y-\frac{3y^2}{1+y^3}
+   +\frac{2\,dg/dy}{2-g}.
+\]
+For $y\le1/4$ the first four terms sum to at most $-4$. Since
+$dg/dy=6y(1-y)(1+y^2)^2/(1+y^3)^3\le(18/16)(17/16)^2$ and $2-g\ge2-(17/16)^3$, the last term is less than 4. Hence $k''<0$. For $1/4\le y<1/3$ we have $x<0.017$ and $g''<0$, the latter by the first four terms. Therefore
+\[
+ \frac{k''}{k'}\le\frac{2g'}{2-g}\le
+ \frac{16(10/9)^2}{2-(10/9)^3}<32,\qquad
+ \frac{2m'}m\ge\frac{2(\sqrt{0.968/0.017}-1)}{2\sqrt{0.017}+0.032}>40.
+\]
+In both ranges $f''=m''k-2m'k'+mk''<0$. Jensen's inequality now gives $\sum_i\nu_i k(b_i)\le 3f(p/3)=3\nu k(2p/3)$.
+
+Finally a signed singular value decomposition of a unital qubit channel's real Bloch matrix implements two rotations and a diagonal Bloch map. The rotations are unitary conjugations. The diagonal map has a Bell-diagonal Choi state, hence is Pauli with the Choi eigenvalues as probabilities. A fixed Pauli correction places the largest at the identity, proving the remaining assertion.
+
+\section{Privacy and the endpoint question}
+For the depolarizing channel in Corollary~\ref{dep} let $P^{(1)}$ and $Q^{(1)}$ denote maximal private information and coherent information. For an ensemble the private information equals the coherent information of the mean input minus the mean coherent information. Its first term is at most $nR_h$ and the negative of its second term is at most $Q^{(1)}((\N^c)^{\otimes n})$. Take a maximizer of the latter quantity and average its Pauli orbit. Each term has the same coherent information, while the average input is $\pi_n$. Thus
+\[
+ P^{(1)}(\N^{\otimes n})=nR_h+Q^{(1)}((\N^c)^{\otimes n}).
+\]
+Regularization gives $P(\N)-Q(\N)=Q(\N^c)>0$ for $0<p\le p_L$ by \cite{lw}. This separation is compatible with the leading-order low-noise estimates in \cite{lls}.
+
+The argument gives a sufficient interval. The condition $\nu=(1-4p/3)^2$ yields a distinct candidate for the true onset of excess coherent information. The equality of the two collision forms at that point does not imply equality of relative entropies. The interval between $p_L$ and that candidate, including $p=0.10$, remains unresolved by this proof.
+
+\begin{thebibliography}{9}
+\bibitem{dev} I. Devetak, The private classical capacity and quantum capacity of a quantum channel, \href{https://arxiv.org/abs/quant-ph/0304127}{quant-ph/0304127}.
+\bibitem{lls} F. Leditzky, D. Leung, G. Smith, Quantum and private capacities of low-noise channels, \href{https://arxiv.org/abs/1705.04335}{arXiv:1705.04335}.
+\bibitem{mo} A. Montanaro, T. J. Osborne, Quantum Boolean functions, Theorem 46, \href{https://arxiv.org/abs/0810.2435}{arXiv:0810.2435}.
+\bibitem{king} C. King, Hypercontractivity for semigroups of unital qubit channels, Theorem 1, \href{https://arxiv.org/abs/1210.8412}{arXiv:1210.8412}.
+\bibitem{renyi} M. M\"uller-Lennert et al., On quantum R\'enyi entropies, \href{https://arxiv.org/abs/1306.3142}{arXiv:1306.3142}.
+\bibitem{aud} K. M. R. Audenaert, A sharp Fannes-type inequality for the von Neumann entropy, \href{https://arxiv.org/abs/quant-ph/0610146}{quant-ph/0610146}.
+\bibitem{lw} D. Leung, J. Watrous, On the complementary quantum capacity of the depolarizing channel, \href{https://arxiv.org/abs/1510.01366}{arXiv:1510.01366}.
+\end{thebibliography}
+\end{document}

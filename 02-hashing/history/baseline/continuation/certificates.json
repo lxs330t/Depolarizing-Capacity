@@ -1,0 +1,90 @@
+{
+  "rigorous": true,
+  "low_noise": {
+    "p_max": "17/1000",
+    "P_good_lower": "0.872",
+    "conditional_error_upper": "241/200000",
+    "bob_loss_upper": [
+      "0.120500000000",
+      "0.120500000000"
+    ],
+    "eve_ratio_upper": [
+      "0.139394165697",
+      "0.139394165698"
+    ],
+    "signed_coefficient_upper": "-2051/62500"
+  },
+  "radial_at_one_tenth": {
+    "intervals": 146,
+    "covered": "1023/1024",
+    "entropy_penalty": "0",
+    "largest_cell_upper_enclosure": [
+      "-0.00010156965158711686744856",
+      "-0.00010156965158711686744855"
+    ],
+    "pure_endpoint": "last interval by tangent and binary entropy, pure score zero"
+  },
+  "spin_dictionary_at_one_tenth": [
+    [
+      "66613/101250",
+      "73/20250",
+      "1/3750",
+      "73/20250"
+    ],
+    "1064/10125",
+    "4732/50625",
+    "196/10125"
+  ],
+  "G4_upper_at_one_tenth": "27029/33750",
+  "flat_half_score_upper_constant": [
+    "0.357948379269",
+    "0.357948379270"
+  ],
+  "radial_at_seven_fortieths": {
+    "intervals": 357,
+    "covered": "18446744073709551615/18446744073709551616",
+    "entropy_penalty": "13/16",
+    "largest_cell_upper_enclosure": [
+      "-0.00000000000000000044045504",
+      "-0.00000000000000000044045503"
+    ],
+    "pure_endpoint": "last interval by tangent and binary entropy, pure score zero"
+  },
+  "high_noise_id_weight": "1935401/4320000",
+  "high_noise_double_coefficient": "-33371/69120000",
+  "a4_at_one_hundredth": [
+    "0.914613678075",
+    "0.914613678077"
+  ],
+  "single_pi_at_one_tenth": [
+    "-0.038391735687",
+    "-0.038391735685"
+  ],
+  "a4_at_one_tenth": [
+    "0",
+    "0"
+  ],
+  "YY_flat_double_at_one_tenth": [
+    "0.212530150318",
+    "0.212530150320"
+  ],
+  "YY_flat_double_at_29_over_250": [
+    "0.002318592359",
+    "0.002318592362"
+  ],
+  "half_YY_at_one_tenth": [
+    "0.106265075159",
+    "0.106265075160"
+  ],
+  "four_by_four_readout_p_one_fifth_b15": {
+    "click_on_one": "128564/429975",
+    "error": [
+      "0.002424981303",
+      "0.002424981304"
+    ],
+    "Fano_credit": [
+      "0.950875916835",
+      "0.950875916836"
+    ]
+  }
+}

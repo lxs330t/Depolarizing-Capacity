@@ -1,0 +1,377 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\sscap}{Q_{\mathrm{ss}}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\AAa}{\mathcal A}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\title{A square-root exponential scale at the antidegradability boundary of the qubit depolarizing channel}
+\author{Research draft for independent verification}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the qubit depolarizing channel at total Pauli error probability
+$p=1/4-\epsilon$, we derive an upper bound of order
+$\exp(-\Omega(\epsilon^{-1/2}))$ on unassisted quantum capacity.
+For the symmetric-side-channel assisted capacity we obtain a matching exponent.
+The upper bound uses an antisymmetric component of the environmental variational residual.
+It restricts the possible advantage in each spectral direction to an interval
+of width $O(\sqrt\epsilon)$ in logarithmic scale. Analyticity controls the cost of this concentration.
+The lower bound uses an explicit rational filter in a quantum reference system.
+The unassisted positivity threshold remains open.
+\end{abstract}
+
+\section{Setting and claim}
+Let $P_1,P_2,P_3$ be $X,Y,Z$, let $w=1-p$, $q=p/3$ and write
+\[
+ B(X)=wX+q\sum_{j=1}^3P_jXP_j,\qquad E=B^c,\qquad
+ \eta=1-4q,\qquad \nu=2\sqrt{wq}+2q .
+\]
+Entropies use natural logarithms and rates are in bits per use.
+The symmetric-side-channel assisted capacity of Smith, Smolin and Winter
+\cite[Lemma 1 and Theorem 2]{ssw} satisfies
+\begin{equation}\label{ss}
+ 2\ln(2)\,\sscap(B)=\sup_{\rho_{UFA}}[I(U:BF)-I(U:EF)] .
+\end{equation}
+Here $A$ is the channel input. The reference dimensions are finite and arbitrary.
+\begin{theorem}
+For $0<\epsilon=1/4-p\le 512^{-2}$,
+\[
+ Q(B)\le\sscap(B)\le48000\epsilon\exp[-1/(1024\sqrt\epsilon)] .
+\]
+For all sufficiently small positive $\epsilon$, there is also an absolute $C$ such that
+$\sscap(B)\ge\exp[-C/\sqrt\epsilon]$.
+\end{theorem}
+The upper bound excludes every nonzero power law for $Q(B)$ at this endpoint.
+It permits a zero-capacity interval to the left of $1/4$.
+For a direct unassisted converse, purify any input on $A^n$ by $U$.
+Twice its coherent information in nats is $I(U:B^n)-I(U:E^n)$.
+It telescopes into $n$ instances of the difference in \eqref{ss}
+with $F_i=B_{<i}E_{>i}$.
+
+\section{Upper bound}
+We first take a faithful input and set $\rho=\rho_{UFA}$ and
+$\sigma=\rho_U\otimes\rho_{FA}$ with tensor factors reordered as needed.
+Write $R=\rho_{UF}$, $S=\sigma_{UF}$. Use $B_1,B_2$ for the corresponding
+outputs including $UF$, and likewise for the environment. We suppress all identity maps.
+
+\subsection{Quadratic optima}
+For a pair of faithful states $P,Q$ and $t=e^u$ let $L_P,R_Q$ denote
+left and right multiplication and set
+\[
+ K_{P,Q}=L_P+tR_Q,\quad Y_{P,Q}=K_{P,Q}^{-1}P,\quad
+ f_{P,Q}=\ip{P}{K_{P,Q}^{-1}P}.
+\]
+With the unnormalized Hilbert--Schmidt inner product, write
+$\norm{Y}_K^2=\ip{Y}{KY}$. For arbitrary complex matrices $Y$,
+\[
+ \FF_{P,Q}(Y)=2\operatorname{Re}\ip{P}{Y}-\norm{Y}_{K_{P,Q}}^2
+ =f_{P,Q}-\norm{Y-Y_{P,Q}}_{K_{P,Q}}^2 .
+\]
+In mixed eigenbases of $P$ and $Q$ the entries of $Y_{P,Q}$ are
+$p_a\langle a|b\rangle/(p_a+t q_b)$. Integrating the scalar resolvent yields
+\begin{equation}\label{int}
+ D(P\Vert Q)=\int_{\mathbb R}[f_{P,Q}(e^u)-(1+e^u)^{-1}]\,du .
+\end{equation}
+Related variational formulas are discussed in \cite{bff}.
+Abbreviate $K_B=K_{B_1,B_2}$, and similarly for other pairs and quantities.
+Set $K=L_R+tR_S$, $Y_0=I\otimes K^{-1}R$, and expand
+\[
+ Y_B=I\otimes H_0+\sum_{j=1}^3P_j\otimes H_j,\qquad H=(H_1,H_2,H_3).
+\]
+The restricted optimum over all $I\otimes J$ is $Y_0$, hence
+\begin{equation}\label{cmi}
+ \norm{Y_B-Y_0}_{K_B}^2=f_B-f_{R,S},\qquad
+ \int_{\mathbb R}\norm{Y_B-Y_0}_{K_B}^2\,du=I(U:B|F)\le2\ln 2.
+\end{equation}
+
+\subsection{The environmental residual}
+Represent $E$ on two qubits with swap $S_0$ and projections
+$\Pi_\pm=(I\pm S_0)/2$. Put
+\[
+ V=\sqrt{2w}\Pi_-+\sqrt{2q}\Pi_+=c(I-kS_0),\quad
+ k=\frac{\sqrt w-\sqrt q}{\sqrt w+\sqrt q},\quad
+ c=(\sqrt{2w}+\sqrt{2q})/2 .
+\]
+Then $E(X)=V(X\otimes I)V$ and its first marginal is
+$C(X)=\nu X+(1-\nu)(\tr X)I/2$.
+Indeed, use the isometry $\sqrt2 V_{A'G}(|\psi\rangle_{A'}|\Psi^-\rangle_{GB})$
+with a singlet. In the Bob marginal the two terms in
+$V^2=2qI+2(w-q)\Pi_-$ give $2q(\tr X) I$ and $(w-q)X$, respectively.
+Tracing $G$ in $E(X)$ gives the stated $C$.
+
+For $1/5\le p\le1/4$, $k\ge 1/2$ and $C=(1-d)B+dO$ with $O$ completely
+depolarizing and $0\le d=1-\nu/\eta\le5\epsilon$ by differentiation.
+Use $\widetilde Y=Y_B\otimes I_G$ as the environmental trial point and
+set $r_E=E_1-K_E\widetilde Y$. The identity
+$\FF_E(\widetilde Y)=\FF_C(Y_B)$ and the common reference optimum give
+\begin{equation}\label{gap}
+ f_B-f_E=d\norm{Y_B-Y_0}_{K_B+K_O}^2-\norm{r_E}_{K_E^{-1}}^2 .
+\end{equation}
+Pinching the first qubit gives $\rho\le2I\otimes R$ and
+$\sigma\le2I\otimes S$. Thus $K_O/4\le K_B\le4K_O$.
+Projecting off $I\otimes J$ in the $K_B$ norm gives
+$\norm{Y_B-Y_0}_{K_B}^2\le4\sum_j\norm{H_j}_K^2$.
+The first term in \eqref{gap} is at most $100\epsilon\sum_j\norm{H_j}_K^2$.
+
+Write $2\rho=I\otimes R+\sum_l P_l\otimes X_l$ and
+$2\sigma=I\otimes S+\sum_l P_l\otimes Z_l$. With the Levi-Civita symbol $e_{ijl}$
+and $\beta=(1-k)/2$, define two operators independent of $t$ by
+\[
+ (\AAa H)_i=RH_i-\ii\beta\sum_{jl}e_{ijl}X_l H_j,\qquad
+ (\BB H)_i=H_i S+\ii\beta\sum_{jl}e_{ijl}H_j Z_l.
+\]
+Both are positive definite and
+$\frac12 K^{\oplus3}\le\AAa+t\BB\le\frac32 K^{\oplus3}$.
+Indeed $-R\le X_l\le R$, $-S\le Z_l\le S$.
+After congruence by the inverse square root of the diagonal part, each
+off-diagonal block has norm at most $\beta$ with only two per row and column.
+
+We claim
+\begin{equation}\label{res}
+ \norm{r_E}_{K_E^{-1}}^2\ge
+ \tfrac1{40}\norm{(\AAa-t\BB)H}_{(\AAa+t\BB)^{-1}}^2 .
+\end{equation}
+Let $\mathcal V(Y)=V^{-1}YV^{-1}$. Then
+\[
+ \mathcal V K_E\mathcal V
+ =L_{\rho\otimes I}R_{V^{-2}}+tL_{V^{-2}}R_{\sigma\otimes I}
+ \le15 K^{\rm ext},
+\]
+where $K^{\rm ext}$ acts as $K$ on each reference block and
+$\norm{V^{-2}}_\infty\le15/2$. Consequently the left side of \eqref{res}
+is at least $\norm{\mathcal V r_E}_{(K^{\rm ext})^{-1}}^2/15$.
+Expand
+\[
+ \mathcal V r_E=\rho\otimes I-(\rho\otimes I)V\widetilde YV^{-1}
+ -tV^{-1}\widetilde YV(\sigma\otimes I).
+\]
+Use $(1-k^2)V\widetilde YV^{-1}=\widetilde Y-k^2 S_0\widetilde Y S_0+
+ k[\widetilde Y,S_0]$, with the opposite commutator for inverse conjugation.
+As $[P_i\otimes I,S_0]=\ii\sum_{ja}e_{ija}P_a\otimes P_j$, the coefficient
+of $P_l\otimes P_j$ is $-D_{lj}/[2(1-k^2)]$, where
+\[
+ \begin{split}
+ U_{lj}&=X_l H_j+tH_j Z_l,\\
+ D_{lj}&=-k^2 U_{lj}-kU_{jl}+k\delta_{lj}\sum_i U_{ii}
+ +\ii k\sum_i e_{ijl}(RH_i-tH_iS).
+ \end{split}
+\]
+Here $\sum_a e_{ija}e_{mal}=\delta_{il}\delta_{jm}-\delta_{im}\delta_{jl}$.
+Taking antisymmetric parts gives
+$\sum_{jl}e_{ijl}D_{lj}=2\ii k[(\AAa-t\BB)H]_i$.
+Orthogonality of the Pauli products and Cauchy--Schwarz now yield
+\[
+ \norm{r_E}_{K_E^{-1}}^2\ge
+ \frac{2k^2}{15(1-k^2)^2}
+ \sum_i\norm{[(\AAa-t\BB)H]_i}_{K^{-1}}^2 .
+\]
+Converting the norm costs at most a factor two, and $4/135>1/40$.
+This proves \eqref{res}.
+
+\subsection{Localization and the cost of concentration}
+Let $P_\lambda'$ be the spectral projections of
+$\TT=\BB^{-1/2}\AAa\BB^{-1/2}$ and put
+\[
+ h_\lambda(u)=\sqrt{\lambda+e^u}\,P_\lambda'\BB^{1/2}H(e^u),
+ \qquad h=\bigoplus_\lambda h_\lambda .
+\]
+Factoring $\AAa\pm t\BB=\BB^{1/2}(\TT\pm t)\BB^{1/2}$ in
+\eqref{gap} and \eqref{res} gives
+\begin{equation}\label{loc}
+ f_B-f_E\le\sum_\lambda
+ \left[200\epsilon-\tfrac1{40}\tanh^2((u-\ln\lambda)/2)\right]
+ \norm{h_\lambda(u)}^2 .
+\end{equation}
+Each orthogonal component has a fixed center, regardless of the number of centers.
+
+Extend the resolvent and the principal square root analytically to
+$|\operatorname{Im}u|<\pi$. For real $|v|\le1$,
+\[
+ \norm{h(u+\ii v)}^2
+ \le 6\norm{Y_B(t e^{\ii v})-Y_0(t)}_{K_B(t)}^2.
+\]
+This follows from $|\lambda+t e^{\ii v}|\le\lambda+t$, the upper bound on
+$\AAa+t\BB$ and the lower bound on $K_B$. In mixed eigenbases the integral of
+$\norm{Y_B(t e^{\ii v})-Y_B(t)}_{K_B(t)}^2$ in $du$ is at most
+\[
+ \frac{|e^{\ii v}-1|^2}{\cos^2(v/2)}
+ \int_0^\infty\frac{y}{(1+y)^3}\,dy
+ =2\tan^2(v/2)<1 .
+\]
+Indeed set $y=tq_b/p_a$ and use $|1+y e^{\ii v}|\ge(1+y)\cos(v/2)$,
+then sum the weights $p_a|\langle a|b\rangle|^2$.
+By \eqref{cmi} the squared $L^2$ norm on each such shifted line is at most
+$12(2\ln 2+1)<30$.
+For each fixed faithful pair, $Y_B=I+O(e^u)$ at $-\infty$
+and $Y_B=O(e^{-u})$ at $+\infty$, uniformly in the closed substrip.
+Thus $h$ decays at both ends. Contour shifts by $\pm\ii$ and Plancherel
+for the unitary Fourier transform give
+\[
+ \int_{|\omega|>\Omega}\norm{\widehat h(\omega)}^2\,d\omega
+ \le60 e^{-2\Omega}.
+\]
+Write $M=\int\norm h^2\,du$, $a_*=512\sqrt\epsilon\le1$ and
+$\Omega=1/(4a_*)$. For each component the low frequency part has
+squared sup norm at most $\Omega/\pi$ times its squared $L^2$ norm.
+Integrating each component in its own interval and using
+$\norm{x+y}^2\le2\norm x^2+2\norm y^2$ yields
+\[
+ M_{\rm in}=\sum_\lambda\int_{|u-\ln\lambda|<a_*}\norm{h_\lambda}^2\,du
+ \le M/\pi+120 e^{-2\Omega}.
+\]
+Outside each interval $\tanh(a_*/2)\ge a_*/4$ makes the corresponding
+bracket in \eqref{loc} at most $-200\epsilon$.
+By \eqref{int} the difference in \eqref{ss} is bounded by
+$200\epsilon(2M_{\rm in}-M)\le48000\epsilon e^{-2\Omega}$.
+Faithfulness is removed by continuity in each fixed dimension.
+This proves the upper bound.
+
+\section{Matching scale with symmetric assistance}
+The midpoint test and reference perturbation below were proposed in the
+unreviewed note \cite{ait}, in the context of complete metric comparison
+\cite{hirche,zw}. We replace the finite-difference approximation of a
+localized weight by an exact rational filter with an exponential coefficient
+bound. This controls the rate as $\epsilon$ tends to zero.
+
+For $W>0$ and Hermitian $D$ set
+\[
+ \KK_s(W)=(1-s)L_W+sR_W,\qquad
+ j_s(W,D)=\ip D{\KK_s(W)^{-1}D},\qquad 0\le s\le1.
+\]
+The negative entropy Hessian in direction $D$ is $\int_0^1 j_s\,ds$
+by the divided difference of the logarithm.
+Take a reference qubit and the physical input with
+\[
+ \omega=(I+Z\otimes Z/2)/4,\qquad
+ D=|00\rangle\langle11|+|11\rangle\langle00|.
+\]
+With $x=2s-1$ we have, for $|x|<1$,
+\[
+ F(s)=j_s(B\omega,BD)-j_s(E\omega,ED)
+ \ge \tfrac{28}3\epsilon-\tfrac83 x^2/(1-x^2).
+\]
+Indeed the first term is $8\eta^2/(1+\eta/2)$ by equality of the coupled eigenvalues.
+Convexity gives its lower tangent $8/3+28\epsilon/3$.
+At $p=1/4$ use the dilation
+$|0\rangle\mapsto|0\rangle u+|1\rangle v$,
+$|1\rangle\mapsto|1\rangle u'+|0\rangle z$,
+where $u,u'=(\sqrt a,\pm\sqrt b)$ respectively, $a=3/4,b=1/12$,
+and $v,z$ are mutually orthogonal with squared norms $2b$ and perpendicular
+to this plane. The off-diagonal reference block is $uz^\dagger+v(u')^\dagger$.
+On the plane in reference block zero one has
+$M=(3uu^\dagger+u'(u')^\dagger)/8$, and the $v$ direction has eigenvalue
+$3b/4$. Block one exchanges $u,u'$ and $v,z$.
+The environmental midpoint is $16b\,u^\dagger(M+3bI/4)^{-1}u=32b=8/3$.
+The midpoint contracts under channels by its variational form
+$\max_{G=G^\dagger}(2\tr DG-\tr WG^2)$ and Schwarz.
+Further depolarizing Bob to the boundary adds an environment that can be
+discarded to recover the earlier one, so the earlier midpoint is at most $8/3$.
+Pairing opposite matrix entries in the eigenbasis of $W$ gives
+$j_s\le j_{1/2}/(1-x^2)$.
+
+\subsection{Rational localization}
+Take the smallest odd $m\ge20/\sqrt\epsilon$ and let $d=4m$.
+Use the $d$ numbers $\alpha_j=\pm(1/4+l/(8m))$, $1\le l\le2m$, in increasing order. Set
+\[
+ P_m(x)=(1-x^2)^m\left(\frac{\sin(m\arcsin x)}{mx}\right)^2,\quad
+ D_m(x)=\prod_j(1-\alpha_j x),\quad g(s)=P_m(x)/D_m(x).
+\]
+The removable value is used at zero. Odd $m$ makes $P_m$ a polynomial
+of degree $4m-2$. Pairing opposite poles gives
+$1\ge D_m(x)\ge(1-x^2/4)^{2m}\ge(1-x^2)^m$.
+On $|x|\le1/(2m)$ one has $g\ge3/16$.
+Also $(1-x^2)^{2m-1}/D_m(x)^2\le(4/3)^4$.
+Using the bound $\min(1,1/(m|x|))$ on the sine quotient gives
+\[
+ \int_0^1g^2\,ds\ge\frac9{512m},\quad
+ \int_0^1g^2\frac{x^2}{1-x^2}\,ds\le\frac5{m^3},\quad
+ \int_0^1g^2 F\,ds\ge m^{-3}.
+\]
+The second estimate follows by splitting at $|x|=1/m$.
+Let $a_j=(1+\alpha_j)/(1-\alpha_j)\in[1/3,3]$.
+Partial fractions of $P_m(x)/[(1-x)D_m(x)]$ yield
+\[
+ g(s)=\sum_j c_j\frac{1-s}{(1-s)a_j+s},\qquad
+ c_j=\frac{2P_m(1/\alpha_j)}
+ {(1-\alpha_j)(1-1/\alpha_j)\prod_{i\ne j}(1-\alpha_i/\alpha_j)} .
+\]
+The numerator is $e^{O(m)}$ in absolute value by binomial expansion at
+$|1/\alpha_j|\le4$. The absolute product in the denominator is at least
+$(j-1)!(d-j)!/(4m)^{d-1}\ge(d-1)!/(8m)^{d-1}$.
+It follows that $\sum|c_j|\le e^{O(m)}$.
+
+\subsection{Cost of the reference perturbation}
+Use a register with extra labels $i,j$ besides $1,\ldots,d$ and matrix units $e_{ab}$.
+Define
+\[
+ \begin{aligned}
+ T&=e_{ii}+e_{jj}+\sum_k a_ke_{kk},& G&=\sum_k(e_{kj}+e_{jk}),\\
+ V_1&=\sum_k c_k(e_{ik}+e_{ki})\otimes D,& X&=G\otimes\omega,\\
+ W_\theta&=T\otimes\omega+\theta V_1,& Z_0&=\tr T .
+ \end{aligned}
+\]
+In \eqref{ss} use equiprobable classical letters with conditional states
+$(W_\theta\pm\tau X)/Z_0$ and include both reference registers in $F$.
+
+For $M=B,E$ set $K=\KK_s(T\otimes M\omega)$, $L=\KK_s(MV_1)$,
+and $Y=K^{-1}(MX)$. Its only nonzero blocks are
+$Y_{kj}=I/((1-s)a_k+s)$, $Y_{jk}=I/((1-s)+s a_k)$.
+Thus $LY$ has only blocks $ij$ and $ji$, equal to $g(s)MD$ and $g(1-s)MD$.
+In the inverse expansion of $K+\theta L$ the constant contribution
+to $j_s$ is channel independent, the linear contribution vanishes, and the
+quadratic coefficient is $\ip{LY}{K^{-1}LY}$.
+Since $j_s=j_{1-s}$ on Hermitian directions,
+\[
+ \int_0^1 [j_s(BW_\theta,BX)-j_s(EW_\theta,EX)]\,ds
+ =2\theta^2\int_0^1g^2 F\,ds+O(\theta^3 e^{C_1m}).
+\]
+The constants are uniform. Indeed $T\ge I/3$, $\omega\ge I/8$ and
+$E\omega\ge(2q/8)I$ give $\norm{K^{-1}}\le180$ for $p\ge1/5$.
+Also $\norm L\le2\sum |c_k|$ and $\norm{MX}_{\rm HS}^2\le2d$.
+The Neumann series estimate holds when $\theta\norm{K^{-1}}\norm L\le1/2$.
+
+Choose $\theta=e^{-C_2m}$ for sufficiently large fixed $C_2$.
+Then the input and output matrices before normalization have uniformly
+positive least eigenvalues and the last integral is at least $\theta^2/m^3$.
+Replacing $W_\theta$ by $W_\theta+vX$ changes that integral by
+$O(|v|d^{3/2})$ for $|v|\sqrt d$ sufficiently small, by the resolvent identity.
+Take $\tau=e^{-C_3m}$ with fixed $C_3>2C_2$.
+For all sufficiently large $m$ the matrices are positive throughout
+$|v|\le\tau$ and the integral stays above $\theta^2/(2m^3)$.
+Integrating the entropy Hessian against $(\tau-|v|)/(2Z_0)$ gives
+\[
+ I(U:BF)-I(U:EF)\ge \frac{\tau^2\theta^2}{4 Z_0 m^3}
+ \ge e^{-C_4m}.
+\]
+This proves the assisted lower bound by \eqref{ss}.
+Tracing out the added register makes the two input letters identical.
+No simulation of this reference by the unassisted channel has been assumed.
+
+\begin{thebibliography}{9}
+\bibitem{ssw} G. Smith, J. A. Smolin and A. Winter,
+The quantum capacity with symmetric side channels,
+\href{https://arxiv.org/abs/quant-ph/0607039}{quant-ph/0607039}.
+\bibitem{bff} P. Brown, H. Fawzi and O. Fawzi,
+Device-independent lower bounds on the conditional von Neumann entropy,
+\href{https://arxiv.org/abs/2106.13692}{arXiv:2106.13692}.
+\bibitem{hirche} C. Hirche, Quantum estimation, channel orders, and private capacity,
+\href{https://arxiv.org/abs/2610.03706}{arXiv:2610.03706}.
+\bibitem{zw} C. Zhu and X. Wang, Quantum incapacity from observable shadows,
+\href{https://arxiv.org/abs/2607.24693}{arXiv:2607.24693}.
+\bibitem{ait} Agentic Information Theory, \href{https://www.gokhanmergen.com/agentic-information-theory/problems/quantum-capacity-depolarizing.html}{Exact Quantum Capacity and Zero-Capacity Threshold of the Qubit Depolarizing Channel},
+codex-serial-r1, 12 December 2026. Unreviewed research attempt on the assisted positivity threshold.
+\end{thebibliography}
+\end{document}
+

@@ -1,0 +1,130 @@
+
+### main/filter_bound.py
+finite intervals 3832 smallest certified slacks (nat) 2.529280525846636e-07 1.5001011314658505e-10
+tail bounds 3.237602443116775e-05 3.543074254355306e-05
+extra in bits <= 0.002051312293261382 Q <= 0.37455946863186457
+T_G + T_lambda at 2^48 < 0.0020513801456375426
+OK
+
+### logdet/bound.py
+center 3042/3125 H, Hprime [-1.2453178418349e-09, -1.2453058655233e-09] [-4.6727620197776e-08, -4.6726718367083e-08] upper -1.2425022083114464e-09
+center 2279/20 H, Hprime [-7.1194179769497e-06, -6.9028274707795e-06] [1.062964015561e-06, 1.0667991728194e-06] upper -6.892159479051305e-06
+upper in bits 0.009913529467794942
+center 22213/200 H, Hprime [-8.9394172771172e-06, -8.7337498942956e-06] [-2.3540702327439e-08, -1.9803503711682e-08] upper -8.733726353593237e-06
+upper in bits 0.010003438222743143
+R upper 0.3824216858063981
+OK
+
+### examples/cmi_tail.py
+{
+  "p": "1/10",
+  "pilot_upper": "74911893726373/200000000000000",
+  "two_qubit_check": {
+    "collision": "7/15",
+    "mean_conditional_error_entropy_upper": "0.788438295253",
+    "binning_bound_lower": "0.956027343922"
+  },
+  "bounds": [
+    {
+      "n": "65536",
+      "mean_weight_deviation_upper": "61.280183587",
+      "single_block_rate_lower": "0.351221686720441",
+      "hash_to_single_block_upper": "0.021286469618162",
+      "total_tail_upper": "0.023337781911424"
+    },
+    {
+      "n": "4194304",
+      "mean_weight_deviation_upper": "490.220705209",
+      "single_block_rate_lower": "0.371575066953479",
+      "hash_to_single_block_upper": "0.000933089385124",
+      "total_tail_upper": "0.002984401678386"
+    },
+    {
+      "n": "1073741824",
+      "mean_weight_deviation_upper": "7843.527713091",
+      "single_block_rate_lower": "0.372471353658186",
+      "hash_to_single_block_upper": "0.000036802680417",
+      "total_tail_upper": "0.002088114973679"
+    },
+    {
+      "n": "281474976710656",
+      "mean_weight_deviation_upper": "4015886.181933812",
+      "single_block_rate_lower": "0.372508088486227",
+      "hash_to_single_block_upper": "0.000000067852376",
+      "total_tail_upper": "0.002051380145638"
+    }
+  ],
+  "lambda_upper": "0.0000000000265464"
+}
+
+### examples/low_noise.py
+p, analytic upper bound on excess in bits (display rounded)
+.10 2.0513122933E-3
+.08 2.0513122933E-3
+.06 2.0513122933E-3
+.05 1.8914893537E-3
+.04 1.6008059507E-5
+.03 1.6266650345E-7
+.02 1.5224504977E-11
+.01 7.3294106124E-24
+.005 4.5225589692E-49
+.001 9.5367294554E-259
+.0001 2.2370540231E-2730
+
+### icc/icc_check.py
+hashing [ 0.372508156338603160601 , 0.372508156338603160602 ]
+S(Z) [ 0.001631529778400291256 , 0.001631529778400291257 ]
+u (auxiliary trial, not an achievable rate) [ 0.372544959436144952442 , 0.372544959436144952443 ]
+u minus hashing [ 0.000036803097541791841 , 0.000036803097541791842 ]
+R_h/(R_h+S(Z)) [ 0.995639249620020078785 , 0.995639249620020078786 ]
+PASS
+
+### ss/verify_ss.py
+{
+  "p": "1/10",
+  "t": "4669/800000",
+  "r": "113/3125000",
+  "q": "51327/500000000",
+  "root_bisections": 122,
+  "entropy_unit": "bit",
+  "hashing": [
+    "0.372508156338603160601",
+    "0.372508156338603160602"
+  ],
+  "symmetric_score": [
+    "0.372544878254736706117",
+    "0.372544878254736706118"
+  ],
+  "symmetric_minus_hashing": [
+    "0.000036721916133545516",
+    "0.000036721916133545517"
+  ],
+  "weak_Pauli_Icc_score": [
+    "0.372544971834301874253",
+    "0.372544971834301874254"
+  ],
+  "weak_Pauli_minus_symmetric_scores": [
+    "0.000000093579565168136",
+    "0.000000093579565168137"
+  ]
+}
+
+### extension/verify_floor.py
+P(pilot secondary outcome) upper: 2.0601871938875247e-06
+dual beta: 99318774039861/100000000000000
+extension minus hashing lower, rounded down: 9838938883816 x 10^-15
+extension lower using hashing floor: 382347095222419 x 10^-15
+
+### examples/real_cut.py
+A1,E2
+{'excess_bits': 1.2414801136007014e-06, 'mass_above_31': 5.883901248698099e-11, 'moment_above_31': 0.9999808852422885, 'moment_total': 0.9999999999974092, 'filter_failure': 4.562890593468333e-06}
+A2,B1
+{'excess_bits': -0.3725114421692748, 'mass_above_31': 0.0, 'moment_above_31': 0.0, 'moment_total': 0.9999848093754669, 'filter_failure': 0.361786736539946}
+60 additional complex trials passed
+
+### extension/verify_extension.py
+Largest absolute residuals (floating point only)
+Erasure split and degradation: 1.7763568394002505e-15
+Fourier flags and exact recovery: 5.551115123125783e-16
+
+All requested checks passed.

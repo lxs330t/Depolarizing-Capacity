@@ -1,0 +1,85 @@
+{
+  "four_spin": {
+    "0.01": {
+      "t": 0.9146136780759799,
+      "t_flagged": 0.9447120324867571,
+      "delta": 0.015049177205388564,
+      "true_gain": -0.9146136780759793,
+      "fano_lower": -0.99791271943604,
+      "identity_residual": 1.1102230246251565e-16
+    },
+    "0.1": {
+      "t": -0.03839173568611809,
+      "t_flagged": 0.2859637802166315,
+      "delta": 0.1621777579513748,
+      "true_gain": 0.03839173568611742,
+      "fano_lower": -0.8254655942515599,
+      "identity_residual": 2.220446049250313e-16
+    },
+    "0.2": {
+      "t": -1.1209794822179635,
+      "t_flagged": -0.5166530044561357,
+      "delta": 0.3021632388809139,
+      "true_gain": 1.120979482217964,
+      "fano_lower": -0.4284299374790421,
+      "identity_residual": 4.440892098500626e-16
+    }
+  },
+  "mixed_tree": {
+    "total_pinching": {
+      "fixed_16": {
+        "actual_loss": 0.08755647265947061,
+        "endpoints_with_switching": 0.08755647265947175,
+        "signed_switch_contribution": 0.0
+      },
+      "nested_smaller_blocks": {
+        "actual_loss": 0.09065891012677038,
+        "endpoints_with_switching": 0.0906589101267713,
+        "signed_switch_contribution": -0.26689890585064624
+      },
+      "both_switch_directions": {
+        "actual_loss": 0.10765109357498237,
+        "endpoints_with_switching": 0.10765109357498343,
+        "signed_switch_contribution": 0.19244179333409583
+      },
+      "free_sectors": {
+        "actual_loss": -1.2696510509613286e-15,
+        "endpoints_with_switching": -7.264609289978609e-16,
+        "signed_switch_contribution": 0.0
+      }
+    },
+    "credit_by_block_dimension": {
+      "1": -0.11629810514766896,
+      "2": -0.08777082348449947,
+      "4": -0.048234163829730996,
+      "8": -0.012816217282178967,
+      "16": 0.04407808105392979,
+      "32": 0.08011944891737505,
+      "64": 0.13163455371340166
+    },
+    "credit_by_clone_qubits": {
+      "0": -0.11629810514766446,
+      "1": -0.11629810514766566,
+      "2": -0.09712400644206555,
+      "3": -0.06955051421504099,
+      "4": -0.03068896993134214
+    },
+    "leaves": 4,
+    "commutator_frobenius": 2.4494897427831774,
+    "total_gain": 0.13163455371340102,
+    "signed_certified_lower": -0.2792111654653613,
+    "telescoping_residual": 2.7755575615628914e-17,
+    "max_node_residual": 4.996003610813204e-16
+  },
+  "exact_readouts": {
+    "free_sectors": 4,
+    "largest_cross_sector_element": 3.3634412346508653e-18,
+    "clone_all_256_paulis": 5.557866879804177e-17,
+    "matching_all_255_displacements": 1.2641491877895745e-16
+  },
+  "repeated_known_input": {
+    "physical_qubits": 60,
+    "measurement_error": 0.013671974134651764,
+    "true_gain_lower": 0.7914908509795932
+  }
+}

@@ -1,0 +1,302 @@
+{
+  "finite_upper": [
+    {
+      "length": 4,
+      "all_singlet_inputs_upper": "0.749872962316",
+      "extension_uniform_input_ic": [
+        "0.749872961656",
+        "0.749872962316"
+      ],
+      "max_spectrum_trace_radius": "0.0000000001",
+      "original_capacity_minus_fixed_block_capacity_per_site_lower": "0.185039915759",
+      "axis_patterns": [
+        {
+          "axis_counts": [
+            0,
+            0,
+            4
+          ],
+          "multiplicity": 3,
+          "ic": [
+            "0.54489845",
+            "0.54489846"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            1,
+            3
+          ],
+          "multiplicity": 24,
+          "ic": [
+            "0.69161651",
+            "0.69161652"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            2,
+            2
+          ],
+          "multiplicity": 18,
+          "ic": [
+            "0.75846045",
+            "0.75846046"
+          ]
+        },
+        {
+          "axis_counts": [
+            1,
+            1,
+            2
+          ],
+          "multiplicity": 36,
+          "ic": [
+            "0.80149805",
+            "0.80149806"
+          ]
+        }
+      ]
+    },
+    {
+      "length": 6,
+      "all_singlet_inputs_upper": "1.720965083828",
+      "extension_uniform_input_ic": [
+        "1.720965078370",
+        "1.720965083828"
+      ],
+      "max_spectrum_trace_radius": "0.0000000001",
+      "original_capacity_minus_fixed_block_capacity_per_site_lower": "0.085680642367",
+      "axis_patterns": [
+        {
+          "axis_counts": [
+            0,
+            0,
+            6
+          ],
+          "multiplicity": 3,
+          "ic": [
+            "1.28901337",
+            "1.28901339"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            1,
+            5
+          ],
+          "multiplicity": 36,
+          "ic": [
+            "1.51588299",
+            "1.51588300"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            2,
+            4
+          ],
+          "multiplicity": 90,
+          "ic": [
+            "1.65377975",
+            "1.65377977"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            3,
+            3
+          ],
+          "multiplicity": 60,
+          "ic": [
+            "1.69755860",
+            "1.69755862"
+          ]
+        },
+        {
+          "axis_counts": [
+            1,
+            1,
+            4
+          ],
+          "multiplicity": 90,
+          "ic": [
+            "1.68143238",
+            "1.68143240"
+          ]
+        },
+        {
+          "axis_counts": [
+            1,
+            2,
+            3
+          ],
+          "multiplicity": 360,
+          "ic": [
+            "1.75815984",
+            "1.75815985"
+          ]
+        },
+        {
+          "axis_counts": [
+            2,
+            2,
+            2
+          ],
+          "multiplicity": 90,
+          "ic": [
+            "1.79093957",
+            "1.79093959"
+          ]
+        }
+      ]
+    },
+    {
+      "length": 8,
+      "all_singlet_inputs_upper": "2.761580068680",
+      "extension_uniform_input_ic": [
+        "2.761580025495",
+        "2.761580068680"
+      ],
+      "max_spectrum_trace_radius": "0.0000000004",
+      "original_capacity_minus_fixed_block_capacity_per_site_lower": "0.027310647753",
+      "axis_patterns": [
+        {
+          "axis_counts": [
+            0,
+            0,
+            8
+          ],
+          "multiplicity": 3,
+          "ic": [
+            "2.12801657",
+            "2.12801662"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            1,
+            7
+          ],
+          "multiplicity": 48,
+          "ic": [
+            "2.40389588",
+            "2.40389593"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            2,
+            6
+          ],
+          "multiplicity": 168,
+          "ic": [
+            "2.58536139",
+            "2.58536144"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            3,
+            5
+          ],
+          "multiplicity": 336,
+          "ic": [
+            "2.68202966",
+            "2.68202971"
+          ]
+        },
+        {
+          "axis_counts": [
+            0,
+            4,
+            4
+          ],
+          "multiplicity": 210,
+          "ic": [
+            "2.71202378",
+            "2.71202383"
+          ]
+        },
+        {
+          "axis_counts": [
+            1,
+            1,
+            6
+          ],
+          "multiplicity": 168,
+          "ic": [
+            "2.60398779",
+            "2.60398784"
+          ]
+        },
+        {
+          "axis_counts": [
+            1,
+            2,
+            5
+          ],
+          "multiplicity": 1008,
+          "ic": [
+            "2.72096251",
+            "2.72096256"
+          ]
+        },
+        {
+          "axis_counts": [
+            1,
+            3,
+            4
+          ],
+          "multiplicity": 1680,
+          "ic": [
+            "2.77383845",
+            "2.77383850"
+          ]
+        },
+        {
+          "axis_counts": [
+            2,
+            2,
+            4
+          ],
+          "multiplicity": 1260,
+          "ic": [
+            "2.79370684",
+            "2.79370689"
+          ]
+        },
+        {
+          "axis_counts": [
+            2,
+            3,
+            3
+          ],
+          "multiplicity": 1680,
+          "ic": [
+            "2.81643359",
+            "2.81643364"
+          ]
+        }
+      ]
+    }
+  ],
+  "eight_spin_code": {
+    "flat_rank": 4,
+    "polar_purification_trace_distance": "0.000000000007912",
+    "physical_max_spectrum_trace_radius": "0.0000000005",
+    "raw_coherent_info": [
+      "1.156832808562",
+      "1.156832843453"
+    ],
+    "certified_flat_score_lower": "0.313665616455"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "p": 1e-05,
+  "rank": 4,
+  "block_dimension": 16,
+  "ell_root": 8.00130118023823e-05,
+  "true_root_score": 1.9998399739763952,
+  "half_target": 0.9999199869881976,
+  "cuts": [
+    {
+      "measured_half": 2,
+      "basis": "eigenbasis",
+      "h_X": 1.0,
+      "start_score": 0.9999199869869693,
+      "exact_gain": -0.5295260105150931,
+      "reduced_gain": -0.5295333724585987,
+      "m_X": 1.2283507544452732e-12,
+      "external_score": 0.9999199869869693,
+      "feasible_lower": 0.9999199869869693,
+      "positive_residual": 1.2283507544452732e-12
+    },
+    {
+      "measured_half": 2,
+      "basis": "fourier",
+      "h_X": 1.0000000000000002,
+      "start_score": 0.999919986986969,
+      "exact_gain": -0.5295260105150962,
+      "reduced_gain": -0.5295333724586001,
+      "m_X": 1.2285727990501982e-12,
+      "external_score": 0.9999199869869693,
+      "feasible_lower": 0.9999199869869693,
+      "positive_residual": 1.2283507544452732e-12
+    },
+    {
+      "measured_half": 1,
+      "basis": "eigenbasis",
+      "h_X": 1.0,
+      "start_score": 0.9999199869869693,
+      "exact_gain": -0.5295260105150931,
+      "reduced_gain": -0.5295333724585987,
+      "m_X": 1.2283507544452732e-12,
+      "external_score": 0.9999199869869693,
+      "feasible_lower": 0.9999199869869693,
+      "positive_residual": 1.2283507544452732e-12
+    },
+    {
+      "measured_half": 1,
+      "basis": "fourier",
+      "h_X": 1.0000000000000002,
+      "start_score": 0.999919986986969,
+      "exact_gain": -0.5295260105150962,
+      "reduced_gain": -0.5295333724586001,
+      "m_X": 1.2285727990501982e-12,
+      "external_score": 0.9999199869869693,
+      "feasible_lower": 0.9999199869869693,
+      "positive_residual": 1.2283507544452732e-12
+    }
+  ],
+  "smallest_tested_residual": 1.2283507544452732e-12,
+  "status": "R52 theorem certifies the maximally mixed global optimizer at this p"
+}

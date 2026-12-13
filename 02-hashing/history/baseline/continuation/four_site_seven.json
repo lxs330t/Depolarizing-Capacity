@@ -1,0 +1,9 @@
+{
+  "dim": 128,
+  "p": "1/10",
+  "accepted_boxes": 1340837,
+  "covered_volume": "511/512",
+  "integer_grid": 131072,
+  "fixed_point_scale": 10000000000000,
+  "strict_surplus_per_Wmax_lower": "0.00000000182400"
+}

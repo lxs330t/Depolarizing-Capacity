@@ -1,0 +1,92 @@
+{
+  "log_operator": {
+    "cases": 36,
+    "max_identity_residual": 1.9984014443252818e-15,
+    "smallest_price": 0.0929390836067796
+  },
+  "deletion": {
+    "cases": 36,
+    "max_identity_residual": 2.220446049250313e-15
+  },
+  "full_measurement_ledger": {
+    "bell": {
+      "h": 8.881784197001252e-16,
+      "area": 1.9999999999999982,
+      "physical_leak": 1.9999999999999991,
+      "virtual_leak": 4.440892098500624e-16,
+      "transfer": 1.9999999999999987,
+      "price": 1.9721522630525295e-31,
+      "credit": 2.999999999999999
+    },
+    "product": {
+      "h": 1.0000000000000002,
+      "area": -4.440892098500626e-16,
+      "physical_leak": 0.0,
+      "virtual_leak": 2.2204460492503126e-16,
+      "transfer": -2.2204460492503126e-16,
+      "price": 2.2204460492503136e-16,
+      "credit": 2.220446049250313e-16
+    }
+  },
+  "four_spin_clicks": {
+    "0.01": [
+      0.0,
+      0.013199999999999998
+    ],
+    "0.08": [
+      0.0,
+      0.09813333333333332
+    ],
+    "0.2": [
+      0.0,
+      0.2133333333333332
+    ]
+  },
+  "small_physical_channels": {
+    "p": 0.01,
+    "ell_four_spin_logical": 0.04269316096200937,
+    "ell_eight_spin_repetition": 0.04000820790419901
+  },
+  "bounds": {
+    "k": 500,
+    "n": 514000,
+    "code_infidelity_upper": 8.489044033871717e-15,
+    "logical_leak_upper": 8.898097231638846e-12,
+    "gauge_leak_lower": 438.8788826273963,
+    "uncompensated_lower": 755.5155305095495,
+    "certified_single_block_credit_lower": 377.7577652547926,
+    "flat_optimality_deficit_lower": 58075.62567040466,
+    "rank_independent_addition": 0.7213475204444817
+  },
+  "low_noise_optimum": {
+    "1": {
+      "d": 2,
+      "physical_uses": 4,
+      "q0": 0.046667389476801324,
+      "epsilon": 3.9999400003999996e-05,
+      "gamma": -0.7600570119957945,
+      "uniform_score": 0.9999199869869597,
+      "sampled_gaps": [
+        6.578088136843796e-05,
+        0.1573683201448275
+      ]
+    },
+    "2": {
+      "d": 4,
+      "physical_uses": 8,
+      "q0": 0.13199531023727978,
+      "epsilon": 7.999720005599931e-05,
+      "gamma": -0.32666720544677363,
+      "uniform_score": 1.9998399739764037,
+      "sampled_gaps": [
+        0.00016513549599750377,
+        0.3767005678524855
+      ]
+    },
+    "product_identity_residual": 2.4842350399012503e-12
+  },
+  "physical_reference": {
+    "states": 16,
+    "max_residual": 1.3322676295501878e-15
+  }
+}

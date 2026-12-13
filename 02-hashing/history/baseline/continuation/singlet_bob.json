@@ -1,0 +1,122 @@
+{
+  "4": {
+    "one_block_min_trace_distance": [
+      "0.54038271604938",
+      "0.54038271604939"
+    ],
+    "two_blocks_min_trace_distance": [
+      "0.70602028318853",
+      "0.70602028318854"
+    ],
+    "max_likelihood_ratio": [
+      "5.32306172839506",
+      "5.32306172839507"
+    ],
+    "reference_bob_deficit": [
+      "1.26405216371144",
+      "1.26405216371145"
+    ],
+    "reference_environment_deficit_upper": "0.57225197782643",
+    "reference_Ic_minus_hash_upper": "-0.69180018588501"
+  },
+  "12": {
+    "one_block_min_trace_distance": [
+      "0.56927808503726",
+      "0.56927808503727"
+    ],
+    "two_blocks_min_trace_distance": [
+      "0.69924688744030",
+      "0.69924688744031"
+    ],
+    "max_likelihood_ratio": [
+      "9.86623646497768",
+      "9.86623646497769"
+    ],
+    "reference_bob_deficit": [
+      "1.39349642162766",
+      "1.39349642162767"
+    ],
+    "reference_environment_deficit_upper": "0.44900654586905",
+    "reference_Ic_minus_hash_upper": "-0.94448987575862"
+  },
+  "32": {
+    "one_block_min_trace_distance": [
+      "0.56378322837431",
+      "0.56378322837432"
+    ],
+    "two_blocks_min_trace_distance": [
+      "0.73800688126125",
+      "0.73800688126126"
+    ],
+    "max_likelihood_ratio": [
+      "9.98109063544861",
+      "9.98109063544862"
+    ],
+    "reference_bob_deficit": [
+      "1.37746299615733",
+      "1.37746299615734"
+    ],
+    "reference_environment_deficit_upper": "0.41956256326712",
+    "reference_Ic_minus_hash_upper": "-0.95790043289022"
+  },
+  "64": {
+    "one_block_min_trace_distance": [
+      "0.56774703416161",
+      "0.56774703416162"
+    ],
+    "two_blocks_min_trace_distance": [
+      "0.74320558860068",
+      "0.74320558860069"
+    ],
+    "max_likelihood_ratio": [
+      "8.80106988049278",
+      "8.80106988049279"
+    ],
+    "reference_bob_deficit": [
+      "1.37789572684173",
+      "1.37789572684174"
+    ],
+    "reference_environment_deficit_upper": "0.41201579246148",
+    "reference_Ic_minus_hash_upper": "-0.96587993438025"
+  },
+  "128": {
+    "one_block_min_trace_distance": [
+      "0.57017256001689",
+      "0.57017256001690"
+    ],
+    "two_blocks_min_trace_distance": [
+      "0.74739798931012",
+      "0.74739798931013"
+    ],
+    "max_likelihood_ratio": [
+      "8.37141467814610",
+      "8.37141467814611"
+    ],
+    "reference_bob_deficit": [
+      "1.38027453773094",
+      "1.38027453773095"
+    ],
+    "reference_environment_deficit_upper": "0.40839841818584",
+    "reference_Ic_minus_hash_upper": "-0.97187611954510"
+  },
+  "256": {
+    "one_block_min_trace_distance": [
+      "0.57207452202764",
+      "0.57207452202765"
+    ],
+    "two_blocks_min_trace_distance": [
+      "0.75020276965931",
+      "0.75020276965932"
+    ],
+    "max_likelihood_ratio": [
+      "8.20349264415813",
+      "8.20349264415814"
+    ],
+    "reference_bob_deficit": [
+      "1.38202533469985",
+      "1.38202533469986"
+    ],
+    "reference_environment_deficit_upper": "0.40662542620891",
+    "reference_Ic_minus_hash_upper": "-0.97539990849095"
+  }
+}

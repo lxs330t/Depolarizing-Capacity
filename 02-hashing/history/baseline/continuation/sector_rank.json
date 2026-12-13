@@ -1,0 +1,19 @@
+{
+  "p": "1/10",
+  "env_metric_eigenvalue_uppers": [
+    "0.34838361996918",
+    "0.19712797095308",
+    "0.34838361996918"
+  ],
+  "rank3_flat_score_upper": "0.19913010091356",
+  "attainable_rank2_score_lower": "106265075159/500000000000",
+  "rank_of_every_optimal_flat_root": 2,
+  "rank2_flat_score_upper": "10976/16875",
+  "exact_cut_coherent_slack_lower": "0.13639344949818",
+  "grid19_cut_coherent_slack_lower": "0.00850912454403",
+  "sector22_pair_probability": "72361/102515625",
+  "entanglement_fidelity_minus_half": "4471/144722",
+  "weighted_separable_test_gap": "4471/205031250",
+  "grid_all_ties_odds_count": 4194303,
+  "fractional_loss_strict_lower": "0.000000000008869703"
+}

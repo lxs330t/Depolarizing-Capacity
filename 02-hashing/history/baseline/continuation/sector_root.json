@@ -1,0 +1,16 @@
+{
+  "p": "1/10",
+  "sector": "[22]",
+  "probability": "269/10125",
+  "plane_transfer": "196/269",
+  "y_transfer": "123/269",
+  "Pauli_probabilities": {
+    "I": "196/269",
+    "X": "73/538",
+    "Y": "0",
+    "Z": "73/538"
+  },
+  "two_block_identity_branch_weight": "38416/72361",
+  "conditional_information_lower_rational": "25431849/104722286420000",
+  "weighted_information_lower_rational": "2825761/16484740312500000"
+}

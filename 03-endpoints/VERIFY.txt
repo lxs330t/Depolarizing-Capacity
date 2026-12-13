@@ -1,0 +1,16 @@
+Source delimiters, references and previous archive OK. No TeX compilation.
+----- verify_point.py
+Rational inequalities verified. Display values only:
+a, b, r = 0.020208091281345094 0.2075187496394219 0.09737959252577437
+p = 2499999999/10000000000   x = 0.9999999986080144
+R_star > 1e-20, bound in (U) = 1.860675927632861e-48 < 2e-48
+No analytical lemma is certified by this scalar check.
+----- verify_window.py
+m=3, d=12, sum|c| < 2^24, exact partial fractions passed.
+m=7, d=28, sum|c| < 2^67, exact partial fractions passed.
+m=13, d=52, sum|c| < 2^133, exact partial fractions passed.
+m=29, d=116, sum|c| < 2^314, exact partial fractions passed.
+m=41, d=164, sum|c| < 2^450, exact partial fractions passed.
+----- check_matrix.py
+Checked 60 full-rank noncommuting pairs. Maximum identity residual: 6.373186602609248e-14
+All listed tests passed. Analytical arguments require separate verification.

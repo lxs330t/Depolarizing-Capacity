@@ -1,0 +1,26 @@
+{
+  "t": "1/10000",
+  "q": "1/100000001",
+  "repeat_length_per_pointer_bit": 512,
+  "four_spin_environment_slope": "87603118931/332294602500",
+  "four_spin_slope_interval": [
+    "0.26363088136828",
+    "0.26363088136829"
+  ],
+  "pointer_fano_penalty_upper": "0.00000000000000011",
+  "ideal_pointer_environment_MI": [
+    "0.00000004882417",
+    "0.00000004882781"
+  ],
+  "ideal_pointer_Bob_MI": [
+    "0.00000002478425",
+    "0.00000002478469"
+  ],
+  "weak_environment_Holevo": [
+    "0.00000005837858",
+    "0.00000005837933"
+  ],
+  "every_local_POVM_external_gain_upper": "0.00000001945978",
+  "true_cross_Ic_gain_lower": "0.00000002403948",
+  "true_cross_Ic_minus_all_measurement_credit_lower": "0.00000000457971"
+}

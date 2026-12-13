@@ -1,0 +1,73 @@
+{
+  "coefficient": "11563/10000",
+  "small_noise_max_ratio": "1.0737218",
+  "weak_noise_geometric_intervals": 56,
+  "weak_noise_max_ratio": "1.021319548",
+  "affine_certificates": [
+    {
+      "left": "3/200",
+      "right": "1/50",
+      "lower_surplus_nats": "0.000062642781"
+    },
+    {
+      "left": "1/50",
+      "right": "1/40",
+      "lower_surplus_nats": "0.000216840462"
+    },
+    {
+      "left": "1/40",
+      "right": "3/100",
+      "lower_surplus_nats": "0.000358023509"
+    },
+    {
+      "left": "3/100",
+      "right": "1/25",
+      "lower_surplus_nats": "0.000223710123"
+    },
+    {
+      "left": "1/25",
+      "right": "1/20",
+      "lower_surplus_nats": "0.000491717426"
+    },
+    {
+      "left": "1/20",
+      "right": "3/50",
+      "lower_surplus_nats": "0.000660325516"
+    },
+    {
+      "left": "3/50",
+      "right": "7/100",
+      "lower_surplus_nats": "0.000715896234"
+    },
+    {
+      "left": "7/100",
+      "right": "3/40",
+      "lower_surplus_nats": "0.000846989675"
+    },
+    {
+      "left": "3/40",
+      "right": "2/25",
+      "lower_surplus_nats": "0.000761710185"
+    },
+    {
+      "left": "2/25",
+      "right": "9/100",
+      "lower_surplus_nats": "0.000403263541"
+    },
+    {
+      "left": "9/100",
+      "right": "19/200",
+      "lower_surplus_nats": "0.000255675159"
+    },
+    {
+      "left": "19/200",
+      "right": "99/1000",
+      "lower_surplus_nats": "0.000054816024"
+    },
+    {
+      "left": "99/1000",
+      "right": "1/10",
+      "lower_surplus_nats": "0.000000985439"
+    }
+  ]
+}

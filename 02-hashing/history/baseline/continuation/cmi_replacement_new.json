@@ -1,0 +1,71 @@
+{
+  "singlet": [
+    {
+      "n": 4,
+      "subset_deficit_bits": [
+        "0.02579152688469",
+        "0.02579152688470"
+      ],
+      "true_environment_deficit_lower_bits": "0.04494134321859",
+      "true_binary_CMI_lower_bits": "0.01914981633390"
+    },
+    {
+      "n": 16,
+      "subset_deficit_bits": [
+        "0.02169082932555",
+        "0.02169082932556"
+      ],
+      "true_environment_deficit_lower_bits": "0.03742996870184",
+      "true_binary_CMI_lower_bits": "0.01573913937628"
+    },
+    {
+      "n": 32,
+      "subset_deficit_bits": [
+        "0.02139019416098",
+        "0.02139019416099"
+      ],
+      "true_environment_deficit_lower_bits": "0.03649509468753",
+      "true_binary_CMI_lower_bits": "0.01510490052654"
+    },
+    {
+      "n": 64,
+      "subset_deficit_bits": [
+        "0.02125821813696",
+        "0.02125821813697"
+      ],
+      "true_environment_deficit_lower_bits": "0.03604993823018",
+      "true_binary_CMI_lower_bits": "0.01479172009322"
+    },
+    {
+      "n": 128,
+      "subset_deficit_bits": [
+        "0.02119642293611",
+        "0.02119642293612"
+      ],
+      "true_environment_deficit_lower_bits": "0.03583257091613",
+      "true_binary_CMI_lower_bits": "0.01463614798002"
+    }
+  ],
+  "binary_history": [
+    {
+      "n": 8,
+      "true_CMI_over_true_environment_deficit_lower": "0.97179806588307",
+      "real_environment_over_Bob_deficit_upper": "0.02678982329725"
+    },
+    {
+      "n": 16,
+      "true_CMI_over_true_environment_deficit_lower": "0.99998108426327",
+      "real_environment_over_Bob_deficit_upper": "0.00022821232000"
+    },
+    {
+      "n": 32,
+      "true_CMI_over_true_environment_deficit_lower": "0.99999999999384",
+      "real_environment_over_Bob_deficit_upper": "0.00000001656066"
+    },
+    {
+      "n": 64,
+      "true_CMI_over_true_environment_deficit_lower": "0.99999999999999",
+      "real_environment_over_Bob_deficit_upper": "0.00000000000001"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "p": "1/10",
+  "odds": [
+    "3/20",
+    "3/5",
+    "3/2",
+    "7/2",
+    "8",
+    "20",
+    "70"
+  ],
+  "per_bit_per_experiment_error_upper": "9/1000",
+  "error_of_signed_upper_for_eight_sites": "18/125",
+  "minimum_kernel_tangent_margin": "0.001013218432",
+  "all_optimal_flat_roots_slack_lower": "0.02398978685576"
+}

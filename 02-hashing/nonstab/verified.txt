@@ -1,0 +1,17 @@
+pivot 2 E(1)/eta^(2i) < 0.4849962131366087 margin > 0.004805202328504813
+pivot 3 E(1)/eta^(2i) < 0.4362405144783883 margin > 0.011740797626660566
+pivot 4 E(1)/eta^(2i) < 0.4050247223573782 margin > 0.00997098724953866
+pivot 12 E(1)/eta^(2i) < 0.27765068686488065 margin > 0.000259214033689368
+E + F ratio < 0.49328647844978063
+one-body pivot margin per x > 0.01298869658561082
+finite pivot 1 accepted 268 intervals, margin > 0.0010142576652761785
+finite pivot 2 accepted 295 intervals, margin > 0.00102548039098838
+finite pivot 3 accepted 366 intervals, margin > 0.0010021693668075843
+finite pivot 4 accepted 306 intervals, scaled margin > 0.010338704416008808
+finite pivot 5 accepted 417 intervals, scaled margin > 0.01015030545391794
+finite pivot 6 accepted 528 intervals, scaled margin > 0.010618331749180747
+finite pivot 7 accepted 691 intervals, scaled margin > 0.010104509753395066
+finite pivot 8 accepted 943 intervals, scaled margin > 0.010166365694259492
+finite pivot 9 accepted 1192 intervals, scaled margin > 0.010177197063467236
+finite pivot 10 accepted 1457 intervals, scaled margin > 0.010038401444533804
+finite pivot 11 accepted 1797 intervals, scaled margin > 0.010221025071787336
