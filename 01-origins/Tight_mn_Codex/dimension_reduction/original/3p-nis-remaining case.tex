@@ -1,0 +1,769 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,microtype}
+\usepackage{xcolor,hyperref}
+\DeclareFontShape{T1}{lmr}{m}{it}{<-> ec-lmri10}{}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,
+ pdftitle={Effective sample compression for biased triangle sources},
+ pdfsubject={Self-contained proof of positive-gap non-interactive simulation decidability}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\title{Effective Sample Compression for Biased Triangle Sources}
+\author{}
+\date{27 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\normalsize
+We prove positive-gap decidability of non-interactive simulation for
+the source in which three players observe $(A,B),(B,C),(C,A)$ and
+$\Pr(A=a,B=b,C=c)=(1+abc/2)/8$. If the three output alphabet sizes
+have product $K$, every output law using an arbitrary finite number
+of samples has an approximation within total variation $\delta$
+using at most $\max\{2,\lceil23K^2/\delta^2\rceil\}$ samples of the
+same source. The proof combines a uniform complex-parameter estimate
+with a positive unital empirical pooling map and an explicit
+second-moment calculation. All these steps and the terminating
+decision algorithm are proved here; no invariance principle or
+external inverse theorem is used. We also cover every binary parity
+bias and, subsequently, arbitrary additive noise on a finite binary
+vector space. These are specified source classes, not an assertion
+of decidability for every three-party distribution.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Model and the remaining correlated-triangle example}
+For a probability law $R$ on a finite set, total variation is
+$\TV(R,Q)=\tfrac12\sum_a|R(a)-Q(a)|$.
+Player $i$ observes its component $X_i^n$ of $n$ independent source
+samples and has a local response $f_i:X_i^n\to\Delta_{k_i}$, where
+$\Delta_k=\{(u_1,\ldots,u_k):u_a\ge0,\ \sum_a u_a=1\}$.
+Private randomization implements such a response. Conditional on
+the inputs, the players' output samples are independent. Thus
+\[
+ R(a_1,a_2,a_3)=\E\prod_{i=1}^3 f_{i,a_i}(X_i^n).
+\]
+For a source $\mu$ and rational target law $Q$, define
+\[
+ d_\infty(\mu,Q)=\inf_{n\ge1,\ f_1,f_2,f_3}\TV(R,Q).
+\]
+The positive-gap decision problem takes a rational $\epsilon>0$
+and promises either $d_\infty\le\epsilon$ or
+$d_\infty\ge2\epsilon$. It must distinguish these two cases.
+
+The source considered first is
+\[
+ \mu_s(a,b,c)=\frac{1+sabc}{8},\qquad
+ X_1=(A,B),\quad X_2=(B,C),\quad X_3=(C,A),
+ \quad a,b,c\in\{-1,1\}.
+\]
+For $|s|<1$ it has full support on the eight latent triples.
+Every latent sign is uniform and each pair is independent, as is
+seen by summing the displayed formula over the missing sign.
+Each pair of players has a nonconstant common sign. Moreover,
+any two players together determine the remaining player's input.
+Consequently all three pairwise maximal correlations and all three
+player-versus-coalition maximal correlations are one: a normalized
+nonconstant common sign witnesses correlation one, and
+Cauchy--Schwarz bounds every correlation by one.
+
+There is nevertheless no nonconstant variable known separately to
+all three players. Indeed, full support and
+$u(a,b)=v(b,c)$ force both functions to depend only on $b$.
+If this also equals $w(c,a)$ on every triple, that function of $b$
+must be constant. The same argument applies to every finite block
+of this full-support source.
+
+\paragraph{Exact corners representation.}
+Write $A=(-1)^a,B=(-1)^b,C=(-1)^c$ and work in $\mathbb F_2$.
+Set $x=a,y=b,d=a+b+c$. Then $x,y,d$ are independent, $x,y$ are
+uniform and $\Pr(d=1)=(1-s)/2$. Local invertible changes of labels give
+\[
+ (a,b)\mapsto(x,y),\qquad
+ (b,c)\mapsto(b+c,b)=(x+d,y),\qquad
+ (c,a)\mapsto(a,a+c)=(x,y+d).
+\]
+Thus the problem is exactly that of the biased corners observations
+$(x,y),(x+d,y),(x,y+d)$. This change of variables works coordinatewise
+at every block length and preserves the set of attainable laws.
+
+The proof below concerns the concrete bias $s=1/2$ first. Its
+analytic estimate concerns cylinder products, while its variance
+estimate applies to arbitrary bounded functions of all latent rows.
+Keeping these two roles separate is essential.
+
+\section{Complete compression for the biased binary triangle}
+
+Write $\Omega=\{-1,1\}^3$, $p(a,b,c)=abc$, and
+\[
+ \mu_s(a,b,c)=\frac{1+sabc}{8},\qquad -1\le s\le1.
+\]
+The physical observations are $(A,B)$, $(B,C)$, and $(C,A)$.
+All response functions below may be stochastic simplex components.
+There is no extra common random variable in the model.
+
+\begin{theorem}[Explicit sample compression at bias one half]
+\label{thm:biased-triangle-compression}
+For the source $\mu_{1/2}$, every finite-sample three-party output law
+on alphabets of sizes $k_1,k_2,k_3$ is approximable within total
+variation $\delta>0$ using
+\[
+ D=\max\left\{2,\left\lceil
+       \frac{23(k_1k_2k_3)^2}{\delta^2}\right\rceil\right\}
+\]
+source samples. Consequently its positive-gap non-interactive
+simulation problem is decidable. The proof uses neither an invariance
+principle nor additional runtime shared randomness.
+\end{theorem}
+
+\subsection{A tensor-stable complex lens estimate}
+
+For fixed bounded functions $|f_i|\le1$ on the three pair spaces,
+define the polynomial
+\[
+ \Gamma_n(z)=\mathbb E_{A,B,C\text{ independent uniform}}
+ f_1(A,B)f_2(B,C)f_3(C,A)
+ \prod_{j=1}^n(1+z A_jB_jC_j).
+\]
+The functions may be complex valued in this subsection.
+
+\begin{lemma}[Lens contraction]
+\label{lem:triangle-lens}
+For every $n$ and every such triple of functions,
+\[
+ |\Gamma_n(z)|\le1\qquad
+ \text{if } |z|^2+2|\operatorname{Im}z|\le1.
+\]
+\end{lemma}
+\begin{proof}
+Cauchy--Schwarz over $(A,B)$, using $|f_1|\le1$, bounds
+$|\Gamma_n(z)|^2$ by
+\[
+ \mathbb E_{C,C'}\mathbb E_{A,B}
+ u_{C,C'}(B)v_{C,C'}(A)
+ \prod_j\bigl(1+|z|^2 C_jC'_j
+              +A_jB_j(zC_j+\overline z C'_j)\bigr),
+\]
+where $u=f_2(B,C)\overline{f_2(B,C')}$ and
+$v=f_3(C,A)\overline{f_3(C',A)}$ have absolute value at most one.
+The displayed expression is real and nonnegative before taking its
+upper bound by absolute values.
+
+For fixed $C,C'$, each coordinate kernel on uniform signs $a,b$ is
+$\alpha+\beta ab$. Its conditional matrix is diagonal in the Walsh
+basis $1,a$, with eigenvalues $\alpha,\beta$, so its $L^2$ operator
+norm is $\max\{|\alpha|,|\beta|\}$. Product kernels tensorize this
+norm; the two bounded test functions have $L^2$ norms at most one.
+If $C_j=C'_j$, the norm equals $1+|z|^2$, since
+$2|\operatorname{Re}z|\le1+|z|^2$.
+If $C_j=-C'_j$, the norm is
+\[
+ b(z)=\max\{|1-|z|^2|,2|\operatorname{Im}z|\}.
+\]
+The pairs $(C_j,C'_j)$ are independent uniform signs, hence
+\[
+ |\Gamma_n(z)|^2
+ \le\left(\frac{1+|z|^2+b(z)}2\right)^n.
+\]
+In the stated lens, $|z|^2\le1$ and $b(z)=1-|z|^2$, so the right
+side is one.
+\end{proof}
+
+\begin{lemma}[A dimension-free modulus at the required real bias]
+\label{lem:triangle-modulus}
+For all real $r\in[-1,1]$,
+\[
+ |\Gamma_n(r)-\Gamma_n(1/2)|\le10|r-1/2|.
+\]
+\end{lemma}
+\begin{proof}
+Every complex disk of radius $1/10$ centered at
+$t\in[1/4,3/4]$ lies in the lens: on this disk,
+\[
+ |z|^2+2|\operatorname{Im}z|
+ \le(3/4+1/10)^2+2/10=369/400<1.
+\]
+For a polynomial, Fourier orthogonality on a circle gives
+\[
+ \Gamma_n'(t)=\frac1{2\pi r_0}
+ \int_0^{2\pi}\Gamma_n(t+r_0e^{i\theta})e^{-i\theta}\,d\theta,
+ \qquad r_0=1/10.
+\]
+Lemma~\ref{lem:triangle-lens} therefore implies
+$|\Gamma_n'(t)|\le10$. Integrating proves the claimed estimate when
+$r\in[1/4,3/4]$. For every real $r\in[-1,1]$, $\mu_r$ is a
+probability law, so $|\Gamma_n(r)|\le1$. Outside the central interval,
+$|r-1/2|\ge1/4$ and
+$|\Gamma_n(r)-\Gamma_n(1/2)|\le2\le8|r-1/2|$.
+\end{proof}
+
+\subsection{A local pooling map with a fixed gauge design}
+
+Let
+\[
+ H=\{(u,v,w)\in\{-1,1\}^3:uvw=1\}.
+\]
+This four-element group acts by coordinatewise multiplication.
+Its two orbits on $\Omega$ are precisely the parity classes.
+For an old sample length $n$, choose independently for each
+$j\in[n]$ a uniform index $h_j\in[D]$ and a uniform gauge
+$\sigma_j\in H$. Write $\omega=(h_j,\sigma_j)_{j\le n}$ for
+this random design. From $D$ new full rows $Y_1,\ldots,Y_D$, form
+the synthetic old rows
+\[
+ \widetilde Y_j=\sigma_jY_{h_j}.
+\]
+Each physical player can compute its own pair of coordinates of
+$\widetilde Y_j$ from its observation of $Y_{h_j}$ and the fixed
+constants in $\sigma_j$. Therefore composition with this map is
+local, positive, and unital, and it preserves each response simplex.
+The design is chosen once and then fixed; it is not a runtime coin.
+
+Let $F(Y_1,\ldots,Y_n)$ be the product of three bounded local
+response components and let
+\[
+ Z_\omega=\mathbb E_{Y\sim\mu_{1/2}^D}
+                   F(\widetilde Y_1,\ldots,\widetilde Y_n),
+ \qquad \gamma=\mathbb E_{\mu_{1/2}^n}F.
+\]
+For fixed $Y$, put $\widehat s=D^{-1}\sum_r p(Y_r)$.
+Averaging one independently selected index and gauge gives exactly
+$\mu_{\widehat s}$: the gauge makes every parity class uniform,
+and the selected parity has its empirical frequency. Thus
+\[
+ \mathbb E_\omega Z_\omega
+ =\mathbb E_Y\Gamma_n(\widehat s).
+\]
+Since $\mathbb E\widehat s=1/2$ and
+$\operatorname{Var}(\widehat s)=3/(4D)$,
+Lemma~\ref{lem:triangle-modulus} gives
+\begin{equation}
+ \left|\mathbb E_\omega Z_\omega-\gamma\right|^2
+ \le\frac{75}{D}.
+ \label{eq:triangle-pooling-bias}
+\end{equation}
+
+\subsection{Variance, including empirical samples of a single parity}
+
+\begin{lemma}[Gauge-pooling variance]
+\label{lem:triangle-pooling-variance}
+For $D\ge2$ and any bounded function $|F|\le1$ on full-row strings,
+not necessarily a product of local functions, the pooling statistic
+above satisfies
+\[
+ \operatorname{Var}_\omega Z_\omega
+ \le\frac{12}{D}+\frac1{D-1}\le\frac{14}{D}.
+\]
+\end{lemma}
+\begin{proof}
+Take independent target arrays $Y,Y'$ and define the row laws
+\[
+ \lambda=\frac1{4D}\sum_{r=1}^D\sum_{\sigma\in H}\delta_{\sigma Y_r},
+ \quad
+ \lambda'=\frac1{4D}\sum_{r=1}^D\sum_{\sigma\in H}\delta_{\sigma Y'_r},
+\]
+\[
+ \kappa=\frac1{4D}\sum_{r=1}^D\sum_{\sigma\in H}
+                     \delta_{(\sigma Y_r,\sigma Y'_r)}.
+\]
+The marginals of $\kappa$ are exactly $\lambda,\lambda'$.
+Independent choices for each old coordinate give the identity
+\[
+ \operatorname{Var}_\omega Z_\omega
+ =\mathbb E_{Y,Y'}\left[
+       \mathbb E_{\kappa^n}(F\otimes F)
+       -(\mathbb E_{\lambda^n}F)
+        (\mathbb E_{(\lambda')^n}F)\right].
+\]
+For complex $F$, conjugate its second copy and use the corresponding
+absolute-square variance; the same proof works.
+
+Condition only on the two parity counts. Let $q_p$ and $q'_q$ be
+their parity frequencies, for $p,q\in\{-1,1\}$. The two parity
+arrays are independent uniform arrangements with these counts.
+Conditional on these arrays, write each row as a fixed representative
+of its parity times an independent uniform element of $H$.
+The relative gauges $V_r\in H$ of $Y_r,Y'_r$ are then independent
+uniform elements, independent of both parity arrays. In particular
+$\lambda(x)=q_{p(x)}/4$ and $\lambda'(y)=q'_{p(y)}/4$ are fixed
+under this conditioning.
+
+For fixed $x,y$, let $p=p(x)$, $q=p(y)$, and let $v(x,y)\in H$
+be their relative gauge. Then
+\[
+ \kappa(x,y)=\frac1{4D}\sum_{r=1}^D
+  \mathbf1\{p(Y_r)=p,\ p(Y'_r)=q,\ V_r=v(x,y)\}.
+\]
+Consequently
+$\mathbb E[\kappa(x,y)\mid q,q']=q_pq'_q/16
+=\lambda(x)\lambda'(y)$.
+Write $N_{pq}$ for the number of indices at which the two specified
+parities meet. Hypergeometric sampling gives
+\[
+ \mathbb E N_{pq}=Dq_pq'_q,\qquad
+ \operatorname{Var}N_{pq}
+ =\frac{D^2}{D-1}q_p(1-q_p)q'_q(1-q'_q).
+\]
+This variance also follows by expanding $N_{pq}^2$ and using
+$\Pr(P_r=p,P_s=p)=Dq_p(Dq_p-1)/(D(D-1))$ for $r\ne s$.
+Given the parity arrays, the indicators of the required relative
+gauge are independent Bernoulli variables of mean $1/4$.
+The conditional variance formula therefore yields
+\[
+ \operatorname{Var}(\kappa(x,y)\mid q,q')
+ =\frac{3q_pq'_q}{256D}
+  +\frac{q_p(1-q_p)q'_q(1-q'_q)}{256(D-1)}.
+\]
+
+Let $C$ denote the centered correlation operator of $\kappa$ between
+$L^2(\lambda')$ and $L^2(\lambda)$, restricted to positive-mass
+symbols. More explicitly, for $u\in L^2(\lambda')$,
+\[
+ (Cu)(x)=\sum_y\frac{\kappa(x,y)}{\lambda(x)}u(y)
+                   -\sum_y\lambda'(y)u(y).
+\]
+Conditional Jensen bounds the first operator by one in $L^2$ norm.
+It preserves means and constants, so $C$ vanishes on constants and
+is a contraction on the centered subspace. Its conditional expectation
+is zero because the conditional mean of $\kappa$ is the product law. Its squared Hilbert--Schmidt norm is
+\[
+ \|C\|_{\rm HS}^2
+ =\sum_{x,y:\lambda(x)\lambda'(y)>0}
+   \frac{|\kappa(x,y)-\lambda(x)\lambda'(y)|^2}
+        {\lambda(x)\lambda'(y)}.
+\]
+If $m,m'\in\{1,2\}$ are the numbers of positive parity frequencies,
+substitution of the preceding variance, followed by summation over
+the sixteen pairs $(x,y)$ of each supported parity pair, gives
+\[
+ \mathbb E[\|C\|_{\rm HS}^2\mid q,q']
+ =\frac{3mm'}D+\frac{(m-1)(m'-1)}{D-1}
+ \le\frac{12}D+\frac1{D-1}.
+\]
+This calculation needs no lower bound on positive parity frequencies.
+
+Here are the tensor decompositions used in the final step. Under
+any product law $\lambda^n$, let $E_j$ average coordinate $j$ and put
+\[
+ F_S=\left(\prod_{j\in S}(I-E_j)\right)
+     \left(\prod_{j\notin S}E_j\right)F,
+ \qquad S\subseteq[n].
+\]
+The operators commute, so expanding $\prod_j(E_j+(I-E_j))$ gives
+$F=\sum_SF_S$. Distinct terms are orthogonal because in a coordinate
+belonging to exactly one support, one term has mean zero and the other
+is constant. Thus $\sum_S\|F_S\|_2^2=\|F\|_2^2\le1$.
+Use the same construction, with primed averaging operators, for
+$(\lambda')^n$. Both decompositions are fixed conditional on the counts. Different supports have zero correlation
+under $\kappa^n$. The empty support gives the product of the two
+means; singleton supports cancel after averaging because
+$\mathbb E[C\mid q,q']=0$. For a support $S$ with $|S|\ge2$,
+\[
+ |\langle F_S,C^{\otimes|S|}F'_S\rangle|
+ \le\|C\|_{\rm op}^2\|F_S\|_2\|F'_S\|_2.
+\]
+Parseval and Cauchy--Schwarz bound the sum of the two norm products
+by one. Since $\|C\|_{\rm op}\le1$, its conditional averaged
+contribution is at most the displayed Hilbert--Schmidt bound.
+Averaging the parity counts proves the lemma.
+\end{proof}
+
+\subsection{Simultaneous output cells and decidability}
+
+For each outcome cell, combine
+\eqref{eq:triangle-pooling-bias} and
+Lemma~\ref{lem:triangle-pooling-variance} to obtain
+\[
+ \mathbb E_\omega|Z_\omega-\gamma|^2\le\frac{89}{D}.
+\]
+Apply the same design to all response components. Positivity and
+unitality preserve the simplex constraints exactly. With
+$K=k_1k_2k_3$, the expected total variation of the resulting law
+from the old law is at most
+\[
+ \frac K2\sqrt{\frac{89}{D}}.
+\]
+Thus one fixed design has error at most this quantity. The stated
+choice $D\ge23K^2/\delta^2$ is sufficient because $89/4<23$.
+This proves the sample compression theorem.
+
+For completeness, this is an existence bound on sample number;
+evaluating the particular pooled maps may still use the original
+strategy table. The decision algorithm does not need that table.
+For a rational promise gap $\epsilon$, compress at tolerance
+$\epsilon/8$, and round every row of every new simplex response
+to denominator $M\ge\max\{1,8\sum_i(k_i-1)/\epsilon\}$.
+Rounding the first $k_i-1$ entries downward and assigning the
+remaining mass to the last entry changes a row by at most
+$(k_i-1)/M$ in total variation. Coupling outputs conditionally on
+the same input shows that joint-law error is at most the sum of
+the row errors. Enumerate the finitely many rational response
+tables on $D$ samples, compute their output laws exactly, and
+accept if one lies within $3\epsilon/2$ of the target.
+When the infimal distance is at most $\epsilon$, a finite old
+strategy lies within $\epsilon+\epsilon/8$, so compression and
+rounding give distance less than $11\epsilon/8$.
+When the infimal distance is at least $2\epsilon$, no enumerated
+strategy passes. This finite search decides the promised problem.
+
+\paragraph{Scope of the operator observation.}
+The variance calculation is valid for arbitrary bounded full-row
+functions. The bias estimate is where the triangle-cylinder
+structure is essential. The group action preserves exactly that
+structure and averages each empirical sample to the one-parameter
+family $\mu_{\widehat s}$; it does not replace the source by a
+freely chosen correlated distribution. No arbitrary pair-common
+resources, independent source factorization, or unproved lifting of
+smoothed joint kernels is used.
+
+
+\section{Every binary parity bias}
+\begin{theorem}\label{thm:all-binary-biases}
+Fix $s\in(-1,1)$ and let $K=k_1k_2k_3$. Every finite-sample law
+from the same three pair observations under $\mu_s$ admits a
+$\delta$ approximation with
+\[
+ D=\max\left\{2,\left\lceil\frac{K^2}{4\delta^2}
+ \left(14+25\frac{1+|s|}{1-|s|}\right)\right\rceil\right\}.
+\]
+For $s=\pm1$, $D=\max\{2,\lceil4K^2/\delta^2\rceil\}$ suffices.
+All rational biases therefore have decidable positive-gap NIS.
+\end{theorem}
+\begin{proof}
+Put $\kappa_0=1-|s|$. Every disk of radius $r_0=\kappa_0/5$
+centered at a real $t$ with $|t-s|\le\kappa_0/2$ lies inside the
+lens, since on that disk
+\[
+ |z|^2+2|\operatorname{Im}z|
+ \le (1-3\kappa_0/10)^2+2\kappa_0/5
+ =1-\kappa_0/5+9\kappa_0^2/100<1.
+\]
+The polynomial-circle identity already proved gives
+$|\Gamma_n'(t)|\le5/\kappa_0$ on that real interval.
+For cell probabilities outside it, use
+$|\Gamma_n(t)-\Gamma_n(s)|\le1\le2|t-s|/\kappa_0$.
+Hence the global cell-probability modulus is $5/\kappa_0$.
+The empirical bias now has variance $(1-s^2)/D$, so the squared
+pooling bias is at most
+$25(1-s^2)/(\kappa_0^2D)$.
+
+The variance proof conditions on parity counts and uses only
+uniformity inside each parity class. It is therefore unchanged
+for every $s$, including the two endpoints. Its bound is $14/D$.
+Adding squared bias and variance and summing the $K$ cell errors
+proves the displayed interior bound, because
+$(1-s^2)/(1-|s|)^2=(1+|s|)/(1-|s|)$.
+At either endpoint the empirical parity is deterministic and
+the pooling bias is zero; $K\sqrt{14/D}/2\le\delta$ follows
+from the stated endpoint bound. Rational-grid enumeration as above
+then proves the decision statement.
+\end{proof}
+
+\section{Arbitrary parity noise over elementary Abelian two-groups}
+\label{sec:general-parity-noise}
+
+The preceding argument extends beyond a single biased sign.  The
+extension below permits zeros in the parity-noise distribution.  It
+does not assert a result for arbitrary three-party sources.
+
+\begin{theorem}[Compression for arbitrary parity-noise triangles]
+\label{thm:general-parity-noise}
+Let $G=\mathbb F_2^\ell$ be a finite group, of size $g$.  Let $A,B$
+be independent and uniform in $G$, let $Z$ be independent with a
+probability law $\pi$ on $G$, and put $C=A+B+Z$.  The three players
+observe $(A,B),(B,C),(C,A)$, respectively.  Put
+\[
+ T=\operatorname{supp}\pi,\qquad m=|T|,\qquad
+ b=\min_{z\in T}\pi(z)>0,\qquad \eta=b^2/16,
+\]
+and define
+\[
+ B_{g,m}=(g^2-1)m^2+2(m-1)^2,\qquad
+ C_{g,\pi}=B_{g,m}+\frac{4m}{\eta^2}.
+\]
+For any output alphabet sizes $k_1,k_2,k_3$, put $K=k_1k_2k_3$.
+Every output law produced from any finite number of copies of the
+source can be approximated, in total variation within $\delta>0$,
+using
+\[
+ D=\max\left\{2,
+ \left\lceil\frac{C_{g,\pi}K^2}{4\delta^2}\right\rceil\right\}
+\]
+copies of the same source.  The compressed local responses preserve
+their probability simplexes exactly.  The design is fixed in advance;
+no additional runtime shared randomness is required.
+\end{theorem}
+
+\begin{proof}
+We give the complex estimate and the generalized pool-variance
+calculation explicitly.
+
+\paragraph{A complex neighborhood relative to the support.}
+For functions $f_i$ on the respective $n$-sample observations with
+$|f_i|\leq1$, and for a complex function $p:G\to\mathbb C$, set
+\[
+ \Gamma_p(f_1,f_2,f_3)
+ =\mathbb E_{A,B,C\ \mathrm{uniform}}
+ f_1(A,B)f_2(B,C)f_3(C,A)
+ \prod_{j=1}^n g p(A_j+B_j+C_j).
+\]
+We claim $|\Gamma_p|\leq1$ throughout the complex neighborhood
+\begin{equation}\label{eq:general-noise-neighborhood}
+ \operatorname{supp}p\subseteq T,\qquad
+ \sum_xp(x)=1,\qquad \|p-\pi\|_1\leq\eta.
+\end{equation}
+Cauchy--Schwarz over $(A,B)$ eliminates $f_1$.  Expansion of the
+square introduces independent uniform $C,C'$.  For fixed $C,C'$,
+the remaining response factors separate into an $A$-only function
+and a $B$-only function, both bounded by one.  Write $d=C+C'$ in
+one coordinate.  The convolution kernel is
+\[
+ K_{C,C'}(a,b)=g^2p(a+b+C)\overline{p(a+b+C')}.
+\]
+The characters $\chi$ of $G$ form an orthonormal basis under uniform
+measure.  Up to the factor $\chi(C)$ of modulus one, its Fourier
+eigenvalues are
+\[
+ gS_{d,\chi}(p),\qquad
+ S_{d,\chi}(p)=\sum_xp(x)\overline{p(x+d)}\chi(x).
+\]
+Every character takes values in $\{-1,1\}$.  Since $d=-d$, complex
+conjugation and the substitution $x\mapsto x+d$ prove that
+$S_{d,1}(p)$ is real even for complex $p$.
+
+Let $I_d=T\cap(T+d)$.  If $I_d$ is empty, every eigenvalue is zero.
+If it is nonempty, then $S_{d,1}(\pi)\geq b^2$.  Any character
+constant on $I_d$ satisfies
+$S_{d,\chi}(p)=\pm S_{d,1}(p)$ identically for every $p$ supported
+on $T$.  For every other character, both its signs occur in $I_d$;
+positivity of $\pi$ on $T$ therefore gives
+\[
+ S_{d,1}(\pi)-|S_{d,\chi}(\pi)|\geq2b^2.
+\]
+For all $d,\chi$, direct expansion gives
+\[
+ |S_{d,\chi}(p)-S_{d,\chi}(\pi)|
+ \leq2\|p-\pi\|_1+\|p-\pi\|_1^2
+ \leq3\eta\leq b^2/4.
+\]
+Thus, throughout \eqref{eq:general-noise-neighborhood},
+$S_{d,1}(p)\geq0$ and it dominates the modulus of every other
+coefficient.  The kernel operator norm is exactly $gS_{d,1}(p)$.
+Averaging over the independent uniform $C,C'$, or equivalently over
+uniform $d$, gives
+\[
+ \mathbb E_d gS_{d,1}(p)
+ =\sum_{d,x}p(x)\overline{p(x+d)}
+ =\left|\sum_xp(x)\right|^2=1.
+\]
+Tensorization of the kernel norms completes the Cauchy--Schwarz bound
+$|\Gamma_p|^2\leq1$, proving the claim.  The argument includes all
+characters tied with the zero frequency and all empty intersections;
+strict positivity outside $T$ is not assumed.
+
+For an output cell the three responses lie in $[0,1]$, so
+$0\leq\Gamma_{\pi'}\leq1$ for every probability law $\pi'$ supported
+on $T$.  Since $\Gamma_p$ is a polynomial in the complex coordinates
+of $p$, the polynomial-circle coefficient identity on any complex line in the affine space
+$\{p:\operatorname{supp}p\subseteq T,\sum p=1\}$ gives
+\begin{equation}\label{eq:general-noise-Lipschitz}
+ |\Gamma_{\pi'}-\Gamma_\pi|
+ \leq\frac2\eta\|\pi'-\pi\|_1.
+\end{equation}
+To check the normalization explicitly, put
+$v=(\pi'-\pi)/\|\pi'-\pi\|_1$ when the numerator is nonzero.
+Then $\sum v=0$, $\operatorname{supp}v\subseteq T$, and
+$\|v\|_1=1$.  If $\|\pi'-\pi\|_1\leq\eta/2$, every point of
+the real line segment has a complex disk of radius $\eta/2$ in
+direction $v$ inside \eqref{eq:general-noise-neighborhood}; its
+derivative is bounded by $2/\eta$.  Integrating proves
+\eqref{eq:general-noise-Lipschitz} in this case.  For larger distance
+the right side is at least one, which already bounds the difference
+of cell probabilities.
+
+\paragraph{A local pool and its mean.}
+Let
+\[
+ H=\{(u,v,w)\in G^3:u+v+w=0\},\qquad h=|H|=g^2.
+\]
+For each $z\in T$ the source is uniform on the coset
+$\{(a,b,c):a+b+c=z\}$, and $H$ acts freely and transitively on it
+by addition.  Draw a pool $Y_1,\ldots,Y_D$ of source triples.
+For every original coordinate $j$, the random design chooses a
+uniform index $r_j\in[D]$ and an independent uniform $\sigma_j\in H$.
+Its virtual triple is $Y_{r_j}+\sigma_j$.  After the design is fixed,
+each player computes its virtual pair using only its observed pairs
+and fixed constants.  Composition with the original responses is
+therefore a legal local stochastic response and preserves every
+simplex pointwise.
+
+For a fixed output cell let $F$ be the product of the original three
+cell responses, considered as a function of $n$ full rows; thus
+$0\leq F\leq1$.  Let $Q_\omega$ be the compressed cell probability
+for design $\omega$.  Conditional on the pool, independent averaging
+over the design produces independent virtual rows with parity-noise
+law equal to the empirical law $\widehat\pi$ of the labels
+$Z_r=A_r+B_r+C_r$.  Consequently
+\[
+ \mathbb E_\omega Q_\omega=\mathbb E\Gamma_{\widehat\pi}.
+\]
+The empirical distribution obeys
+\[
+ \mathbb E\|\widehat\pi-\pi\|_1
+ \leq\sqrt{m\,\mathbb E\|\widehat\pi-\pi\|_2^2}
+ =\sqrt{\frac{m(1-\sum_z\pi(z)^2)}D}
+ \leq\sqrt{m/D}.
+\]
+By \eqref{eq:general-noise-Lipschitz}, the squared bias of this cell
+probability is at most $4m/(\eta^2D)$.
+
+\paragraph{The centered second moment for all empirical counts.}
+Take independent pools $Y,Y'$, and condition on their orbit-count
+vectors, with empirical laws $q,q'$ on $T$.  Choose representatives
+$e_z$ of the cosets and write $Y_r=e_{Z_r}+U_r$ and
+$Y'_r=e_{Z'_r}+U'_r$.  Conditional on the label strings, the
+$U_r,U'_r$ are independent uniform elements of $H$; the relative
+gauges $V_r=U_r+U'_r$ are also independent and uniform.  A shared
+one-coordinate design gives the coupling
+\[
+ \xi=\frac1D\sum_{r=1}^D\mathbb E_{\sigma\in H}
+       \delta_{(Y_r+\sigma,Y'_r+\sigma)}.
+\]
+Its marginals are exactly the uniform-within-coset laws $\lambda_q$
+and $\lambda_{q'}$.  In each marginal use the orthonormal basis
+\[
+ e_{z,\chi}(e_w+u)=\frac{1_{\{w=z\}}\chi(u)}{\sqrt{q_z}},
+ \qquad q_z>0,\quad \chi\in\widehat H,
+\]
+omitting zero-count labels.  All the characters are real.  Common
+translation makes the coupling operator block diagonal in $\chi$,
+with entries
+\[
+ M_\chi(z,z')=
+ \frac{\sum_{\{r:Z_r=z,\ Z'_r=z'\}}\chi(V_r)}
+      {D\sqrt{q_zq'_{z'}}}.
+\]
+For a nontrivial character, every active entry has mean zero and
+second moment $1/D$: conditional on the strings its numerator has
+second moment $N_{zz'}$, and
+$\mathbb E[N_{zz'}\mid q,q']=Dq_zq'_{z'}$.  There are at most $m^2$
+entries in each of $h-1$ such blocks.  For the trivial character,
+subtract the product-coupling entry $\sqrt{q_zq'_{z'}}$.  The exact
+hypergeometric variance
+\[
+ \operatorname{Var}(N_{zz'}\mid q,q')
+ =\frac{D^2q_zq'_{z'}(1-q_z)(1-q'_{z'})}{D-1}
+\]
+shows that the sum of centered entry variances is
+$(m_q-1)(m_{q'}-1)/(D-1)\leq(m-1)^2/(D-1)$, where $m_q,m_{q'}$
+count the positive empirical masses.  If $C$ denotes the centered
+coupling operator, we have proved
+\[
+ \mathbb E[C\mid q,q']=0,\qquad
+ \mathbb E[\|C\|_{\mathrm{HS}}^2\mid q,q']
+ \leq\frac{(g^2-1)m^2}{D}+\frac{(m-1)^2}{D-1}
+ \leq\frac{B_{g,m}}D.
+\]
+
+For clarity, the orthogonal-support argument completing the variance
+estimate does not depend on the number of labels or characters.
+A coupling operator is an $L^2$ contraction, and $C$ annihilates
+constants and has norm at most one on centered functions.  Decompose
+the same full-row function $F$ by coordinate supports under
+$\lambda_q^{\otimes n}$ and $\lambda_{q'}^{\otimes n}$ as
+$F=\sum_S F_S=\sum_S F'_S$.  These decompositions depend only on
+the two conditioned count vectors.  The nonconstant coupling terms
+are
+\[
+ \sum_{\varnothing\ne S\subseteq[n]}
+       \langle F_S,C^{\otimes S}F'_S\rangle.
+\]
+Every one-coordinate term has conditional expectation zero.  The
+absolute value of the sum of terms with $|S|\geq2$ is at most
+\[
+ \|C\|^2\sum_S\|F_S\|_2\|F'_S\|_2
+ \leq\|C\|_{\mathrm{HS}}^2,
+\]
+since both $L^2$ norms of $F$ are at most one.  Averaging the two
+independent count vectors makes the constant term equal to
+$(\mathbb E\Gamma_{\widehat\pi})^2$.  Therefore
+$\operatorname{Var}_\omega Q_\omega\leq B_{g,m}/D$.
+
+The cell mean-square error is now at most $C_{g,\pi}/D$.
+Summing cellwise Cauchy--Schwarz bounds gives
+\[
+ \mathbb E_\omega\operatorname{TV}(R_\omega,R)
+ \leq\frac K2\sqrt{C_{g,\pi}/D}\leq\delta.
+\]
+Some fixed design has the asserted error, completing the proof.
+\end{proof}
+
+\begin{corollary}[Uniform finite decision procedure]
+For a finite group $G=\mathbb F_2^\ell$ and a rational parity-noise
+law $\pi$, positive-gap non-interactive simulation from the source
+of Theorem~\ref{thm:general-parity-noise} is decidable.  The group
+dimension and the rational law may be part of the input.
+\end{corollary}
+\begin{proof}
+The finite support $T$, its size $m$, and the positive rational
+number $b$ are computable from the input.  Hence so are the displayed
+constant and sample bound.  For the promise of infimal error at most
+$\varepsilon$ versus at least $2\varepsilon$, use compression
+tolerance $\delta=\varepsilon/8$.  Enumerate all local $D$-sample
+simplex response tables with a common integer denominator
+$M\geq\max\{1,8\sum_i(k_i-1)/\varepsilon\}$.  Rounding down the first
+$k_i-1$ entries in each row and assigning the remainder to the last
+entry costs at most $(k_i-1)/M$ in total variation; the output-law
+cost is at most their sum.  The source law is rational, so every
+enumerated output law and its target distance are computed exactly
+by finite summation.  In the first promised case, start with an
+original law of distance below $\varepsilon+\varepsilon/8$;
+compression and rounding give a grid law below
+$11\varepsilon/8$.  In the second promised case every grid law has
+distance at least $2\varepsilon$.  Accepting when some enumerated
+law has distance below $3\varepsilon/2$ is a terminating correct
+decision procedure.  No efficiency bound, exact zero-error decision
+procedure, or unrestricted three-party decidability is asserted.
+\end{proof}
+
+
+\section{Relation to the corners literature and scope}
+The corners viewpoint is directly related to the treatment of
+disconnected correlations in Bhangale, Khot, Liu, and Minzer's
+work on combinatorial lines~\cite{bklm-dhj}. Their discussion of
+Shkredov's corners argument motivates retaining the overlapping pair
+observations rather than treating the three latent variables as
+three separate players. No result from that paper is invoked in
+the proofs here. In particular, this document does not assume that
+a density-increment theorem automatically yields NIS compression.
+
+The essential extra ingredient here is the local action of the
+even-parity group. Averaging that action sends an empirical source
+to the same family with only the parity distribution changed.
+The uniform complex estimate controls that change, and the
+conditional second moment selects one fixed local substitution.
+For an arbitrary source there need not be such a symmetry or a
+corresponding parameter estimate. Thus the results above settle
+the specified biased triangle and the additive-noise binary-vector
+corners family. They do not establish unrestricted three-party
+decidability, exact zero-gap membership, or polynomial-size NP
+certificates. The finite response tables searched by the algorithm
+can be exponentially large in the stated sample bound.
+
+\begin{thebibliography}{9}
+\bibitem{bklm-dhj}
+A. Bhangale, S. Khot, Y. P. Liu, and D. Minzer.
+\emph{Reasonable Bounds for Combinatorial Lines of Length Three}.
+2024. \url{https://arxiv.org/abs/2411.15137}.
+See Sections 1.2 and 2.1--2.3 for the corners connection.
+\end{thebibliography}
+\end{document}

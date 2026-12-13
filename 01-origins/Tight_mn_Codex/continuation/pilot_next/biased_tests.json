@@ -1,0 +1,60 @@
+{
+  "quadratic_grid": {
+    "k": 48,
+    "number_of_positive_odds": 95,
+    "full_cmi_bounds": [
+      0.4972653243863824,
+      0.49791277056674765
+    ],
+    "twice_local_cmi_bounds": [
+      0.4754039646379122,
+      0.4760638897041144
+    ],
+    "signed_cut_bounds": [
+      0.021201434682267983,
+      0.022508805928835474
+    ]
+  },
+  "number_of_priors": 321,
+  "odds_range": [
+    0.0009765625,
+    1024.0
+  ],
+  "pointwise_minimum_loss": 4.207638482384385e-05,
+  "selected_priors": [
+    {
+      "odds": 0.0625,
+      "full_risk_sum": 0.021771119446012316,
+      "clean_block_risk_sum": 0.0209073421739311,
+      "observed_loss": 0.0008637772720812148
+    },
+    {
+      "odds": 0.25,
+      "full_risk_sum": 0.08230197990428109,
+      "clean_block_risk_sum": 0.08025447509820724,
+      "observed_loss": 0.002047504806073852
+    },
+    {
+      "odds": 1.0,
+      "full_risk_sum": 0.1797966713119905,
+      "clean_block_risk_sum": 0.1712807600696669,
+      "observed_loss": 0.00851591124232362
+    },
+    {
+      "odds": 4.0,
+      "full_risk_sum": 0.30397908818546243,
+      "clean_block_risk_sum": 0.28580454002118455,
+      "observed_loss": 0.01817454816427788
+    },
+    {
+      "odds": 16.0,
+      "full_risk_sum": 0.5644086448323451,
+      "clean_block_risk_sum": 0.5389915424526666,
+      "observed_loss": 0.025417102379678536
+    }
+  ],
+  "lower_Riemann_gap": 0.011144344989144695,
+  "upper_Riemann_gap": 0.04501420999129427,
+  "trapezoidal_integral_on_range": 0.021807669874418394,
+  "independent_entropy_gap": 0.0218758931985531
+}

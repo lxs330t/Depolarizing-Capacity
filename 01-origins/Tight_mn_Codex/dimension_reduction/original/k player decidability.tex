@@ -1,0 +1,612 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,microtype}
+\usepackage{xcolor,hyperref}
+\DeclareFontShape{T1}{lmr}{m}{it}{<-> ec-lmri10}{}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,
+pdftitle={Arbitrary-player additive-noise NIS: a decidability theorem and its scope}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\title{Arbitrary-Player Additive-Noise NIS:\\A Decidability Theorem and Its Scope}
+\author{}
+\date{27 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}\normalsize
+We prove positive-gap decidability for any number of players observing
+proper subsets of a finite collection of latent variables with additive
+noise over a binary vector space. We give a computable sample bound,
+a positive local compression, and a finite decision algorithm. The proof
+uses a complex contraction estimate and an empirical pooling calculation;
+it uses neither an invariance principle nor an external inverse theorem.
+We also exhibit a correlated-edge triangle outside the source classes
+already treated, and prove that it is not asymptotically equivalent to
+any fixed additive-noise source of the specified form. This document
+does not claim a solution for arbitrary three-player or arbitrary
+multiplayer sources.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Problem, theorem, and coverage}
+For a finite rational source $\mu$ on $\prod_{i=1}^k\mathcal X_i$,
+player $i$ observes $X_i^n$ and chooses a response
+$f_i:\mathcal X_i^n\to\Delta_{q_i}$, where $\Delta_q$ is the probability
+simplex. Responses use independent private randomness. The joint output
+law is
+\[
+ R(a_1,\ldots,a_k)=\mathbb E_{\mu^{\otimes n}}
+       \prod_{i=1}^k f_{i,a_i}(X_i^n).
+\]
+Total variation is $\operatorname{TV}(R,Q)=\frac12\sum_a|R(a)-Q(a)|$.
+Write $d_\infty(\mu,Q)$ for the infimum of this distance over all finite
+$n$ and all responses. Given rational $\epsilon>0$, gap decidability
+means a terminating algorithm under the promise
+$d_\infty\le\epsilon$ or $d_\infty\ge2\epsilon$. It does not mean an
+algorithm for exact attainability, nor a polynomial-size certificate.
+
+\begin{theorem}[The arbitrary-player subclass proved here]
+Let $G=\mathbb F_2^\ell$, $g=|G|$, $r\ge2$, and let $\pi$ be a rational
+probability distribution on $G$. Let the latent row have law
+\[
+ \mu_\pi(u_1,\ldots,u_r)=g^{-(r-1)}\pi(u_1+\cdots+u_r).
+\]
+Any number $k$ of players may each observe a specified proper coordinate
+subset $S_i\subsetneq[r]$. For every $\delta>0$ and finite output sizes,
+there is a computable $D$ such that every finite-sample output law is
+within total variation $\delta$ of a $D$-sample output law of the same
+source. Specifically, with $K=\prod_iq_i$, $m=|\operatorname{supp}\pi|$,
+and the explicitly recursive positive rational $a=a_r(\pi)$ defined below,
+one can use
+\[
+ D=\max\left\{2,\left\lceil\frac{K^2}{4\delta^2}
+ \left((g^{r-1}-1)m^2+2(m-1)^2+\frac{4m}{a^2}\right)\right\rceil\right\}.
+\]
+Consequently the promised gap problem is decidable for this subclass.
+\end{theorem}
+
+\paragraph{The union of the earlier sufficient conditions.}
+The preceding investigations treated imperfect player--coalition cuts,
+three-player sources with at most one disconnected pairwise support
+graph, a nonconstant variable common to every player, hub sources,
+uniform subgroup or coset sources, and independent pair-shared resources
+adjoined to a compressible base. Additive-noise triangles supply a further
+class; the theorem above extends that class to arbitrarily many players.
+These sufficient conditions, taken together, are not an exhaustive
+classification. The assertions about their coverage in this paragraph
+are not used as inputs to any proof in this document.
+
+For a concrete configuration still requiring a general argument, let
+\[
+ \nu(a,b,c)=\frac{1+(ab+bc+ca)/4}{8},\qquad a,b,c\in\{-1,1\}.
+\]
+Give the players $X_1=(A,B)$, $X_2=(B,C)$, and $X_3=(C,A)$.
+All six pairwise and player--coalition maximal correlations are one.
+Each pair shares its edge sign, and the other two players jointly
+determine any given player's observation. Full support makes the maximal
+pair-common variables exactly $A,B,C$; their common intersection is
+trivial. No observation determines either missing sign. The pair-common
+signs are correlated, with covariance $1/4$, so they cannot be used as
+mutually independent edge resources. The law is not uniform. The final
+section proves the stronger fact that no fixed additive-noise resource
+of the theorem is asymptotically equivalent to this source.
+This identifies a missing case in the proposed coverage argument; it
+is not a proof of undecidability for that case.
+
+% Complete operator proof for an arbitrary-player additive-noise family.
+% This does not claim decidability for all finite k-party sources.
+
+\section{An arbitrary-player additive-noise compression theorem}
+
+Let $G=\mathbb F_2^\ell$, $g=|G|$, and let $r\ge2$ be the number
+of latent variables. Let $U_1,\ldots,U_{r-1}$ be independent uniform
+elements of $G$, let $Z$ have a law $\pi$ independently, and put
+$U_r=Z+U_1+\cdots+U_{r-1}$. Thus the full-row source is
+\[
+ \mu_\pi(u_1,\ldots,u_r)=g^{-(r-1)}\pi(u_1+\cdots+u_r).
+\]
+There may be any finite number $k$ of physical players. Player $i$
+observes the tuple $(U_j)_{j\in S_i}$ for a specified proper subset
+$S_i\subsetneq[r]$. The theorem concerns these tuple observations.
+
+\subsection{Computable complex neighborhoods}
+
+For a probability law $\pi$ on $G$, write
+$T=\operatorname{supp}\pi$ and $b=\min_{x\in T}\pi(x)$.
+Define a positive number $a_r(\pi)$ recursively. Set
+\[
+ a_2(\pi)=b.
+\]
+For $r\ge3$, for each $d\in G$ for which
+$I_d=T\cap(T+d)$ is nonempty, define
+\[
+ s_d=\sum_x\pi(x)\pi(x+d)>0,\qquad
+ \pi_d(x)=\frac{\pi(x)\pi(x+d)}{s_d},
+\]
+and put
+\begin{equation}\label{eq:kplayer-complex-radius}
+ a_r(\pi)=\frac{b^2}{12}
+       \min_{d:I_d\ne\varnothing} a_{r-1}(\pi_d).
+\end{equation}
+The recursion has finite depth and a finite branching set. Every
+radius is positive and at most one, and all the radii are rational
+and computable when $\pi$ is rational.
+
+\begin{lemma}[Heterogeneous tensor-stable complex contraction]
+\label{lem:kplayer-complex-contraction}
+For each coordinate $j\in[n]$, choose a probability law $\pi_j$
+on $G$ and a complex function $p_j$ such that
+\[
+ \operatorname{supp}p_j\subseteq\operatorname{supp}\pi_j,
+ \quad\sum_xp_j(x)=1,
+ \quad\|p_j-\pi_j\|_1\le a_r(\pi_j).
+\]
+If $|F_i|\le1$ and $F_i$ depends on the $n$-sample strings of all
+latent variables except $U_i$, then
+\[
+ \left|\mathbb E_{U_1,\ldots,U_r\ \mathrm{uniform}}
+       \prod_{i=1}^rF_i(U_{-i})
+       \prod_{j=1}^n gp_j(U_{1j}+\cdots+U_{rj})\right|\le1.
+\]
+\end{lemma}
+\begin{proof}
+We induct on $r$, with the heterogeneous assertion as the induction
+hypothesis. For $r=2$, the convolution operator of the kernel
+$gp_j(u+v)$ has eigenvalues
+$\widehat p_j(\chi)=\sum_xp_j(x)\chi(x)$ in the character basis.
+All characters are real and take values in $\{-1,1\}$.
+If a character is constant on $T_j=\operatorname{supp}\pi_j$,
+its eigenvalue is exactly $1$ or $-1$, since $\sum p_j=1$.
+Otherwise both signs have $\pi_j$-mass at least $b_j$, so
+\[
+ |\widehat\pi_j(\chi)|\le1-2b_j,
+ \qquad
+ |\widehat p_j(\chi)|\le1-2b_j+a_2(\pi_j)\le1.
+\]
+The one-coordinate operator norm is at most one. Tensorization and
+the two bounded functions' $L^2$ norms prove the base case.
+
+Suppose $r\ge3$. Apply Cauchy--Schwarz over the first $r-1$ latent
+strings to eliminate the bounded factor $F_r$. Expanding the
+square introduces independent uniform strings $c,c'$ for $U_r$.
+For fixed $c,c'$, each of the remaining $r-1$ response factors is
+\[
+ F_i(U_{[r-1]\setminus\{i\}},c)
+ \overline{F_i(U_{[r-1]\setminus\{i\}},c')},
+\]
+which is bounded by one and omits $U_i$ among the remaining latent
+variables. In coordinate $j$, put $d_j=c_j+c'_j$ and
+\[
+ w_j(x)=p_j(x)\overline{p_j(x+d_j)},\qquad
+ s_j=\sum_x w_j(x).
+\]
+If $I_{d_j}$ is empty, this whole conditional term is zero.
+Otherwise $s_j$ is real: conjugating its defining sum and replacing
+$x$ by $x+d_j$ leaves the sum unchanged, using $d_j+d_j=0$.
+
+Write $\epsilon_j=\|p_j-\pi_j\|_1$ and let $b_j$ be the smallest
+positive atom of $\pi_j$. If
+$w_j^0(x)=\pi_j(x)\pi_j(x+d_j)$, then
+\[
+ \|w_j-w_j^0\|_1\le2\epsilon_j+\epsilon_j^2\le3\epsilon_j.
+\]
+Its reference mass $s_j^0$ is at least $b_j^2$. The recursive
+radius gives $\epsilon_j\le b_j^2/12$, and consequently
+$s_j\ge s_j^0-3\epsilon_j\ge s_j^0/2>0$.
+The normalized function $q_j=w_j/s_j$ is supported on $I_{d_j}$,
+has total mass one, and obeys
+\[
+ \left\|q_j-\frac{w_j^0}{s_j^0}\right\|_1
+ \le\frac{\|w_j-w_j^0\|_1+|s_j-s_j^0|}{s_j}
+ \le\frac{12\epsilon_j}{b_j^2}
+ \le a_{r-1}((\pi_j)_{d_j}).
+\]
+Translate the first remaining latent string by the fixed vector
+$c$: replace $U_1$ by $U_1+c$, coordinatewise. Uniform measure is
+unchanged. A factor omitting $U_1$ is unaffected, and every other
+factor is merely relabeled in an argument it already observes, so
+the omitted-variable pattern is unchanged. The conditional kernel
+is then the $(r-1)$-latent kernel of $q_j$ times the nonnegative
+scalar $g s_j$. The heterogeneous induction
+hypothesis bounds that conditional expectation in modulus by
+$\prod_j g s_j$.
+
+Finally, the differences $d_j$ are independent uniform elements of
+$G$. For each $j$,
+\[
+ \mathbb E_{d_j}g\sum_xp_j(x)\overline{p_j(x+d_j)}
+ =\sum_{x,y}p_j(x)\overline{p_j(y)}=1.
+\]
+All these masses are nonnegative, including zeros from empty
+intersections. Thus their product averages to one, finishing the
+Cauchy--Schwarz estimate and the induction.
+\end{proof}
+
+If the physical players observe proper subsets $S_i$, assign each
+player one omitted coordinate $j(i)\notin S_i$. For a fixed output
+cell, group its response factors according to $j(i)$. Each grouped
+factor is bounded by one and omits the assigned coordinate, so the
+preceding lemma applies. This grouping is used only in the analytic
+estimate; it does not give any player access to another player's
+observation.
+
+\begin{corollary}[Uniform source-parameter modulus]
+\label{cor:kplayer-parameter-modulus}
+For any fixed output cell and any probability law $\pi'$ supported
+on $T=\operatorname{supp}\pi$,
+\[
+ |\Gamma_{\pi'}-\Gamma_\pi|
+ \le\frac{2}{a_r(\pi)}\|\pi'-\pi\|_1,
+\]
+uniformly in the old sample length and the local response functions.
+\end{corollary}
+\begin{proof}
+Put $a=a_r(\pi)$. If the distance is at most $a/2$, follow the
+straight line from $\pi$ to $\pi'$ in its normalized direction.
+Every point of that segment has a complex disk of radius $a/2$ in
+that direction inside the preceding neighborhood. The expectation is
+a polynomial in the line parameter. Fourier orthogonality on that
+circle bounds its derivative by $2/a$ because the polynomial is
+bounded by one there. Integration proves the assertion. At larger
+distance the right side is at least one, which already bounds the
+difference of the two cell probabilities.
+\end{proof}
+
+\subsection{A general finite free-action pooling calculation}
+
+The following calculation is independent of the additive model.
+Let a finite group $H$, of size $h$, act freely on a finite row set
+$\Omega$, with $m$ orbits. Suppose the source is uniform within each
+orbit, with orbit probabilities $\pi$. For each old coordinate,
+choose independently a uniform pool index and a uniform group
+element, and apply that group element to the selected row. Let the
+resulting fixed-design expectation of a real-valued bounded full-row
+function $F$, $|F|\le1$, be $Z_\omega$.
+
+\begin{lemma}[Free-action pooling variance]
+\label{lem:kplayer-group-pool-variance}
+For $D\ge2$,
+\[
+ \operatorname{Var}_\omega Z_\omega
+ \le\frac{(h-1)m^2}{D}+\frac{(m-1)^2}{D-1}
+ \le\frac{(h-1)m^2+2(m-1)^2}{D}.
+\]
+\end{lemma}
+\begin{proof}
+Take two independent pools and condition on their orbit frequencies
+$q,q'$. Their orbit arrays are independent uniform arrangements
+with those frequencies. Relative group coordinates of matched rows
+are independent uniform elements of $H$, independent of the orbit
+arrays. The common-index, common-group-element one-row coupling
+$\kappa$ has marginals $\lambda_q,\lambda_{q'}$, uniform within
+their respective orbits.
+
+For fixed rows $x,y$ in orbits $a,b$, freeness gives
+\[
+ \kappa(x,y)=\frac1{hD}\sum_{t=1}^D
+ \mathbf1\{Z_t=a,Z'_t=b,V_t=v(x,y)\}.
+\]
+The variance formula for hypergeometric intersections and the
+conditional Bernoulli probability $1/h$ of the required relative
+group element give
+\[
+ \mathbb E\kappa(x,y)=\frac{q_aq'_b}{h^2},
+\]
+\[
+ \operatorname{Var}\kappa(x,y)
+ =\frac{(h-1)q_aq'_b}{h^4D}
+ +\frac{q_a(1-q_a)q'_b(1-q'_b)}{h^4(D-1)}.
+\]
+For completeness, if $N$ is the number of indices with orbit
+pair $(a,b)$, counting pairs of indices in two uniformly arranged fixed
+arrays gives
+\[
+ \mathbb EN=Dq_aq'_b,\qquad
+ \operatorname{Var}N=
+ \frac{D^2}{D-1}q_a(1-q_a)q'_b(1-q'_b).
+\]
+Conditional on these arrays the required relative group labels are
+independent, so the count $M$ of the desired label has law
+$\operatorname{Bin}(N,1/h)$. Hence
+$\operatorname{Var}M=(h-1)\mathbb EN/h^2+
+\operatorname{Var}N/h^2$, and $\kappa=M/(hD)$ gives the displayed formula.
+
+All these expectations condition on the two frequency vectors.
+The centered correlation operator $C$ of $\kappa$ has mean zero,
+operator norm at most one, and
+\[
+ \|C\|_{\rm HS}^2
+ =\sum_{x,y:\lambda_q(x)\lambda_{q'}(y)>0}
+ \frac{|\kappa(x,y)-\lambda_q(x)\lambda_{q'}(y)|^2}
+      {\lambda_q(x)\lambda_{q'}(y)}.
+\]
+If $m_q,m_{q'}$ are the positive empirical orbit counts, substitution
+and summation over the $h^2$ row pairs in each orbit pair give
+\[
+ \mathbb E\|C\|_{\rm HS}^2
+ =\frac{(h-1)m_qm_{q'}}D
+  +\frac{(m_q-1)(m_{q'}-1)}{D-1}.
+\]
+This is valid even if some empirical orbit frequencies vanish.
+
+For the second moment of $Z_\omega$, every old coordinate uses
+the coupling $\kappa$ independently. Decompose $F$ by orthogonal
+coordinate supports under each of the fixed product marginals.
+Explicitly, write $P_j$ for averaging coordinate $j$ under
+its marginal, and set
+$F_S=\prod_{j\in S}(I-P_j)\prod_{j\notin S}P_jF$.
+The commuting orthogonal projections give $F=\sum_SF_S$ and
+$\sum_S\|F_S\|_2^2=\|F\|_2^2\le1$. Distinct coordinate supports are
+orthogonal, also across the coupling since constants pair with constants
+and centered functions with centered functions. The same construction
+applies to $F'$ under the second marginal.
+
+The empty-support term is the product of means. Singleton terms
+vanish after conditional averaging because $\mathbb EC=0$.
+For larger supports, tensorization and $\|C\|_{\rm op}\le1$ give
+\[
+ \sum_{|S|\ge2}
+ |\langle F_S,C^{\otimes |S|}F'_S\rangle|
+ \le\|C\|_{\rm op}^2
+       \sum_S\|F_S\|_2\|F'_S\|_2
+ \le\|C\|_{\rm HS}^2,
+\]
+using Parseval, Cauchy--Schwarz, and $|F|\le1$.
+Averaging the independent count vectors subtracts exactly
+$(\mathbb E Z_\omega)^2$. This proves the variance claim.
+\end{proof}
+
+\subsection{Source-preserving compression and the decision algorithm}
+
+For the additive source, use the locally acting group
+\[
+ H=\{(v_1,\ldots,v_r)\in G^r:\sum_iv_i=0\},
+ \qquad h=g^{r-1}.
+\]
+Its free orbits are exactly the sum classes. Conditional on a pool,
+averaging independent indices and group elements in each old
+coordinate gives the same additive source with empirical noise law
+$\widehat\pi$. Each player's virtual tuple is computed from its own
+pool observations and the fixed group-element coordinates. The map
+therefore preserves locality and the response simplex exactly.
+
+Let $m=|T|$, $a=a_r(\pi)$, and put
+\[
+ B=(g^{r-1}-1)m^2+2(m-1)^2,
+ \qquad C=B+\frac{4m}{a^2}.
+\]
+The elementary empirical bound
+$\mathbb E\|\widehat\pi-\pi\|_1\le\sqrt{m/D}$ and
+Corollary~\ref{cor:kplayer-parameter-modulus} give squared bias at
+most $4m/(a^2D)$. Lemma~\ref{lem:kplayer-group-pool-variance} gives
+variance at most $B/D$. Hence every output cell has mean-square
+error at most $C/D$. For $K=\prod_{i=1}^k k_i$ output cells, using
+the same design on all response components gives
+\[
+ \mathbb E_\omega\operatorname{TV}(R_\omega,R)
+ \le\frac K2\sqrt{C/D}.
+\]
+Some single fixed design has error at most this expectation.
+Thus a sufficient sample bound is
+\[
+ D=\max\left\{2,
+       \left\lceil\frac{CK^2}{4\delta^2}\right\rceil\right\}.
+\]
+For rational $\pi$, the parameters and the bound are computable.
+Enumerating all rational local response tables at this sample bound,
+with compression tolerance $\epsilon/8$ and denominator at least
+$\max\{1,8\sum_i(k_i-1)/\epsilon\}$, decides the promise of infimal
+distance at most $\epsilon$ versus at least $2\epsilon$. The YES
+case has a grid law within $11\epsilon/8$, the NO case has none
+within $2\epsilon$, and the threshold $3\epsilon/2$ separates them.
+All enumerated laws are evaluated by finite rational sums.
+More explicitly, round down the first $k_i-1$ probabilities
+in each response row to multiples of $1/M$, assigning the remaining
+mass to its last entry. The row's total variation error is at most
+$(k_i-1)/M$. Coupling the responses one player at a time bounds the joint
+error by their sum, at most $\epsilon/8$. In the YES case choose a finite
+old law within $\epsilon+\epsilon/8$ of the target, compress with error
+$\epsilon/8$, and round with error $\epsilon/8$. The result is within
+$11\epsilon/8$. In the NO case every enumerated law is an actual legal
+law and has distance at least $2\epsilon$. There are finitely many grid
+response tables on the finite $D$-sample input alphabets. Enumerate all
+of them, accept if one has distance strictly below $3\epsilon/2$, and
+reject otherwise. All operations and comparisons are rational and
+terminate.
+
+\paragraph{Scope and the unresolved general-source issue.}
+This establishes an arbitrary-player theorem for the stated
+additive-noise and proper-subset-observation sources. It does not
+identify every finite $k$-party source with one of these models.
+The group action and the complex stability neighborhood are both
+essential proved hypotheses. Uniformity within the group orbits
+and a parameter modulus cannot simply be asserted for a generic
+source. In particular, empirical changes in an observable marginal
+can be amplified by long-block hypothesis tests, so a generic
+empirical source has no dimension-free modulus against all local
+response functions.
+
+\section{Why the additive-noise theorem does not classify all sources}
+
+The following obstruction concerns equivalence of local simulation
+resources. It does not rule out a different decidability proof.
+
+\begin{lemma}[Common parts of an additive proper-subset source]
+Let $G=\mathbb F_2^\ell$, let $(U_1,\ldots,U_r)$ have law
+$g^{-(r-1)}\pi(\sum_jU_j)$, and let three observers see coordinate
+subsets $I_1,I_2,I_3\subsetneq[r]$. If their all-party common
+sigma-algebra is trivial, then the maximal common parts of
+observers $1,2$ and of observers $1,3$ are independent.
+The analogous assertion holds at the other observers.
+\end{lemma}
+\begin{proof}
+Put $T=\operatorname{supp}\pi$, fix $z_0\in T$, and set
+$W=\operatorname{span}_{\mathbb F_2}\{z-z':z,z'\in T\}\le G$.
+Every proper tuple $U_I$ is uniform on $G^I$.
+
+First consider two proper subsets $I,J$. If $I\cup J$ is proper,
+their joint marginal is uniform on the coordinates in $I\cup J$.
+The connected components of its bipartite support graph, and hence
+its maximal common variable, are exactly $U_{I\cap J}$.
+
+If $I\cup J=[r]$, condition on the overlap tuple
+$c=U_{I\cap J}$. Both private index sets $I\setminus J$ and
+$J\setminus I$ are nonempty, because both observed sets are proper.
+Writing $a,b$ for their tuples, an edge occurs precisely when
+\[
+ \sum a+\sum b+\sum c\in T.
+\]
+Two private tuples on the same side with the same sum have identical
+neighbors. A two-edge path changes their sum by an element of
+$T-T$; conversely any such change can be realized by choosing the
+intermediate private tuple with the required sum. The connected
+components are therefore precisely the classes of $\sum a$ modulo
+$W$. A maximal common variable is
+\[
+ \left(U_{I\cap J},\ \sum_{j\in I\setminus J}U_j \bmod W\right).
+\]
+These observations also prove maximality directly: a common function
+must be constant along every support edge and hence along every
+connected component, while each displayed label is readable at
+both endpoints. Thus every pair-common sigma-algebra is generated
+by a linear map of either endpoint's observed tuple.
+
+At observer 1, both pair-common variables are therefore linear
+functions of the uniform vector $U_{I_1}$. Let their row spaces be
+$V_{12},V_{13}$. Their common sigma-algebra is the one generated by
+the intersection of these row spaces. To see this, expand any common
+function in the character basis of the uniform vector: measurability
+with respect to a linear map permits precisely the characters in
+its row space. Hence measurability with respect to both maps permits
+precisely $V_{12}\cap V_{13}$.
+
+A function in this intersection is readable by all three observers.
+Conversely every all-party common function belongs to the two
+pair-common sigma-algebras. The hypothesis thus gives
+$V_{12}\cap V_{13}=\{0\}$. The rank of the combined linear map is
+the sum of the two ranks; its uniform input consequently gives the
+uniform product distribution on the two image spaces. This is the
+claimed independence.
+\end{proof}
+
+\begin{lemma}[Approximate agreement is near the common part]
+For a fixed finite pair source $(X,Y)$, let $C$ be its maximal common
+part and let
+$r=\max_c\rho(X;Y\mid C=c)<1$, ignoring deterministic fibers.
+Set $r=0$ if every fiber is deterministic.
+For any block length and binary local outputs $V,W\in\{-1,1\}$,
+including independent private randomness, if
+$p=\Pr[V\ne W]$, then
+\[
+ \mathbb E\operatorname{Var}(V\mid C^n)\le\frac{4p}{1-r}.
+\]
+\end{lemma}
+\begin{proof}
+Each conditional support component is connected. The conditional
+expectation operator between its centered $L^2$ spaces has norm
+strictly less than one: equality in Cauchy--Schwarz would give a
+nonconstant common function on a connected component. There are
+finitely many components, so their maximum $r$ is strictly less
+than one. For a product of fibers, expand in tensor products of
+constant and centered one-coordinate bases; all nonconstant tensor
+blocks have norm at most $r$. Independent private randomness adds
+only independent factors and does not increase this norm.
+Consequently, conditional on $C^n$,
+\[
+ \mathbb E[(V-W)^2\mid C^n]
+ \ge(1-r)\bigl(\operatorname{Var}(V\mid C^n)
+                +\operatorname{Var}(W\mid C^n)\bigr).
+\]
+Average and use $(V-W)^2=4\mathbf1_{\{V\ne W\}}$.
+\end{proof}
+
+\begin{proposition}[A triangle outside additive-source equivalence]
+Let $(A,B,C)$ be signs with full-support law
+\[
+ \nu(a,b,c)=\frac{1+(ab+bc+ca)/4}{8},
+\]
+and give three observers $(A,B),(B,C),(C,A)$.
+This source is not equivalent, even under asymptotically accurate
+local simulation, to any fixed three-observer additive-noise
+proper-subset source of the preceding lemma.
+\end{proposition}
+\begin{proof}
+The two all-equal tuples have mass $7/32$, and the other six tuples
+have mass $3/32$, so every tuple has positive mass. The pair-common
+labels of the three observers are exactly $A,B,C$ on their respective
+edges. The all-party common variable is trivial: a function common
+to the first two observers is a function of $B$; to be common to
+the third observer as well, full support forces it to be constant.
+Moreover
+\[
+ \mathbb EA=\mathbb EB=\mathbb EC=0,\qquad
+ \mathbb EAB=\mathbb EBC=\mathbb ECA=\frac14.
+\]
+
+First suppose the proposed additive source has trivial all-party
+common variable. If its output laws approached the displayed target
+source, the two endpoint copies of each target edge label would
+disagree with probability tending to zero. The approximate-agreement
+lemma puts each such output, in $L^2$, within a quantity tending to
+zero of a bounded function of the corresponding pair-common string.
+At any given observer, the two relevant pair-common strings are
+independent by the previous lemma and tensorization. The covariance
+of the two approximately agreed labels must therefore tend to zero:
+replace each label by its conditional mean and apply
+Cauchy--Schwarz to the two vanishing $L^2$ errors. This contradicts
+the limiting covariance $1/4$.
+
+It remains to exclude equivalence to an additive source having a
+nontrivial all-party common variable. The correlated triangle itself
+cannot asymptotically produce a nondegenerate common coin at all
+three observers. Indeed, if binary outputs $V_1,V_2,V_3$ agree with
+probability tending to one, approximate agreement at pairs $(1,2)$
+and $(1,3)$ makes $V_1$ close in $L^2$ both to a function $g(B^n)$
+and to a function $h(A^n)$. Their difference tends to zero in $L^2$.
+The pair $(A,B)$ is a doubly symmetric binary source of maximal
+correlation $1/4$. Tensorization and the covariance inequality give
+\[
+ \mathbb E(g-h)^2
+ \ge\frac34\bigl(\operatorname{Var}g+\operatorname{Var}h\bigr).
+\]
+Hence $\operatorname{Var}V_1\to0$, contrary to a nondegenerate common
+coin. Any nontrivial all-party common variable supplies such a coin
+by taking the indicator of a nonempty proper event. Thus simulation
+from the correlated triangle to that additive source is impossible,
+which also rules out equivalence.
+\end{proof}
+
+This counterexample has three perfect player--coalition cuts, three
+nontrivial pair-common parts, and no all-party common part. Its edge
+variables are not pairwise independent, in contrast with the
+three-latent additive-noise family. The arbitrary-player
+additive-noise theorem therefore requires its stated structural
+hypotheses; it cannot be converted into a theorem for every finite
+source merely by asserting a resource-equivalence decomposition.
+
+\newpage
+\begin{proposition}[No direct independent-edge factorization]
+The correlated triangle above cannot, under invertible local relabelings,
+be expressed as a residual source together with any nonconstant
+independent pair-shared resources, all independent of the residual.
+\end{proposition}
+\begin{proof}
+Suppose a nonconstant resource $V_{12}$ is adjoined to observers 1 and 2.
+Its value is then a common function of their two observations. Their
+maximal common variable in the displayed triangle is the binary sign
+$B$, so $V_{12}$ is a nonconstant function of $B$ and therefore determines
+$B$. In the alleged product factorization, $V_{12}$ is independent of
+the entire third observation. Invertible local relabelings preserve this
+independence. But the third observation contains $A$, and
+$\operatorname{Cov}(A,B)=1/4$, a contradiction. The same argument applies
+to the other two pairs. If every adjoined resource is constant, the
+residual is the original source itself; the extension theorem then
+supplies no new proof of compression.
+\end{proof}
+
+\end{document}

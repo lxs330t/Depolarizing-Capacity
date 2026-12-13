@@ -1,0 +1,1222 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\pdfmapfile{=lm.map}
+\pdfmapfile{+symbols.map}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdftitle={Improved Complexity Bounds for Non-Interactive Simulation}}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\KL}{\operatorname{D}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\numberwithin{equation}{section}
+\title{Improved Complexity Bounds for Non-Interactive Simulation\\
+\large Entropy smoothing, positive polynomial certificates, and source-preserving folding}
+\author{}
+\date{24 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This research derivation combines the supplied folding and heat-decay notes
+with the positive-amplitude certificate method in Dong--Jiang--Qin--Yao--Zhou.
+For arbitrary finite sources, it gives a doubly exponential deterministic
+algorithm for the approximate non-interactive simulation promise problem,
+improving the triply exponential bound explicitly stated by
+Ghazi--Kamath--Raghavendra. It also gives singly exponential nondeterministic
+verification. For a source invariant under a simultaneous transitive finite
+group action, including every finite-group additive-noise source, it gives
+a polynomial sample bound. At fixed source and fixed error, the corresponding
+promise problem has nondeterministic running time
+\(\exp(O(\log^4(2k)))\), apart from polynomial dependence on the bit length of
+the target probabilities. The proof controls the entire joint distribution
+in total variation. General nonsymmetric sources are not asserted to satisfy
+the polynomial sample bound. No claim of bibliographic priority or
+machine-checked formal verification is made.
+\end{abstract}
+
+\section{Model, notation, and conclusions}
+Let \(P\) be a probability distribution on finite alphabets
+\(\mathcal X\times\mathcal Y\), with marginals \(\mu,\nu\).
+Remove zero marginal atoms. Put
+\[
+ q=\max\{|\mathcal X|,|\mathcal Y|,2\},\qquad
+ m=\min\{\min_x\mu(x),\min_y\nu(y)\}.
+\]
+The maximal correlation is
+\[
+ \rho=\sup\{\E_P[u(X)v(Y)]:\E u=\E v=0,
+       \E u^2=\E v^2=1\}.
+\]
+The supremum is defined as zero when a centered marginal space is zero.
+Unless stated otherwise, \(\rho<1\), \(k\ge2\), and
+\(0<\varepsilon\le1/10\). Define
+\begin{equation}\label{eq:CP}
+ C_P=\frac{4+2\log(1/m)}{1-\rho^2}.
+\end{equation}
+All logarithms are natural. All norms and expectations use probability
+measures. All parameters here are dimensionless.
+
+A randomized local response on \(n\) samples is a pair
+\(A:\mathcal X^n\to\Delta_k\), \(B:\mathcal Y^n\to\Delta_k\), where
+\(\Delta_k=\{z\in[0,1]^k:\sum_a z_a=1\}\). Its output law is
+\[
+ \Law_P(A,B)_{ab}=\E_{P^{\otimes n}}[A_a(X)B_b(Y)].
+\]
+Private randomness is allowed, but there is no supplied shared randomness.
+The total variation convention is
+\(\TV(Q,R)=\tfrac12\sum_{a,b}|Q_{ab}-R_{ab}|\) for probability matrices.
+For a nonnormalized matrix, the same expression is called half the
+\(\ell_1\) discrepancy, not a probability distance.
+
+\begin{definition}[Gap-NIS]
+Given a rational target law \(Q\) on \([k]^2\) and rational
+\(\varepsilon\), distinguish:
+\begin{itemize}[nosep]
+\item YES: some finite-sample local responses satisfy
+\(\TV(\Law_P(A,B),Q)\le\varepsilon\);
+\item NO: every finite-sample pair satisfies
+\(\TV(\Law_P(A,B),Q)>2\varepsilon\).
+\end{itemize}
+The input is promised to satisfy one alternative. For bit-complexity
+statements, the source probabilities are also rational. Let \(\mathcal B\)
+denote their total input bit length together with that of \(Q,\varepsilon\).
+\end{definition}
+
+\begin{definition}[A uniform sample bound]
+A positive integer-valued function \(N_P(k,\delta)\) is a uniform sample bound if
+every output law of finite-sample responses with at most \(k\) outputs per
+party is within \(\delta\) of an output law using at most
+\(N_P(k,\delta)\) source samples.
+\end{definition}
+
+\paragraph{Verified starting point.}
+Theorem 1.5 of Ghazi--Kamath--Raghavendra \cite{GKR} supplies
+\begin{equation}\label{eq:GKRsample}
+ N_P(k,\delta)\le
+ \exp\!\left(\poly\left(k,\delta^{-1},(1-\rho)^{-1},
+                  \log(1/\alpha)\right)\right),
+\end{equation}
+where \(\alpha\) is the smallest positive joint atom of \(P\).
+Their Theorem 1.6 and Appendix F give a triply exponential deterministic
+decision bound. These are bounds of different kinds: the number of samples
+is singly exponential; the truth-table search in that algorithm adds two
+more exponentials.
+
+\begin{theorem}[Positive polynomial certificates]\label{thm:certificate-summary}
+Let \(N_P\) be any computable uniform sample bound, and put
+\[
+ n=N_P(k,\varepsilon/100),\qquad
+ d=\left\lceil C C_P^{3/2}\varepsilon^{-9}\log^3(2k)\right\rceil
+\]
+for a sufficiently large absolute constant \(C\).
+Gap-NIS has rational certificates of length and deterministic verification
+time
+\begin{equation}\label{eq:certificate-time}
+ (qn)^{O(d)}\poly(k,\mathcal B,\log(1/\varepsilon),d,\log(1/m)).
+\end{equation}
+Their verification requires moments of polynomials of degree at most
+\(4d\), not an enumeration of \(\mathcal X^n\times\mathcal Y^n\).
+Consequently, for arbitrary finite sources the GKR sample bound gives
+singly exponential nondeterministic time and doubly exponential
+deterministic time in
+\[
+ \mathcal K=k+\varepsilon^{-1}+(1-\rho)^{-1}+\log(1/\alpha),
+\]
+up to a polynomial factor in \(\mathcal B\).
+\end{theorem}
+
+\begin{definition}[Transitive symmetry of the source]\label{def:symmetry}
+There is a finite group \(G\), acting transitively on both
+\(\mathcal X\) and \(\mathcal Y\), such that
+\[
+ P(gx,gy)=P(x,y)\quad(x\in\mathcal X,y\in\mathcal Y,g\in G).
+\]
+The actions may differ and need not be free. This hypothesis implies
+uniform marginals.
+\end{definition}
+
+\begin{theorem}[Polynomial samples under transitive symmetry]\label{thm:samples-summary}
+Under Definition~\ref{def:symmetry}, one may take
+\begin{equation}\label{eq:sample-summary}
+ N_P(k,\delta)=O\!\left(C_P^2 k^2\delta^{-6}
+              \log^2(2k)\log^2\frac{16k}{\delta}\right).
+\end{equation}
+For each fixed rational source with this symmetry and each fixed positive
+error, Gap-NIS therefore has nondeterministic time
+\begin{equation}\label{eq:NQP}
+ \exp\!\bigl(O_{P,\varepsilon}(\log^4(2k))\bigr)\poly(\mathcal B).
+\end{equation}
+In particular it lies in nondeterministic quasipolynomial time, with respect
+to the explicit target input length. This is a promise-problem upper bound,
+not a hardness or completeness claim. A deterministic coefficient search
+has time \(\exp\exp(O_{P,\varepsilon}(\log^4(2k)))\poly(\mathcal B)\).
+\end{theorem}
+
+For example, take \(\mathcal X=\mathcal Y=G_0\) for a finite abelian group,
+\(X\) uniform, and \(Y=X+Z\) with independent arbitrary noise \(Z\).
+Simultaneous translation is the required symmetry. The binary symmetric
+source and uniform-alphabet resampling noise are special cases.
+
+\paragraph{Relation to the supplied material.}
+The positive-amplitude method is adapted from Sections 4.1, 4.2, and 4.5
+of \cite{DJQYZ}. The scalar Hilbert-valued case permits the explicit
+degree exponent in Theorem~\ref{thm:certificate-summary}. The supplied
+large-alphabet heat-decay note motivates the sector argument below;
+\cite{Haase} supplies the sharper classical sector angle. The supplied
+positive-unital folding note supplies the good-support/bad-support method,
+extended here to source symmetries. The separate positive sketch in the
+Boolean positivity note is not used as a simulation map because it does
+not preserve normalization. All new deductions in this note are research
+derivations; the stated external inputs are identified explicitly.
+
+\paragraph{Product degree and heat.}
+For a marginal product space, let \(E_i\) average coordinate \(i\).
+The commuting orthogonal projections
+\[
+ \mathsf P_S=\prod_{i\in S}(I-E_i)\prod_{j\notin S}E_j
+ \quad(S\subseteq[n])
+\]
+sum to the identity and have mutually orthogonal ranges in \(L_2\).
+A function has product degree at most \(d\) when
+\(\mathsf P_Sf=0\) for \(|S|>d\). Write
+\(P_j=\sum_{|S|=j}\mathsf P_S\). The refresh heat operator is
+\[
+ H_t=\prod_i\bigl(E_i+e^{-t}(I-E_i)\bigr)
+     =\sum_{j=0}^n e^{-tj}P_j.
+\]
+It is positive, constant-preserving, and contractive on every scalar or
+Hilbert-valued \(L_p\), \(1\le p\le\infty\), by its averaging
+representation. All polynomial spaces below use this degree, rather
+than the numerical powers of alphabet labels.
+
+
+\section{An explicit Hilbert-valued Jackson inequality}
+\label{sec:hilbert-jackson}
+
+This section gives the heat-to-degree approximation estimate needed for
+square-root amplitudes, with constants independent of the marginal
+alphabet and the number of outputs. Let $(\Omega,\mu)$ be any finite
+probability space with positive atom masses, let $\mathcal H$ be a
+finite-dimensional Hilbert space, and let $H_z=e^{-zL}$ denote the
+coordinate-refresh heat operator on $\Omega^n$. If $P_j$ projects onto
+Hoeffding level $j$, then
+\[
+ H_z=\sum_{j=0}^ne^{-zj}P_j.
+\]
+The projections are orthogonal for the $L^2$ pairing. The same formulas
+define bounded operators in every $L_p(\Omega^n;\mathcal H)$, since
+the underlying product space is finite.
+
+\begin{lemma}[Hilbert-valued heat tails]\label{lem:hilbert-heat-tail}
+There are absolute $c>0$ and $C\ge1$ such that, for every integer
+$j_0\ge1$ and every $u\in L_{4/3}(\Omega^n;\mathcal H)$ with
+$P_ju=0$ for $j<j_0$,
+\begin{equation}\label{eq:hilbert-tail-decay}
+ \|H_tu\|_{4/3}
+ \le C\exp\left[-cj_0\min\{t,t^{3/2}\}\right]\|u\|_{4/3}
+ \qquad(t>0).
+\end{equation}
+The constants do not depend on $n,\mu,|\Omega|$, or $\dim\mathcal H$.
+\end{lemma}
+
+\begin{proof}
+We first justify the complex-time bound used below. The coordinate-refresh
+semigroup is a symmetric Markov contraction semigroup. Haase's
+Corollary~6.1 and equation~(6.2) in~\cite{Haase} give contractivity on
+scalar $L_p$ in the sector
+$|\arg z|<\arccos|1-2/p|$. At $p=4/3$ this angle is $\pi/3$.
+The same bound holds on Hilbert-valued $L_p$: after complexification,
+choose independent standard circular complex Gaussian variables $g_i$.
+For some $c_p>0$ depending only on $p$,
+\[
+ \E_g\left|\sum_i g_iv_i\right|^p=c_p\|v\|_{\mathcal H}^p.
+\]
+The corresponding Gaussian embedding is an isometry, up to $c_p^{1/p}$,
+from $L_p(\Omega^n;\mathcal H)$ into scalar $L_p$ on the enlarged
+product space and intertwines $H_z$. The enlarged real-time semigroup is
+again symmetric Markov. Therefore, by continuity on the boundary,
+\begin{equation}\label{eq:hilbert-sector}
+ \|H_z\|_{L_{4/3}(\mathcal H)\to L_{4/3}(\mathcal H)}\le1
+ \qquad (|\arg z|\le\pi/3).
+\end{equation}
+
+Put $a=\pi/\sqrt3$ and $r=4\pi/\sqrt3$. Since
+$a+iy$ lies in this sector for $|y|\le\pi$, coefficient extraction gives
+\[
+ e^{-aj}P_j=\frac1{2\pi}\int_{-\pi}^{\pi}e^{ijy}H_{a+iy}\,dy,
+ \qquad \|P_j\|_{4/3\to4/3}\le e^{aj}.
+\]
+On the invariant tail space $Z=\bigoplus_{j\ge j_0}\operatorname{ran}P_j$,
+if $\Re z\ge2a$ then
+\begin{equation}\label{eq:jackson-right-tail}
+ \|H_z|_Z\|
+ \le\sum_{j\ge j_0}e^{-j(\Re z-a)}
+ \le C_0e^{-j_0\Re z/2},\qquad C_0=(1-e^{-a})^{-1}.
+\end{equation}
+
+For $0<t<2a$, consider the truncated sector
+\[
+ V=\{z:0<|z|<r,\ |\arg z|<\pi/3\}.
+\]
+On its two straight boundary segments the norm is at most one. On its
+circular arc, $\Re z\ge r\cos(\pi/3)=2a$, so the norm on $Z$ is at
+most $C_0e^{-aj_0}$. Let $\vartheta_t$ be the harmonic measure of that
+arc as seen from $t$. The conformal map $w=(z/r)^{3/2}$ maps $V$ onto
+the right half-unit disk and sends $t$ to $(t/r)^{3/2}$. On that half-disk,
+the harmonic function with boundary values zero on the diameter and one
+on the semicircle is at least $\Re w$, by the maximum principle.
+Consequently
+\[
+ \vartheta_t\ge(t/r)^{3/2}.
+\]
+Apply the scalar two-constants theorem to
+$z\mapsto\lambda(H_zu)$, for $u\in Z$ and $\lambda\in Z^*$ of norm
+at most one, and then take the supremum over $u,\lambda$. This gives
+\[
+ \|H_t|_Z\|\le(C_0e^{-aj_0})^{\vartheta_t}
+ \le C_0\exp\left[-(a/r^{3/2})j_0t^{3/2}\right].
+\]
+For $t\ge2a$, use \eqref{eq:jackson-right-tail} directly. Since $2a>1$,
+the two estimates imply \eqref{eq:hilbert-tail-decay} with
+$C=C_0$ and $c=\min\{1/2,a/r^{3/2}\}$.
+\end{proof}
+
+\begin{lemma}[Jackson inequality with exponent $2/3$]\label{lem:jackson}
+There is an absolute constant $b\ge1$ such that, for every $d\ge0$ and
+$W\in L_4(\Omega^n;\mathcal H)$,
+\begin{equation}\label{eq:hilbert-jackson}
+ \operatorname{dist}_{L_4}(W,\mathcal P_{\le d})
+ \le2\left\|W-H_{b(d+1)^{-2/3}}W\right\|_4.
+\end{equation}
+Here $\mathcal P_{\le d}$ is the Hilbert-valued space of product-space
+degree at most $d$. A real-valued $W$ admits a real-valued approximant.
+\end{lemma}
+
+\begin{proof}
+If $d\ge n$ the assertion is immediate. Otherwise let $C,c$ be the
+constants in Lemma~\ref{lem:hilbert-heat-tail}, put $L_0=\log(2C)$, and
+choose
+\[
+ b=\max\{1,L_0/c,(L_0/c)^{2/3}\},\qquad
+ u=b(d+1)^{-2/3}.
+\]
+If $u\le1$, then $(d+1)u^{3/2}=b^{3/2}\ge L_0/c$; if $u\ge1$,
+then $(d+1)u\ge b\ge L_0/c$. Lemma~\ref{lem:hilbert-heat-tail}
+therefore implies
+\[
+ \|H_ug\|_{4/3}\le\tfrac12\|g\|_{4/3}
+ \quad\text{whenever }g\text{ has no levels below }d+1.
+\]
+By Hahn--Banach duality, the distance
+$D_W=\operatorname{dist}_{L_4}(W,\mathcal P_{\le d})$ is the supremum
+of $|\E\langle W,g\rangle|$ over unit-norm elements of
+$L_{4/3}(\mathcal H)$ that annihilate $\mathcal P_{\le d}$.
+Orthogonality of the level projections for the pairing identifies this
+annihilator with the degree-$\ge d+1$ tail. It is invariant under $H_u$.
+For every such $g$, self-adjointness of the real-time heat operator gives
+\begin{align*}
+ |\E\langle W,g\rangle|
+ &\le |\E\langle W-H_uW,g\rangle|
+      +|\E\langle W,H_ug\rangle|\\
+ &\le\|W-H_uW\|_4+\tfrac12D_W.
+\end{align*}
+Take the supremum and rearrange. Since the polynomial space is
+finite-dimensional, its distance is attained. Taking real parts of an
+approximant does not increase the error for real $W$.
+\end{proof}
+
+\section{Entropy smoothing for an arbitrary finite source}
+
+Throughout this section, logarithms are natural.  Let $P$ be a joint
+distribution on finite sets $\mathcal X\times\mathcal Y$, with marginals
+$\mu,\nu$.  Remove zero marginal atoms, assume that the maximal correlation
+is $\rho<1$, and put
+\begin{equation}\label{eq:source-entropy-constant}
+ m=\min\{\min_x\mu(x),\min_y\nu(y)\},\qquad
+ C_P=\frac{4+2\log(1/m)}{1-\rho^2}.
+\end{equation}
+For a product marginal $\pi^{\otimes n}$, let $E_i$ average coordinate $i$
+against $\pi$, and write
+\[
+ H_s^\pi=\prod_{i=1}^n\bigl(e^{-s}I+(1-e^{-s})E_i\bigr),\qquad s\geq0.
+\]
+These operators act componentwise on vector-valued functions.  A response
+$A:\mathcal X^n\to\Delta_k$ is interpreted as a conditional output
+distribution; Alice and Bob use independent private randomness conditional
+on their observations.
+
+\begin{lemma}[A quantitative single-coordinate SDPI]\label{lem:classical-sdpi}
+Let $K(y\mid x)=P(x,y)/\mu(x)$ and
+$C_\mu=4+2\log(1/\min_x\mu(x))$.  For every distribution $r$ on $\mathcal X$,
+\[
+ D(rK\|\nu)\leq\alpha_\mu D(r\|\mu),\qquad
+ \alpha_\mu=1-\frac{1-\rho^2}{C_\mu}<1.
+\]
+The same constant applies conditionally on an arbitrary finite classical
+register.  The reverse channel has the analogous constant $\alpha_\nu$.
+In particular,
+$\alpha_\mu/(1-\alpha_\mu),\alpha_\nu/(1-\alpha_\nu)\leq C_P$.
+\end{lemma}
+
+\begin{proof}
+Set $g=r/\mu$, $f=\sqrt g$, and $h(y)=\mathbb E[g(X)\mid Y=y]$.
+The relative-entropy chain rule gives
+\[
+ D(r\|\mu)-D(rK\|\nu)
+ =\mathbb E_Y\!\left[\mathbb E[g\log(g/h)\mid Y]\right].
+\]
+For $a\geq0$ and $b>0$,
+$a\log(a/b)-a+b\geq(\sqrt a-\sqrt b)^2$.
+Applying this conditionally, with $b=h(y)$, shows that the last display is
+at least $\mathbb E_Y\operatorname{Var}(f(X)\mid Y)$.  When $h(y)=0$,
+both conditional quantities are zero.  By maximal correlation,
+\begin{equation}\label{eq:sdpi-gap-sqrt}
+ D(r\|\mu)-D(rK\|\nu)
+ \geq(1-\rho^2)\operatorname{Var}_\mu(f).
+\end{equation}
+Here we used
+$\operatorname{Var}_\nu(\mathbb E[f\mid Y])
+\leq\rho^2\operatorname{Var}_\mu(f)$.
+
+We also have $\mathbb E f^2=1$ and
+$0\leq f\leq M=(\min_x\mu(x))^{-1/2}$.  Define
+$\phi(z)=z^2\log z^2-z^2+1$, continuously at $z=0$.
+Since $\phi(1)=\phi'(1)=0$ and
+$\phi''(z)=4\log z+4\leq4(1+\log M)$ on $(0,M]$,
+\[
+ \phi(z)\leq2(1+\log M)(z-1)^2\quad(0\leq z\leq M).
+\]
+Writing $a=\mathbb E f\in[0,1]$, we have
+$\mathbb E(f-1)^2=2(1-a)\leq2(1-a^2)=2\operatorname{Var}(f)$.
+Consequently,
+\[
+ D(r\|\mu)=\mathbb E\phi(f)
+ \leq4(1+\log M)\operatorname{Var}(f)
+ =C_\mu\operatorname{Var}(f).
+\]
+Combine this with \eqref{eq:sdpi-gap-sqrt}.  Conditioning on a classical
+register and averaging proves the conditional version.  Interchanging
+$X$ and $Y$ proves the remaining assertions.
+\end{proof}
+
+\begin{lemma}[Entropy smoothing in total variation]\label{lem:smooth}
+For every $n\geq1$, $k\geq2$, and responses
+$A:\mathcal X^n\to\Delta_k$, $B:\mathcal Y^n\to\Delta_k$, let $Q$ be their
+joint output law under $P^{\otimes n}$.  Let $Q_s$ be the joint output law
+of $H_s^\mu A,H_s^\nu B$ under the same source.  Then
+\begin{equation}\label{eq:entropy-smoothing-tv}
+ d_{\mathrm{TV}}(Q,Q_s)\leq\sqrt{2C_Ps\log k}.
+\end{equation}
+The estimate is independent of $n$.
+\end{lemma}
+
+\begin{proof}
+First smooth Alice alone, and denote her original output by $U$.
+Start with $Z_0=P_{UX^n}$.  For $0\leq i\leq n$, apply $K$ to the first
+$i$ source coordinates to obtain a distribution $Z_i$ on
+$U\times\mathcal Y^i\times\mathcal X^{n-i}$.  Put
+\[
+ R_i=\nu^{\otimes i}\otimes\mu^{\otimes(n-i)},\qquad
+ e_i=D(Z_i\|P_U\otimes R_i).
+\]
+Let $\Pi_i^-$ refresh $X_i$ by $\mu$ before the $i$th channel, and let
+$\Pi_i^+$ refresh $Y_i$ by $\nu$ afterwards.  Set
+\[
+ a_i=D(Z_{i-1}\|\Pi_i^-Z_{i-1}),\qquad
+ b_i=D(Z_i\|\Pi_i^+Z_i).
+\]
+Treating all other coordinates and $U$ as a classical register,
+Lemma~\ref{lem:classical-sdpi} gives $b_i\leq\alpha_\mu a_i$.
+The relative-entropy chain rule gives $e_{i-1}=a_i+f_i$ and $e_i=b_i+f_i$,
+where $f_i$ is the relative entropy of the unchanged distribution on the
+other coordinates and $U$ against its corresponding product reference.
+Thus
+\[
+ b_i\leq\frac{\alpha_\mu}{1-\alpha_\mu}(e_{i-1}-e_i).
+\]
+Let $Z=Z_n=P_{UY^n}$, and let $\Pi_i$ refresh its $i$th source coordinate
+by $\nu$.  Applying the remaining channels to both arguments and using
+data processing gives $D(Z\|\Pi_iZ)\leq b_i$.  Therefore
+\begin{equation}\label{eq:tensor-entropy-gradient}
+ \sum_{i=1}^nD(Z\|\Pi_iZ)
+ \leq\frac{\alpha_\mu}{1-\alpha_\mu}(e_0-e_n)
+ \leq C_P I(U;X^n)\leq C_P\log k.
+\end{equation}
+
+We next record how refresh noise acts on any distribution $Z$ on
+$U\times\mathcal Y^n$.  If $S\subseteq T\subseteq[n]$, the chain rule
+for these product refresh maps gives
+\[
+ D(Z\|\Pi_TZ)=D(Z\|\Pi_SZ)+D(\Pi_SZ\|\Pi_TZ).
+\]
+For completeness, the density of $\Pi_SZ$ is the marginal density on the
+unrefreshed coordinates times $\prod_{i\in S}\nu(y_i)$.  The log density
+ratio of $\Pi_SZ$ to $\Pi_TZ$ is independent of the refreshed coordinates
+in $S$; its expectations under $Z$ and $\Pi_SZ$ therefore agree, proving
+the identity.  Iterating it and using data processing yields
+\[
+ D(Z\|\Pi_SZ)\leq\sum_{i\in S}D(Z\|\Pi_iZ).
+\]
+The distributional refresh operator $H_s^\nu$ equals
+$\mathbb E_S\Pi_S$, with each coordinate included independently with
+probability $p=1-e^{-s}$.  Convexity of relative entropy in its second
+argument now gives
+\begin{equation}\label{eq:refresh-relative-entropy}
+ D(Z\|H_s^\nu Z)
+ \leq\mathbb E_S D(Z\|\Pi_SZ)
+ \leq (1-e^{-s})\sum_iD(Z\|\Pi_iZ).
+\end{equation}
+Pinsker's inequality and \eqref{eq:tensor-entropy-gradient} imply
+\[
+ d_{\mathrm{TV}}(Z,H_s^\nu Z)
+ \leq\sqrt{\tfrac12s C_P\log k}.
+\]
+
+The single-coordinate refresh kernels satisfy
+$R_{\mu,s}K=KR_{\nu,s}$.  Refresh is also reversible for its marginal.
+It follows that the law of $(U_s,Y^n)$, where Alice uses $H_s^\mu A$,
+is exactly $(I_U\otimes H_s^\nu)P_{UY^n}$.
+Applying Bob's response and data processing bounds the one-sided change
+in output law by the last display.  Repeat the argument with the reverse
+channel to smooth Bob, retaining Alice's already smoothed response.
+The triangle inequality proves \eqref{eq:entropy-smoothing-tv}.
+\end{proof}
+
+\section{Positive low-degree approximation of a classical response}
+
+For a probability measure $\pi$ on a finite alphabet, all expectations and
+norms in this section use $\pi^{\otimes n}$.  For vector functions, write
+\[
+ \|F\|_{p,2}=\bigl(\mathbb E\|F(x)\|_2^p\bigr)^{1/p},\qquad
+ \mathcal E(F,F)=\sum_i\mathbb E\|(I-E_i)F\|_2^2.
+\]
+Degree means Efron--Stein product degree.  In particular, if
+$F=\sum_{S\subseteq[n]}F_S$ is the orthogonal product decomposition, then
+$H_tF=\sum_S e^{-t|S|}F_S$ and
+$\mathcal E(F,F)=\sum_S|S|\|F_S\|_{2,2}^2$.
+
+\begin{lemma}[Square-root energy at a fixed smoothing time]
+\label{lem:sqrt-energy}
+Let $A:\Omega^n\to\Delta_k$, let $s>0$, and set
+$W=(\sqrt{H_sA_a})_{a=1}^k$.  Then
+\begin{equation}\label{eq:sqrt-energy}
+ \|W(x)\|_2=1,\qquad \mathcal E(W,W)\leq\frac{\log k}{4s}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $f\geq0$, write
+$\operatorname{Ent}(f)=\mathbb E[f\log f]-(\mathbb E f)\log\mathbb E f$.
+Let $A_{t,a}=H_tA_a$ and
+$F(t)=\sum_a\operatorname{Ent}(A_{t,a})$.
+The response remains simplex-valued and its output marginal
+$p_a=\mathbb E A_a$ is unchanged.  Hence
+\[
+ 0\leq F(t)
+ =H(p)-\mathbb E H(A_t(x))\leq\log k.
+\]
+Outputs with $p_a=0$ can be discarded.  For every remaining output and
+$t>0$, the function $A_{t,a}$ is strictly positive, because complete
+refresh occurs with positive probability.  Entropy differentiation gives
+\[
+ -F'(t)=J(t):=\sum_{a,i}
+ \mathbb E[(A_{t,a}-E_iA_{t,a})\log A_{t,a}].
+\]
+This quantity is nonincreasing in $t$.  Indeed, for nonnegative functions
+of equal mass, use the unnormalized relative entropy
+$\mathcal D(f\|g)=\mathbb E[f\log(f/g)-f+g]$.  Direct expansion gives
+\[
+ \mathbb E[(f-E_if)\log f]
+ =\mathcal D(f\|E_if)+\mathcal D(E_if\|f).
+\]
+The equality uses the fact that $\log E_if$ is independent of coordinate
+$i$.  Since $H_t$ commutes with $E_i$, data processing decreases each
+relative-entropy term.  Integration, including $t=0$ by continuity in
+this finite space, gives
+$sJ(s)\leq\int_0^sJ(t)\,dt=F(0)-F(s)\leq\log k$.
+
+Finally, conditional symmetrization and the scalar inequality
+\[
+ (u-v)(\log u-\log v)\geq4(\sqrt u-\sqrt v)^2
+\]
+imply
+$\mathbb E[(f-E_if)\log f]\geq4\|(I-E_i)\sqrt f\|_2^2$.
+Sum over coordinates and outputs.  This proves the energy bound; the
+pointwise norm identity follows from $\sum_aH_sA_a=1$.
+\end{proof}
+
+\begin{lemma}[Positive low-degree amplitudes]\label{lem:sos}
+There is an absolute constant $b>0$ with the following property.
+For $A:\Omega^n\to\Delta_k$, $s>0$, and $0<\eta\leq1$, choose an integer
+$d\geq0$ satisfying
+\begin{equation}\label{eq:sos-degree-condition}
+ (d+1)^{2/3}\geq\frac{16b\log k}{s\eta^4}.
+\end{equation}
+There exist real polynomials $p_1,\ldots,p_k$ of product degree at most
+$d$ such that, with $W=(\sqrt{H_sA_a})_a$,
+\begin{align}
+ \|p-W\|_{4,2}&\leq\eta,\label{eq:amplitude-l4}\\
+ \left\|\sum_a p_a^2-1\right\|_2&\leq\eta(2+\eta),
+ \label{eq:sos-normalization}\\
+ \left\|\sum_a|p_a^2-H_sA_a|\right\|_2&\leq\eta(2+\eta).
+ \label{eq:sos-local-l1}
+\end{align}
+The constants are independent of the alphabet, marginal, $n$, and $k$.
+\end{lemma}
+
+\begin{proof}
+Both $W$ and $H_\theta W$ have pointwise Euclidean norm at most one.
+Orthogonality of product levels and $(1-e^{-u})^2\leq u$ give
+\begin{align*}
+ \|W-H_\theta W\|_{4,2}^4
+ &\leq4\|W-H_\theta W\|_{2,2}^2\\
+ &=4\sum_S(1-e^{-\theta|S|})^2\|W_S\|_{2,2}^2\\
+ &\leq4\theta\mathcal E(W,W)
+ \leq\frac{\theta\log k}{s}.
+\end{align*}
+Use Lemma~\ref{lem:jackson} in its Hilbert-valued $L_4$ form, with
+$\theta=b(d+1)^{-2/3}$:
+\[
+ \operatorname{dist}_{L_4(\ell_2)}(W,\mathcal P_{\leq d})
+ \leq2\|W-H_\theta W\|_{4,2}.
+\]
+Condition \eqref{eq:sos-degree-condition} makes the right side at most
+$\eta$.  The finite-dimensional approximation space has a best
+approximant.  Taking real parts if necessary gives a real $p$ satisfying
+\eqref{eq:amplitude-l4}, and $\|p\|_{4,2}\leq1+\eta$.
+Pointwise Cauchy--Schwarz gives
+\[
+ \sum_a|p_a^2-W_a^2|
+ \leq\|p-W\|_2(\|p\|_2+\|W\|_2).
+\]
+H\"older's inequality proves \eqref{eq:sos-local-l1}; its right side is
+$\|p-W\|_{4,2}(\|p\|_{4,2}+\|W\|_{4,2})\leq\eta(2+\eta)$.
+Equation \eqref{eq:sos-normalization} follows because $\sum_aW_a^2=1$.
+\end{proof}
+
+\section{Joint-law control and normalization}
+
+The next elementary bounds control the entire output distribution.
+They require only the stated marginal norms, so apply to any joint law
+of the underlying observations.
+
+\begin{lemma}[Raw squares and normalization]\label{lem:sos-law}
+Let $A(x),B(y)\in\Delta_k$.  Let $p_a(x),q_b(y)$ be real functions, put
+$S_A=\sum_a p_a^2$, $S_B=\sum_b q_b^2$, and suppose
+\[
+ \left\|\sum_a|p_a^2-A_a|\right\|_2\leq\delta_A,
+ \qquad
+ \left\|\sum_b|q_b^2-B_b|\right\|_2\leq\delta_B.
+\]
+Let $M_{ab}=\mathbb E[A_a(X)B_b(Y)]$ and
+$R_{ab}=\mathbb E[p_a(X)^2q_b(Y)^2]$.  Then
+\begin{equation}\label{eq:raw-law-bound}
+ \|R-M\|_1\leq\delta_A+\delta_B+\delta_A\delta_B.
+\end{equation}
+More generally, if only
+$\|S_A-1\|_2\leq\xi_A$, $\|S_B-1\|_2\leq\xi_B$ are known, define
+\[
+ A_a^\sharp(x)=p_a(x)^2/S_A(x),\qquad
+ B_b^\sharp(y)=q_b(y)^2/S_B(y)
+\]
+where the denominators are positive, and use any fixed simplex point
+where a denominator is zero.  Their genuine joint law $Q^\sharp$
+satisfies
+\begin{equation}\label{eq:normalized-law-bound}
+ \|R-Q^\sharp\|_1\leq\xi_A+\xi_B+\xi_A\xi_B.
+\end{equation}
+Here $R$ need not have total mass one; the displayed norms are entrywise
+$\ell_1$ norms of matrices.
+\end{lemma}
+
+\begin{proof}
+Put $e_a=p_a^2-A_a$, $f_b=q_b^2-B_b$ and
+$d_A=\sum_a|e_a|$, $d_B=\sum_b|f_b|$.
+Expand
+$p_a^2q_b^2-A_aB_b=e_aB_b+A_af_b+e_af_b$.
+Summing absolute expectations, using the simplex identities, and then
+Cauchy--Schwarz under the joint distribution gives
+\[
+ \|R-M\|_1
+ \leq\mathbb E d_A+\mathbb E d_B+\mathbb E[d_A(X)d_B(Y)]
+ \leq\delta_A+\delta_B+\delta_A\delta_B.
+\]
+For normalization, the exact pointwise identity
+$\sum_a|p_a^2-A_a^\sharp|=|S_A-1|$ holds also on $S_A=0$.
+Expanding the difference by first normalizing Alice, then Bob, gives
+\[
+ \|R-Q^\sharp\|_1
+ \leq\mathbb E[|S_A(X)-1|S_B(Y)]+\mathbb E|S_B-1|
+ \leq\xi_A\|S_B\|_2+\xi_B
+ \leq\xi_A+\xi_B+\xi_A\xi_B.
+\]
+\end{proof}
+
+\begin{corollary}[Degree bound for a full joint distribution]
+\label{cor:classical-sos-degree}
+Let $P$ satisfy \eqref{eq:source-entropy-constant}, let $k\geq2$ and
+$0<\varepsilon\leq1$, and let $A,B$ be arbitrary responses on $n$ samples
+of $P$.  There are real amplitude polynomials $p_a,q_b$ of degree at most
+\begin{equation}\label{eq:final-amplitude-degree}
+ d=\left\lceil C C_P^{3/2}\varepsilon^{-9}\log^3(2k)\right\rceil
+\end{equation}
+for an absolute $C$, whose normalized-square responses have joint law
+within $\varepsilon$ in total variation of the original law.  Moreover,
+their normalization defects in $L_2$ are at most
+$\eta(2+\eta)$, where $\eta=\varepsilon/30$.
+\end{corollary}
+
+\begin{proof}
+Take $s=\varepsilon^2/(8C_P\log(2k))$.
+Lemma~\ref{lem:smooth} bounds the change in law from smoothing by
+$\varepsilon/2$.  Apply Lemma~\ref{lem:sos} to the two smoothed responses
+with $\eta=\varepsilon/30$.  Its degree condition is satisfied by
+\eqref{eq:final-amplitude-degree} after increasing the absolute constant.
+Write $\delta=\eta(2+\eta)$.  The two estimates in
+Lemma~\ref{lem:sos-law}, followed by the triangle inequality, bound the
+total-variation distance between the normalized-square law and the
+smoothed law by
+\[
+ 2\delta+\delta^2
+ =4\eta+6\eta^2+4\eta^3+\eta^4
+ \leq15\eta=\varepsilon/2.
+\]
+Adding the smoothing error proves the result.
+\end{proof}
+
+\section{Source-preserving folding for transitive sources}
+\label{sec:transitive-folding}
+
+Let $P$ be a distribution on finite sets $A\times B$. Assume that a finite
+group $H$ acts transitively on $A$ and on $B$, and that
+\begin{equation}\label{eq:source-symmetry}
+ (\theta X,\theta Y)\stackrel{\rm law}= (X,Y)
+ \qquad((X,Y)\sim P,\ \theta\in H).
+\end{equation}
+The marginal laws $\mu=P_A$ and $\nu=P_B$ are then uniform. The actions
+need not be free, and $H$ need not be abelian. Write
+\[
+ B_n(f,g)=\E_{(X,Y)\sim P^{\otimes n}}f(X)g(Y).
+\]
+All norms below use the indicated marginal product law. Choose independently
+a uniform random map $h:[n]\to[D]$ and uniform elements
+$\theta_1,\ldots,\theta_n\in H$, and define
+\begin{equation}\label{eq:transitive-fold-map}
+ (\Phi_A f)(z)=f\bigl((\theta_i z_{h(i)})_{i=1}^n\bigr),\qquad
+ (\Phi_B g)(w)=g\bigl((\theta_i w_{h(i)})_{i=1}^n\bigr).
+\end{equation}
+Both maps are composition maps; in particular, they preserve every pointwise
+range, preserve the constant function, and do not increase product-space
+degree. Here degree is the largest support size in the orthogonal Hoeffding
+decomposition $f=\sum_{S\subseteq[n]}f_S$. Each $f_S$ is centered in every
+coordinate of $S$ and depends only on $S$.
+
+\begin{lemma}[Expected correlation error]\label{lem:folding-lone}
+Suppose \eqref{eq:source-symmetry} holds. For real functions $f$ and $g$
+of degree at most $d\ge1$, and $D\ge8d^2$,
+\begin{equation}\label{eq:folding-lone}
+ \E_{h,\theta}\left|B_D(\Phi_Af,\Phi_Bg)-B_n(f,g)\right|
+ \le \frac{6d}{\sqrt D}\|f\|_2\|g\|_2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By homogeneity we may suppose both norms are at most one. A support $S$
+is good if $h|_S$ is injective. Decompose $f=f_h^{\rm g}+f_h^{\rm b}$
+into its good and bad support components, and do the same for $g$. Put
+\[
+ \beta=\frac{\binom d2}{D},\qquad v=e^{8d^2/D}-1.
+\]
+The collision union bound and orthogonality give
+\begin{equation}\label{eq:fold-bad-input}
+ \E_h\|f_h^{\rm b}\|_2^2\le\beta,\qquad
+ \E_h\|g_h^{\rm b}\|_2^2\le\beta.
+\end{equation}
+For fixed $h$ and $z$, the variables $\theta_i z_{h(i)}$ are independent
+and uniform on $A$: transitivity suffices, even for a nonfree action.
+Consequently, for every $u$ fixed after conditioning on $h$,
+\begin{equation}\label{eq:fold-averaged-isometry}
+ \E_\theta\|\Phi_Au\|_2^2=\|u\|_2^2.
+\end{equation}
+The analogous identity holds on $B$. Thus good outputs have expected
+squared norms at most one, and bad outputs have expected squared norms
+at most $\beta$.
+
+Set $a_S=\|f_S\|_2$ and $b_T=\|g_T\|_2$. For good $S,T$, let
+$Q_{S,T}=B_D(\Phi_Af_S,\Phi_Bg_T)$. Centering, injectivity, and
+\eqref{eq:source-symmetry} imply
+\begin{equation}\label{eq:fold-cross-facts}
+ Q_{S,T}=0\quad\hbox{if }h(S)\ne h(T),\qquad
+ |Q_{S,T}|\le a_Sb_T,\qquad
+ Q_{S,S}=B_n(f_S,g_S).
+\end{equation}
+Indeed, a bin appearing on just one side integrates a centered coordinate
+against its uniform marginal. When $S=T$, each occupied bin contains an
+independent $P$-distributed pair, and its common group element can be
+removed by invariance.
+
+For fixed $h$, every off-diagonal $Q_{S,T}$ depends only on the group
+elements indexed by $U=S\mathbin{\triangle}T$, and is centered in each
+of those elements. To see the first assertion, a common index
+$i\in S\cap T$ occupies its bin alone in $S\cup T$, so a simultaneous
+change of that bin removes $\theta_i$. For the second assertion, averaging
+$\theta_i$, with $i\in S\setminus T$, averages exactly one centered
+coordinate of $f_S$; the other case is identical. Thus off-diagonal sums
+with distinct nonempty sets $U$ are orthogonal in $L^2(\theta)$.
+
+We record a support-counting estimate. For
+$c_U=\sum_S a_Sb_{S\mathbin{\triangle}U}$,
+\begin{equation}\label{eq:fold-envelope}
+ \sum_{|U|=j}c_U^2\le 2^j\binom{2d}{j}.
+\end{equation}
+Here and below coefficients outside their support range are zero. For a
+proof, put $A_R=\sum_{S\supseteq R}a_S^2$ and
+$C_Q=\sum_{T\supseteq Q}b_T^2$. Writing $S=I\cup R$, with
+$R\subseteq U$ and $I\cap U=\varnothing$, and applying Cauchy--Schwarz
+twice gives $c_U^2\le2^j\sum_{R\subseteq U}A_RC_{U\setminus R}$.
+Also $\sum_{|R|=r}A_R\le\binom dr$ and
+$\sum_{|Q|=j-r}C_Q\le\binom d{j-r}$. Summing and dropping the
+disjointness restriction proves \eqref{eq:fold-envelope} by the
+Vandermonde identity.
+
+If $S,T$ are good and $h(S)=h(T)$, their noncommon indices are paired
+by equal bins. For $|U|=2r$, let $\mathcal E_U$ be the event that some
+pair partition of $U$ has equal hash values within every pair. A union
+bound over its $(2r)!/(2^rr!)$ pair partitions gives
+\begin{equation}\label{eq:fold-matching}
+ \Pr_h(\mathcal E_U)\le\frac{(2r)!}{2^rr!D^r}.
+\end{equation}
+For odd $|U|$, no off-diagonal term with this symmetric difference survives.
+Group the off-diagonal part as $O=\sum_{U\ne\varnothing}O_U$.
+Pointwise, $|O_U|\le\mathbf1_{\mathcal E_U}c_U$. Orthogonality in
+$\theta$, followed by \eqref{eq:fold-envelope} and
+\eqref{eq:fold-matching}, now yields
+\begin{align*}
+ \E O^2
+ &\le\sum_{r=1}^d\frac{(2r)!}{2^rr!D^r}\,
+                  2^{2r}\binom{2d}{2r}
+ \le\sum_{r=1}^d\frac{(8d^2/D)^r}{r!}\le v.
+\end{align*}
+The envelope $c_U$ is deterministic, so no independence between the
+cross coefficient and its collision event is being assumed.
+
+Let $c=B_n(f,g)$ and
+$Z_{\rm g}=B_D(\Phi_Af_h^{\rm g},\Phi_Bg_h^{\rm g})=m_h+O$, where
+$m_h=\sum_{S\ {
+m good}}B_n(f_S,g_S)$. Distinct source supports have
+zero correlation under $P^{\otimes n}$. Furthermore,
+$\sum_S|B_n(f_S,g_S)|\le\sum_Sa_Sb_S\le1$.
+The omitted diagonal therefore satisfies $\E(m_h-c)^2\le\beta$.
+Since $\E_\theta[O\mid h]=0$, we obtain
+\begin{equation}\label{eq:fold-good-mse}
+ \E(Z_{\rm g}-c)^2\le\beta+v.
+\end{equation}
+Every joint-distribution correlation is bounded by the product of the
+marginal $L^2$ norms. Applying this fact, Cauchy--Schwarz over the seed,
+and \eqref{eq:fold-averaged-isometry} to the two good--bad terms and the
+bad--bad term gives
+\[
+ \E\left|B_D(\Phi_Af,\Phi_Bg)-c\right|
+ \le\sqrt{\beta+v}+2\sqrt\beta+\beta.
+\]
+For $x=d^2/D\le1/8$, we have $\beta\le x/2$ and
+$v=e^{8x}-1\le16x$. Thus the last display is at most
+$(\sqrt{33/2}+\sqrt2+1/(4\sqrt2))\sqrt x<6\sqrt x$,
+as claimed.
+\end{proof}
+
+\begin{theorem}[Polynomial sample bound for transitive sources]
+\label{thm:transitive-samples}
+Assume \eqref{eq:source-symmetry}, maximal correlation $\rho<1$, and
+$k\ge2$. Let $m$ be the smallest positive marginal mass and set
+\[
+ C_P=\frac{4+2\log(1/m)}{1-\rho^2}.
+\]
+For $0<\varepsilon\le1$, define
+\begin{equation}\label{eq:transitive-sample-parameters}
+ s=\frac{\varepsilon^2}{128C_P\log(2k)},\qquad
+ \ell=\left\lceil s^{-1}\log\frac{16k}{\varepsilon}\right\rceil,
+ \qquad
+ D=\left\lceil\frac{576k^2\ell^2}{\varepsilon^2}\right\rceil.
+\end{equation}
+Every distribution obtainable by finite-sample local randomized
+$[k]$-valued strategies is within total variation $\varepsilon$ of one
+obtainable from $D$ copies of $P$. The same conclusion holds for every
+distribution in the closure of the simulable set. In particular,
+\begin{equation}\label{eq:transitive-sample-asymptotic}
+ n_0=O\left(C_P^2k^2\varepsilon^{-6}
+            \log^2(2k)\log^2(16k/\varepsilon)\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Represent the original strategies as $f:A^n\to\Delta_k$ and
+$g:B^n\to\Delta_k$, and put $f^s=H_sf$, $g^s=H_sg$, where the heat
+operator independently refreshes marginal coordinates. These functions
+are still simplex-valued. Lemma~\ref{lem:smooth}, with the choice of
+$s$ above, bounds the change in the joint output law by $\varepsilon/2$.
+
+Only for the analysis, write
+$F_a=(f_a^s)^{\le\ell}$, $U_a=f_a^s-F_a$, and similarly
+$G_b=(g_b^s)^{\le\ell}$, $V_b=g_b^s-G_b$. Let
+$\tau=e^{-s(\ell+1)}\le\varepsilon/(16k)$. Since
+$\sum_a f_a(x)^2\le1$, spectral truncation gives
+\[
+ \sum_a\|F_a\|_2^2\le1,\quad
+ \sum_a\|U_a\|_2^2\le\tau^2,\quad
+ \sum_a\|f_a^s\|_2^2\le1,
+\]
+and the analogous bounds on Bob's side. Distinct supports have zero
+$P^{\otimes n}$-correlation, so
+\begin{equation}\label{eq:source-truncation-tv}
+ \frac12\sum_{a,b}|B_n(f_a^s,g_b^s)-B_n(F_a,G_b)|
+ \le\frac{k\tau^2}{2}.
+\end{equation}
+Lemma~\ref{lem:folding-lone}, summed over output pairs, gives
+\begin{equation}\label{eq:lowdegree-folding-tv}
+ \frac12\E\sum_{a,b}|B_D(\Phi_AF_a,\Phi_BG_b)-B_n(F_a,G_b)|
+ \le\frac{3k\ell}{\sqrt D}\le\frac{\varepsilon}{8}.
+\end{equation}
+For the output tails, expand the difference using $U_a$ against the full
+$g_b^s$, and $F_a$ against $V_b$. The averaged isometry and
+Cauchy--Schwarz over the seed yield
+\begin{align}
+ &\frac12\E\sum_{a,b}
+ |B_D(\Phi_Af_a^s,\Phi_Bg_b^s)-B_D(\Phi_AF_a,\Phi_BG_b)|\notag\\
+ &\hspace{1em}\le\frac12\sum_{a,b}
+   \left(\|U_a\|_2\|g_b^s\|_2+\|F_a\|_2\|V_b\|_2\right)
+ \le k\tau.\label{eq:output-tail-tv}
+\end{align}
+
+The actual new strategies are $\Phi_Af^s$ and $\Phi_Bg^s$, not the
+truncated functions. They are simplex-valued for every seed. Combining
+smoothing and \eqref{eq:source-truncation-tv}--\eqref{eq:output-tail-tv}
+bounds their expected total-variation error by
+\[
+ \frac\varepsilon2+\frac{\varepsilon}{8}
+ +\frac{\varepsilon}{16}+\frac{\varepsilon^2}{512k}
+ <\frac{3\varepsilon}{4}.
+\]
+Some fixed choice of $h,\theta$ attains this bound. These choices are
+part of the two strategies' descriptions, so no shared random seed is
+needed during execution. For a target in the closure, first choose a
+finite-sample strategy within $\varepsilon/4$ of it and apply the same
+argument. Substituting \eqref{eq:transitive-sample-parameters} proves
+\eqref{eq:transitive-sample-asymptotic}.
+\end{proof}
+
+\paragraph{Examples and deterministic local strategies.}
+If $G$ is a finite abelian group, $X$ is uniform on $G$, and
+$Y=X+Z$ for an arbitrary independent $G$-valued noise $Z$, then translations
+satisfy \eqref{eq:source-symmetry}. Thus the theorem includes additive
+noise with different nonconstant Fourier eigenvalues, as well as uniform
+resampling noise and the doubly symmetric binary source.
+If $|A|,|B|\ge2$, private randomness can be removed with an additional
+$O(\log(k/\varepsilon))$ copies. Alice and Bob use disjoint extra source
+blocks to generate independent uniform seeds of sizes $|A|^{r_A}$ and
+$|B|^{r_B}$. Taking these sizes at least $8k/\varepsilon$ permits
+pointwise approximation of each randomized output distribution by a grid
+distribution, with error at most $\varepsilon/8$ per party. The strict
+$3\varepsilon/4$ bound in the proof leaves this slack for the closure
+case as well, by taking its initial approximation sufficiently accurate.
+
+\section{Rational certificates and deterministic verification}
+\label{sec:certificates}
+We prove Theorem~\ref{thm:certificate-summary}. First apply the uniform
+sample bound with error \(\varepsilon/100\), and pad unused coordinates.
+The resulting strategies live on \(n=N_P(k,\varepsilon/100)\) samples.
+Apply Lemma~\ref{lem:smooth} with
+\[
+ s=\frac{\varepsilon^2}{20000 C_P\log(2k)}.
+\]
+Its smoothing error is at most \(\varepsilon/100\). Apply the amplitude
+approximation in Lemma~\ref{lem:sos} with
+\(\eta=\varepsilon/10000\). The resulting amplitudes
+\(p_1,\ldots,p_k\), \(r_1,\ldots,r_k\) have degree at most
+\(d=C C_P^{3/2}\varepsilon^{-9}\log^3(2k)\), after increasing a universal
+constant. Their normalization defects are much smaller than
+\(\varepsilon/100\).
+
+\subsection{The verifier and soundness}
+A certificate lists rational coefficients of these amplitudes in product
+bases described below. Define
+\[
+ S_A=\sum_a p_a^2,\qquad S_B=\sum_b r_b^2,\qquad
+ R_{ab}=\E_{P^{\otimes n}}[p_a(X)^2r_b(Y)^2].
+\]
+The verifier accepts exactly when
+\begin{align}
+ \E_{\mu^n}(S_A-1)^2&\le(\varepsilon/100)^2,
+ &\E_{\nu^n}(S_B-1)^2&\le(\varepsilon/100)^2,\label{eq:normtest}\\
+ \frac12\sum_{a,b}|R_{ab}-Q_{ab}|&\le\frac32\varepsilon.
+ &&\label{eq:targettest}
+\end{align}
+These are exact rational comparisons. No positivity test is necessary.
+For any accepting certificate, normalize the squared amplitudes:
+\[
+ A'_a(x)=p_a(x)^2/S_A(x),\qquad B'_b(y)=r_b(y)^2/S_B(y).
+\]
+On a zero-denominator set use any fixed simplex point. The normalization
+estimate in Lemma~\ref{lem:sos-law} gives
+\[
+ \frac12\norm{\Law_P(A',B')-R}_1
+ \le\frac12\left(\delta_A+\delta_B+\delta_A\delta_B\right),
+ \quad\delta_A=\norm{S_A-1}_2,\quad\delta_B=\norm{S_B-1}_2.
+\]
+Under \eqref{eq:normtest}, this is at most
+\(\varepsilon/100+\varepsilon^2/20000\).
+Together with \eqref{eq:targettest}, the actual law has distance less than
+\(1.511\varepsilon<2\varepsilon\) from \(Q\).
+Thus NO instances have no accepting certificate, irrespective of how the
+candidate coefficients were chosen.
+
+For a YES instance, compression and smoothing cost at most
+\(2\varepsilon/100\). The amplitude approximation costs
+\(\tfrac12(2\delta+\delta^2)\), where
+\(\delta=\eta(2+\eta)\). This leaves strict slack in both tests, even
+after the coefficient quantization given next. Notice that the verifier
+checks the complete matrix \(R\); approximating only one payoff would
+not establish this completeness statement.
+
+\subsection{A rational orthogonal product basis}
+Fix a marginal on \(\{1,\ldots,q_0\}\) with rational masses
+\(p_1,\ldots,p_{q_0}\). Set \(s_j=\sum_{i=1}^j p_i\), and use the
+constant function and the centered functions
+\begin{equation}\label{eq:rational-basis}
+ \psi_j(x)=\mathbf1_{\{x=j\}}
+       -\frac{p_j}{s_{j-1}}\mathbf1_{\{x<j\}},
+ \qquad 2\le j\le q_0.
+\end{equation}
+They are mutually orthogonal: if \(i<j\), \(\psi_j\) is constant on
+the support of \(\psi_i\), and \(\E\psi_i=0\). Also
+\[
+ \norm{\psi_j}_2^2=\frac{p_js_j}{s_{j-1}}\ge m,
+ \qquad\norm{\psi_j}_\infty\le m^{-1}.
+\]
+A tensor monomial with at most \(d\) nonconstant factors therefore has
+squared norm at least \(m^d\) and supremum norm at most \(m^{-d}\).
+Since \(\norm{p}_{L_4(\ell_2)}\le1+\eta\le2\), every coefficient of
+an amplitude is bounded in magnitude by \(2m^{-d/2}\). For enumeration
+one may use the rational interval \([-3m^{-d},3m^{-d}]\).
+
+The number of possible monomials per amplitude is at most
+\begin{equation}\label{eq:W}
+ W=W_q(n,d):=\sum_{j=0}^{\min(d,n)}\binom nj(q-1)^j
+       \le(qn+1)^{d+1}.
+\end{equation}
+Choose a rational grid spacing
+\[
+ h\le\frac{\eta m^d}{4kW}.
+\]
+Rounding every coefficient to a nearest grid point changes the entire
+amplitude vector by at most
+\[
+ \frac{\sqrt{k}\,W h m^{-d}}2\le\eta/8
+\]
+pointwise in Euclidean norm, hence also in \(L_4(\ell_2)\).
+Consequently the rounded amplitude's error from the exact square-root
+vector is at most \(9\eta/8\). Its normalization defect remains less
+than \(\varepsilon/100\), and its raw joint matrix satisfies
+\eqref{eq:targettest} with substantial slack. This proves rational
+certificate completeness. Controlling only the coefficient-induced
+\(L_2\) error would not suffice here; the uniform bound supplies the
+required \(L_4\) control.
+
+Each coefficient needs
+\begin{equation}\label{eq:bits}
+ O\!\left(\log\frac{kW}{\eta}+d\log\frac1m\right)
+\end{equation}
+bits, in addition to the polynomial cost of the rational source basis.
+There are at most \(2kW\) coefficients. The number of all certificates
+in the resulting finite grid is exponential in this total bit bound.
+
+\subsection{Moment evaluation without truth tables}
+Expanding \eqref{eq:normtest} and \(R_{ab}\) produces sums of products
+of at most four degree-\(d\) monomials. Each product touches at most
+\(4d\) source coordinates. Independence across sample coordinates gives
+the exact factorization into one-coordinate moments. For example, a term
+in \(R_{ab}\) is a product of numbers of the form
+\[
+ \E_P[\psi_i(X)\psi_j(X)\phi_u(Y)\phi_v(Y)],
+\]
+where missing factors mean the constant function. These finitely many
+moments are rational and are computed directly from the source table.
+
+A direct fourfold expansion uses
+\(O(k^2 W^4\poly(d,q))\) rational operations. All one-coordinate data
+have a common denominator with polynomially many bits in \(q\) and the
+source input length. Tensor terms use only its \(O(d)\)-th power, and
+the coefficient grid also has a common denominator. Thus intermediate
+arithmetic uses polynomially many bits in
+\(\mathcal B,q,d,\log W,\log(1/\varepsilon)\).
+In particular, there is no factor \(q^n\) in verification.
+This proves \eqref{eq:certificate-time}.
+
+\subsection{Complexity consequences}
+For the GKR bound \eqref{eq:GKRsample},
+\[
+ \log n=\poly(\mathcal K),\quad d=\poly(\mathcal K),\quad
+ \log W=\poly(\mathcal K).
+\]
+Here \(m\ge\alpha\), \(q\le1/\alpha\) after ignoring the harmless
+minimum \(q\ge2\), and \((1-\rho^2)^{-1}\le(1-\rho)^{-1}\).
+Certificate guessing and verification take
+\(\exp(\poly(\mathcal K))\poly(\mathcal B)\); enumerating the grid
+takes \(\exp\exp(\poly(\mathcal K))\poly(\mathcal B)\).
+This proves the general-source conclusion.
+
+For the symmetric-source bound \eqref{eq:sample-summary}, at fixed
+\(P,\varepsilon\) one has
+\[
+ n=O_{P,\varepsilon}(k^2\log^4(2k)),\qquad
+ d=O_{P,\varepsilon}(\log^3(2k)),\qquad
+ W=\exp(O_{P,\varepsilon}(\log^4(2k))).
+\]
+The certificate and verification bounds are therefore
+\eqref{eq:NQP}. Polynomial dependence on the input bit length implies
+the same quasipolynomial classification when measured in the full
+explicit input length. The fixed-accuracy qualification matters: the
+displayed uniform bound has polynomial dependence on
+\(\varepsilon^{-1}\) in its exponent, not polynomial dependence on
+the bit length \(\log(1/\varepsilon)\).
+
+\paragraph{A simpler deterministic improvement.}
+The reduction from three exponentials to two can also be obtained without
+the square-root approximation. After using GKR's finite sample bound,
+smooth and truncate the simplex coordinates in \(L_2\), enumerate their
+bounded low-degree coefficient grid, project each candidate pointwise
+onto the simplex, and evaluate its law by full domain enumeration.
+Both the grid and the evaluation cost are doubly exponential. The
+positive-amplitude certificate is needed for the stronger nondeterministic
+bound because it replaces full domain enumeration by polynomial moment
+evaluation.
+
+\section{Scope, obstructions, and the remaining stronger question}
+\subsection{Why the non-unital positive sketch is insufficient}
+The supplied Boolean positivity note explicitly permits
+\(\mathcal R_i1\ne1\). If a strategy's probabilities sum to one, its
+transformed coordinates sum to \(S_i=\mathcal R_i1\). The note's own
+construction gives, with its parameters \(M_0,D,\kappa,\eta_0,\epsilon_0\),
+\[
+ \E S_i=\sqrt{M_0}(1+\kappa)^{-D/2}
+     \le\sqrt{\eta_0\epsilon_0/4}.
+\]
+For any simplex-valued repair \(F\),
+\[
+ \E\norm{\mathcal R_i A-F}_1
+ \ge\E|S_i-1|\ge1-\sqrt{\eta_0\epsilon_0/4}.
+\]
+There is an order-one normalization obstruction. Preserving an
+unnormalized positive bilinear form is insufficient for NIS. The
+normalization tests in Section~\ref{sec:certificates} explicitly address
+this issue.
+
+\subsection{Why the uniform encoding does not solve arbitrary-source folding}
+The general-marginal theorem in the supplied positive-unital note replaces
+a marginal \(\mu\) by a uniform alphabet and preserves a resampling-noise
+form. For NIS, both parties must still use copies of the original
+\emph{joint} source \(P\). An arbitrary correlation channel is not the
+scalar resampling operator. Neither mean preservation nor near-isometry
+of a marginal encoding proves preservation of the whole channel.
+
+This issue is not resolved by choosing a singular-vector basis and adding
+random signs. For a biased Bernoulli coordinate with mass \(p\ne1/2\),
+the normalized centered variable \(\varphi\) satisfies
+\[
+ \varphi^2=1+c\varphi,\qquad
+ c=\frac{1-2p}{\sqrt{p(1-p)}}\ne0.
+\]
+For a linear sign map with \(\Phi1=1\), \(\Phi\varphi=\xi\varphi\),
+\[
+ \Phi(\varphi^2)=1+c\xi\varphi,
+ \qquad(\Phi\varphi)^2=1+c\varphi.
+\]
+Their discrepancy does not decrease when the number of hash buckets
+increases. Thus multiplicativity and positivity of squared amplitudes
+cannot be inferred from preservation of the covariance matrix alone.
+
+The remaining stronger target is a source-preserving reduction of
+low-degree amplitude polynomials for arbitrary \(P\), preserving both
+normalization moments and the full output matrix with
+\(\log N=\poly(\log k)\) at fixed accuracy. Such a theorem would extend
+the quasipolynomial nondeterministic bound beyond the symmetry class.
+The arguments above do not establish that theorem. A regularity and
+invariance argument may be a route, but it would need its own complete
+quantitative proof.
+
+\subsection{Boundary cases and private randomness}
+If \(\rho=1\) and both marginal centered spaces are nontrivial,
+finite-dimensional attainment and equality in conditional-expectation
+contraction give a nonconstant common variable
+\(W=f(X)=g(Y)\) almost surely. Let
+\(p_{\max}=\max_w\Pr(W=w)<1\). The largest atom of \(W^n\) is
+\(p_{\max}^n\). Partitioning its atoms consecutively into \(k^2\)
+target categories approximates any joint target law to total variation
+at most \((k^2-1)p_{\max}^n\). Indeed, successive cumulative target
+probabilities can be rounded down to source cumulative probabilities;
+each cumulative error lies in an interval of length
+\(p_{\max}^n\), so the total variation of the resulting category
+probabilities is at most \((k^2-1)p_{\max}^n\).
+Hence every target is asymptotically simulable in this case, without
+private coins. A product source produces only independent outputs under
+local processing; with private randomness, every product output law is
+available.
+
+The main statements use the simplex formulation of private randomness,
+as does the algorithmic discussion in \cite{GKR}. Under transitive
+symmetry with nondegenerate marginals, private coins can be approximated
+using disjoint additional blocks of source samples for the two parties.
+Uniform local atoms of a block provide a grid of mesh \(|\mathcal X|^{-h}\)
+or \(|\mathcal Y|^{-h}\). Thus
+\(O_P(\log(k/\delta))\) extra samples suffice for error \(\delta\),
+which does not change \eqref{eq:sample-summary}. The blocks must be
+disjoint so that the two private random seeds are independent.
+
+\section*{Verification and provenance}
+The three supplied LaTeX notes were read directly. The statements used
+from \cite{GKR}, \cite{DJQYZ}, and \cite{Haase} were checked against
+their online primary texts. The proofs here distinguish reported external
+theorems from deductions made for this problem. The scope of the result
+is improvement over the particular bounds explicitly stated in
+\cite{GKR}; a complete priority claim relative to all subsequent work is
+not established.
+
+\begin{thebibliography}{9}
+\bibitem{GKR}
+Badih Ghazi, Pritish Kamath, and Prasad Raghavendra.
+\emph{Dimension Reduction for Polynomials over Gaussian Space and Applications}.
+arXiv:1708.03808, 2017.
+\url{https://arxiv.org/abs/1708.03808}.
+
+\bibitem{DJQYZ}
+Yangjing Dong, Zhenyu Jiang, Minglong Qin, Penghui Yao, and Haigang Zhou.
+\emph{A Dichotomy for MIP* in the Presence of Unital Noise}.
+arXiv:2609.39318, 2026.
+\url{https://arxiv.org/abs/2609.39318}.
+
+\bibitem{Haase}
+Markus Haase.
+\emph{Form Inequalities for Symmetric Contraction Semigroups}.
+arXiv:1503.02895, 2015, Corollary 6.1 and equation (6.2).
+\url{https://arxiv.org/abs/1503.02895}.
+\end{thebibliography}
+\end{document}

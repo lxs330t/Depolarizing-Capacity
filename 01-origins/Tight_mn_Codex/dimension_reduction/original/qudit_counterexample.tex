@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Two-Prover One-Round MIP with Fixed Bipartite States: A Counterexample and Partial Classification}}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}[proposition]{Theorem}
+\newcommand{\MIP}{\mathrm{MIP}}
+\newcommand{\NEXP}{\mathrm{NEXP}}
+\newcommand{\RE}{\mathrm{RE}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\title{\vspace{-12mm}Two-Prover One-Round $\MIP^\psi$\\
+for Fixed Bipartite States\\[3pt]
+\large A counterexample and partial classification}
+\author{}
+\date{November 1, 2026}
+\begin{document}
+\maketitle
+\vspace{-7mm}
+\begin{abstract}
+This note summarizes what can be rigorously concluded when the fixed
+resource state is allowed to have arbitrary constant local dimension.
+The separability/maximal-correlation criterion in the supplied manuscript
+does not extend unchanged: an explicit entangled state on
+$\mathbb C^4\otimes\mathbb C^4$ has maximally mixed marginals and maximal
+correlation one, but its associated proof class is $\NEXP$.
+We prove this using invariance under adjoining a separable resource.
+We also prove an $\RE$ sufficient condition based on coherence between
+perfectly matched local sectors. These results do not constitute an
+exhaustive dichotomy for arbitrary mixed states.
+\end{abstract}
+
+\section{Model, notation, and the available dichotomy}
+
+Throughout, $\psi$ is a fixed bipartite density operator of constant local
+dimension. The verifier is classical, runs in polynomial time, and exchanges
+one classical question and one classical answer with each of two provers.
+The provers may share any finite number of independent copies of $\psi$,
+perform arbitrary local operations, and use private ancillas, but they
+cannot communicate during the protocol. We abbreviate
+\[
+  \MIP^\psi=\MIP^\psi[\poly,\poly],
+\]
+with a fixed completeness--soundness gap. All claims involving the
+computability upper bound assume that the entries of $\psi$ are computable
+complex numbers. Constant dimension alone does not impose this effectiveness
+assumption.
+
+For a finite game $G$ and a resource state $\rho$, let
+$\omega(G,\rho)$ be the supremum of the acceptance probability over local
+POVM strategies on $\rho$, and put
+\[
+  \omega_\psi(G)=\sup_{n\geq 1}\omega(G,\psi^{\otimes n}).
+\]
+We write $\mu(\rho)$ for quantum maximal correlation. This is denoted
+$\rho_{\max}(\rho)$ in the supplied manuscript. Its usual convention is
+\[
+ \mu(\rho)=
+ \sup_{X,Y}\bigl|\tr\bigl(\rho(X\otimes Y^\dagger)\bigr)\bigr|,
+ \qquad
+ \begin{cases}
+  \tr(\rho_A X)=\tr(\rho_B Y)=0,\\
+  \tr(\rho_A XX^\dagger)=\tr(\rho_B YY^\dagger)=1.
+ \end{cases}
+\]
+The optimizing operators need not be Hermitian.
+
+We write \cite{D} for the supplied manuscript, with theorem numbering
+referring to that version. Its Theorem~1.1 proves, for a fixed
+\emph{two-qubit state with maximally mixed marginals},
+\[
+ \MIP^\psi=
+ \begin{cases}
+  \NEXP,&\psi\text{ is separable or }\mu(\psi)<1,\\
+  \RE,&\psi\text{ is entangled and }\mu(\psi)=1.
+ \end{cases}                                                    \tag{1}
+\]
+We use this theorem rather than reproduce its proof. The next two sections
+show why its second case cannot simply be asserted for every
+constant-dimensional resource.
+
+\section{Adjoining a separable state preserves game values}
+
+\begin{proposition}[Separable-ancilla invariance]\label{prop:ancilla}
+Let $\tau$ be any finite-dimensional bipartite state and let $\sigma$ be
+separable across the two provers. For every finite game $G$ and every
+integer $n\geq 1$,
+\[
+ \omega\bigl(G,(\tau\otimes\sigma)^{\otimes n}\bigr)
+   =\omega(G,\tau^{\otimes n}).                                  \tag{2}
+\]
+Consequently,
+$\omega_{\tau\otimes\sigma}(G)=\omega_\tau(G)$ for every $G$, and
+$\MIP^{\tau\otimes\sigma}=\MIP^\tau$.
+\end{proposition}
+
+\begin{proof}
+Write a separable decomposition
+\[
+ \sigma^{\otimes n}=\sum_j p_j\,\alpha_j\otimes\beta_j,
+ \qquad p_j\geq 0,\qquad \sum_jp_j=1,
+\]
+where $\alpha_j$ and $\beta_j$ are local density operators.
+Fix a strategy on $\tau^{\otimes n}\otimes\sigma^{\otimes n}$.
+By linearity, its acceptance probability is the weighted average of its
+acceptance probabilities on
+$\tau^{\otimes n}\otimes\alpha_j\otimes\beta_j$.
+
+For each fixed $j$, these local ancillary states can be absorbed into the
+POVMs. For example, if Alice's effect for question $x$ and answer $a$ is
+$A_a^x$, the corresponding effect on her $\tau$ registers is
+\[
+ \widetilde A_{a,j}^x
+   =\tr_{\rm anc}\!\left[
+       (I\otimes\alpha_j^{1/2}) A_a^x
+       (I\otimes\alpha_j^{1/2})
+     \right].
+\]
+These effects are positive and sum to the identity. Bob has the analogous
+POVM. Thus the acceptance probability of each component is at most
+$\omega(G,\tau^{\otimes n})$, and the same holds for their average.
+For the reverse inequality, the provers discard $\sigma^{\otimes n}$.
+Taking the supremum over $n$ proves the remaining claims.
+\end{proof}
+
+In particular, independent shared classical randomness does not improve
+the optimal value of a fixed game. More generally, any proposed
+classification must give the same class to $\tau$ and
+$\tau\otimes\sigma$ whenever $\sigma$ is separable.
+The parameter $\mu$ need not remain unchanged under this operation.
+
+\section{An explicit counterexample in local dimension four}
+
+Let
+\[
+ \ket{\Phi^+}=\frac{\ket{00}+\ket{11}}{\sqrt2},
+ \qquad \Phi_2=\proj{\Phi^+},
+\]
+and define
+\begin{equation}
+ \tau=\frac12\Phi_2+\frac18 I_4,\qquad
+ \chi=\frac12\bigl(\proj{00}+\proj{11}\bigr),\qquad
+ \psi=\chi\otimes\tau.                                 \tag{3}\label{eq:state}
+\end{equation}
+Each prover holds one flag qubit from $\chi$ and one data qubit from
+$\tau$.
+
+\begin{proposition}\label{prop:counterexample}
+The state $\psi$ in \eqref{eq:state} has local dimension four and satisfies
+\[
+ \psi_A=\psi_B=I_4/4,\qquad
+ \psi\text{ is entangled},\qquad
+ \mu(\psi)=1,\qquad
+ \MIP^\psi=\NEXP.
+\]
+Thus the implication
+\[
+ \psi\text{ entangled and }\mu(\psi)=1
+       \quad\Longrightarrow\quad \MIP^\psi=\RE
+\]
+is false in arbitrary constant dimension, even for maximally mixed
+marginals.
+\end{proposition}
+
+\begin{proof}
+Both $\chi$ and $\tau$ have marginals $I_2/2$, so their tensor product has
+marginals $I_4/4$.
+
+Let $F$ be the swap operator on two qubits. Since
+$\Phi_2^{T_B}=F/2$,
+\[
+  \tau^{T_B}=\frac14F+\frac18I_4.
+\]
+On the antisymmetric vector, this has eigenvalue $-1/8$.
+Every separable state has positive partial transpose, because transposing
+one factor of a positive product operator preserves positivity.
+Hence $\tau$ is entangled. If $\psi$ were separable, discarding its flag
+registers would make $\tau$ separable, a contradiction.
+
+Let $Z$ denote the Pauli $Z$ matrix and take
+$H_A=Z_{\rm flag}\otimes I_{\rm data}$ and
+$H_B=Z_{\rm flag}\otimes I_{\rm data}$.
+Their local means are zero and their local second moments are one.
+Moreover,
+\[
+  \tr\bigl(\psi(H_A\otimes H_B)\bigr)=1.
+\]
+Since maximal correlation is bounded above by one, $\mu(\psi)=1$.
+
+Writing $X,Y,Z$ for the Pauli matrices gives
+\[
+ \tau=\frac14\left(
+ I\otimes I+\frac12X\otimes X-\frac12Y\otimes Y+\frac12Z\otimes Z
+ \right).                                                       \tag{4}
+\]
+To check $\mu(\tau)$ directly, expand any feasible traceless operators as
+$A=\sum_{j=1}^3a_j\sigma_j$ and $B=\sum_{j=1}^3b_j\sigma_j$.
+The normalization constraints are
+$\sum_j|a_j|^2=\sum_j|b_j|^2=1$, and
+\[
+ \tr\bigl(\tau(A\otimes B^\dagger)\bigr)
+   =\frac12(a_1\overline b_1-a_2\overline b_2+a_3\overline b_3).
+\]
+Cauchy--Schwarz bounds its absolute value by $1/2$; equality is achieved
+with $A=B=Z$. Thus $\mu(\tau)=1/2$.
+
+Theorem~1.1 of \cite{D} now gives $\MIP^\tau=\NEXP$.
+The state $\chi$ is separable, so Proposition~\ref{prop:ancilla} gives
+$\MIP^\psi=\MIP^\tau=\NEXP$.
+\end{proof}
+
+For comparison, the state $\chi\otimes\Phi_2$ also has local dimension four,
+maximally mixed marginals, is entangled, and has maximal correlation one.
+Yet Proposition~\ref{prop:ancilla} and \cite[Theorem~1.1]{D} give
+\[
+ \MIP^{\chi\otimes\Phi_2}=\MIP^{\Phi_2}=\RE.
+\]
+Therefore these attributes cannot distinguish the two complexity classes.
+This refutes the unchanged criterion, rather than the possibility of a
+different exhaustive classification.
+
+\section{A sufficient condition for the \texorpdfstring{$\RE$}{RE} case}
+
+There is nevertheless a general structural condition that implies the
+$\RE$ conclusion.
+
+\begin{theorem}[Coherence between perfectly matched sectors]
+\label{thm:coherence}
+Let $\psi$ be a fixed computable finite-dimensional bipartite state.
+Suppose there are orthogonal decompositions
+\[
+ \mathcal H_A=\mathcal A_0\oplus\mathcal A_1,\qquad
+ \mathcal H_B=\mathcal B_0\oplus\mathcal B_1
+\]
+with projections $P_0,P_1$ and $Q_0,Q_1$, respectively. Set
+\[
+ \Pi=P_0\otimes Q_0+P_1\otimes Q_1.
+\]
+Assume
+\[
+  \psi=\Pi\psi\Pi,\qquad
+  (P_0\otimes Q_0)\psi(P_1\otimes Q_1)\ne0.                      \tag{5}
+\]
+Then $\MIP^\psi=\RE$.
+The $\RE$ lower bound already uses constant-length answers.
+\end{theorem}
+
+\begin{proof}
+\emph{Local extraction.}
+Choose orthonormal bases of each sector. The nonzero off-diagonal block
+in (5) has a nonzero matrix element in these product bases, so there are
+unit basis vectors $a_j\in\mathcal A_j$, $b_j\in\mathcal B_j$ with
+\[
+  c=\bra{a_0b_0}\psi\ket{a_1b_1}\ne0.
+\]
+For Alice, write $a_{j,0}=a_j$ and extend within each sector to a basis
+$\{a_{j,r}\}_r$. Choose environment vectors with
+$e_{0,0}=e_{1,0}=e_*$, while all $e_{j,r}$ for $r\ne0$ are mutually
+orthogonal and orthogonal to $e_*$. Define
+\[
+  V_A\ket{a_{j,r}}=\ket j\otimes\ket{e_{j,r}}.
+\]
+This is an isometry: vectors in different sectors have orthogonal first
+registers, and vectors in the same sector have orthogonal environment
+registers. Define $V_B$ analogously using the selected vectors $b_0,b_1$.
+
+Apply these isometries and discard the two environments. The support
+condition in (5) excludes the logical outcomes $01$ and $10$.
+The chosen environmental overlaps retain precisely the selected
+off-diagonal matrix element. The resulting two-qubit state is
+\[
+ \theta=p\proj{00}+(1-p)\proj{11}
+       +c\ket{00}\!\bra{11}+\overline c\ket{11}\!\bra{00},
+ \quad
+ p=\tr\bigl((P_0\otimes Q_0)\psi\bigr).                           \tag{6}
+\]
+A local phase makes $c$ real and positive. Positivity of $\theta$ gives
+$c^2\leq p(1-p)\leq1/4$.
+
+\emph{Reduction to the boundary resource.}
+Let $X$ be the bit flip. Averaging the identity operation and the bilateral
+bit flip gives
+\begin{align}
+ \frac12\bigl(\theta+(X\otimes X)\theta(X\otimes X)\bigr)
+  &=\Psi_\lambda, \qquad \lambda=2c\in(0,1],                     \tag{7}\\
+ \Psi_\lambda
+  &:=\frac12\left(
+       \proj{00}+\proj{11}
+       +\lambda\ket{00}\!\bra{11}
+       +\lambda\ket{11}\!\bra{00}
+     \right).
+ \nonumber
+\end{align}
+This is exactly the boundary canonical resource used in
+\cite[Proposition~3.8 and Theorem~3.10]{D}.
+
+The averaging in (7) does not require an extra shared-randomness resource
+for the game-value comparison. Indeed,
+\[
+ \Psi_\lambda^{\otimes n}
+  =2^{-n}\sum_{s\in\{0,1\}^n}
+     (X^s\otimes X^s)\theta^{\otimes n}(X^s\otimes X^s),
+ \qquad X^s=\bigotimes_{i=1}^n X^{s_i}.                          \tag{8}
+\]
+For any fixed game and strategy, its score on the left is the average of
+its scores on the states on the right. Some deterministic string $s$
+has score at least that average. Both provers can hard-code this string
+in their local strategies. Composing with the extraction maps proves
+\[
+    \omega_\psi(G)\geq\omega_{\Psi_\lambda}(G)
+    \quad\text{for every finite game }G.                         \tag{9}
+\]
+
+\emph{Completeness and soundness.}
+For every language $L\in\RE$, the construction proving
+\cite[Theorem~3.10, pp.~80--81]{D} gives polynomial-time games $K_x$,
+with two provers, one round, and constant-length answers, such that
+\[
+ \begin{array}{ll}
+ x\in L:&\omega_{\Psi_\lambda}(K_x)\geq 2/3,\\[2pt]
+ x\notin L:&\omega^*(K_x)\leq 1/6.
+ \end{array}                                                    \tag{10}
+\]
+Here $\omega^*$ permits \emph{all} finite-dimensional entangled
+strategies. Equation (9) transfers completeness to $\psi$.
+Every strategy on finitely many copies of $\psi$ is included in the
+soundness bound in (10). Thus $\RE\subseteq\MIP^\psi$.
+
+The reverse inclusion is the enumeration argument of
+\cite[Theorem~3.11]{D}, using the computability assumption on $\psi$.
+That argument enumerates the copy number and a computable dense family
+of local POVMs, and semidecides whether a strategy's value exceeds a
+rational threshold strictly inside the completeness--soundness gap.
+Therefore $\MIP^\psi\subseteq\RE$.
+\end{proof}
+
+The unrestricted soundness in (10) is essential to this proof.
+A one-way resource simulation such as (9), by itself, transfers
+completeness but need not transfer soundness: the new resource may permit
+additional strategies on no-instances.
+
+\section{What remains unresolved by these arguments}
+
+For separable $\psi$, every game value equals its classical value, giving
+$\MIP^\psi=\NEXP$; see \cite[Proposition~3.9]{D}.
+Theorem~\ref{thm:coherence} proves an $\RE$ case in arbitrary local
+dimension. They do not cover all entangled mixed states.
+
+Two obstacles prevent the proposed general dichotomy proof.
+
+First, $\mu(\psi)=1$ does not by itself supply the projectors in
+Theorem~\ref{thm:coherence}. In the corrected version of Beigi's paper
+\cite[Theorem~5(b), Remark~6, and Example~7]{B}, the implication to a
+nontrivial perfectly matching local measurement requires Hermitian
+optimizing operators. Maximally mixed marginals ensure such a choice,
+but arbitrary marginals need not. Thus one cannot assume that every
+$\mu=1$ state can be recursively decomposed by shared classical labels.
+
+Second, the manuscript's compression proof uses the normalized-trace
+structure of a maximally mixed resource marginal and its Pauli
+expansion. For a general resource the natural tensor-power weights are
+$\psi_A^{\otimes n}$ and $\psi_B^{\otimes n}$. Simply whitening these weights
+does not justify the multiplication, positivity, and norm estimates
+required by that proof. An extension requires new estimates or
+a new reduction; it is not established merely by replacing Pauli
+operators with a weighted orthogonal basis.
+
+The precise conclusions are therefore:
+\begin{enumerate}
+ \item The unchanged separability/maximal-correlation criterion is false
+       in higher dimension, by Proposition~\ref{prop:counterexample}.
+ \item Independent separable factors preserve all game values and the
+       proof class, by Proposition~\ref{prop:ancilla}.
+ \item Coherent perfectly matched sectors imply the $\RE$ case, by
+       Theorem~\ref{thm:coherence}.
+ \item An exhaustive $\NEXP/\RE$ dichotomy for every fixed computable
+       constant-dimensional mixed state has not been proved by this
+       analysis.
+\end{enumerate}
+No claim is made here that every remaining state has class $\NEXP$, or
+that some state has a third complexity class.
+
+\begin{thebibliography}{D}
+\raggedright
+\bibitem[D]{D}
+Yangjing Dong, Zhenyu Jiang, Minglong Qin, Penghui Yao, and Haigang Zhou.
+\emph{A Dichotomy for $\MIP^*$ in the Presence of Unital Noise}.
+Supplied manuscript, \texttt{noisy\_MIP\_dichotomy (3).pdf}.
+All theorem numbers and page references in this note refer to this supplied
+version.
+
+\bibitem[B]{B}
+Salman Beigi.
+\emph{A New Quantum Data Processing Inequality}.
+arXiv:1210.1689v5, March 11, 2023.
+\href{https://arxiv.org/pdf/1210.1689v5}{Corrected version},
+especially Theorem~5(b), Remark~6, and Example~7.
+\end{thebibliography}
+\end{document}

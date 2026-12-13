@@ -1,0 +1,623 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage{enumitem,hyperref}
+\hypersetup{hidelinks,pdftitle={Genuine Multilinear Dimension Reduction for Arbitrary Finite Sources}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{3pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\cum}{cum}
+\title{\textbf{Genuine Multilinear Dimension Reduction\\for Arbitrary Finite Sources}\\[5pt]
+\large Separate linear outputs using cumulant isolation and sampling}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an arbitrary joint distribution $\nu$ on $\X_1\times\cdots\times\X_t$
+and degree-$\le d$ functions $f_i:\X_i^n\to\R$, we construct separate,
+source-dependent, shared-randomness linear maps $f_i\mapsto F_i$ with
+$F_i:\X_i^D\to\R$ and $\deg F_i\le d$. The maps preserve means and the
+\emph{genuine} statistic $\E_{\nu^n}\prod_i f_i$, not merely pairwise
+correlations. They require no independence assumption on the proper
+marginals of $\nu$.
+
+The construction isolates each mixed cumulant in its own independent
+coordinate blocks. It then encodes independent unbiased estimates of
+these cumulants as the cumulants of the output functions. The
+moment--cumulant identity recovers the full product expectation, with an
+explicit mean-square bound. At error scale
+$\prod_i \max\{\abs{\E f_i},\norm{f_i-\E f_i}_{2t}\}$, a dimension
+$D=O_t(d/(\eta\varepsilon^2))$ suffices. If every positive marginal atom is
+at least $\alpha$, a self-contained product-space moment inequality gives
+\[
+ D=O_t\!\left(\frac{d(2t)^{2td}\alpha^{-(t-1)d}}
+                         {\eta\varepsilon^2}\right)
+\]
+for error $\varepsilon\prod_i\norm{f_i}_2$. We specify the constants.
+These maps do not preserve ranges, marginal norms, or each homogeneous
+Fourier level. They are role-specific and may depend on the full source.
+This is a different construction from a pairwise Gaussian sketch. The
+proof below is mathematical, not a machine-checked formal verification.
+\end{abstract}
+
+\section{Statement and exact constants}
+Let $t\ge2$, $d\ge1$, and let $\nu$ be any probability distribution on
+$\X_1\times\cdots\times\X_t$, where the alphabets are finite. Write $\nu_i$
+for its marginals and delete zero-mass marginal atoms. The $n$ coordinate
+vectors are independent copies of $\nu$; the $t$ entries within each
+coordinate may have arbitrary dependence. Define
+\[
+ \Gamma_{\nu,n}(f_1,\ldots,f_t)
+     =\E_{\nu^{\otimes n}}\prod_{i=1}^t f_i(X_i).
+\]
+All $L^p$ norms of $f_i$ are under $\nu_i^{\otimes n}$. Degree refers to the
+product Fourier, equivalently Efron--Stein, decomposition. For each input put
+\begin{equation}
+ c_i=\E f_i,\qquad h_i=f_i-c_i,\qquad
+ b_i=\max\{\abs{c_i},\norm{h_i}_{2t}\}.
+ \label{eq:bi}
+\end{equation}
+The functions are fixed independently of the random maps.
+
+Here are explicit constants depending only on $t$. Let $\Pi_s$ be the set
+of partitions of $[s]$, and $\Pi_s^*$ the partitions having no singleton
+blocks. Set
+\begin{equation}
+ a_1=1,\qquad
+ a_s=\sum_{\pi\in\Pi_s^*}(\abs\pi-1)!\quad(s\ge2),\qquad
+ B_t=\abs{\Pi_t}.
+ \label{eq:as}
+\end{equation}
+For $\pi\in\Pi_t$ put
+\[
+ q(\pi)=\#\{C\in\pi:\abs C\ge2\},\qquad
+ w(\pi)=\prod_{C\in\pi}a_{\abs C},
+\]
+and define
+\begin{equation}
+ K_t=(B_t-1)\!
+       \sum_{\substack{\pi\in\Pi_t\\q(\pi)>0}}
+       q(\pi)2^{q(\pi)-1}w(\pi)^2,
+ \qquad L_{t,d}=dt(3^{t-1}-1).
+ \label{eq:Kt}
+\end{equation}
+For example:
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$t$ & $a_t$ & $B_t$ & $K_t$ & $L_{t,d}/d$\\
+\midrule
+2 & 1 & 2 & 1 & 4\\
+3 & 1 & 5 & 16 & 24\\
+4 & 4 & 15 & 532 & 104\\
+5 & 11 & 52 & 16371 & 400\\
+6 & 56 & 203 & 1158874 & 1452\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are sufficient constants, not optimal ones.
+
+\begin{theorem}[Arbitrary-source genuine multilinear reduction]
+\label{thm:main}
+For every integer $m\ge1$ there are separate shared-randomness linear maps
+\[
+ \mathcal R_i:L^2_{\le d}(\nu_i^n)\longrightarrow
+                     L^2_{\le d}(\nu_i^D),\qquad 1\le i\le t,
+\]
+using at most $D=L_{t,d}m$ coordinates, such that $F_i=\mathcal R_i f_i$
+satisfies, for each realization, $\E F_i=c_i$ and $\deg F_i\le d$.
+Constants are mapped to the same constants. Furthermore, with expectation
+and variance taken over the map randomness,
+\begin{equation}
+ \E_{\mathcal R}\Gamma_{\nu,D}(F_1,\ldots,F_t)
+       =\Gamma_{\nu,n}(f_1,\ldots,f_t),
+ \label{eq:unbiased}
+\end{equation}
+\begin{equation}
+ \E_{\mathcal R}\abs{\Gamma_{\nu,D}(F_1,\ldots,F_t)
+                    -\Gamma_{\nu,n}(f_1,\ldots,f_t)}^2
+       \le\frac{K_t}{m}\prod_i b_i^2.
+ \label{eq:MSE}
+\end{equation}
+Consequently, for $0<\varepsilon,\eta\le1$, choosing
+\begin{equation}
+ m=\left\lceil\frac{K_t}{\eta\varepsilon^2}\right\rceil,
+ \qquad D=L_{t,d}m
+ \label{eq:naturalD}
+\end{equation}
+yields failure probability at most $\eta$ for error
+$\varepsilon\prod_i b_i$. This coordinate bound has no alphabet-size or
+minimum-atom factor at this error scale. If $n\le D$, the identity can be
+used instead. Degree-zero inputs are handled by constants without reduction.
+\end{theorem}
+
+The maps can depend on $\nu,d,t,n,m$, but not on the input functions. They
+are \emph{separate}: after shared randomness is fixed, $F_i$ depends only on
+$f_i$, never on any $f_j$ with $j\ne i$. They are not asserted to be the same
+map for two roles with the same alphabet. Their construction includes
+sampling from known marginals of $\nu^n$ during the choice of the random
+maps. Those samples are frozen before the target expectation is evaluated.
+
+\begin{corollary}[$L^2$ error with explicit atom dependence]
+\label{cor:L2}
+Let $\alpha=\min_{i,x:\nu_i(x)>0}\nu_i(x)>0$. A sufficient dimension for
+\[
+ \Pp_{\mathcal R}\left[
+ \abs{\Gamma_{\nu,D}(F)-\Gamma_{\nu,n}(f)}
+        >\varepsilon\prod_i\norm{f_i}_2\right]\le\eta
+\]
+is
+\begin{equation}
+ D=L_{t,d}\left\lceil
+ \frac{K_t(2t)^{2td}\alpha^{-(t-1)d}}
+      {\eta\varepsilon^2}\right\rceil.
+ \label{eq:L2D}
+\end{equation}
+If each marginal is uniform and $q=\max_i\abs{\X_i}$, this becomes
+\begin{equation}
+ D=L_{t,d}\left\lceil
+ \frac{K_t(2t)^{2td}q^{(t-1)d}}{\eta\varepsilon^2}
+ \right\rceil.
+ \label{eq:uniformD}
+\end{equation}
+\end{corollary}
+For nonuniform measures, alphabet cardinality alone does not lower-bound
+$\alpha$; formula \eqref{eq:uniformD} is not asserted in that case.
+This is a limitation of the stated bound, not a lower bound for every
+possible reduction.
+
+\section{Cumulant identities, proved algebraically}
+For a family $(W_i)_{i\in J}$ write $M_J=\E\prod_{i\in J}W_i$ and
+$M_\varnothing=1$. The mixed cumulant is
+\begin{equation}
+ \kappa_J(W)=\sum_{\pi\in\Pi(J)}
+        (-1)^{\abs\pi-1}(\abs\pi-1)!\prod_{C\in\pi}M_C.
+ \label{eq:cumulant}
+\end{equation}
+The inverse relation is
+\begin{equation}
+ M_J=\sum_{\pi\in\Pi(J)}\prod_{C\in\pi}\kappa_C(W).
+ \label{eq:momentcumulant}
+\end{equation}
+These partition identities are standard; see \cite{mccullagh}. We include
+a finite algebra proof to make their use self-contained.
+
+Work in the commutative algebra
+$\R[z_i:i\in J]/(z_i^2:i\in J)$ and set
+\[
+ M(z)=\E\prod_{i\in J}(1+z_iW_i)=\sum_{I\subseteq J}M_Iz_I,
+ \qquad z_I=\prod_{i\in I}z_i.
+\]
+The logarithm $\log M=\sum_{k=1}^{|J|}(-1)^{k-1}(M-1)^k/k$ is a finite
+sum in this algebra. To form the coefficient of $z_I$ in $(M-1)^k$, one
+must choose an ordered partition of $I$ into $k$ nonempty blocks.
+There are $k!$ orders for each partition. This proves
+$[z_I]\log M=\kappa_I$. Expanding $M=\exp(\log M)$ in the same finite
+algebra proves \eqref{eq:momentcumulant}.
+
+Four consequences will be used. Formula \eqref{eq:cumulant} is multilinear
+in the variables $W_i$. Adding a constant to any variable changes only a
+singleton cumulant, since multiplying $M$ by $1+cz_i$ adds $cz_i$ to its
+logarithm. If the variables split into two independent nonempty groups,
+$M$ factors and its logarithm has no mixed coefficient; hence their mixed
+cumulant is zero. Finally, if random vectors $U$ and $V$ are independent,
+then $M_{U+V}(z)=M_U(z)M_V(z)$, because $z_i^2=0$. It follows that
+\begin{equation}
+ \kappa_J(U+V)=\kappa_J(U)+\kappa_J(V).
+ \label{eq:additivity}
+\end{equation}
+This also holds for any finite sum of independent random vectors.
+
+For $|J|\ge2$ we can replace $f_i$ by $h_i=f_i-c_i$ in $\kappa_J$.
+Because $\E h_i=0$, only partitions without singleton blocks contribute:
+\begin{equation}
+ \kappa_J(f)=\kappa_J(h)
+   =\sum_{\pi\in\Pi^*(J)}(-1)^{\abs\pi-1}(\abs\pi-1)!
+       \prod_{C\in\pi}\E_{\nu_C^n}\prod_{i\in C}h_i.
+ \label{eq:centeredcumulant}
+\end{equation}
+Here $\nu_C$ is the marginal of the joint source on the roles in $C$.
+
+\section{A nonzero cumulant has a finite low-degree witness}
+Choose for each marginal an orthonormal basis consisting of the constant
+function and mean-zero functions. Products of these basis functions form
+an orthonormal basis for the product space. A degree-$\le d$ function is a
+linear combination of such products with at most $d$ nonconstant
+coordinates. This is the only Fourier property needed below; background
+on product decompositions appears in \cite{odonnell}.
+
+\begin{lemma}[Finite witness]
+\label{lem:witness}
+Fix $J\subseteq[t]$ with $s=|J|\ge2$. Either
+$\kappa_J(f_i(X_i):i\in J)=0$ for every $n$ and every degree-$\le d$ tuple,
+or there exist fixed functions $u_i:\X_i^{sd}\to\R$, $i\in J$, each of
+degree at most $d$, such that
+\[
+ \gamma_J=\kappa_J(u_i(Y_i):i\in J)\ne0,
+ \qquad (Y_i)_{i\in J}\sim\nu_J^{\otimes sd}.
+\]
+The witness can be chosen from tuples of nonconstant product-basis
+functions, and depends on the source and on $d,J$, not on the input tuple.
+\end{lemma}
+\begin{proof}
+Expand the inputs in the product basis and use multilinearity of
+$\kappa_J$. In each term, the $i$-th basis function uses a support $S_i$ of
+size at most $d$. The union has size at most $sd$. Relabeling that union
+into $[sd]$ preserves the joint distribution of all the functions in the
+term, because the source is a coordinate product. Thus every term is a
+cumulant of degree-$\le d$ functions on $sd$ coordinates. If the multilinear
+form on that finite space is zero, every term is zero for every $n$.
+Otherwise some tuple of basis vectors is a witness. A constant basis
+vector cannot occur in a nonzero cumulant of order at least two.
+\end{proof}
+Call $J$ \emph{active} in the second case. Determining activity and choosing
+a witness are finite-dimensional operations: one can test the finitely
+many tuples of degree-$\le d$ basis functions on $sd$ coordinates. We make
+no efficient numerical zero-testing assertion for arbitrary real source
+probabilities.
+
+\section{Isolating one cumulant inside the original source}
+The next step eliminates all lower-order interactions of a witness.
+It does not change the source distribution.
+
+\begin{lemma}[Cumulant-isolating template]
+\label{lem:template}
+For each active $J$, with $s=|J|$, there are functions
+$V_i^J:\X_i^{\ell_J}\to\R$, $i\in J$, of degree at most $d$, where
+$\ell_J=sd\,2^{s-1}$, such that
+\begin{equation}
+ \kappa_J(V^J)=1,\qquad
+ \kappa_I(V^J)=0\quad(\varnothing\ne I\subsetneq J).
+ \label{eq:pure}
+\end{equation}
+In particular, each $V_i^J$ has mean zero.
+\end{lemma}
+\begin{proof}
+Let $(u_i)_{i\in J}$ be the witness from Lemma~\ref{lem:witness}.
+Let
+\[
+ \mathcal E_J=\{\zeta\in\{\pm1\}^J:\prod_{i\in J}\zeta_i=1\}.
+\]
+Its cardinality is $2^{s-1}$. Allocate an independent block of $sd$ source
+coordinates to each $\zeta\in\mathcal E_J$, and let $u_i^{(\zeta)}$ be the
+copy of $u_i$ on that block. Define
+\[
+ W_i=\sum_{\zeta\in\mathcal E_J}\zeta_i u_i^{(\zeta)}.
+\]
+By independence between blocks and \eqref{eq:additivity},
+\[
+ \kappa_I(W)=\kappa_I(u)
+                 \sum_{\zeta\in\mathcal E_J}\prod_{i\in I}\zeta_i.
+\]
+For a nonempty proper $I$, choose one index in $I$ and one in $J\setminus I$.
+Flipping both corresponding signs permutes $\mathcal E_J$ and negates the
+summand. Its sum is therefore zero. For $I=J$ the sum is $2^{s-1}$.
+It follows that $\kappa_J(W)=2^{s-1}\gamma_J$ and all proper mixed cumulants
+vanish. Multiply all $W_i$ by $(2^{s-1}|\gamma_J|)^{-1/s}$ and additionally
+multiply one role by $\operatorname{sgn}(\gamma_J)$. The resulting functions
+satisfy \eqref{eq:pure}. A sum of degree-$\le d$ functions on disjoint
+blocks still has degree at most $d$.
+\end{proof}
+Only distinct-role cumulants are isolated. Repeated-role cumulants, such
+as a marginal variance, need not vanish. Scaling by a small witness
+cumulant can make template norms large; no template norm bound is used in
+the proof.
+
+\section{Independent unbiased cumulant estimates}
+Fix an active $J$ of size $s$. For each row $r=1,\ldots,m$, independently,
+choose a partition $\pi_{J,r}\in\Pi^*(J)$ with probability
+\begin{equation}
+ \Pp[\pi_{J,r}=\pi]=\frac{(\abs\pi-1)!}{a_s}.
+ \label{eq:partitionlaw}
+\end{equation}
+For each block $C\in\pi_{J,r}$ draw the tuple of strings
+$(Z_i^{J,r})_{i\in C}$ from $\nu_C^{\otimes n}$, independently for distinct
+blocks. Different rows and different subsets $J$ use independent random
+choices. Every individual $Z_i^{J,r}$ has marginal $\nu_i^n$.
+Put
+\begin{equation}
+ \omega_{J,r}=(-1)^{\abs{\pi_{J,r}}-1},\qquad
+ Y_{J,r}=a_s\omega_{J,r}\prod_{i\in J}h_i(Z_i^{J,r}),\qquad
+ \widehat\kappa_J=\frac1m\sum_{r=1}^mY_{J,r}.
+ \label{eq:estimator}
+\end{equation}
+Equation \eqref{eq:centeredcumulant} gives
+\begin{equation}
+ \E\widehat\kappa_J=\kappa_J(f).
+ \label{eq:kappaunbiased}
+\end{equation}
+Holder's inequality, using only the marginal laws of the samples, yields
+\[
+ \E\prod_{i\in J}\abs{h_i(Z_i^{J,r})}^2
+ \le\prod_{i\in J}\left(\E\abs{h_i}^{2s}\right)^{1/s}
+ \le\prod_{i\in J}b_i^2.
+\]
+Therefore
+\begin{equation}
+ \Var(\widehat\kappa_J)
+       \le\frac{a_s^2}{m}\prod_{i\in J}b_i^2,
+ \qquad
+ \abs{\kappa_J(f)}\le a_s\prod_{i\in J}b_i.
+ \label{eq:kappabounds}
+\end{equation}
+For the second inequality, apply Holder to each factorized moment in
+\eqref{eq:centeredcumulant}; each occurrence of a role contributes at most
+$b_i$. For inactive $J$, set $\widehat\kappa_J=0$; its true cumulant is zero
+by Lemma~\ref{lem:witness}. For singletons set
+$\widehat\kappa_{\{i\}}=c_i$ exactly. The random estimates for distinct
+nonsingleton subsets are independent.
+
+\section{The actual separate-output maps}
+All randomness from the preceding section is now frozen. Allocate a
+separate target coordinate block of length $\ell_J$ to each pair $(J,r)$,
+where $J$ is active and $1\le r\le m$. On this block place the template
+$(V_i^{J,r})_{i\in J}$ from Lemma~\ref{lem:template}.
+Let $j_0=\min J$ and put
+\[
+ \beta_{i,J,r}=
+ \begin{cases}
+ (a_s/m)^{1/s}\omega_{J,r},&i=j_0,\\
+ (a_s/m)^{1/s},&i\in J\setminus\{j_0\}.
+ \end{cases}
+\]
+Thus $\prod_{i\in J}\beta_{i,J,r}=a_s\omega_{J,r}/m$.
+Define
+\begin{equation}
+ F_i(y_i)=c_i+
+    \sum_{\substack{J\text{ active}\\i\in J}}
+    \sum_{r=1}^m
+       \beta_{i,J,r}\,h_i(Z_i^{J,r})\,V_i^{J,r}(y_i).
+ \label{eq:map}
+\end{equation}
+This is a linear map of $f_i$ alone, since both $c_i$ and $h_i(Z_i^{J,r})$
+are linear functionals of $f_i$. It maps a constant to itself, preserves
+the mean exactly, and produces a function of degree at most $d$.
+
+The number of target coordinates is at most
+\begin{align}
+ m\sum_{s=2}^t\binom ts\,sd\,2^{s-1}
+   &=md\left[t3^{t-1}-t\right]
+    =L_{t,d}m.
+ \label{eq:coordinatecount}
+\end{align}
+Unused coordinates may be added to obtain this deterministic upper bound.
+
+Crucially, under $\nu^D$ the random vectors furnished by distinct target
+blocks are independent. For a nonsingleton $I\subseteq[t]$, cumulant
+additivity and the isolation property \eqref{eq:pure} show that only
+blocks labeled by $J=I$ can contribute to $\kappa_I(F)$. If a role is
+outside $J$, its contribution on that block is zero; if $I$ is a proper
+subset of $J$, the template cumulant is zero. Consequently
+\begin{equation}
+ \boxed{\kappa_I(F)=\widehat\kappa_I\quad\text{for every nonempty }I\subseteq[t].}
+ \label{eq:exactencoding}
+\end{equation}
+For $I=J$ the contribution from row $r$ is exactly
+\[
+ \left(\prod_{i\in J}\beta_{i,J,r}h_i(Z_i^{J,r})\right)
+       \kappa_J(V^{J,r})=\frac1mY_{J,r}.
+\]
+This proves \eqref{eq:exactencoding} as an identity for every realization
+of the map randomness. There is no grouped-output replacement and no
+postprocessing of several product estimates into a scalar: the estimates
+are encoded in the cumulants of one actual function per party.
+
+\section{The genuine product expectation and its error}
+Apply \eqref{eq:momentcumulant} to the output vector and use
+\eqref{eq:exactencoding}:
+\begin{equation}
+ \Gamma_{\nu,D}(F)=\sum_{\pi\in\Pi_t}\prod_{C\in\pi}\widehat\kappa_C,
+ \qquad
+ \Gamma_{\nu,n}(f)=\sum_{\pi\in\Pi_t}\prod_{C\in\pi}\kappa_C.
+ \label{eq:exactmoment}
+\end{equation}
+The estimates associated with the distinct blocks of a partition are
+independent. Their products are therefore unbiased. Summing proves
+\eqref{eq:unbiased}.
+
+For $\pi\in\Pi_t$ define
+\[
+ \Delta_\pi=\prod_{C\in\pi}\widehat\kappa_C-
+                 \prod_{C\in\pi}\kappa_C.
+\]
+The all-singleton partition has $\Delta_\pi=0$. For every other partition,
+independence, \eqref{eq:kappabounds}, and $|c_i|\le b_i$ give
+\begin{equation}
+ \E\Delta_\pi^2
+ \le w(\pi)^2\left[(1+1/m)^{q(\pi)}-1\right]\prod_i b_i^2.
+ \label{eq:partitionvariance}
+\end{equation}
+For clarity, this follows by expanding the exact identity
+\[
+ \Var\!\left(\prod_{C\in\pi}\widehat\kappa_C\right)
+ =\prod_{C\in\pi}\left(\kappa_C^2+
+                          \Var(\widehat\kappa_C)\right)
+                    -\prod_{C\in\pi}\kappa_C^2.
+\]
+Each term containing at least one variance is nonnegative; bound
+$\kappa_C^2$ by $a_{|C|}^2\prod_{i\in C}b_i^2$, and each nonsingleton
+variance by the same quantity divided by $m$. Singleton variances are
+zero. This proves \eqref{eq:partitionvariance}, including cases in which
+some true cumulants vanish.
+
+For $q\ge1$ and $m\ge1$, the mean-value theorem gives
+\[
+ (1+1/m)^q-1\le\frac{q2^{q-1}}m.
+\]
+There are $B_t-1$ possibly nonzero $\Delta_\pi$. Applying Cauchy--Schwarz
+to their sum gives
+\begin{align*}
+ \E\abs{\Gamma_{\nu,D}(F)-\Gamma_{\nu,n}(f)}^2
+ &\le(B_t-1)\sum_{\pi:q(\pi)>0}\E\Delta_\pi^2\\
+ &\le\frac{K_t}{m}\prod_i b_i^2.
+\end{align*}
+This proves \eqref{eq:MSE}. Chebyshev's inequality proves
+\eqref{eq:naturalD}. If some $b_i=0$, then $f_i=0$, its output is zero by
+linearity, and the product statistic is exact.
+
+\section{A self-contained degree--moment inequality}
+\label{sec:hyper}
+This section proves the atom dependence in Corollary~\ref{cor:L2}.
+Sharper general hypercontractive constants are known; for example see
+\cite[Theorem 10.21]{odonnell}. The following elementary constant suffices
+and is proved here.
+
+\begin{lemma}
+\label{lem:hyper}
+On a finite probability space whose atoms have mass at least $\alpha>0$,
+let $p\ge2$ be an even integer. For every degree-$\le d$ function $u$ on
+its $n$-fold product,
+\begin{equation}
+ \norm{u}_p\le
+      \left(p\alpha^{1/p-1/2}\right)^d\norm{u}_2.
+ \label{eq:hyper}
+\end{equation}
+\end{lemma}
+\begin{proof}
+On one coordinate write $u=a+v$, $\E v=0$, $\norm v_2=b$. Put
+$\theta=\alpha^{1/2-1/p}/p$ and $T_\theta u=a+\theta v$.
+By homogeneity assume $a^2+b^2=1$; the zero case is immediate.
+The atom bound gives $\norm v_\infty\le b/\sqrt\alpha$, so for $k\ge2$,
+\[
+ \E|v|^k\le \alpha^{-(k-2)/2}b^k.
+\]
+Because $p$ is even, the binomial expansion and $\E v=0$ imply
+\begin{align*}
+ \E|a+\theta v|^p
+ &\le |a|^p+\sum_{k=2}^p\binom pk|a|^{p-k}
+       \theta^k\alpha^{-(k-2)/2}b^k\\
+ &\le |a|^p+b^2\sum_{k=2}^p\binom pk p^{-k}
+ \le |a|^p+b^2\sum_{k=2}^p\frac1{k!}
+ \le |a|^p+b^2\le1.
+\end{align*}
+Here $\theta^k\alpha^{-(k-2)/2}=p^{-k}\alpha^{1-k/p}\le p^{-k}$,
+$|a|\le1$, $b\le1$, and $\sum_{k=2}^p1/k!\le1$.
+Thus $T_\theta$ is a contraction from $L^2$ to $L^p$ on one coordinate.
+
+For completeness this bound tensorizes. If $A$ and $B$ are such
+$L^2\to L^p$ contractions on two probability spaces, the mixed-norm form
+of Minkowski's inequality for $p\ge2$ gives
+\begin{align*}
+ \norm{(A\otimes B)v}_{L^p_{x,y}}
+ &\le\norm{\norm{Bv(x,y)}_{L^2_x}}_{L^p_y}
+ \le\norm{\norm{Bv(x,y)}_{L^p_y}}_{L^2_x}
+ \le\norm v_{L^2_{x,y}}.
+\end{align*}
+The middle inequality is Minkowski applied to $|Bv|^2$ with exponent
+$p/2$. Iterating proves the $L^2\to L^p$ contraction for
+$T_\theta^{\otimes n}$.
+
+If $u=\sum_{|S|\le d}u_S$ is its orthogonal support decomposition, set
+$w=\sum_{|S|\le d}\theta^{-|S|}u_S$. Then
+$T_\theta^{\otimes n}w=u$ and
+\[
+ \norm u_p\le\norm w_2
+  =\left(\sum_{|S|\le d}\theta^{-2|S|}\norm{u_S}_2^2\right)^{1/2}
+  \le\theta^{-d}\norm u_2.
+\]
+This is \eqref{eq:hyper}.
+\end{proof}
+
+Apply the lemma with $p=2t$ to $h_i=f_i-\E f_i$. Since
+$\norm{h_i}_2\le\norm{f_i}_2$ and $|c_i|\le\norm{f_i}_2$, we obtain
+\begin{equation}
+ b_i\le H\norm{f_i}_2,\qquad
+ H=\left(2t\alpha^{1/(2t)-1/2}\right)^d.
+ \label{eq:H}
+\end{equation}
+In particular $H^{2t}=(2t)^{2td}\alpha^{-(t-1)d}$.
+Theorem~\ref{thm:main}, with its accuracy parameter equal to
+$\varepsilon/H^t$, now proves \eqref{eq:L2D} and \eqref{eq:uniformD}.
+
+\section{Examples, scope, and what is not proved}
+For $t=3$, the moment--cumulant identity reads
+\[
+ \Gamma=c_1c_2c_3+c_1\kappa_{23}+c_2\kappa_{13}
+                  +c_3\kappa_{12}+\kappa_{123}.
+\]
+The construction builds independent target blocks for each active pair
+and for the triple. A triple template is formed from the four sign
+patterns $(+++),(+--),(-+-),(--+)$. Summing the corresponding independent
+copies cancels all its pairwise cumulants but retains its third cumulant.
+Thus the pair blocks and the triple block encode different terms without
+interfering with one another.
+
+For $t=4$ and centered inputs,
+\[
+ \Gamma=\kappa_{1234}+\kappa_{12}\kappa_{34}
+                      +\kappa_{13}\kappa_{24}
+                      +\kappa_{14}\kappa_{23}.
+\]
+This explicitly displays the interactions that a construction keeping
+only a single all-four-support contribution would miss. They are retained
+by \eqref{eq:exactmoment}.
+
+\paragraph{No independence assumption.}
+The only independence used is between different coordinates of $\nu^n$
+and between deliberately disjoint target blocks. No proper marginal of
+$\nu$ is required to be a product measure.
+
+\paragraph{Separate but source-dependent maps.}
+The templates and the sampling distributions use the full source.
+For each frozen random choice, formula \eqref{eq:map} is a separate linear
+map in each role. The target statistic is evaluated solely under
+$\nu^{\otimes D}$, not under an enlarged source or a grouped alphabet.
+
+\paragraph{Norm and range limitations.}
+The outputs need not be Boolean, simplex-valued, bounded, or close in
+marginal $L^2$ norm to the inputs. Inverse powers of a small witness
+cumulant may enter their coefficients. Also a homogeneous input can be
+mapped to a mixture of nonconstant degrees, although the degree bound is
+preserved. The theorem does not supply one identical map for all roles.
+These distinctions matter in applications to non-interactive simulation
+and bounded-range noise stability.
+
+\paragraph{Bounded inputs.}
+If $|f_i|\le1$, then $b_i\le2$. Setting the natural accuracy to
+$\varepsilon/2^t$ gives the alphabet-independent absolute-error bound
+\[
+ D=L_{t,d}\left\lceil\frac{4^tK_t}{\eta\varepsilon^2}\right\rceil.
+\]
+The outputs are still not claimed bounded.
+
+\paragraph{Sharper constants and other guarantees.}
+The direct $L^2$-triangle inequality improves $K_t$ to
+\[
+ \left[\sum_{\pi:q(\pi)>0}
+       w(\pi)\sqrt{q(\pi)2^{q(\pi)-1}}\right]^2.
+\]
+Only the simpler integer constant is used in the theorem. The same maps
+also encode every lower-order cumulant. Applying the error analysis to
+each desired subset and taking a union bound yields simultaneous
+lower-order moment guarantees. No optimized confidence bound or
+alphabet-independent $L^2$ bound for arbitrary sources is asserted here.
+
+\begin{thebibliography}{9}
+\bibitem{mccullagh}
+Peter McCullagh. \emph{Cumulants}. Course notes, Section 1.4.
+\url{https://www.stat.uchicago.edu/~pmcc/courses/stat306/2017/cumulants.pdf}.
+\bibitem{odonnell}
+Ryan O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014; May 2021 electronic edition.
+Chapters 8 and 10.
+\url{https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1188 @@
+   % Standalone source. Compile twice with:
+%   pdflatex weighted_pauli_folding_proof.tex
+% or use: latexmk -pdf weighted_pauli_folding_proof.tex
+% No external figures, bibliography files, or local font files are required.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+ pdftitle={State-adapted Pauli folding in weighted Lp norms},
+ pdfsubject={A self-contained multifactor dimension-reduction estimate},
+ pdfauthor={},
+ pdfkeywords={Pauli folding, weighted Schatten norms, low degree, dimension reduction, approximate multiplicativity}
+}
+\setlength{\parindent}{15pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small State-adapted Pauli folding}
+\fancyhead[R]{\small Weighted $L_p$ norms}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{I}
+\newcommand{\calM}{\mathcal M}
+\newcommand{\calN}{\mathcal N}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\bA}{\boldsymbol A}
+\newcommand{\balpha}{\boldsymbol\alpha}
+\newcommand{\bbeta}{\boldsymbol\beta}
+\newcommand{\norm}[2]{\left\lVert #1\right\rVert_{#2}}
+\newcommand{\wn}[2]{\norm{#1}{\sigma,#2}}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle_{\sigma,2}}
+\newcommand{\op}[1]{\norm{#1}{\mathrm{op}}}
+\newcommand{\barR}{\overline R_z}
+\newcommand{\cst}[1]{c_{#1}}
+\newcommand{\BinK}{\binom{K}{2}}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+ {\LARGE State-adapted Pauli folding\\[4pt]in weighted $L_p$ norms\par}
+ \vspace{0.65em}
+ {\large A self-contained multifactor dimension-reduction estimate\par}
+ \vspace{0.6em}
+ {\small October 14, 2026}
+\end{center}
+\vspace{0.3em}
+\begin{abstract}
+Let $\sigma$ be a faithful qubit state. We construct one random, complex-linear, unital, adjoint-preserving map from $n$-qubit operators to $D$-qubit operators. The map does not increase Pauli degree and is shared by all input operators. For degrees $k_1,\ldots,k_t$ and $K=\sum_j k_j$, its ordered-product error in weighted $L_2$ has expected square at most
+$16[48\kappa(2t-1)]^K/D$ times the product of the squared weighted $L_{2t}$ input norms, where $\kappa=\lambda_{\max}(\sigma)/\lambda_{\min}(\sigma)$. We prove a sharper constant, an extension to every finite output exponent $p\geq1$, preservation of the weighted mean in expectation, and an $O(D^{-1})$ bias bound for the weighted quadratic norm. The proof includes the scalar coefficient estimate, its hypercontractive ingredient, and the matrix H\"older inequality. Counterexamples explain why the unchanged Pauli folding cannot simply be used with weighted norms and why this construction can require an exponential degree loss.
+\end{abstract}
+
+\noindent\textbf{Status and scope. [Inference]} This is a proposed mathematical extension of tracial Pauli folding to weighted norms. The new estimates are derived here, not quoted from the supplied manuscript. Independent validation and optimality are not asserted. The map below is a state-adapted replacement for the tracial folding map, not the original map with its norms renamed. All input operators are arbitrary complex $2^n\times2^n$ matrices; no Hermiticity or positivity assumption is imposed.
+
+\section{Norm convention and main statements}
+\label{sec:main}
+
+Write $M_d=M_d(\C)$, $[m]=\{1,\ldots,m\}$, and $\rho_m=\sigma^{\otimes m}$. Throughout the main argument,
+\begin{equation}
+ \sigma>0,\qquad \Tr\sigma=1,\qquad
+ \kappa=\frac{\lambda_{\max}(\sigma)}{\lambda_{\min}(\sigma)}\geq1,
+ \qquad M=\sqrt\kappa.
+ \label{eq:state}
+\end{equation}
+For a matrix $T$, let $|T|=(T^\dagger T)^{1/2}$. The Schatten norm used inside the weighted norm is \emph{unnormalized}:
+\begin{equation}
+ \norm{T}{S_p}=(\Tr|T|^p)^{1/p},\qquad
+ \wn{A}{p}=
+ \norm{\rho_m^{1/(2p)}A\rho_m^{1/(2p)}}{S_p},
+ \quad A\in M_{2^m},\quad 1\leq p<\infty.
+ \label{eq:norm}
+\end{equation}
+The number of qubits $m$ is determined by the argument. In particular,
+\begin{equation}
+ \wn{\one}{p}=1,\qquad
+ \norm{A}{I/2,p}=(2^{-m}\Tr|A|^p)^{1/p}.
+ \label{eq:normalization}
+\end{equation}
+All quantities are dimensionless. The parameter $D$ counts output qubits, so the target matrix size is $2^D\times2^D$.
+
+The Pauli degree of $A$ is the largest number of nonidentity factors in a tensor Pauli matrix with nonzero coefficient in its Pauli expansion. The Pauli matrices are
+\begin{equation}
+ X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+ Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad
+ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+ \label{eq:paulis}
+\end{equation}
+A degree-zero operator is a scalar multiple of $\one$. We use nonnegative integer degree bounds, including for the zero operator. Multiplication satisfies
+$\deg(AB)\leq\deg(A)+\deg(B)$, because multiplying tensor Pauli matrices cannot create support outside the union of their supports.
+
+For $r\geq2$ and $K\geq1$, define
+\begin{align}
+ c_r&=\sqrt{3(r-1)}\,4^{1/2-1/r},
+ \label{eq:c-r}\\
+ B_{\sigma,K}
+ &=2(2^K-1)M^{K-1}
+   +2M^K\sqrt{\binom K2}.
+ \label{eq:B-K}
+\end{align}
+For finite $p\geq1$, put
+\begin{equation}
+ a_{\sigma,p}=
+ \begin{cases}
+  1,&1\leq p\leq2,\\
+  M c_q,&p>2,\qquad q=2\lceil p/2\rceil.
+ \end{cases}
+ \label{eq:a-p}
+\end{equation}
+
+\begin{theorem}[Weighted multifactor folding]
+\label{thm:main}
+Let $n,D\geq1$ be integers. The random map
+$\Psi_\omega:M_{2^n}\longrightarrow M_{2^D}$ defined in Section~\ref{sec:map} depends only on $\sigma,n,D$ and its random seed, not on the input operators, their degrees, or the norm exponent. It is complex-linear, unital, adjoint-preserving, and degree-nonincreasing.
+
+Let $t\geq2$, let $A_1,\ldots,A_t\in M_{2^n}$ have degrees at most $k_1,\ldots,k_t$, and put $K=\sum_j k_j\geq1$. Use the \emph{same} seed for all factors, and define the ordered-product error
+\begin{equation}
+ \Delta_\omega(\bA)=
+ \Psi_\omega(A_1\cdots A_t)
+ -\Psi_\omega(A_1)\cdots\Psi_\omega(A_t).
+ \label{eq:Delta}
+\end{equation}
+For every finite $p\geq1$ and every integer $D\geq1$,
+\begin{equation}
+ \boxed{
+ \E_\omega\wn{\Delta_\omega(\bA)}{p}^{\,2}
+ \leq
+ \frac{B_{\sigma,K}^2(c_{2t}a_{\sigma,p})^{2K}}{D}
+ \prod_{j=1}^t\wn{A_j}{2}^{\,2}.}
+ \label{eq:sharp-main}
+\end{equation}
+If $K=0$, the error is identically zero. In fact, it is also identically zero when $K=1$, since at most one factor can be nonscalar.
+\end{theorem}
+
+\begin{corollary}[Simplified natural input exponents]
+\label{cor:simple}
+Under the assumptions of Theorem~\ref{thm:main}, define
+\begin{equation}
+ C_{\sigma,p,t}=
+ \begin{cases}
+  48\kappa(2t-1),&1\leq p\leq2,\\
+  576\kappa^2(2t-1)(q-1),&p>2,\quad q=2\lceil p/2\rceil.
+ \end{cases}
+ \label{eq:C-simple}
+\end{equation}
+Then
+\begin{equation}
+ \boxed{
+ \E_\omega\wn{\Delta_\omega(\bA)}{p}^{\,2}
+ \leq\frac{16C_{\sigma,p,t}^{K}}{D}
+ \prod_{j=1}^t\wn{A_j}{pt}^{\,2}.}
+ \label{eq:simple-main}
+\end{equation}
+In particular,
+\begin{equation}
+ \E_\omega\wn{\Delta_\omega(\bA)}{2}^{\,2}
+ \leq\frac{16[48\kappa(2t-1)]^K}{D}
+ \prod_{j=1}^t\wn{A_j}{2t}^{\,2}.
+ \label{eq:p2-main}
+\end{equation}
+The stronger input factor $\prod_j\wn{A_j}{2}^2$ also works in both simplified bounds. Consequently each input exponent can instead be any number at least $2$, without a reciprocal-sum condition.
+\end{corollary}
+
+The proof of the weighted $L_2$ estimate is completed in Section~\ref{sec:average}; Section~\ref{sec:general-p} proves the general-$p$ statement and the corollary. There is no large-$D$ hypothesis. The constants are independent of $n$ but are not claimed to be sharp.
+
+\begin{remark}[Literal use of normalized Schatten norms]
+\label{rem:literal}
+If the Schatten norm inside the user's weighted-norm definition is instead normalized by $2^{-m}$, denote the resulting quantity by $\wn{A}{p}^{\mathrm{lit}}$. Then
+\[
+ \wn{A}{p}^{\mathrm{lit}}=2^{-m/p}\wn{A}{p}.
+\]
+Thus \eqref{eq:simple-main} becomes
+\begin{equation}
+ \E\bigl(\wn{\Delta_\omega}{p}^{\mathrm{lit}}\bigr)^2
+ \leq
+ 2^{2(n-D)/p}\frac{16C_{\sigma,p,t}^K}{D}
+ \prod_{j=1}^t\bigl(\wn{A_j}{pt}^{\mathrm{lit}}\bigr)^2.
+ \label{eq:literal}
+\end{equation}
+This factor is a normalization conversion, not an additional collision estimate. The dimension-independent form uses \eqref{eq:norm}, for which the identity has norm one on every number of qubits.
+\end{remark}
+
+\section{Weighted calculus and an orthonormal local basis}
+\label{sec:basis}
+
+\subsection{Elementary norm facts}
+
+The ordinary matrix H\"older and triangle inequalities used here are proved in Appendix~\ref{app:holder}. The following consequences are useful because they do not assume that an operator commutes with the state.
+
+\begin{lemma}[Weighted norm calculus]
+\label{lem:weighted}
+For $A\in M_{2^m}$ and $1\leq p\leq q\leq\infty$, with $\wn{A}{\infty}:=\op{A}$,
+\begin{equation}
+ \wn{A}{p}\leq\wn{A}{q},\qquad
+ \wn{A^\dagger}{p}=\wn{A}{p}.
+ \label{eq:monotonicity}
+\end{equation}
+The weighted $L_2$ inner product is
+\begin{equation}
+ \ip{A}{B}=\Tr(\rho_m^{1/2}A^\dagger\rho_m^{1/2}B).
+ \label{eq:inner}
+\end{equation}
+For all $U,V,F\in M_{2^m}$,
+\begin{equation}
+ \wn{UFV}{2}
+ \leq
+ \op{\rho_m^{1/4}U\rho_m^{-1/4}}
+ \op{\rho_m^{-1/4}V\rho_m^{1/4}}\wn{F}{2}.
+ \label{eq:module}
+\end{equation}
+Weighted norms are multiplicative on tensor products, with the corresponding product reference states.
+\end{lemma}
+
+\begin{proof}
+For $p<q$, set $\delta=(1/p-1/q)/2$, with $1/q=0$ when $q=\infty$. If $T=\rho_m^{1/(2q)}A\rho_m^{1/(2q)}$, then
+\[
+ \rho_m^{1/(2p)}A\rho_m^{1/(2p)}=\rho_m^\delta T\rho_m^\delta.
+\]
+Matrix H\"older, with exponents $1/\delta,q,1/\delta$, gives
+\[
+ \norm{\rho_m^\delta T\rho_m^\delta}{S_p}
+ \leq\norm{\rho_m^\delta}{S_{1/\delta}}^2\norm{T}{S_q}
+ =\norm{T}{S_q},
+\]
+since $\Tr\rho_m=1$. This proves monotonicity, including the operator-norm endpoint. Taking adjoints does not change singular values and proves the second assertion. Expanding the ordinary Hilbert--Schmidt inner product of the two sandwiched matrices gives \eqref{eq:inner}.
+
+For \eqref{eq:module}, write
+\[
+ \rho_m^{1/4}UFV\rho_m^{1/4}
+ = (\rho_m^{1/4}U\rho_m^{-1/4})
+   (\rho_m^{1/4}F\rho_m^{1/4})
+   (\rho_m^{-1/4}V\rho_m^{1/4})
+\]
+and apply the $S_\infty$--$S_2$--$S_\infty$ case of matrix H\"older. Finally, the singular values of a tensor product are the pairwise products of the singular values of its factors. The state sandwich also tensorizes, proving the last assertion.
+\end{proof}
+
+\subsection{Diagonalizing the state}
+
+Suppose $\sigma=U\sigma_{\mathrm d}U^\dagger$, with
+\begin{equation}
+ \sigma_{\mathrm d}=\diag(\lambda_+,\lambda_-),\qquad
+ \lambda_+\geq\lambda_->0,\qquad \lambda_++\lambda_-=1.
+ \label{eq:diagonal}
+\end{equation}
+Fix $U$ for the given state before choosing any input operators. Conjugation of the state and the operator by the same unitary preserves \eqref{eq:norm}. A one-qubit unitary fixes the identity and maps the span of $X,Y,Z$ onto itself. Tensor powers of that unitary therefore preserve Pauli degree. It suffices to work with the diagonal state. Once $\Psi^{\mathrm d}$ is constructed, the map for the original state is
+\begin{equation}
+ \Psi^\sigma_\omega(A)=
+ U^{\otimes D}\Psi^{\mathrm d}_\omega
+ \bigl((U^\dagger)^{\otimes n}AU^{\otimes n}\bigr)
+ (U^\dagger)^{\otimes D}.
+ \label{eq:rotation}
+\end{equation}
+For the remainder of the construction, write $\sigma$ for the diagonal state.
+
+Set
+\begin{equation}
+ b=\lambda_+-\lambda_-,\qquad
+ s=2\sqrt{\lambda_+\lambda_-}=\sqrt{1-b^2}>0,
+ \label{eq:b-s}
+\end{equation}
+and define the four Hermitian matrices
+\begin{equation}
+ R_0=\one,\qquad
+ R_x=\frac{X}{\sqrt{s}},\qquad
+ R_y=\frac{Y}{\sqrt{s}},\qquad
+ R_z=\frac{Z-b\one}{s}.
+ \label{eq:R-basis}
+\end{equation}
+Let $\mathcal L=\{0,x,y,z\}$. For $\alpha\in\mathcal L^m$, write
+\[
+ R_\alpha=\bigotimes_{i=1}^m R_{\alpha_i},\qquad
+ \supp\alpha=\{i:\alpha_i\neq0\},\qquad |\alpha|=|\supp\alpha|.
+\]
+
+\begin{lemma}[Weighted basis and local bounds]
+\label{lem:local}
+The matrices $(R_u)_{u\in\mathcal L}$ are orthonormal for the one-qubit inner product \eqref{eq:inner}. Hence $(R_\alpha)_{\alpha\in\mathcal L^m}$ is orthonormal, and every $A\in M_{2^m}$ has an expansion
+\begin{equation}
+ A=\sum_\alpha a_\alpha R_\alpha,\qquad
+ a_\alpha=\ip{R_\alpha}{A},\qquad
+ \sum_\alpha|a_\alpha|^2=\wn{A}{2}^2.
+ \label{eq:parseval}
+\end{equation}
+Moreover,
+\begin{equation}
+ \deg(A)\leq k\quad\Longleftrightarrow\quad
+ a_\alpha=0\ \text{for all }|\alpha|>k.
+ \label{eq:degree-basis}
+\end{equation}
+For every $u\in\{x,y,z\}$,
+\begin{equation}
+ \Tr(\sigma R_u)=0,\quad \wn{R_u}{2}=1,
+ \quad
+ \max\left\{\op{R_u},
+ \op{\sigma^{1/4}R_u\sigma^{-1/4}},
+ \op{\sigma^{-1/4}R_u\sigma^{1/4}}\right\}\leq M.
+ \label{eq:local-bounds}
+\end{equation}
+If $Q=R_{u_1}\cdots R_{u_d}$ with $d\geq1$ and all $u_j\neq0$, then
+\begin{equation}
+ \wn{Q}{2}\leq M^{d-1},\qquad
+ |q_z(Q)|\leq M^{d-1},\quad
+ q_z(Q):=\ip{R_z}{Q}.
+ \label{eq:qz}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The sandwiched matrices $\sigma^{1/4}R_u\sigma^{1/4}$ are
+\[
+ \diag(\sqrt{\lambda_+},\sqrt{\lambda_-}),\quad
+ X/\sqrt2,\quad Y/\sqrt2,\quad
+ \diag(\sqrt{\lambda_-},-\sqrt{\lambda_+}).
+\]
+These form an orthonormal basis in the ordinary Hilbert--Schmidt inner product. Tensorization proves \eqref{eq:parseval}. Both changes of basis, from $\one,X,Y,Z$ to the $R$-basis and back, send $\one$ to $\one$ and express a one-qubit matrix using only one-qubit matrices and the identity. They do not enlarge the support of a tensor term. Thus the spans of the degree-at-most-$k$ terms in the two bases coincide, proving \eqref{eq:degree-basis}.
+
+The centering identities follow directly from \eqref{eq:R-basis}. The eigenvalues of $R_z$ are $\kappa^{-1/2}$ and $-\kappa^{1/2}$, so its three norms in \eqref{eq:local-bounds} all equal $M$. For $R_x,R_y$, their ordinary operator norm is $s^{-1/2}$, and each conjugated operator norm is $\kappa^{1/4}s^{-1/2}$. Since
+\[
+ s\sqrt\kappa=2\lambda_+\geq1,
+\]
+these are at most $\sqrt\kappa=M$. Finally, apply \eqref{eq:module} repeatedly to a product, leaving one $R_{u_j}$ in weighted $L_2$ and bounding each of the other factors by $M$. Cauchy--Schwarz and $\wn{R_z}{2}=1$ give the coefficient bound in \eqref{eq:qz}.
+\end{proof}
+
+On $D$ output qubits, $R_u^{(a)}$ means $R_u$ in coordinate $a$ and identities elsewhere. Define the deterministic output average
+\begin{equation}
+ \barR=\frac1D\sum_{a=1}^D R_z^{(a)}.
+ \label{eq:bar}
+\end{equation}
+It commutes with $\rho_D$ and satisfies
+\begin{equation}
+ \op{\barR}\leq M,\qquad
+ \Tr(\rho_D\barR)=0,\qquad
+ \wn{\barR}{2}=D^{-1/2}.
+ \label{eq:bar-bounds}
+\end{equation}
+Indeed, the square of the last norm is $\Tr(\rho_D\barR^2)$. Its $D$ diagonal terms equal $1/D^2$, and its cross terms vanish by $\Tr(\sigma R_z)=0$.
+
+\section{The state-adapted random folding map}
+\label{sec:map}
+
+Independently for every source coordinate $i\in[n]$, sample
+\begin{equation}
+ h_i\sim\operatorname{Unif}[D],\qquad
+ \eps_i\sim\operatorname{Unif}\{-1,1\}.
+ \label{eq:seed}
+\end{equation}
+All these random variables are mutually independent. The entire collection is the seed $\omega$. There is no random output state: the output reference state is always $\rho_D$.
+
+Define a unital algebra embedding $L_i:M_2\to M_{2^D}$ by conjugating by $\one$ when $\eps_i=1$ and by $Z$ when $\eps_i=-1$, and then placing the matrix in output coordinate $h_i$. Since $Z$ commutes with $\sigma$,
+\begin{equation}
+ L_i(R_x)=\eps_iR_x^{(h_i)},\quad
+ L_i(R_y)=\eps_iR_y^{(h_i)},\quad
+ L_i(R_z)=R_z^{(h_i)},\quad L_i(\one)=\one.
+ \label{eq:L}
+\end{equation}
+For an arbitrary $Q\in M_2$, set
+\begin{equation}
+ J_i(Q)=L_i(Q)-q_z(Q)\barR.
+ \label{eq:J-general}
+\end{equation}
+Thus $J_i$ is a unital complex-linear map and, explicitly,
+\begin{align}
+ J_i(R_x)&=\eps_iR_x^{(h_i)},&
+ J_i(R_y)&=\eps_iR_y^{(h_i)},\notag\\
+ J_i(R_z)&=R_z^{(h_i)}-\barR,&
+ J_i(\one)&=\one.
+ \label{eq:J}
+\end{align}
+The same sign is used on $x$ and $y$. Assigning independent arbitrary signs to the centered diagonal direction would not give the algebra embeddings $L_i$ used in the proof.
+
+\begin{lemma}[Operator-valued centering]
+\label{lem:centering}
+For each $u\in\{x,y,z\}$,
+\begin{equation}
+ \E_{h_i,\eps_i}J_i(R_u)=0.
+ \label{eq:centering}
+\end{equation}
+More generally, $\E J_i(Q)=\Tr(\sigma Q)\one$ for every $Q\in M_2$.
+\end{lemma}
+\begin{proof}
+The sign average kills the $x$ and $y$ components. The hash average of $R_z^{(h_i)}$ is exactly $\barR$, so the $z$ component is also zero. The identity is fixed. Expanding $Q$ in the $R$-basis proves the second assertion, because its identity coefficient is $\ip{\one}{Q}=\Tr(\sigma Q)$.
+\end{proof}
+
+For $\ell\geq1$, define the fully symmetrized product
+\begin{equation}
+ \Sym(B_1,\ldots,B_\ell)
+ =\frac1{\ell!}\sum_{\pi\in S_\ell}B_{\pi(1)}\cdots B_{\pi(\ell)},
+ \qquad \Sym(\varnothing)=\one.
+ \label{eq:Sym}
+\end{equation}
+It is a symmetric multilinear function of its arguments, and inserting or deleting an identity does not change it: each ordering of the other $\ell-1$ factors occurs exactly $\ell$ times in the sum.
+
+\begin{definition}[State-adapted folding]
+\label{def:map}
+Define $\Psi_\omega$ on basis tensors by
+\begin{equation}
+ \boxed{
+ \Psi_\omega(R_\alpha)=
+ \Sym\bigl(J_i(R_{\alpha_i}):i\in\supp\alpha\bigr),}
+ \label{eq:Psi}
+\end{equation}
+and extend it complex-linearly. For a nondiagonal state use \eqref{eq:rotation}.
+\end{definition}
+
+For any set $S\subseteq[n]$ and arbitrary one-qubit matrices $(Q_i)_{i\in S}$, let $\bigotimes_{i\in S}Q_i$ denote the source operator with identity outside $S$. Multilinearity and the identity-insertion rule give the useful exact identity
+\begin{equation}
+ \Psi_\omega\left(\bigotimes_{i\in S}Q_i\right)
+ =\Sym\bigl(J_i(Q_i):i\in S\bigr).
+ \label{eq:pure-tensor}
+\end{equation}
+This remains valid when a $Q_i$ has an identity component or is itself scalar.
+
+\begin{proposition}[Structural properties]
+\label{prop:structure}
+The map $\Psi_\omega$ is unital, adjoint-preserving, and degree-nonincreasing for every seed.
+\end{proposition}
+\begin{proof}
+The empty-product convention gives $\Psi_\omega(\one)=\one$. The matrices $J_i(R_u)$ are Hermitian. Taking the adjoint of each summand in \eqref{eq:Sym} reverses its ordering, which permutes the summands. Thus $\Psi_\omega(R_\alpha)$ is Hermitian. The $R_\alpha$ form a Hermitian basis, so complex-linearity implies $\Psi_\omega(A^\dagger)=\Psi_\omega(A)^\dagger$ for every $A$.
+
+Each nonidentity $J_i(R_u)$ has output Pauli degree at most one, including the sum defining $\barR$. The image of a weight-$d$ basis tensor is a sum of products of $d$ such operators and has degree at most $d$. Now use \eqref{eq:degree-basis}. The conjugations in \eqref{eq:rotation} preserve degree and adjoints.
+\end{proof}
+
+Positivity or complete positivity of $\Psi_\omega$ is not asserted. Also, $J_i(R_z)$ is generally nonzero even when its source coordinate does not collide with any other one. The proof must therefore estimate the centering correction in addition to ordinary hash collisions.
+
+\section{A dimension-independent coefficient bound}
+\label{sec:coefficients}
+
+This section proves the scalar estimate that permits summation over arbitrarily many possible source supports. In particular, the proof does not use the number of Pauli coefficients as a bound.
+
+\subsection{A scalar low-degree estimate, with proof}
+
+Let $\nu$ be the two-point probability distribution
+\begin{equation}
+ \xi=\begin{cases}
+  \sqrt3,&\text{with probability }1/4,\\
+  -1/\sqrt3,&\text{with probability }3/4.
+ \end{cases}
+ \label{eq:xi}
+\end{equation}
+Then $\E\xi=0$ and $\E\xi^2=1$. For every integer $r\geq2$,
+\begin{equation}
+ \E\xi^r\geq1.
+ \label{eq:xi-moments}
+\end{equation}
+For even $r$ this follows from scalar norm monotonicity. For odd $r\geq3$, the exact expression is
+$(3^{r/2}-3^{1-r/2})/4$, which increases with $r$ and has value $2/\sqrt3>1$ at $r=3$.
+
+If $\xi_1,\ldots,\xi_N$ are independent copies, the products
+$\xi_S=\prod_{i\in S}\xi_i$ form an orthonormal basis for scalar functions on their product space. We only need real coefficients in this section.
+
+\begin{lemma}[Scalar hypercontractive estimate]
+\label{lem:scalar-HC}
+For $2\leq r<\infty$ and a real multilinear polynomial
+$g=\sum_{|S|\leq d}b_S\xi_S$,
+\begin{equation}
+ \norm{g}{L_r(\nu^{\otimes N})}
+ \leq\left[\sqrt{r-1}\,4^{1/2-1/r}\right]^d
+ \norm{g}{L_2(\nu^{\otimes N})}.
+ \label{eq:scalar-HC}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We prove the one-coordinate inequality and then tensorize it. First, on any finite probability space, let $a\in\R$ be constant and let $v$ be real with $\E v=0$. For $r\geq2$,
+\begin{equation}
+ \norm{a+v}{L_r}^2\leq a^2+(r-1)\norm{v}{L_r}^2.
+ \label{eq:smoothness}
+\end{equation}
+For $r=2$ this is an equality. For $r>2$, put
+$G(u)=\E|a+uv|^r$ and $H(u)=G(u)^{2/r}$. Where $G(u)>0$, differentiating twice gives
+\begin{align*}
+ H''(u)
+ &=\frac2r\left(\frac2r-1\right)G(u)^{2/r-2}G'(u)^2
+   +\frac2rG(u)^{2/r-1}G''(u)\\
+ &\leq 2(r-1)G(u)^{2/r-1}
+       \E\bigl[|a+uv|^{r-2}v^2\bigr]
+ \leq2(r-1)\norm{v}{L_r}^2.
+\end{align*}
+The last step is scalar H\"older. If $a\neq0$, then $H(0)=a^2$ and $H'(0)=2a\E v=0$; integration on $[0,1]$ proves \eqref{eq:smoothness}. If $a=0$, it is immediate. Vanishing or identically zero cases follow directly or by continuity.
+
+Every atom of $\nu$ has probability at least $1/4$. Hence
+\begin{equation}
+ \norm{v}{L_r(\nu)}\leq4^{1/2-1/r}\norm{v}{L_2(\nu)}.
+ \label{eq:finite-norm}
+\end{equation}
+Indeed, $\norm{v}{L_\infty}\leq2\norm{v}{L_2}$, and
+$\E|v|^r\leq\norm{v}{L_\infty}^{r-2}\E|v|^2$.
+Set
+\[
+ \theta=\left[\sqrt{r-1}\,4^{1/2-1/r}\right]^{-1}\in(0,1].
+\]
+The one-coordinate operator $T_\theta=\E+\theta(\id-\E)$ sends
+$a+b\xi$ to $a+\theta b\xi$. Equations \eqref{eq:smoothness} and \eqref{eq:finite-norm} imply
+\begin{equation}
+ \norm{T_\theta f}{L_r(\nu)}\leq\norm{f}{L_2(\nu)}.
+ \label{eq:one-site-HC}
+\end{equation}
+
+Here is the tensorization argument. For finite product spaces $X,Y$ and $r\geq2$, Minkowski applied to $|w|^2$ gives
+\begin{equation}
+ \norm{w}{L_r(Y;L_2(X))}
+ \leq\norm{w}{L_2(X;L_r(Y))}.
+ \label{eq:mixed}
+\end{equation}
+If $A$ and $B$ are contractions from scalar $L_2$ to $L_r$ on $X$ and $Y$, respectively, apply the $A$ inequality for each fixed $y$, then \eqref{eq:mixed}, then the $B$ inequality for each fixed $x$. This yields
+\[
+ \norm{(A\otimes B)f}{L_r(X\times Y)}
+ \leq\norm{(\id\otimes B)f}{L_r(Y;L_2(X))}
+ \leq\norm{f}{L_2(X\times Y)}.
+\]
+Induction proves that $T_\theta^{\otimes N}$ is an $L_2$-to-$L_r$ contraction. Its eigenvalue on $\xi_S$ is $\theta^{|S|}$. Therefore, for
+$f=\sum_{|S|\leq d}\theta^{-|S|}b_S\xi_S$,
+\[
+ g=T_\theta^{\otimes N}f,\qquad
+ \norm{g}{L_r}\leq\norm{f}{L_2}
+ \leq\theta^{-d}\norm{g}{L_2}.
+\]
+This is \eqref{eq:scalar-HC}.
+\end{proof}
+
+\subsection{Summing tuples with no singleton coordinate}
+
+\begin{definition}
+A tuple $(\alpha_1,\ldots,\alpha_m)\in(\mathcal L^n)^m$ has \emph{no singleton coordinate} if, for every $i\in[n]$, the number
+$|\{\ell:\alpha_{\ell,i}\neq0\}|$ is either zero or at least two. Denote the set of these tuples by $\calN_m$.
+\end{definition}
+
+\begin{lemma}[No-singleton coefficient estimate]
+\label{lem:coefficient}
+Let $m\geq2$ and
+$F_\ell=\sum_\alpha f_{\ell,\alpha}R_\alpha$ have degree at most $d_\ell$ for $1\leq\ell\leq m$. Then
+\begin{equation}
+ \sum_{(\alpha_1,\ldots,\alpha_m)\in\calN_m}
+ \prod_{\ell=1}^m|f_{\ell,\alpha_\ell}|
+ \leq c_m^{\sum_\ell d_\ell}
+ \prod_{\ell=1}^m\wn{F_\ell}{2}.
+ \label{eq:coefficient}
+\end{equation}
+The same assertion holds for arbitrary coefficient arrays, with their $\ell_2$ norms replacing the weighted operator norms.
+\end{lemma}
+
+\begin{proof}
+For a support $S\subseteq[n]$, set
+\[
+ b_\ell(S)=\sum_{\supp\alpha=S}|f_{\ell,\alpha}|,
+ \qquad g_\ell(\xi)=\sum_S b_\ell(S)\xi_S.
+\]
+Every $b_\ell(S)$ is nonnegative. When $\E\prod_\ell g_\ell$ is expanded, a singleton coordinate gives a factor $\E\xi_i=0$, and every coordinate occurring at least twice gives a factor at least one by \eqref{eq:xi-moments}. It follows that
+\begin{equation}
+ \sum_{\calN_m}\prod_\ell|f_{\ell,\alpha_\ell}|
+ \leq\E\prod_\ell g_\ell
+ \leq\E\prod_\ell|g_\ell|
+ \leq\prod_\ell\norm{g_\ell}{L_m}.
+ \label{eq:majorant}
+\end{equation}
+Although the functions $g_\ell$ need not be pointwise nonnegative, their expanded expectation has precisely the nonnegative moment contributions just described.
+
+There are $3^{|S|}$ labels with support exactly $S$. By Cauchy--Schwarz and orthogonality of the $\xi_S$,
+\begin{align}
+ \norm{g_\ell}{L_2}^2
+ &=\sum_S b_\ell(S)^2
+ \leq\sum_S 3^{|S|}\sum_{\supp\alpha=S}|f_{\ell,\alpha}|^2\notag\\
+ &\leq3^{d_\ell}\wn{F_\ell}{2}^2.
+ \label{eq:support-count}
+\end{align}
+Apply Lemma~\ref{lem:scalar-HC} with exponent $m$ and degree $d_\ell$, and substitute \eqref{eq:support-count} into \eqref{eq:majorant}. The constant per degree is exactly $c_m$ from \eqref{eq:c-r}. The proof uses only the coefficient $\ell_2$ norms, giving the last assertion as well.
+\end{proof}
+
+\section{The error for one tuple of basis tensors}
+\label{sec:tuple}
+
+Fix labels $\balpha=(\alpha_1,\ldots,\alpha_t)$ with
+\[
+ d:=\sum_{j=1}^t|\alpha_j|\leq K,\qquad
+ S=\bigcup_{j=1}^t\supp\alpha_j.
+\]
+For each $i\in S$, let $d_i$ be the number of nonidentity labels at that coordinate, and define the ordered local product
+\begin{equation}
+ Q_i=\prod_{\substack{1\leq j\leq t\\\alpha_{j,i}\neq0}}R_{\alpha_{j,i}},
+ \quad\text{in increasing order of }j.
+ \label{eq:Qi}
+\end{equation}
+Then $d_i\geq1$, $\sum_{i\in S}d_i=d$, and
+$R_{\alpha_1}\cdots R_{\alpha_t}=\bigotimes_{i\in S}Q_i$.
+Define
+\begin{equation}
+ \Delta_{\balpha}
+ =\Psi(R_{\alpha_1}\cdots R_{\alpha_t})
+ -\prod_{j=1}^t\Psi(R_{\alpha_j}).
+ \label{eq:Delta-basis}
+\end{equation}
+The randomness in this section is always the same seed $\omega$.
+
+Let $\Psi^0$ be the map obtained by replacing every $J_i$ in \eqref{eq:Psi} with $L_i$, while retaining full symmetrization. Let $\Delta^0_{\balpha}$ be its ordered-product error.
+
+\begin{lemma}[Uncentered collision error]
+\label{lem:uncentered}
+For $d\geq1$,
+\begin{equation}
+ \left(\E\wn{\Delta^0_{\balpha}}{2}^{\,2}\right)^{1/2}
+ \leq\frac{2M^d\sqrt{\binom{|S|}{2}}}{\sqrt D}
+ \leq\frac{2M^K\sqrt{\binom K2}}{\sqrt D}.
+ \label{eq:uncentered-error}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+When $h$ is injective on $S$, different source coordinates occupy distinct output qubits. Their images commute, symmetrization is redundant, and each $L_i$ is an algebra homomorphism. Multiplying the folded factors in the specified order therefore gives exactly the folded source product. Thus $\Delta^0_{\balpha}=0$ on this event.
+
+For every seed, each local matrix in \eqref{eq:Qi} has operator norm at most $M^{d_i}$, and $L_i$ preserves that norm. Every ordered term of the folded source product consequently has operator norm at most $M^d$. The same is true of every term in the product of the separately folded factors. Taking averages over permutations and then the triangle inequality gives $\op{\Delta^0_{\balpha}}\leq2M^d$. By Lemma~\ref{lem:weighted}, its weighted $L_2$ norm obeys the same bound.
+
+There are $\binom{|S|}{2}$ pairs of distinct source coordinates, each colliding with probability $1/D$. A union bound gives a collision probability at most $\binom{|S|}{2}/D$, whether or not this upper bound is smaller than one. This proves the first inequality; $|S|\leq d\leq K$ and $M\geq1$ prove the second.
+\end{proof}
+
+\begin{lemma}[Centering correction]
+\label{lem:correction}
+For $d\geq1$ and every seed,
+\begin{align}
+ \wn{(\Psi-\Psi^0)(R_{\alpha_1}\cdots R_{\alpha_t})}{2}
+ &\leq\frac{(2^d-1)M^{d-1}}{\sqrt D},
+ \label{eq:source-centering}\\
+ \wn{\prod_{j=1}^t\Psi(R_{\alpha_j})
+       -\prod_{j=1}^t\Psi^0(R_{\alpha_j})}{2}
+ &\leq\frac{(2^d-1)M^{d-1}}{\sqrt D}.
+ \label{eq:factor-centering}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:pure-tensor} and \eqref{eq:J-general}, the first difference is the sum over nonempty subsets $T\subseteq S$ obtained by replacing $L_i(Q_i)$ with $-q_z(Q_i)\barR$ for $i\in T$. There are at most $2^{|S|}-1\leq2^d-1$ terms. We bound each symmetrized term separately.
+
+Select one occurrence of $\barR$ and estimate it in weighted $L_2$, using \eqref{eq:bar-bounds}. The factors to its left and right are estimated by their conjugated operator norms using \eqref{eq:module}. The local bound \eqref{eq:local-bounds} tensorizes to output coordinates and implies
+\[
+ \max_{\eta\in\{-1,1\}}
+ \op{\rho_D^{\eta/4}L_i(Q_i)\rho_D^{-\eta/4}}
+ \leq M^{d_i}.
+\]
+Each remaining $\barR$ has conjugated operator norm at most $M$, since it commutes with $\rho_D$. Also $|q_z(Q_i)|\leq M^{d_i-1}$ by \eqref{eq:qz}. The total estimate for the selected term is
+\begin{equation}
+ \frac1{\sqrt D}
+ \left(\prod_{i\in T}M^{d_i-1}\right)
+ \left(\prod_{i\notin T}M^{d_i}\right)M^{|T|-1}
+ =\frac{M^{d-1}}{\sqrt D}.
+ \label{eq:one-correction-term}
+\end{equation}
+It holds for every ordering, hence also for their average. Summing the nonempty subsets proves \eqref{eq:source-centering}.
+
+For the second difference, first fix one ordering in the symmetrization of each factor. The combined product contains $d$ original nonidentity occurrences. For such an occurrence, $J_i(R_u)=L_i(R_u)$ unless $u=z$, while for $u=z$ it equals $L_i(R_z)-\barR$. Expanding all these choices gives at most $2^d-1$ nonempty correction terms. In each one, select a single $\barR$ for weighted $L_2$; all other $d-1$ factors have both conjugated operator norms at most $M$. Each term is bounded by $M^{d-1}/\sqrt D$. Averaging over the fixed orderings and summing the terms proves \eqref{eq:factor-centering}.
+\end{proof}
+
+\begin{proposition}[Basis-tuple bound]
+\label{prop:tuple}
+For every tuple $\balpha$ of total degree at most $K$,
+\begin{equation}
+ \left(\E\wn{\Delta_{\balpha}}{2}^{\,2}\right)^{1/2}
+ \leq\frac{B_{\sigma,K}}{\sqrt D}.
+ \label{eq:tuple-bound}
+\end{equation}
+\end{proposition}
+\begin{proof}
+For $d=0$ both products are the identity and the error vanishes. Otherwise write
+\begin{align*}
+ \Delta_{\balpha}
+ &=\Delta^0_{\balpha}
+   +(\Psi-\Psi^0)(R_{\alpha_1}\cdots R_{\alpha_t})\\
+ &\hspace{1cm}
+   -\left(\prod_j\Psi(R_{\alpha_j})
+          -\prod_j\Psi^0(R_{\alpha_j})\right).
+\end{align*}
+Apply the triangle inequality in the Hilbert space of square-integrable random weighted-$L_2$ matrices. Lemmas~\ref{lem:uncentered} and \ref{lem:correction}, together with $d\leq K$ and $M\geq1$, give exactly \eqref{eq:B-K}.
+\end{proof}
+
+\section{Singleton cancellation and the full weighted \texorpdfstring{$L_2$}{L2} bound}
+\label{sec:average}
+
+Expand each input in the weighted basis:
+\[
+ A_j=\sum_{\alpha_j}a_{j,\alpha_j}R_{\alpha_j},\qquad
+ a_{j,\alpha_j}=0\quad\text{when }|\alpha_j|>k_j.
+\]
+Linearity of $\Psi$ and multilinearity of the ordered product imply
+\begin{equation}
+ \Delta_\omega(\bA)
+ =\sum_{\balpha}\left(\prod_{j=1}^t a_{j,\alpha_j}\right)
+   \Delta_{\balpha}.
+ \label{eq:multilinear-expansion}
+\end{equation}
+All sums are finite, so expectations and sums can be exchanged without a limiting argument.
+
+\begin{lemma}[Exact singleton cancellation]
+\label{lem:singleton}
+If a source coordinate occurs exactly once among the $2t$ labels
+$\alpha_1,\ldots,\alpha_t,\beta_1,\ldots,\beta_t$, then
+\begin{equation}
+ \E\ip{\Delta_{\bbeta}}{\Delta_{\balpha}}=0.
+ \label{eq:singleton-cancel}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppose first that the unique nonidentity label at coordinate $i$ occurs in $\balpha$, and call it $u$. In the folded source product, the local product $Q_i$ is exactly $R_u$. Equation \eqref{eq:pure-tensor} shows that this expression is linear in the single matrix $J_i(R_u)$. The product of separately folded factors is likewise linear in exactly one $J_i(R_u)$. All other factors depend only on the random pairs $(h_j,\eps_j)$ with $j\neq i$.
+
+The error $\Delta_{\bbeta}$ does not depend on $(h_i,\eps_i)$. Condition on all the other random variables. The matrix $\barR$ is deterministic, and \eqref{eq:centering} gives conditional expectation zero for the factor $J_i(R_u)$. Hence the conditional expectation of the inner product is zero. If the singleton is in $\bbeta$, apply the same argument to the conjugate-linear argument of the inner product, or take complex conjugates.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for $p=2$]
+Expanding the squared Hilbert norm in \eqref{eq:multilinear-expansion} gives
+\begin{align}
+ \E\wn{\Delta_\omega(\bA)}{2}^2
+ =\sum_{\balpha,\bbeta}
+ \left(\prod_j a_{j,\alpha_j}\overline{a_{j,\beta_j}}\right)
+ \E\ip{\Delta_{\bbeta}}{\Delta_{\balpha}}.
+ \label{eq:full-expansion}
+\end{align}
+By Lemma~\ref{lem:singleton}, only pairs forming a no-singleton $2t$-tuple remain. For every such pair, Cauchy--Schwarz in the probability space and in weighted $L_2$, followed by Proposition~\ref{prop:tuple}, gives
+\begin{equation}
+ \abs{\E\ip{\Delta_{\bbeta}}{\Delta_{\balpha}}}
+ \leq
+ \left(\E\wn{\Delta_{\bbeta}}{2}^2\right)^{1/2}
+ \left(\E\wn{\Delta_{\balpha}}{2}^2\right)^{1/2}
+ \leq\frac{B_{\sigma,K}^2}{D}.
+ \label{eq:pair-bound}
+\end{equation}
+Take coefficient-wise absolute values \emph{only after} the singleton cancellation. Apply Lemma~\ref{lem:coefficient} to the $2t$ arrays consisting of the coefficients of $A_1,\ldots,A_t$ and their conjugates. Their total degree bound is $2K$, and their $\ell_2$ norm product is $\prod_j\wn{A_j}{2}^2$. Thus
+\begin{equation}
+ \E\wn{\Delta_\omega(\bA)}{2}^2
+ \leq\frac{B_{\sigma,K}^2 c_{2t}^{2K}}{D}
+ \prod_{j=1}^t\wn{A_j}{2}^2,
+ \label{eq:sharp-p2}
+\end{equation}
+which is \eqref{eq:sharp-main} for $p=2$.
+\end{proof}
+
+For later simplification, observe that for every integer $K\geq1$,
+\begin{equation}
+ B_{\sigma,K}\leq4(2M)^K,
+ \qquad
+ c_r^2=3(r-1)4^{1-2/r}\leq12(r-1)\quad(r\geq2).
+ \label{eq:simplify}
+\end{equation}
+Indeed, $2(2^K-1)M^{K-1}\leq2^{K+1}M^K$, and
+$\sqrt{\binom K2}\leq K\leq2^K$ gives the same upper bound for the other term. Combining \eqref{eq:sharp-p2} and \eqref{eq:simplify} yields
+\begin{equation}
+ \E\wn{\Delta_\omega(\bA)}{2}^2
+ \leq\frac{16[48\kappa(2t-1)]^K}{D}
+ \prod_{j=1}^t\wn{A_j}{2}^2.
+ \label{eq:simple-p2-L2}
+\end{equation}
+The natural $L_{2t}$ version follows from norm monotonicity, not from an unweighted-style product H\"older inequality for arbitrary weighted operators.
+
+\section{Extension to every finite weighted \texorpdfstring{$L_p$}{Lp} norm}
+\label{sec:general-p}
+
+\begin{lemma}[Weighted low-degree norm comparison]
+\label{lem:weighted-HC}
+For an even integer $q\geq2$ and an $m$-qubit operator $F$ with $\deg(F)\leq k$,
+\begin{equation}
+ \wn{F}{q}\leq(Mc_q)^k\wn{F}{2}.
+ \label{eq:weighted-HC}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $q=2r$, $\rho=\sigma^{\otimes m}$, and
+$T=\rho^{1/(2q)}F\rho^{1/(2q)}$. Cyclicity of the trace gives
+\begin{equation}
+ \wn{F}{q}^q
+ =\Tr[(T^\dagger T)^r]
+ =\Tr\left[(\rho^{1/q}F^\dagger\rho^{1/q}F)^r\right].
+ \label{eq:even-moment}
+\end{equation}
+Expand the $q$ occurrences of $F$ or $F^\dagger$ in the Hermitian $R$-basis. For one resulting $q$-tuple of labels, the trace tensorizes over source coordinates. At a coordinate with labels $u_1,\ldots,u_q$, its local factor has the form
+\begin{equation}
+ \Tr(\sigma^{1/q}R_{u_1}\sigma^{1/q}R_{u_2}\cdots
+       \sigma^{1/q}R_{u_q}).
+ \label{eq:local-moment}
+\end{equation}
+A coordinate occurring exactly once has local factor $\Tr(\sigma R_u)=0$, by cyclicity and commutativity of the powers of $\sigma$. At a coordinate with no nonidentity label, the factor is $\Tr\sigma=1$.
+
+If there are $e$ nonidentity labels at a coordinate, ordinary trace H\"older bounds \eqref{eq:local-moment} by $M^e$: give each of the $q$ factors $\sigma^{1/q}$ Schatten exponent $q$, each nonidentity $R_u$ operator-norm exponent $\infty$, and use $\norm{\sigma^{1/q}}{S_q}=1$. Across all coordinates the resulting bound is at most $M^{qk}$, since the total number of nonidentity occurrences is at most $qk$.
+
+All nonzero terms therefore belong to $\calN_q$. Taking absolute values and applying Lemma~\ref{lem:coefficient} to the $q$ copies of the coefficient array of $F$ (conjugated in the adjoint positions) gives
+\[
+ \wn{F}{q}^q
+ \leq M^{qk}c_q^{qk}\wn{F}{2}^q.
+\]
+Taking the $q$th root proves \eqref{eq:weighted-HC}. This argument applies equally to non-Hermitian $F$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main} and Corollary~\ref{cor:simple}]
+If $1\leq p\leq2$, Lemma~\ref{lem:weighted} gives
+$\wn{\Delta_\omega}{p}\leq\wn{\Delta_\omega}{2}$ for every seed, so \eqref{eq:sharp-p2} proves \eqref{eq:sharp-main}.
+
+For $p>2$, set $q=2\lceil p/2\rceil$. Proposition~\ref{prop:structure} and the product degree inequality give
+\[
+ \deg(\Delta_\omega)\leq K.
+\]
+Apply norm monotonicity and Lemma~\ref{lem:weighted-HC} on the $D$ output qubits:
+\[
+ \wn{\Delta_\omega}{p}^2
+ \leq\wn{\Delta_\omega}{q}^2
+ \leq(Mc_q)^{2K}\wn{\Delta_\omega}{2}^2.
+\]
+Averaging and substituting \eqref{eq:sharp-p2} proves the general case of \eqref{eq:sharp-main}.
+
+For the simplified form, use \eqref{eq:simplify}. The extra factor when $p>2$ obeys
+\[
+ (Mc_q)^{2K}\leq[12\kappa(q-1)]^K.
+\]
+Combining this with \eqref{eq:simple-p2-L2} gives the constants in \eqref{eq:C-simple}, still with weighted $L_2$ input norms. Finally, $pt\geq2$ because $p\geq1$ and $t\geq2$, so $\wn{A_j}{2}\leq\wn{A_j}{pt}$. This proves \eqref{eq:simple-main}. The asserted flexibility of the input exponents follows by the same monotonicity. The scalar cases and the structural properties were already established.
+\end{proof}
+
+\section{The weighted mean and the expected quadratic norm}
+\label{sec:preservation}
+
+The product estimate is accompanied by an approximate second-moment isometry. These statements concern the same map, with no resampling or change to its definition.
+
+\begin{proposition}[Weighted mean in expectation]
+\label{prop:mean}
+For every $A\in M_{2^n}$,
+\begin{equation}
+ \E_\omega\Psi_\omega(A)=\Tr(\rho_n A)\one.
+ \label{eq:mean}
+\end{equation}
+In particular, $\E\Tr(\rho_D\Psi_\omega(A))=\Tr(\rho_n A)$.
+\end{proposition}
+\begin{proof}
+If $\alpha\neq0$, choose $i\in\supp\alpha$. Condition on all random variables except $(h_i,\eps_i)$. Equation \eqref{eq:Psi} is linear in $J_i(R_{\alpha_i})$, whose conditional expectation is zero by Lemma~\ref{lem:centering}. Therefore $\E\Psi(R_\alpha)=0$. The identity is fixed. The identity coefficient in \eqref{eq:parseval} is $\Tr(\rho_n A)$, proving \eqref{eq:mean} and its trace consequence.
+\end{proof}
+
+For $k\geq1$ set
+\begin{equation}
+ L_{\sigma,k}=(3\kappa)^k
+ \left[k(k-1)+(4^k-1)(2k-1)\right],
+ \qquad L_{\sigma,0}=0.
+ \label{eq:L-k}
+\end{equation}
+
+\begin{theorem}[Expected weighted quadratic norm]
+\label{thm:isometry}
+If $\deg(A)\leq k$, then for every $D\geq1$,
+\begin{equation}
+ \boxed{
+ \abs{\E_\omega\wn{\Psi_\omega(A)}{2}^2-\wn{A}{2}^2}
+ \leq\frac{L_{\sigma,k}}{D}\wn{A}{2}^2.}
+ \label{eq:isometry}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First compare two basis tensors $R_\alpha,R_\beta$. If their supports differ, some source coordinate occurs in exactly one of them. Conditioning on that coordinate's random seed, as in Lemma~\ref{lem:singleton}, gives
+\begin{equation}
+ \E\ip{\Psi(R_\beta)}{\Psi(R_\alpha)}=0
+ \quad\text{when }\supp\alpha\neq\supp\beta.
+ \label{eq:different-supports}
+\end{equation}
+Suppose their common support is $S$, of size $d\geq1$. Let $\Psi^0$ be the uncentered symmetrized map from Section~\ref{sec:tuple}. If $h$ is injective on $S$, both images are tensor products of the local state-preserving conjugations. Their weighted inner product is exactly $\mathbf1_{\alpha=\beta}$. On the collision event, each uncentered image has operator norm at most $M^d$. Cauchy--Schwarz and Lemma~\ref{lem:weighted} give
+\[
+ \abs{\ip{\Psi^0(R_\beta)}{\Psi^0(R_\alpha)}}\leq M^{2d}.
+\]
+Since $\mathbf1_{\alpha=\beta}\leq1\leq M^{2d}$, the union bound from Lemma~\ref{lem:uncentered} yields
+\begin{equation}
+ \abs{\E\ip{\Psi^0(R_\beta)}{\Psi^0(R_\alpha)}
+         -\mathbf1_{\alpha=\beta}}
+ \leq\frac{d(d-1)M^{2d}}{D}.
+ \label{eq:uncentered-moment}
+\end{equation}
+
+We next estimate the centering terms more carefully than by the $D^{-1/2}$ norm bound. Fix one ordering in each of the two symmetrized images. In the associated inner product there are $2d$ basis-matrix occurrences. Expanding $J_i(R_z)=L_i(R_z)-\barR$ in all eligible positions leaves at most $4^d-1$ terms containing at least one $\barR$, besides the completely uncentered term.
+
+In one such correction term, expand every $\barR$ as in \eqref{eq:bar}. Equivalently, replace each occurrence by $R_z^{(a)}$ and average over a fresh independent uniform $a\in[D]$. Select one of these fresh variables, say $a_*$. All other occurrences are placed at either some $h_i$ or another fresh variable; none uses $a_*$ by definition. Conditional on all these other placements, the probability that $a_*$ agrees with at least one of their at most $2d-1$ positions is at most $(2d-1)/D$.
+
+If $a_*$ agrees with none, coordinate $a_*$ contributes exactly one $R_z$ to the trace defining the inner product. The local density factors multiply to $\sigma$ after a cyclic permutation, so this trace factor is $\Tr(\sigma R_z)=0$. Thus the whole term vanishes unless that agreement occurs. On the agreement event, ordinary trace H\"older bounds the absolute value by $M^{2d}$: the inner product has two density factors $\rho_D^{1/2}$, each of Schatten $2$-norm one, and at most $2d$ matrix factors of operator norm at most $M$. Signs have modulus one and do not affect the bound. Consequently every correction term has expected absolute value at most
+\[
+ \frac{(2d-1)M^{2d}}{D}.
+\]
+This estimate is unchanged by averaging over the two orderings. Combining it with \eqref{eq:uncentered-moment} gives
+\begin{equation}
+ \abs{\E\ip{\Psi(R_\beta)}{\Psi(R_\alpha)}-
+               \mathbf1_{\alpha=\beta}}
+ \leq\frac{M^{2d}}{D}
+       \left[d(d-1)+(4^d-1)(2d-1)\right]
+ \label{eq:basis-moment}
+\end{equation}
+for equal nonempty supports. For two empty supports the difference is zero.
+
+Finally, expand $A=\sum_\alpha a_\alpha R_\alpha$ and use \eqref{eq:different-supports}. For a fixed support $S$ of size $d$, Cauchy--Schwarz gives
+\[
+ \left(\sum_{\supp\alpha=S}|a_\alpha|\right)^2
+ \leq3^d\sum_{\supp\alpha=S}|a_\alpha|^2.
+\]
+Insert \eqref{eq:basis-moment}, sum over all supports, and use $d\leq k$, $M^2=\kappa$, and monotonicity of the displayed nonnegative constant in $d$. Parseval \eqref{eq:parseval} proves \eqref{eq:isometry}.
+\end{proof}
+
+\begin{remark}[What the quadratic estimate says]
+Equation \eqref{eq:isometry} bounds the bias of the expected squared norm:
+$|\E\wn{\Psi(A)}{2}^2-\wn{A}{2}^2|$.
+It does not, by itself, bound
+$\E|\wn{\Psi(A)}{2}^2-\wn{A}{2}^2|$, its variance, or the probability of a two-sided norm approximation for a single seed. No such concentration conclusion is being inferred here.
+\end{remark}
+
+\section{Dimension bounds and one seed for multiple product tests}
+\label{sec:dimension}
+
+Define
+\begin{equation}
+ S_p(\bA)=\prod_{j=1}^t\wn{A_j}{pt},\qquad
+ G_{\sigma,p,t,K}=16C_{\sigma,p,t}^{K}.
+ \label{eq:dimension-constants}
+\end{equation}
+For any $\eps>0$, Corollary~\ref{cor:simple} shows that
+\begin{equation}
+ D\geq\left\lceil G_{\sigma,p,t,K}\eps^{-2}\right\rceil
+ \quad\Longrightarrow\quad
+ \left(\E\wn{\Delta_\omega(\bA)}{p}^2\right)^{1/2}
+ \leq\eps S_p(\bA).
+ \label{eq:rms}
+\end{equation}
+For a failure probability $\delta\in(0,1)$,
+\begin{equation}
+ D\geq\left\lceil\frac{G_{\sigma,p,t,K}}{\delta\eps^2}\right\rceil
+ \quad\Longrightarrow\quad
+ \Prob\left\{\wn{\Delta_\omega(\bA)}{p}>\eps S_p(\bA)\right\}
+ \leq\delta.
+ \label{eq:probability}
+\end{equation}
+To prove the second implication, apply
+$\mathbf1_{\{X>a\}}\leq X^2/a^2$ to
+$X=\wn{\Delta_\omega}{p}$. If $S_p(\bA)=0$, faithfulness implies that some input is zero, and the error is zero identically.
+
+The map itself is independent of the tuple and of $p$. Thus the same seed can be used for any finite collection of ordered-product tests, including tuples built from a common family $A_1,\ldots,A_t$. If test $a$ has constant $G_a$, target relative error $\eps_a>0$, and its own natural input norm product, then
+\begin{equation}
+ D\geq\left\lceil\frac1\delta\sum_{a=1}^N
+                      \frac{G_a}{\eps_a^2}\right\rceil
+ \label{eq:many-tests}
+\end{equation}
+makes every test succeed simultaneously with probability at least $1-\delta$, by a union bound. Independence between the different error events is not needed. The sharper constants in \eqref{eq:sharp-main} can be used instead when normalizing each test by its weighted $L_2$ input norm product.
+
+For fixed faithful $\sigma$ and finite $p$, the simplified root-mean-square target needs
+\[
+ D=\eps^{-2}\exp\bigl(O_{\sigma,p}(K\log(t+1))\bigr)
+\]
+output qubits, independently of $n$. This is a reduction when the input has more qubits than the required target. It is not a claim that the numerical constants or degree dependence are optimal.
+
+\section{Obstructions, lower bounds, and scope limitations}
+\label{sec:obstructions}
+
+\subsection{The unchanged Pauli folding fails a weighted analogue}
+
+For clarity, define the unchanged map independently. Label one-qubit Paulis by
+$G=\F_2^2$, with
+$P_{(a,c)}=i^{ac}X^aZ^c$. For $\alpha\in G^n$, let
+$P_\alpha=\bigotimes_iP_{\alpha_i}$. Given a uniform hash $h:[n]\to[D]$, define
+$(H\alpha)_a=\sum_{i:h_i=a}\alpha_i$ in $G$. Let $r\in G^n$ be uniform and independent of $h$, and put
+\begin{equation}
+ \chi_r(\alpha)=(-1)^{\sum_i r_i\cdot\alpha_i},\qquad
+ \Phi_{h,r}(P_\alpha)=\chi_r(\alpha)P_{H\alpha}.
+ \label{eq:old-map}
+\end{equation}
+For distinct source labels $\gamma,\gamma'$, independence and a one-coordinate sign average give
+$\E_r\chi_r(\gamma)\chi_r(\gamma')=0$.
+
+Fix a diagonal faithful nonmaximally mixed state
+$\sigma=(\one+bZ)/2$ with $0<b<1$, and let $s=\sqrt{1-b^2}$. For an integer $m\geq1$, on $m+2$ source qubits set
+\begin{equation}
+ C_m=\frac1m\sum_{i=3}^{m+2}(Z_i-b\one),\qquad
+ A=X_1C_m,\qquad B=Y_2.
+ \label{eq:old-example}
+\end{equation}
+The degree bounds are $2$ and $1$, independent of $m$. Since $C_m$ is diagonal, the fourth power of its weighted $L_4$ norm is the classical fourth moment under the diagonal product state. For a single variable $V=Z-b$, that distribution has
+\[
+ \E V=0,\qquad \E V^2=s^2,\qquad
+ \E V^4=s^2(1+3b^2).
+\]
+Independence and expansion of the fourth power give the exact identity
+\begin{equation}
+ \wn{C_m}{4}^4
+ =\frac{s^2(1+3b^2)+3(m-1)s^4}{m^3}.
+ \label{eq:Cm-moment}
+\end{equation}
+For either $X$ or $Y$, the two singular values of
+$\sigma^{1/(2p)}X\sigma^{1/(2p)}$ (respectively $Y$) equal
+$(\lambda_+\lambda_-)^{1/(2p)}$. In particular,
+\begin{equation}
+ \wn{X}{4}^4=\wn{Y}{4}^4=s,
+ \qquad
+ \wn{A}{4}^2\wn{B}{4}^2=s\wn{C_m}{4}^2\longrightarrow0.
+ \label{eq:old-small-input}
+\end{equation}
+
+On the other hand, the constant part $-bX_1$ of $A$ produces a nonvanishing error. When $h_1=h_2$, one has
+\[
+ \Phi(X_1Y_2)=\chi_r(X_1Y_2)Z_{h_1},\qquad
+ \Phi(X_1)\Phi(Y_2)=i\chi_r(X_1Y_2)Z_{h_1}.
+\]
+Here $X_1Y_2$ in a character denotes its Pauli label. This contribution has squared weighted $L_2$ norm $2b^2$, because $\wn{Z}{2}=1$. Every other contribution has a different source character, namely that of $X_1Y_2Z_i$. The character average in $r$ kills all their cross terms, even though the target Pauli tensors need not be weighted-orthogonal. Every surviving diagonal term is nonnegative. Since $\Prob(h_1=h_2)=1/D$,
+\begin{equation}
+ \E_{h,r}\wn{\Phi(AB)-\Phi(A)\Phi(B)}{2}^2
+ \geq\frac{2b^2}{D}.
+ \label{eq:old-lower}
+\end{equation}
+Equations \eqref{eq:old-small-input}--\eqref{eq:old-lower} rule out a bound
+$C(\sigma,k_A,k_B)D^{-1}\wn{A}{4}^2\wn{B}{4}^2$ for this unchanged map, uniformly in $n$. The failure already occurs at fixed degrees. Random Pauli signs do not preserve the cancellation of the weighted-centered term $Z_i-b\one$.
+
+\subsection{An exponential degree loss for the state-adapted construction}
+
+Fix the same state, so $s<1$. For $m\geq0$, on $m+2$ qubits let
+\begin{equation}
+ A=X_1\cdots X_mX_{m+1},\qquad
+ B=X_1\cdots X_mY_{m+2},\qquad k=m+1.
+ \label{eq:new-example}
+\end{equation}
+Both operators are Hermitian unitaries of degree $k$. Tensor multiplicativity and the preceding one-qubit calculation give
+\begin{equation}
+ \wn{A}{4}^2\wn{B}{4}^2=s^k.
+ \label{eq:new-small-input}
+\end{equation}
+Consider the event that $h_{m+1}=h_{m+2}$ and these are the only two source coordinates with equal hash values. The first $m$ coordinates must then hash distinctly from one another and from the common last bucket. For $D\geq m+1$, the event has probability
+\begin{equation}
+ \frac1D\prod_{\ell=1}^{m}\left(1-\frac\ell D\right),
+ \label{eq:new-event}
+\end{equation}
+with empty product equal to one.
+
+The source product is $AB=X_{m+1}Y_{m+2}$. Since $X=\sqrt s R_x$ and $Y=\sqrt s R_y$, the map sends their individual local factors to $\eps_iX^{(h_i)}$ and $\eps_iY^{(h_i)}$. On the event \eqref{eq:new-event}, symmetrization gives
+\[
+ \Psi(AB)=\frac{\eps_{m+1}\eps_{m+2}}2(XY+YX)^{(h_{m+1})}=0.
+\]
+Inside $A$ and $B$ separately the hashes are injective, so their images are products on distinct output qubits. The common first $m$ images cancel in their ordered product, leaving
+\[
+ \Psi(A)\Psi(B)=\eps_{m+1}\eps_{m+2}\,iZ^{(h_{m+1})}.
+\]
+Its squared weighted $L_2$ norm is one. Therefore
+\begin{equation}
+ \E\wn{\Psi(AB)-\Psi(A)\Psi(B)}{2}^2
+ \geq\frac1D\prod_{\ell=1}^{m}\left(1-\frac\ell D\right).
+ \label{eq:new-lower}
+\end{equation}
+If an upper bound for this map has the form
+$C_{\sigma,k}D^{-1}\wn{A}{4}^2\wn{B}{4}^2$ for all sufficiently large $D$, then multiplying by $D$ and letting $D\to\infty$ gives
+\begin{equation}
+ C_{\sigma,k}\geq s^{-k}.
+ \label{eq:degree-lower}
+\end{equation}
+Thus this particular state-adapted map cannot have a polynomial-in-$k$ prefactor with natural weighted $L_4$ input norms for a fixed nonmaximally mixed state. The example also gives a $D^{-1}$ lower bound, already at $k=1$. It does not prove sharpness of the constants in Theorem~\ref{thm:main}, or an impossibility theorem for every different state-adapted compression.
+
+\subsection{Rank-deficient states and the operator-norm endpoint}
+
+A rank-deficient qubit state is pure. For $\sigma=|0\rangle\langle0|$ and finite $p$,
+\[
+ \wn{X}{p}=0,\qquad \wn{X^2}{p}=\wn{\one}{p}=1.
+\]
+The displayed weighted functional is then a seminorm on the full matrix algebra, and its kernel is not compatible with ordinary multiplication. Our construction uses inverse state powers and $s^{-1}$, so it requires faithfulness. Restricting to the one-dimensional support algebra makes the problem scalar, but does not cover arbitrary noncommuting operators on the original full algebra. The example alone is not a proof that every conceivable pure-state reduction is impossible.
+
+The main theorem concerns every \emph{finite} $p\geq1$. Although the norm monotonicity lemma includes $p=\infty$, the low-degree comparison used for the output error has constants growing with $q$. It does not yield a dimension-independent operator-norm version by taking $p\to\infty$.
+
+Finally, the estimate for $p>2$ is a product-error estimate in weighted $L_p$; it is not a separate near-isometry theorem in every weighted $L_p$. The mean and quadratic-norm conclusions have exactly the expectation meanings stated in Section~\ref{sec:preservation}. No polynomial degree bound, sharp dependence on $t$ or $\kappa$, positivity of the random map, or concentration of the quadratic norm is asserted.
+
+\appendix
+\section{Matrix H\"older and norm inequalities}
+\label{app:holder}
+
+We give a finite-dimensional proof of the matrix inequalities used above, so the argument does not depend on an external noncommutative $L_p$ theorem. The elementary scalar H\"older inequality follows from Young's inequality $uv\leq u^a/a+v^{a'}/a'$ after normalizing the two factors. Scalar Minkowski follows by applying H\"older to
+$|f+g|^r\leq(|f|+|g|)|f+g|^{r-1}$.
+
+\begin{lemma}[Schatten H\"older]
+\label{lem:S-holder}
+If $1\leq r,p,q\leq\infty$ and $1/r=1/p+1/q$, then
+\begin{equation}
+ \norm{UV}{S_r}\leq\norm{U}{S_p}\norm{V}{S_q}.
+ \label{eq:S-holder}
+\end{equation}
+Consequently, if $\sum_{j=1}^\ell1/p_j=1$ with $p_j\in[1,\infty]$, then
+\begin{equation}
+ \abs{\Tr(U_1\cdots U_\ell)}\leq\prod_{j=1}^\ell\norm{U_j}{S_{p_j}}.
+ \label{eq:trace-holder}
+\end{equation}
+Here $S_\infty$ denotes the operator norm.
+\end{lemma}
+
+\begin{proof}
+Let $s_1(T)\geq\cdots\geq s_d(T)\geq0$ be the singular values of a square matrix $T$. The action of $T$ on the $k$th exterior power has singular values equal to the products of $k$ distinct singular values of $T$. This follows immediately by taking the exterior power of a singular-value decomposition. In particular,
+\[
+ \op{\bigwedge^k T}=\prod_{j=1}^k s_j(T).
+\]
+Exterior powers respect multiplication, and the operator norm is submultiplicative. Therefore
+\begin{equation}
+ \prod_{j=1}^k s_j(UV)
+ \leq\prod_{j=1}^k s_j(U)s_j(V),\qquad 1\leq k\leq d.
+ \label{eq:log-majorization}
+\end{equation}
+
+We spell out the scalar consequence. Suppose real decreasing lists $(x_j)$ and $(y_j)$ obey
+$\sum_{j=1}^k x_j\leq\sum_{j=1}^k y_j$ for every $k$. For every real $u$,
+\[
+ \sum_j(x_j-u)_+
+ =\max_{0\leq k\leq d}\left(\sum_{j=1}^k x_j-ku\right)
+ \leq\sum_j(y_j-u)_+.
+\]
+Choose $L$ below all entries and $U_0$ above them. For $a>0$ and $z\in[L,U_0]$,
+\[
+ e^{az}=e^{aL}+ae^{aL}(z-L)
+       +\int_L^{U_0}a^2e^{au}(z-u)_+\,du.
+\]
+Summing this identity, using the prefix-sum inequality for $k=d$ and the preceding positive-part inequality, gives
+$\sum_j e^{a x_j}\leq\sum_j e^{a y_j}$.
+
+For invertible $U,V$, apply this result to
+$x_j=\log s_j(UV)$ and
+$y_j=\log s_j(U)+\log s_j(V)$, which are decreasing and satisfy the prefix inequalities by \eqref{eq:log-majorization}. For finite $r\geq1$,
+\[
+ \sum_j s_j(UV)^r\leq\sum_j s_j(U)^r s_j(V)^r.
+\]
+If $p,q<\infty$, scalar H\"older with exponents $p/r$ and $q/r$ bounds the right-hand side by
+\[
+ \left(\sum_j s_j(U)^p\right)^{r/p}
+ \left(\sum_j s_j(V)^q\right)^{r/q}.
+\]
+Taking the $r$th root proves \eqref{eq:S-holder}. When an exponent is infinite, use the largest singular value for that factor. The case $r=\infty$ is ordinary operator-norm submultiplicativity. Singular matrices follow by approximating their singular-value decompositions by invertible ones and using continuity of singular values.
+
+For any $T$ with polar decomposition $T=W|T|$,
+$|\Tr T|\leq\Tr|T|$, because in an eigenbasis of $|T|$ each diagonal entry of the partial isometry $W$ has modulus at most one. Apply \eqref{eq:S-holder} successively to the factors and then this trace bound. The partial reciprocal sums are at most one, so every intermediate Schatten exponent remains at least one. This proves \eqref{eq:trace-holder}.
+\end{proof}
+
+For completeness, the Schatten triangle inequality follows from the resulting duality formula
+\begin{equation}
+ \norm{T}{S_p}
+ =\sup_{\norm{W}{S_{p'}}\leq1}|\Tr(W^\dagger T)|,
+ \qquad\frac1p+\frac1{p'}=1.
+ \label{eq:S-duality}
+\end{equation}
+The upper bound is trace H\"older. For $1<p<\infty$, if $T=V|T|\neq0$, equality is attained by
+$W=V|T|^{p-1}/\norm{T}{S_p}^{p-1}$. For $p=1$ use the polar partial isometry, and for $p=\infty$ use an outer product of left and right singular vectors for a largest singular value. A supremum of these absolute linear functionals satisfies the triangle inequality. Since the sandwich in \eqref{eq:norm} is an invertible linear map for a faithful state, its pullback is a norm as claimed. Cauchy--Schwarz in weighted $L_2$ is the usual finite-dimensional Hilbert-space Cauchy--Schwarz inequality applied to the two sandwiched matrices.
+
+\section*{Background references}
+\addcontentsline{toc}{section}{Background references}
+
+These references identify the norm convention and the scalar analytic background. No result from them is used without a proof above, and the state-adapted folding theorem is not attributed to either source. The weighted convention \eqref{eq:norm} agrees with Section 2.1, equation (12), of \cite{BDR}. The scalar low-degree estimate in Lemma~\ref{lem:scalar-HC} is the minimum-atom-$1/4$ instance of the estimate stated as Theorem 10.21 in \cite{ODonnell}.
+
+\begingroup
+\renewcommand{\section}[2]{}
+\small
+\begin{thebibliography}{9}
+\bibitem{BDR}
+Salman Beigi, Nilanjana Datta, and Cambyse Rouz\'e.
+\emph{Quantum reverse hypercontractivity: its tensorization and application to strong converses}.
+\textit{Communications in Mathematical Physics} \textbf{376}, 753--794 (2020).
+Author manuscript, arXiv:1804.10100v2, Section 2.1.
+\url{https://arxiv.org/abs/1804.10100}.
+
+\bibitem{ODonnell}
+Ryan O'Donnell.
+\emph{Analysis of Boolean Functions}.
+Cambridge University Press, 2014; May 2021 arXiv edition, Theorem 10.21, p.~292.
+\url{https://arxiv.org/abs/2105.10386}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

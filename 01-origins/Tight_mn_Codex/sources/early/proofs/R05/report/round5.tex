@@ -1,0 +1,393 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont[Path=assets/,AutoFakeBold=2,ItalicFont=RoundFiveSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]{RoundFiveSerifSubset.otf}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs,booktabs,array,longtable,enumitem,microtype}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=18pt}
+\setcounter{tocdepth}{1}
+\renewcommand{\contentsname}{内容}
+\newcommand{\Ic}{I_{\mathrm c}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Cat}{\operatorname{Cat}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\D}{\mathscr D}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbb I}
+\newcommand{\Khat}{\widehat K}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\title{单向噪声 EPR 蒸馏的 tight rate：第五轮研究\\[4pt]
+\large 五十九逻辑块联合优化的严格零值、任意量子记忆的 sharp 滤波熵界，\\以及比较方法的可认证边界}
+\author{集中推导、四路协作与独立对抗审查}
+\date{2026 年 10 月 17 日}
+\begin{document}
+\maketitle
+
+\textbf{本轮结论。}指定的有限块主目标已经闭合：
+\[
+ \boxed{B_4:=\max_{\tau\in\D(\mathbb C^2\otimes\mathbb C^2)}
+       [2\Ic(\tau,K_4^{\otimes2})-S(\tau)]=0.}
+\]
+证明覆盖全部联合输入与全部秩，最终扩展到 $K_4^{\otimes\ell}$ 的 $1\le\ell\le59$，
+即最多 236 个物理 qubit 的局部 singlet 乘积子空间。
+关键是带任意有限量子记忆的 sharp 滤波熵界，及其进一步的条件互信息版本。
+然而，原问题的 tight 容量及全块长假设 H 仍未证明；本轮没有缩小原容量的数值区间。
+以下逐一给出确切命题、完整主要推导、计算证书的作用以及剩余难点。
+
+\tableofcontents
+\newpage
+\section{冻结模型、符号与范围}
+
+物理信道固定为总 Pauli 错误率 $q=1/5$ 的 qubit 退极化信道：
+\begin{equation}
+ N(X)=\frac45X+\frac1{15}\sum_{j=x,y,z}\sigma_jX\sigma_j
+ =\frac{11}{15}X+\frac4{15}\Tr(X)\frac I2.
+ \label{eq:model}
+\end{equation}
+这里 $q$ 是三个非恒等 Pauli 错误的\emph{总}概率，$4/15$ 是替换通道的混合权重。
+令 $\rho_q=(\id\otimes N)(\Phi_2)$。研究任务为 Alice 到 Bob 的单向 LOCC，
+误差要求是渐近消失的全局蒸馏误差。前轮已固定的目标及严格端点为
+\begin{equation}
+ R_*:=\sup m/n=D_\rightarrow(\rho_q)=Q(N),\qquad
+ \frac7{187500000000}<R_*<0.09719.
+ \label{eq:endpoints}
+\end{equation}
+更细的旧上界证书代价小于 $0.097184391141471$。
+这些是继承的端点；本轮没有重新执行昂贵的 750-qubit 下界计算，也不把新有限块定理当作端点改善。
+
+所有熵用 $\log_2$。若 $R$ 纯化输入，$B,E$ 是真正互补的输出，则
+\begin{equation}
+ \Ic(\tau,K)=S(B)-S(E)=I(R:B)-S(\tau),\quad
+ \delta=S(\tau)-\Ic=I(R:E),\quad
+ T_\lambda=\lambda\Ic-(\lambda-1)S.
+ \label{eq:objectives}
+\end{equation}
+重点取固定 $\lambda=2$，所以 $T_2=2\Ic-S$。
+普通相干信息为正和 $T_2$ 为正是两个不同要求。
+
+\begin{center}
+\begin{tabular}{p{.22\linewidth}p{.69\linewidth}}
+\toprule
+符号 & 含义\\\midrule
+$M_{n,0},K_n$ & 偶数 $n$ 的完整 spin-zero multiplicity 输入空间及其精确信道；$\dim M_{n,0}=\Cat_{n/2}$。\\
+$a_{n,\lambda}$ & 在完整 $M_{n,0}$ 上优化 $T_\lambda$ 的最大值。\\
+$K_4^{\otimes\ell}$ & 每四个物理 qubit 各自为 singlet 的乘积子空间；允许这些逻辑块之间任意纠缠和相干。\\
+$\Khat$ & 本轮构造的、可后处理得到 $K_4$ 的增强信道。\\
+$a,c,e$ & 增强信道的量子传输、rank-one 经典测量、擦除的概率。\\
+$g_\ell$ & 两种互换旗标分布的总变差距离；也是三值随机游走的符号期望。\\
+$\mathcal D_\ell,\mathcal L_\ell$ & 精确的配对互信息损失及物理后处理损失，均非负。\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+前轮已证明 $\Ic(\rho,K_4)\le-S(\rho)/50$，故 $a_{4,\lambda}=0$ 对所有 $\lambda\ge1$。
+这不意味着 $K_4$ 反可降级，也不意味着其任意次张量积的普通相干信息为零。
+
+\section{先行文献检索带来的具体选择}
+
+检索横跨量子容量、统计实验比较、非交换熵不等式、量子估计、量子记忆、连续变量和 monitored codes。
+下表只记与本轮判断直接相关的原始论文，不把摘要中的类比当作定理的适用依据。
+
+\begin{longtable}{p{.27\linewidth}p{.65\linewidth}}
+\toprule
+原始成果 & 本轮采用的内容与适用边界\\\midrule
+\endhead
+Smith--Smolin，\href{https://arxiv.org/abs/0712.2471}{0712.2471}；Kianvash--Fanizza--Giovannetti，\href{https://arxiv.org/abs/2008.02461}{2008.02461} & 可降级增强信道提供容量上界。启发本轮的显式旗标构造；增强后丢掉的记录仍可能造成严格的方法间隙。\\
+Leditzky--Leung--Smith，\href{https://arxiv.org/abs/1806.08327}{1806.08327} & dephrasure 展示两次使用的非加性；要求同时计算 $\Ic$ 与 $T_2$，并保留同一个联合输入。\\
+Shirokov，\href{https://arxiv.org/abs/1011.3127}{1011.3127} & efficient measurement 的熵减少可写成测量结果与纯化参考的互信息；本轮证明量子记忆滤波界的起点。\\
+Frenkel，\href{https://arxiv.org/abs/2208.12194}{2208.12194}，定理 7、引理 8 & 熵高阶导数的负谱积分公式使四阶导数的数据处理可直接验证。它把本轮无条件滤波界进一步提升到条件互信息比较；对测量与部分退相干分别使用后，最终得到五十九块结论。\\
+Berta--Sutter--Walter，\href{https://arxiv.org/abs/1909.02383}{1909.02383} & 量子 BL 把熵界变成矩阵指数不等式；一般量子张量化不能直接沿用经典结论，且带负号的熵组合需单独处理。\\
+De Palma--Trevisan，\href{https://arxiv.org/abs/1706.00440}{1706.00440} & 条件 bosonic EPI 的输入需满足给定记忆的条件独立性；我们的任意跨块输入不自动满足。\\
+Gao--Rouzé，\href{https://arxiv.org/abs/2102.04146}{2102.04146}；Gao--Zhao，\href{https://arxiv.org/abs/2608.19685}{2608.19685} & complete 熵收缩与条件期望、参考态和指数常数有关。它们提供可检查的结构条件，不能替代实际 $K_m$ 的验证。\\
+Cao，\href{https://arxiv.org/abs/2608.13204}{2608.13204} & 连乘积满秩参考处的普通量子相对熵 SDPI 常数也可能不张量化；因此不能由一块 Hessian 数值为正推出全块结论。\\
+Hirche--Rouzé--França，\href{https://arxiv.org/abs/2011.05949}{2011.05949}；Hirche，\href{https://arxiv.org/abs/2610.03706}{2610.03706} & complete 通道顺序与 signed-lift/量子估计提供另一种可张量化机制。本轮实际检验该路线，得到否定证书，而非假定它成立。\\
+Wu--Ma--Fullwood，\href{https://arxiv.org/abs/2507.16920}{2507.16920}；Siddhu，\href{https://arxiv.org/abs/2003.10367}{2003.10367} & 相干信息的边界微扰和熵的对数奇性提示必须单独覆盖近纯态，不能用有限精度优化代替边界证明。\\
+Lee--Yoshida，\href{https://arxiv.org/abs/2402.00145}{2402.00145} & 监测测量对编码信息的影响取决于逻辑算子结构；大量测量不能仅凭数量推出解耦。\\
+\bottomrule
+\end{longtable}
+
+后续证明均给出本问题的明确字典；没有宣称上述文献已给出了本轮的数值定理，也没有主张公共文献层面的优先权。
+
+\section{精确的 $K_4$ 字典与增强信道}
+
+设 $D=50625$，旧物理整数核已严格核验
+\begin{equation}
+ (p_0,p_1,p_2)=(22285,24960,3380)/D,
+ \qquad s=121/160.
+ \label{eq:oldflags}
+\end{equation}
+$K_4$ 的 Bob 输出是三种正交分支：qubit Pauli 分支 $L_0$、trit 测量分支、常量分支。
+其输入无关的分支概率为 $p_0,p_1,p_2$。归一化 Pauli 权重为
+\begin{equation}
+ L_0(\rho)=\frac{21029\rho+580X\rho X+96Y\rho Y+580Z\rho Z}{22285}.
+ \label{eq:pauli}
+\end{equation}
+测量分支的归一化 effects 为
+\begin{equation}
+ F_i=\frac13(I+s\boldsymbol n_i\cdot\boldsymbol\sigma),\quad
+ \boldsymbol n_i=(0,0,-1),(\sqrt3/2,0,1/2),(-\sqrt3/2,0,1/2).
+ \label{eq:trine}
+\end{equation}
+其真互补输出为带同一结果 $i$ 的滤波态；常量 Bob 分支的环境保留整个逻辑输入。
+这里是信道的精确分解，不是把输入或 multiplicity matrix 对称化。
+
+定义 $\Delta_j(\rho)=(\rho+\sigma_j\rho\sigma_j)/2$ 和
+$\mathcal R(\rho)=\Tr(\rho)I/2$。直接逐个比较 Pauli 系数得到
+\begin{equation}
+ L_0=\frac{19965\id+968\Delta_x+968\Delta_z+384\mathcal R}{22285}.
+ \label{eq:decomp}
+\end{equation}
+例如恒等项为 $19965+484+484+96=21029$，$X$ 项为 $484+96=580$，
+$Y$ 项为 $96$，$Z$ 项亦为 $580$。另有
+\begin{equation}
+ F_i=s\frac{I+\boldsymbol n_i\cdot\boldsymbol\sigma}{3}
+       +(1-s)\frac I3.
+ \label{eq:trinesplit}
+\end{equation}
+
+构造 $\Khat$：给 Bob 式 \eqref{eq:decomp} 和 \eqref{eq:trinesplit} 的细分分支记录，
+并把 $\Delta_x,\Delta_z$ 写成 projective measurement 后制备。
+细经典测量都为 rank-one。保留其基标签后，将这些分支合并记为 $C$；
+量子恒等分支记 $Q$；所有常量分支记 $E$。于是
+\begin{equation}
+ \boxed{(a,c,e)=\frac{(19965,20812,9848)}{50625},\qquad
+        \mu:=a-e=\frac{10117}{50625}>0.}
+ \label{eq:newflags}
+\end{equation}
+输入无关的细记录仍全部保留在 $C,E$ 内。忘记它们并按分支制备物理输出是一个固定 CPTP 后处理 $\mathcal P$，故
+\begin{equation}
+ K_4=\mathcal P\circ\Khat,\qquad
+ \Ic(\tau,K_4^{\otimes\ell})\le\Ic(\tau,\Khat^{\otimes\ell}).
+ \label{eq:dataproc}
+\end{equation}
+最后一步由 $\Ic=I(R:B)-S(R)$ 及互信息数据处理得到，适用于任意联合输入。
+
+$C$ 的单个 rank-one POVM 可取等距嵌入
+$V_C=\sum_i|i\rangle_B|i\rangle_E\langle v_i|$，其中
+$F_i=|v_i\rangle\langle v_i|$、$\sum_iF_i=I$。
+两边互补边缘均为相同的经典测量。因此 $C$ 自互补，$Q,E$ 在互补时交换。
+$a\ge e$ 还给出显式降级图：Bob 的 $Q$ 输入以概率 $e/a$ 转发到环境的 $E$ 输入分支；
+其余 $Q$ 及 Bob 的 $E$ 制成环境的常量 $Q$ 分支；$C$ 复制其记录。
+因而 $\Khat$ 可降级，且
+\begin{equation}
+ \Ic(\rho,\Khat)=(a-e)S(\rho),\quad
+ Q(\Khat)=a-e,\quad Q(K_4)\le\frac{10117}{50625}.
+ \label{eq:enhcapacity}
+\end{equation}
+可降级信道相干信息的次可加性可直接由
+$\Ic(AC)=\Ic(A)+\Ic(C)+I(E:F)-I(B:D)$ 证明：
+降级图使 $I(E:F)\le I(B:D)$，故对任意输入迭代可得
+$\Ic(\tau,\Khat^{\otimes\ell})\le\ell\mu$。
+式 \eqref{eq:enhcapacity} 每四个物理 qubit 的代价是 $\mu/4=0.0499604938\ldots$，
+仅适用于这个编码子空间，不是原 $Q(N)$ 的上界。
+
+\section{可实现增强信道的全输入旗标配对定理}
+
+本节先给出可由物理 CPTP 后处理连接的六块结论，作为独立基线。
+后续条件互信息比较依次给出二十五块、五十九块定理；不同比较的概率不能混用。
+
+\begin{theorem}\label{thm:pair}
+对任意 $\ell\ge1$ 与任意 $\tau\in\D((\mathbb C^2)^{\otimes\ell})$，
+\begin{equation}
+ \Ic(\tau,K_4^{\otimes\ell})\le g_\ell S(\tau),\quad
+ g_\ell=\frac12\|(a,c,e)^{\otimes\ell}-(e,c,a)^{\otimes\ell}\|_1.
+ \label{eq:gtheorem}
+\end{equation}
+\end{theorem}
+
+\textbf{证明。}令 $R$ 纯化全部逻辑输入。在某一旗标模式中，$C$ 是测量位置集合，
+$Q,E$ 划分剩余位置。条件于 $C$ 的所有细 rank-one 结果 $X_C=x$ 后，
+$RA_QA_E$ 是纯态。该模式的相干信息恰为
+\begin{equation}
+ f_{C,Q}:=S(A_Q|X_C)-S(A_E|X_C).
+ \label{eq:pattern}
+\end{equation}
+经典条件熵指按同一结果分布加权；两边分支熵中的结果 Shannon 熵精确抵消。
+纯态熵关系给出更精确的恒等式
+\begin{align}
+ S(\tau)-f_{C,Q}
+ &=S(R)-S(R|X_C)+S(R|X_C)+S(A_E|X_C)-S(A_Q|X_C)\notag\\
+ &=I(R:X_C)+I(R:A_E|X_C)=I(R:A_EX_C)\ge0.
+ \label{eq:patternsag}
+\end{align}
+交换 $Q,E$ 时 $f_{C,E}=-f_{C,Q}$。两个模式有相同测量集合、同一条件态，
+概率分别为 $c^{|C|}a^{|Q|}e^{|E|}$ 及 $c^{|C|}a^{|E|}e^{|Q|}$。
+当 $|Q|>|E|$ 时前者较大。因此
+\begin{align}
+ \Ic(\tau,\Khat^{\otimes\ell})
+ &=\sum_Cc^{|C|}\!\sum_{\substack{Q\subset C^c\\|Q|>|E|}}
+ (a^{|Q|}e^{|E|}-a^{|E|}e^{|Q|})f_{C,Q}\notag\\
+ &\le S(\tau)\sum_Cc^{|C|}\!\sum_{\substack{Q\subset C^c\\|Q|>|E|}}
+ (a^{|Q|}e^{|E|}-a^{|E|}e^{|Q|})=g_\ell S(\tau).
+ \label{eq:pairproof}
+\end{align}
+等量 $|Q|=|E|$ 的系数精确为零。接上 \eqref{eq:dataproc} 即得结论。
+零概率测量结果定义为零贡献。证明没有对输入取 twirl，没有假设可分、对角、实矩阵或固定秩。\hfill$\square$
+
+令 $Z_i$ 独立取 $+1,0,-1$，概率为 $a,c,e$。似然比等于 $(a/e)^{\sum Z_i}$，所以
+\begin{equation}
+ g_\ell=\Pr\!\left(\sum_iZ_i>0\right)-\Pr\!\left(\sum_iZ_i<0\right).
+ \label{eq:walk}
+\end{equation}
+这给出纯有理数的严格有限计算，而不是熵优化器。
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+逻辑块数 $\ell$ & 物理 qubit 数 & $g_\ell$（展示小数） & $1-2g_\ell$\\\midrule
+1&4&0.1998419753&0.6003160494\\
+2&8&0.2819972581&0.4360054838\\
+3&12&0.3464336442&0.3071327116\\
+4&16&0.3981340981&0.2037318038\\
+5&20&0.4419912436&0.1160175129\\
+6&24&0.4801467208&0.0397065584\\
+7&28&0.5139424356&$-0.0278848712$\\\bottomrule
+\end{tabular}
+\end{center}
+严格判断使用精确分数，例如
+\begin{equation}
+ g_2=\frac{722728129}{2562890625},\qquad
+ g_6=\frac{8082843768146789348659786369}{16834112196028232574462890625}<\frac12.
+ \label{eq:exactg}
+\end{equation}
+
+\begin{corollary}\label{cor:zero}
+对 $1\le\ell\le6$，$\max_\tau T_2(\tau,K_4^{\otimes\ell})=0$，且最大化输入恰为纯态。
+尤其本轮指定的 $B_4=0$，并有严格全输入余量
+\begin{equation}
+ 2\Ic(\tau,K_4^{\otimes2})-S(\tau)
+ \le-\frac{1117434367}{2562890625}S(\tau).
+ \label{eq:mainmargin}
+\end{equation}
+\end{corollary}
+证明是 $T_2\le(2g_\ell-1)S$。任意信道对纯输入的两互补输出谱相同，故 $\Ic=0$；
+混态有 $S>0$，严格余量使其不能取到零。
+一般 $\lambda>1$ 的充分条件为 $g_\ell\le1-1/\lambda$。
+
+普通两用相干信息仍仅得到
+\begin{equation}
+ 0\le C_4^{(2)}:=\max_\tau\Ic(\tau,K_4^{\otimes2})
+ \le2\mu=\frac{20234}{50625}=0.3996839506\ldots.
+ \label{eq:C2interval}
+\end{equation}
+下端纯态实现，上端来自可降级增强信道。$B_4=0$ 并不证明 $C_4^{(2)}=0$。
+
+\section{带任意量子记忆的 sharp 二次滤波熵界}
+
+这一节闭合前轮所欠缺的“单 qubit 滤波界能否带量子记忆使用”问题。
+所有空间有限维，但维数任意。
+
+\begin{theorem}\label{thm:memory}
+设 $p_i>0$、$\sum_ip_i=1$，$H_i=H_i^\dagger$、$\|H_i\|\le1$ 且 $\sum_ip_iH_i=0$。
+对 $-1\le s\le1$ 定义 POVM $F_i(s)=p_i(I+sH_i)$，结果为 $X_s$。
+任意输入 $\rho_{RA}$ 满足
+\begin{equation}
+ I(R:X_s)\le\frac{s^2}{2}\big[(1+s)I(R:X_1)+(1-s)I(R:X_{-1})\big]
+ \le s^2\min\{S(R),I(R:A)\}.
+ \label{eq:memoryMI}
+\end{equation}
+若对任意 $\rho_{AM}$ 使用 efficient Kraus $\sqrt{F_i(s)}\otimes I_M$，则
+\begin{equation}
+ \boxed{\sum_i u_i S(\rho^i_{AM})\ge(1-s^2)S(\rho_{AM}).}
+ \label{eq:memoryentropy}
+\end{equation}
+这里 $u_i$ 是真实结果概率，$M$ 为任意量子记忆。
+\end{theorem}
+
+\textbf{第一步：齐次负熵的四阶导数。}
+本步用自然对数。对正定 $A$、Hermitian $D$，设 $a_0=\Tr A$、$d_0=\Tr D$，
+\begin{equation}
+ f(A)=\Tr A\ln A-a_0\ln a_0.
+\end{equation}
+沿正定仿射线 $A+tD$，由 $R_u=(A+uI)^{-1}$ 和
+$D\ln_A(D)=\int_0^\infty R_uDR_u\,du$ 得到
+\begin{align}
+ \frac{d^2}{dt^2}\Tr[(A+tD)\ln(A+tD)]\big|_{t=0}
+ &=\int_0^\infty\Tr(DR_uDR_u)\,du,\notag\\
+ \frac{d^4}{dt^4}f(A+tD)\big|_{t=0}
+ &=6\int_0^\infty\Tr[(R_u^{1/2}DR_u^{1/2})^4]\,du-\frac{2d_0^4}{a_0^3}.
+ \label{eq:f4}
+\end{align}
+两次额外微分每次使用 $R'_u=-R_uDR_u$；循环 trace 使第三、四阶系数分别为 $-2,6$。
+
+定义积分项 $J_A(D)=\int_0^\infty\|R_u^{1/2}DR_u^{1/2}\|_4^4\,du$。
+这是 $D$ 的凸函数，因为 Schatten 4 范数的四次幂是凸函数。
+在约束 $\Tr D=d_0$ 下，取 $D_0=(d_0/a_0)A$。任意方向 $K$ 的一阶导为
+\begin{align}
+ DJ_A(D_0)[K]
+ &=4(d_0/a_0)^3\Tr\!\left[K\int_0^\infty A^3(A+uI)^{-4}\,du\right]\notag\\
+ &=\frac43(d_0/a_0)^3\Tr K,
+ \label{eq:quarticstationary}
+\end{align}
+其中每个特征值满足 $\int_0^\infty\lambda^3(\lambda+u)^{-4}du=1/3$。
+故在 trace-zero 方向驻定，凸性说明 $D_0$ 是全局极小点。其值
+\begin{equation}
+ J_A(D_0)=\frac{d_0^4}{a_0^4}\sum_j\int_0^\infty
+ \frac{\lambda_j^4}{(\lambda_j+u)^4}\,du=\frac{d_0^4}{3a_0^3}.
+ \label{eq:quarticmin}
+\end{equation}
+代入 \eqref{eq:f4}，得 $f''''\ge0$。
+此处不需要 $A,D$ 对易，也没有使用不成立的一般 $x^4$ 算子凸性；使用的是 trace 下的范数凸性。
+
+\textbf{第二步：熵减少除以 $s^2$ 的凸性。}
+将参考限制到 $\rho_R$ 的支撑，令
+\begin{equation}
+ \omega_i(s)=\Tr_A[(I_R\otimes F_i(s))\rho_{RA}]
+ =p_i(\rho_R+sD_i),\quad \sum_ip_iD_i=0.
+\end{equation}
+端点 effects 正性给出 $-\rho_R\preceq D_i\preceq\rho_R$，所以在 $|s|<1$ 时
+$\omega_i(s)\succeq p_i(1-|s|)\rho_R>0$。
+自然对数互信息为
+\begin{equation}
+ E(s):=I_{\rm nat}(R:X_s)=\sum_if(\omega_i(s))-f(\rho_R).
+\end{equation}
+齐次性及 $\sum_ip_iD_i=0$ 给出 $E(0)=E'(0)=0$。第一步给出 $E''''(s)\ge0$。
+Taylor 积分余项于是说明
+\begin{equation}
+ q(s):=\frac{E(s)}{s^2}=\int_0^1(1-v)E''(vs)\,dv,\qquad
+ q''(s)=\int_0^1v^2(1-v)E''''(vs)\,dv\ge0.
+ \label{eq:qconvex}
+\end{equation}
+在零点用连续延拓。有限维熵在奇异端点也连续，故凸函数在 $[-1,1]$ 的弦界给出
+\begin{equation}
+ E(s)\le\frac{s^2}{2}[(1+s)E(1)+(1-s)E(-1)].
+\end{equation}
+端点测量各自有 $I(R:X_{\pm1})\le S(R)$ 和数据处理界 $I(R:X_{\pm1})\le I(R:A)$。
+除以 $\ln2$ 即得 \eqref{eq:memoryMI}。
+
+\textbf{第三步：记忆、迭代与 sharpness。}
+令 $R$ 纯化 $AM$。每个单 Kraus 结果保持 $RAM$ 纯，故
+\begin{equation}
+ \sum_iu_iS(\rho_{AM}^i)=S(\rho_{AM})-I(R:X_s).
+\end{equation}
+这证明 \eqref{eq:memoryentropy}。对每个条件态再次应用，同样允许任意量子记忆，得到
+\begin{equation}
+ \sum_{x_1\cdots x_k}u_{x_1\cdots x_k}S(\rho^{x_1\cdots x_k})
+ \ge\prod_{j=1}^k(1-s_j^2)S(\rho).
+ \label{eq:iteratefilter}
+\end{equation}
+该式允许完全相关输入。它通过逐步使用已证熵界成立，不依赖普通量子 SDPI 的张量化。
+
+本题平面 trine 的 $1-s^2=10959/25600$ 不可提高：取
+$\rho_\varepsilon=(1-\varepsilon)|+Y\rangle\langle+Y|+\varepsilon|-Y\rangle\langle-Y|$。
+每个结果概率为 $1/3$，滤波态的小特征值为
+\begin{equation}
+ \frac{1-\sqrt{s^2+(1-s^2)(1-2\varepsilon)^2}}2
+ =(1-s^2)\varepsilon+O(\varepsilon^2).
+\end{equation}
+由 $h_2(\varepsilon)\sim\varepsilon\log_2(1/\varepsilon)$，平均滤波熵与原熵之比趋于 $1-s^2$。
+\hfill$\square$
+
+单凭 \eqref{eq:memoryMI} 不能分别上界两项后相减来得到条件互信息收缩。
+下一节将用额外的四阶导数数据处理补上这一步。
+相应替换成立在信息顺序意义上，不能冒充物理 CPTP 后处理。
+\input{round5_remaining}
+\end{document}

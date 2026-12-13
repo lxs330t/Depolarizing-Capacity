@@ -1,0 +1,1076 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{pdftitle={Positive and Unital Dimension Reduction for Genuine Multilinear Correlations},pdfauthor={}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Positive, unital multilinear dimension reduction}
+\fancyhead[R]{\small Audited proof}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{3pt}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand{\l@section}[2]{\@dottedtocline{1}{0em}{1.8em}{#1}{#2}}
+\makeatother
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\X}{\mathcal X}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\TV}[1]{\left\lVert #1\right\rVert_{\mathrm{TV}}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\mathrm d}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Id}{Id}
+\title{\textbf{Positive and Unital Dimension Reduction\\for Genuine Multilinear Correlations}\\[6pt]
+\large An audited, self-contained proof with quadratic degree dependence at two roles}
+\author{}
+\date{October 23, 2026}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Let $\nu$ be any fixed finite joint source on $t$ alphabets. We construct
+separate, oblivious, positive and unital linear maps from functions on
+$n$ independent copies of the marginal spaces to functions on $D$ copies
+of the same spaces. The target joint source is exactly $\nu^{\otimes D}$.
+For inputs of orthogonal product degree at most $d$, the maps preserve the
+genuine product expectation $\E_{\nu^{\otimes n}}\prod_i f_i$ with high
+probability. At error scale $\varepsilon\prod_i\norm{f_i}_2$, a sufficient
+bound is
+\[
+ D=O_{t,\nu}\!\left(\frac{d^2}{\eta\varepsilon^2}
+       \left(\frac{(t-1)^t}{\alpha^{t-2}}\right)^d\right),
+\]
+where $\alpha$ is the smallest positive marginal atom and $\eta$ is the
+failure probability. At $t=2$ the exponential factor is exactly one.
+For $\abs{f_i}\le1$ and absolute error $\varepsilon$, a second argument gives
+$D=O_{t,\nu}(d^2/(\eta\varepsilon^2))$ for every $t$.
+
+The proof supplies all auxiliary inequalities. Its central step is an
+exact conditional cancellation of the first-order fluctuation in the
+relative matching of two target samples. The bounds proposed in the
+preceding argument are justified with their stated constants, after
+making their hypotheses and conditional calculations explicit. This is
+a mathematical proof, not a machine-checked formal verification.
+\end{abstract}
+{\small\tableofcontents}
+\newpage
+
+\section{Statements, quantifiers, and audit conclusions}
+\label{sec:statements}
+Let $t\ge2$, $n\ge1$, and $d\ge1$ be integers. Let $\nu$ be a probability
+distribution on a finite product $\X_1\times\cdots\times\X_t$ with
+marginals $\mu_1,\ldots,\mu_t$. Delete zero-probability marginal symbols.
+Define
+\begin{equation}
+ \alpha=\min_{i,a\in\X_i}\mu_i(a)>0,
+ \qquad Q=\abs{\supp\nu}.
+ \label{eq:sourceparams}
+\end{equation}
+All functions are real-valued. For $f_i:\X_i^n\to\R$, write
+\begin{equation}
+ \Gamma_{\nu,n}(f_1,\ldots,f_t)
+ =\E_{\nu^{\otimes n}}\prod_{i=1}^t f_i(X_i),
+ \qquad P=\prod_{i=1}^t\norm{f_i}_{L^2(\mu_i^{\otimes n})}.
+ \label{eq:Gamma}
+\end{equation}
+The $n$ coordinate tuples are independent, but the $t$ entries in a tuple
+may have arbitrary dependence. Degree means orthogonal product-space
+degree, defined in Section~\ref{sec:orthogonal}.
+
+For convenience put
+\begin{equation}
+ B=2^t-1,\qquad
+ A=\frac{3tB^2Q}{\alpha^2},\qquad
+ H=\left(\sqrt{t-1}\,\alpha^{1/t-1/2}\right)^d.
+ \label{eq:constants}
+\end{equation}
+In particular $H\ge1$ and $H=1$ when $t=2$.
+
+\begin{theorem}[$L^2$-relative error]
+\label{thm:general}
+For every integer $D\ge A^2d^2$, there is a distribution over separate
+linear maps
+\[
+ \Phi_i:\R^{\X_i^n}\longrightarrow\R^{\X_i^D},\qquad 1\le i\le t,
+\]
+independent of the selected functions, with the following properties.
+Every realization is positive and unital:
+\begin{equation}
+ f\ge0\ \Longrightarrow\ \Phi_i f\ge0,
+ \qquad \Phi_i1=1.
+ \label{eq:structural}
+\end{equation}
+For every fixed tuple of functions with $\deg f_i\le d$, let
+\[
+ Z=\Gamma_{\nu,D}(\Phi_1f_1,\ldots,\Phi_tf_t),
+ \qquad \gamma=\Gamma_{\nu,n}(f_1,\ldots,f_t).
+\]
+Then
+\begin{equation}
+ \E_\Phi\abs{Z-\gamma}^2
+ \le\frac{5A^2d^2H^{2t}}{D}P^2.
+ \label{eq:mainMSE}
+\end{equation}
+Consequently, for $0<\varepsilon,\eta\le1$, the choice
+\begin{equation}
+ \boxed{
+ D=\left\lceil
+ \frac{45t^2(2^t-1)^4Q^2d^2}{\alpha^4\eta\varepsilon^2}
+ \left(\frac{(t-1)^t}{\alpha^{t-2}}\right)^d
+ \right\rceil}
+ \label{eq:mainD}
+\end{equation}
+ensures
+\begin{equation}
+ \Prob_\Phi\!\left[\abs{Z-\gamma}>\varepsilon P\right]\le\eta.
+ \label{eq:mainprob}
+\end{equation}
+For $t=2$, this specializes to
+\begin{equation}
+ \boxed{D=\left\lceil
+ \frac{14580Q^2d^2}{\alpha^4\eta\varepsilon^2}
+ \right\rceil.}
+ \label{eq:tworoleD}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Bounded inputs and absolute error]
+\label{thm:bounded}
+Use the same maps, and assume $\abs{f_i}\le1$ and $\deg f_i\le d$.
+For every $D\ge2$,
+\begin{equation}
+ \E_\Phi\abs{Z-\gamma}^2
+ \le\frac{(Q-1)^2}{D-1}
+ +\frac{(t+1)^2(3^t-1-2t)^2Qd^2}{16\alpha^2D}.
+ \label{eq:boundedMSE}
+\end{equation}
+In particular, a sufficient dimension for
+$\Prob_\Phi[\abs{Z-\gamma}>\varepsilon]\le\eta$ is
+\begin{equation}
+ \boxed{
+ D=\max\left\{2,\left\lceil
+ \frac{2(Q-1)^2+
+ (t+1)^2(3^t-1-2t)^2Qd^2/(16\alpha^2)}
+ {\eta\varepsilon^2}
+ \right\rceil\right\}.}
+ \label{eq:boundedD}
+\end{equation}
+For fixed $t$ and $\nu$, this is $O_{t,\nu}(d^2/(\eta\varepsilon^2))$.
+\end{theorem}
+
+\paragraph{Exact scope.}
+The source $\nu$ and target alphabets are unchanged. Once the shared
+randomness is fixed, $\Phi_i f_i$ depends only on $f_i$ and the $i$-th
+target string. The probability statements concern each fixed input tuple;
+they do not assert simultaneous preservation of all functions. The maps
+need not preserve output degree, and preserve means only in expectation
+over the maps. Positivity and unitality imply exact preservation of
+intervals and, componentwise, probability simplices.
+
+\paragraph{What the audit establishes.}
+The two preceding quantitative claims are valid under these hypotheses.
+The following details, implicit in the earlier sketch, are necessary:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item The first-order term vanishes only after conditioning on both
+unordered full-row multisets and averaging over their relative matching.
+It need not vanish for an individual matching.
+\item The coefficient-energy bound is applied before summing over
+coordinate sets. This is what removes dependence on $n$.
+\item The moment estimate uses exponent $t$ separately in each of the two
+copies, not exponent $2t$ across all roles. Thus its constant is exactly
+one at $t=2$.
+\item The general mean-square estimate requires $D\ge A^2d^2$; the stated
+probability bound automatically satisfies this requirement.
+\item The bounded-input theorem uses absolute error, not error relative
+to $P$. Its rank bound counts distinct \emph{raw} row types, even though
+marginal correction can enlarge the support of the corrected source.
+\end{enumerate}
+The statement $D=O_\nu(d^2/(\eta\varepsilon^2))$ at $t=2$ has a
+source-dependent constant. No alphabet-independent constant or
+optimality claim is made here.
+
+\section{Orthogonal decomposition and an elementary moment inequality}
+\label{sec:orthogonal}
+For a product probability space $\mu^{\otimes n}$, let $E_j$ denote
+averaging over coordinate $j$ under $\mu$, and let $D_j=\Id-E_j$.
+These are commuting orthogonal projections on $L^2(\mu^{\otimes n})$.
+For $U\subseteq[n]$, define
+\begin{equation}
+ f_U=\left(\prod_{j\in U}D_j\right)
+     \left(\prod_{j\notin U}E_j\right)f.
+ \label{eq:ANOVA}
+\end{equation}
+Expanding $\prod_j(E_j+D_j)$ gives $f=\sum_U f_U$. Distinct terms are
+orthogonal: if $j\in U\setminus V$, then $f_U$ is centered in coordinate
+$j$, whereas $f_V$ is independent of it. Therefore
+\begin{equation}
+ \norm{f}_2^2=\sum_U\norm{f_U}_2^2.
+ \label{eq:Parseval}
+\end{equation}
+The degree of $f$ is the largest $\abs U$ for which $f_U\ne0$; a constant
+has degree zero.
+
+For $S\subseteq[n]$, write $D_S=\prod_{j\in S}D_j$.
+If $\deg f\le d$, then
+\begin{align}
+ \norm{D_Sf}_2^2&=\sum_{U\supseteq S}\norm{f_U}_2^2,
+ \label{eq:derivativeenergy}\\
+ \sum_{j=1}^n\norm{D_jf}_2^2
+ &=\sum_U\abs U\norm{f_U}_2^2\le d\norm{f}_2^2.
+ \label{eq:totalenergy}
+\end{align}
+Also $\norm{D_Sf}_2\le\norm f_2$, and $D_Sf=0$ when $\abs S>d$.
+
+\begin{lemma}[Finite-space moment comparison]
+\label{lem:moment}
+Suppose all atoms of a finite probability space have mass at least
+$\alpha>0$. For $p\ge2$ and a degree-at-most-$d$ function on its $n$-fold
+product,
+\begin{equation}
+ \norm f_p\le
+ \left(\sqrt{p-1}\,\alpha^{1/p-1/2}\right)^d\norm f_2.
+ \label{eq:moment}
+\end{equation}
+The same statement holds for a product of possibly different spaces with
+the same atom lower bound.
+\end{lemma}
+\begin{proof}
+We first prove, for a constant $a$ and a mean-zero variable $v$,
+\begin{equation}
+ \norm{a+v}_p^2\le a^2+(p-1)\norm v_p^2.
+ \label{eq:smoothness}
+\end{equation}
+For $p=2$ this is an identity. For $p>2$, put
+$X_s=a+sv$, $M_s=\E\abs{X_s}^p$, and $\psi(s)=M_s^{2/p}$.
+Where $M_s>0$, direct differentiation gives
+\begin{align*}
+ \psi''(s)
+ &=2(p-1)M_s^{2/p-1}\E\bigl[\abs{X_s}^{p-2}v^2\bigr]\\
+ &\quad+2(2-p)M_s^{2/p-2}
+       \left(\E[\abs{X_s}^{p-2}X_sv]\right)^2\\
+ &\le2(p-1)\norm v_p^2,
+\end{align*}
+where the last step is Holder's inequality. If $a\ne0$ and $v$ is
+nonconstant, $M_s>0$ for all $s$, and $\psi'(0)=2a\E v=0$.
+Twice integrating proves \eqref{eq:smoothness}. If $a=0$ or $v=0$, the
+inequality is immediate, covering the remaining cases.
+
+On one coordinate, write $f=a+v$ with $\E v=0$. The atom bound gives
+$\norm v_\infty\le\alpha^{-1/2}\norm v_2$, and hence
+\[
+ \norm v_p^p\le\norm v_\infty^{p-2}\norm v_2^2,
+ \qquad
+ \norm v_p\le\alpha^{1/p-1/2}\norm v_2.
+\]
+Set $\theta=\alpha^{1/2-1/p}/\sqrt{p-1}$ and
+$T_\theta=E+\theta(\Id-E)$. Equation~\eqref{eq:smoothness} gives
+\begin{equation}
+ \norm{T_\theta f}_p\le\norm f_2.
+ \label{eq:onecoordinatecontraction}
+\end{equation}
+
+For completeness, this contraction tensorizes. If operators $T_x,T_y$
+each obey \eqref{eq:onecoordinatecontraction}, apply $T_x$ for each fixed
+$y$, then use the mixed-norm form of Minkowski's inequality, then apply
+$T_y$ for each fixed $x$:
+\begin{align*}
+ \norm{T_xT_y f}_{L^p_y(L^p_x)}
+ &\le\norm{T_yf}_{L^p_y(L^2_x)}\\
+ &\le\norm{T_yf}_{L^2_x(L^p_y)}
+ \le\norm f_{L^2_x(L^2_y)}.
+\end{align*}
+Induction proves the product contraction. The middle inequality follows
+by applying the triangle inequality in $L^{p/2}_y$ to $\int |g(x,y)|^2\dd\mu(x)$.
+
+The product operator multiplies $f_U$ by $\theta^{\abs U}$. Apply its
+$L^2$-to-$L^p$ contraction to
+$g=\sum_U\theta^{-\abs U}f_U$. Orthogonality gives
+$\norm g_2\le\theta^{-d}\norm f_2$, proving \eqref{eq:moment}.
+\end{proof}
+
+We will use the lemma at $p=t$, which gives
+$\norm{f_i}_t\le H\norm{f_i}_2$ with $H$ from \eqref{eq:constants}.
+A useful slice consequence is
+\begin{equation}
+ \norm{u(a_S,\cdot)}_{L^t(\mu^{[n]\setminus S})}
+ \le\alpha^{-\abs S/t}\norm u_t
+ \le\alpha^{-\abs S/t}H\norm u_2
+ \label{eq:slice}
+\end{equation}
+for any fixed symbols $a_S$ and any degree-at-most-$d$ function $u$.
+The first inequality follows by retaining the summand $a_S$ in the
+$L^t$ expectation. No degree assertion about a slice is needed.
+
+\section{Marginal correction and the random maps}
+\label{sec:map}
+For a signed measure $\sigma$ on a finite set, use
+$\TV{\sigma}=\frac12\sum_a\abs{\sigma(a)}$. In particular, this is the
+usual total variation distance for the difference of two probability
+measures. A stochastic kernel is a matrix with nonnegative entries and
+row sums one.
+
+\begin{lemma}[A correction kernel]
+\label{lem:kernel}
+Given probability measures $p,\mu$ on the same finite alphabet, there is a
+stochastic kernel $K_{p\to\mu}$ with $pK_{p\to\mu}=\mu$ such that the
+coupling $A\sim p$, $A'\mid A\sim K_{p\to\mu}(A,\cdot)$ satisfies
+\[
+ \Prob[A'\ne A]=\TV{p-\mu}.
+\]
+The kernel can be chosen as a deterministic function of $p,\mu$.
+\end{lemma}
+\begin{proof}
+Put $c(a)=\min\{p(a),\mu(a)\}$, $r(a)=p(a)-c(a)$,
+$s(a)=\mu(a)-c(a)$, and $\tau=\sum_a r(a)=\sum_a s(a)$.
+If $\tau>0$, the joint distribution
+\[
+ \pi(a,b)=c(a)\one_{\{a=b\}}+\frac{r(a)s(b)}{\tau}
+\]
+has marginals $p,\mu$. Since $r(a)s(a)=0$, its off-diagonal mass is
+$\tau=\TV{p-\mu}$. For $p(a)>0$ set $K(a,b)=\pi(a,b)/p(a)$;
+for $p(a)=0$ set $K(a,b)=\mu(b)$. If $\tau=0$, use identity rows for
+$p(a)>0$, and the same arbitrary choice on zero rows.
+\end{proof}
+
+Choose a random function $h:[n]\to[D]$ with independent uniform values.
+It is the only shared randomness in the construction. For each
+$y_i=(y_{i,1},\ldots,y_{i,D})\in\X_i^D$, define
+\begin{equation}
+ \widehat\mu_{i,y_i}=\frac1D\sum_{r=1}^D\delta_{y_{i,r}},
+ \qquad K_{i,y_i}=K_{\widehat\mu_{i,y_i}\to\mu_i}.
+ \label{eq:empiricalkernel}
+\end{equation}
+Define the actual output map by
+\begin{equation}
+ (\Phi_{i,h}f)(y_i)
+ =\sum_{x\in\X_i^n} f(x)
+       \prod_{j=1}^n K_{i,y_i}(y_{i,h(j)},x_j).
+ \label{eq:map}
+\end{equation}
+This is a deterministic function of $y_i$ after $h$ is chosen. The
+kernel depends on the empirical marginal of $y_i$, not on its ordering.
+
+\begin{proposition}[Structural properties]
+\label{prop:structure}
+The maps \eqref{eq:map} are separate and linear. Every realization is
+positive and unital and preserves any pointwise interval. Moreover,
+\begin{equation}
+ \E_h(\Phi_{i,h}f)(y_i)=\E_{\mu_i^{\otimes n}}f
+ \quad\text{for every fixed }y_i.
+ \label{eq:meanexpectation}
+\end{equation}
+\end{proposition}
+\begin{proof}
+For fixed $h,y_i$, the coefficients of $f$ in \eqref{eq:map} are
+nonnegative and sum to one. This proves linearity, positivity,
+unitality, and interval preservation. Only $f$ and $y_i$ in role $i$
+are used. Finally,
+\[
+ \frac1D\sum_{r=1}^D K_{i,y_i}(y_{i,r},a)=\mu_i(a).
+\]
+Independence of $h(1),\ldots,h(n)$ implies that averaging the product of
+kernels in \eqref{eq:map} gives $\prod_j\mu_i(x_j)$.
+\end{proof}
+
+The target expectation is always taken under $\nu^{\otimes D}$, with
+no extra target selector or change of alphabet. The dependence of a
+kernel on all $D$ coordinates means that output degree need not be
+bounded by input degree.
+
+\section{Perturbing a source with its marginals fixed}
+\label{sec:perturb}
+\begin{lemma}[Source perturbation]
+\label{lem:perturb}
+Let $\lambda,\lambda'$ be joint distributions on the $t$ alphabets with
+the same marginals $\mu_i$. For $\deg f_i\le d$,
+\begin{equation}
+ \abs{\Gamma_{\lambda,n}(f)-\Gamma_{\lambda',n}(f)}
+ \le\frac{2d}{\alpha}(2^t-t-1)H^t
+       \TV{\lambda-\lambda'}P.
+ \label{eq:perturb}
+\end{equation}
+If also $\abs{f_i}\le1$, then
+\begin{equation}
+ \abs{\Gamma_{\lambda,n}(f)-\Gamma_{\lambda',n}(f)}
+ \le\frac{d(3^t-1-2t)}{2\alpha}\TV{\lambda-\lambda'}.
+ \label{eq:boundedperturb}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set $\lambda_s=(1-s)\lambda+s\lambda'$, $0\le s\le1$, and
+$\sigma=\lambda'-\lambda$. Differentiate the polynomial
+$G(s)=\Gamma_{\lambda_s,n}(f)$. Its derivative is a sum over coordinates
+$j\in[n]$: at $j$ use the signed measure $\sigma$, and at all other
+coordinates use $\lambda_s$.
+
+For a fixed $j$, write each $f_i=E_jf_i+D_jf_i$. Let $I\subseteq[t]$
+be the roles using $D_jf_i$. If $I$ is empty the term vanishes because
+$\sigma$ has mass zero. If $I$ is a singleton it vanishes because the
+corresponding individual marginal of $\sigma$ is zero. Thus only
+$\abs I\ge2$ contribute.
+
+For fixed symbols in coordinate $j$, Holder's inequality across the
+$t$ roles is applicable under the other $n-1$ source coordinates:
+the individual marginals there remain $\mu_i^{\otimes(n-1)}$. By
+Lemma~\ref{lem:moment} and \eqref{eq:slice}, the contribution of $I$ is
+bounded by
+\[
+ 2\TV\sigma\,\alpha^{-\abs I/t}H^t
+ \prod_{i\in I}\norm{D_jf_i}_2
+ \prod_{i\notin I}\norm{f_i}_2.
+\]
+The factor $2\TV\sigma$ is the total mass of the variation measure
+$|\sigma|$. Since $\alpha\le1$ and $\abs I\le t$, replace
+$\alpha^{-\abs I/t}$ by $\alpha^{-1}$.
+Choose two distinct indices $a,b\in I$, bound other derivative norms by
+$\norm{f_i}_2$, and sum over $j$. Equation~\eqref{eq:totalenergy} gives
+\[
+ \sum_j\norm{D_jf_a}_2\norm{D_jf_b}_2
+ \le d\norm{f_a}_2\norm{f_b}_2.
+\]
+There are $2^t-t-1$ eligible subsets $I$. Integrating $G'(s)$ proves
+\eqref{eq:perturb}.
+
+For bounded inputs, use Cauchy--Schwarz only for the two chosen
+roles $a,b$. The $L^2$ slice cost is $\alpha^{-1/2}$ for each. For other
+roles, use $\norm{E_jf_i}_\infty\le1$ and
+$\norm{D_jf_i}_\infty\le2$. The contribution of an active set $I$ after
+summing over $j$ is at most
+$2\TV\sigma\,\alpha^{-1}d\,2^{\abs I-2}$, since
+$\norm{f_a}_2,\norm{f_b}_2\le1$. Now
+\[
+ \sum_{\substack{I\subseteq[t]\\\abs I\ge2}}2^{\abs I-2}
+ =\frac{3^t-1-2t}{4}.
+\]
+Integration gives \eqref{eq:boundedperturb}.
+\end{proof}
+
+\section{One-copy and two-copy identities}
+\label{sec:copies}
+For $Y\sim\nu^{\otimes D}$, let $Y^{(r)}=(Y_{1,r},\ldots,Y_{t,r})$
+be its $r$-th full row. Define the probability measure on one full tuple
+\begin{equation}
+ q_r=\bigotimes_{i=1}^t K_{i,Y_i}(Y_{i,r},\cdot),
+ \qquad \lambda_Y=\frac1D\sum_{r=1}^D q_r.
+ \label{eq:qr}
+\end{equation}
+The individual marginals of $\lambda_Y$ are exactly $\mu_i$.
+Let
+\[
+ \widehat\nu_Y=\frac1D\sum_r\delta_{Y^{(r)}}.
+\]
+Using the correction coupling independently in each role and then the
+union bound,
+\begin{align}
+ \TV{\lambda_Y-\widehat\nu_Y}
+ &\le\sum_i\TV{\widehat\mu_{i,Y_i}-\mu_i},\\
+ \TV{\lambda_Y-\nu}
+ &\le(t+1)\TV{\widehat\nu_Y-\nu}.
+ \label{eq:TVcorrection}
+\end{align}
+The second step also uses the fact that marginalization contracts total
+variation, which follows by summing absolute values.
+
+\begin{lemma}[Empirical total variation]
+\label{lem:TVmean}
+For a distribution $p$ on at most $s$ points and the empirical
+distribution $\widehat p$ of $D$ independent samples,
+\begin{equation}
+ \E\TV{\widehat p-p}\le\frac12\sqrt{\frac{s}{D}}.
+ \label{eq:TVmean}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each point $a$, Cauchy--Schwarz gives
+$\E|\widehat p(a)-p(a)|\le\sqrt{p(a)(1-p(a))/D}\le\sqrt{p(a)/D}$.
+Sum and use $\sum_a\sqrt{p(a)}\le\sqrt s$.
+\end{proof}
+
+Throughout the rest of the note let $Z_h$ and $\gamma$ be as in
+Theorem~\ref{thm:general}.
+Averaging over $h(j)$ independently for each $j$ in the product of the
+actual outputs \eqref{eq:map} gives the exact identity
+\begin{equation}
+ \E_h Z_h=\E_Y\Gamma_{\lambda_Y,n}(f).
+ \label{eq:onecopy}
+\end{equation}
+This is an identity of genuine $t$-fold product expectations.
+It does not replace them with pairwise statistics.
+Lemma~\ref{lem:perturb}, \eqref{eq:TVcorrection}, and
+Lemma~\ref{lem:TVmean} imply
+\begin{equation}
+ \abs{\E_hZ_h-\gamma}
+ \le\frac{d(t+1)(2^t-t-1)\sqrt Q}{\alpha\sqrt D}H^tP.
+ \label{eq:bias}
+\end{equation}
+For bounded inputs, the corresponding estimate is
+\begin{equation}
+ \abs{\E_hZ_h-\gamma}
+ \le\frac{(t+1)(3^t-1-2t)d\sqrt Q}{4\alpha\sqrt D}.
+ \label{eq:boundedbias}
+\end{equation}
+
+Now take independent $Y,Y'\sim\nu^{\otimes D}$. Define $q'_r$ from $Y'$
+as in \eqref{eq:qr}, and set
+\begin{equation}
+ \lambda=\frac1D\sum_rq_r,\qquad
+ \lambda'=\frac1D\sum_rq'_r,\qquad
+ \kappa=\frac1D\sum_rq_r\otimes q'_r.
+ \label{eq:kappa}
+\end{equation}
+The source $\kappa$ is on two full $t$-party blocks. Its two block
+marginals are $\lambda$ and $\lambda'$. Put
+\begin{equation}
+ \Delta=\kappa-\lambda\otimes\lambda',
+ \qquad \vartheta=\TV\Delta.
+ \label{eq:Delta}
+\end{equation}
+Both full block marginals of $\Delta$ vanish.
+
+\begin{lemma}[Two-copy identity and conditional cancellation]
+\label{lem:twocopy}
+There is an exact variance identity
+\begin{align}
+ \Var_h Z_h=\E_{Y,Y'}\big[&
+ \Gamma_{\kappa,n}(f_1,\ldots,f_t,f_1,\ldots,f_t)\notag\\
+ &-\Gamma_{\lambda,n}(f)\Gamma_{\lambda',n}(f)\big].
+ \label{eq:varianceidentity}
+\end{align}
+Conditional on the unordered full-row multisets of $Y$ and $Y'$,
+\begin{equation}
+ \E[\Delta\mid\text{the two full-row multisets}]=0.
+ \label{eq:conditionalzero}
+\end{equation}
+Consequently, the first-order term in the expansion about
+$(\lambda\otimes\lambda')^{\otimes n}$ vanishes after this conditional
+expectation.
+\end{lemma}
+\begin{proof}
+To compute $\E_hZ_h^2$, use independent target inputs $Y,Y'$ with the
+same $h$. For each input coordinate $j$, averaging its shared value
+$h(j)$ gives precisely the law $\kappa$. The values $h(j)$ are independent,
+so the resulting source is $\kappa^{\otimes n}$. This proves the first
+term in \eqref{eq:varianceidentity}. By \eqref{eq:onecopy} and independence
+of $Y,Y'$, the other term averages to $(\E_hZ_h)^2$.
+
+Fix the two multisets. Every correction kernel is fixed, because it
+depends only on an empirical marginal. The lists of full rows can be
+matched by a uniformly random permutation $\pi\in S_D$, with repeated
+rows regarded as separately labeled copies. The common ordering of the
+lists has no effect on $\kappa$. Thus, conditional on the multisets,
+\[
+ \kappa=\kappa_\pi=\frac1D\sum_rq_r\otimes q'_{\pi(r)},
+ \qquad
+ \E_\pi\kappa_\pi
+ =\left(\frac1D\sum_rq_r\right)
+  \otimes\left(\frac1D\sum_sq'_s\right)
+ =\lambda\otimes\lambda'.
+\]
+This proves \eqref{eq:conditionalzero}. Terms with exactly one $\Delta$
+in $(\lambda\otimes\lambda'+\Delta)^{\otimes n}$ are linear in
+$\Delta$; all other factors and all functions are fixed under the
+conditioning. Their expectations therefore vanish.
+\end{proof}
+
+\section{Higher-order cross-block terms and coefficient energy}
+\label{sec:energy}
+Fix $Y,Y'$ for now. For $J\subseteq[n]$, let $T_J$ be the integral of
+$\prod_i f_i(x_i)f_i(x'_i)$ using $\Delta$ at coordinates $j\in J$ and
+$\lambda\otimes\lambda'$ at other coordinates. Thus
+\begin{equation}
+ \Gamma_{\kappa,n}(f,f)
+ -\Gamma_{\lambda,n}(f)\Gamma_{\lambda',n}(f)
+ =\sum_{\varnothing\ne J\subseteq[n]}T_J.
+ \label{eq:expansion}
+\end{equation}
+
+For each role $i$ and $S\subseteq[n]$, put
+\begin{equation}
+ a_i(S)=\norm{D_Sf_i}_2,
+ \qquad
+ R_J=\sum_{\substack{S_1,\ldots,S_t\subseteq J\\
+                       S_1\cup\cdots\cup S_t=J}}
+                   \prod_{i=1}^t a_i(S_i).
+ \label{eq:R}
+\end{equation}
+The same $a_i$ apply in the primed copy, since its individual marginals
+are also $\mu_i$.
+
+\begin{lemma}[An individual cross term]
+\label{lem:cross}
+If $\abs J=k$, then
+\begin{equation}
+ \abs{T_J}\le
+ H^{2t}\left(\frac{2\vartheta}{\alpha^2}\right)^kR_J^2.
+ \label{eq:cross}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each $j\in J$ and each role, expand $f_i$ using $E_j+D_j$.
+If a term uses no $D_j$ in the first block, it is independent of that
+entire block at coordinate $j$; integration against $\Delta$ gives zero
+because the second block marginal of $\Delta$ is zero. The same reasoning
+applies to the other block. Thus at every $j\in J$ there must be a
+nonempty set of active roles in \emph{each} copy.
+
+In the first copy an assignment is a tuple $S_1,\ldots,S_t$ appearing
+in \eqref{eq:R}. The corresponding factor in role $i$ is
+\[
+ g_i=D_{S_i}\left(\prod_{j\in J\setminus S_i}E_j\right)f_i.
+\]
+It is independent of coordinates $J\setminus S_i$, has degree at most
+$d$, and satisfies $\norm{g_i}_2\le a_i(S_i)$, because the additional
+averages are commuting orthogonal projections. For fixed symbols on
+$S_i$, \eqref{eq:slice} gives
+\[
+ \norm{g_i(x_{i,S_i},\cdot)}_t
+ \le\alpha^{-\abs{S_i}/t}H a_i(S_i).
+\]
+Under the unperturbed coordinates, the two copies are independent.
+Apply Holder with exponent $t$ separately inside each copy. Since
+$\sum_i\abs{S_i}\le tk$, the slice cost in the first copy is at most
+$\alpha^{-k}$, and the same holds in the second copy. The total
+variation mass of the product of $k$ copies of $\Delta$ is
+$(2\vartheta)^k$. Thus any pair of assignments is bounded by
+$H^{2t}\alpha^{-2k}(2\vartheta)^k$ times the product of its $a_i$'s.
+Sum over the assignments in both copies to obtain \eqref{eq:cross}.
+\end{proof}
+
+\begin{lemma}[Coefficient-energy estimate]
+\label{lem:energy}
+For every integer $k\ge0$,
+\begin{equation}
+ \sum_{\substack{J\subseteq[n]\\\abs J=k}} R_J^2
+ \le (2^t-1)^{2k}\binom{td}{k}P^2.
+ \label{eq:energy}
+\end{equation}
+The right side is interpreted as zero for $k>td$.
+\end{lemma}
+\begin{proof}
+For a fixed $J$ of size $k$, each coordinate belongs to a nonempty subset
+of the $t$ active roles, so there are exactly $B^k$ assignments in
+\eqref{eq:R}, where $B=2^t-1$. Cauchy--Schwarz gives
+\[
+ R_J^2\le B^k
+ \sum_{S_1\cup\cdots\cup S_t=J}\prod_i a_i(S_i)^2.
+\]
+By \eqref{eq:derivativeenergy}, with $w_i(U)=\norm{(f_i)_U}_2^2$,
+\[
+ a_i(S_i)^2=\sum_{U_i\supseteq S_i}w_i(U_i).
+\]
+Expand these sums, and then sum over $J$. For fixed $U_1,\ldots,U_t$
+with nonzero weight, every $\abs{U_i}\le d$ and
+$J\subseteq U_1\cup\cdots\cup U_t$. There are at most $\binom{td}{k}$
+choices of $J$. For each such $J$, each of its coordinates can be
+assigned to a nonempty subset of the roles whose $U_i$ contains it,
+with at most $B$ choices. Thus the number of assignments is at most
+$B^k$. Finally,
+\[
+ \sum_{U_1,\ldots,U_t}\prod_iw_i(U_i)=\prod_i\norm{f_i}_2^2=P^2.
+\]
+This proves \eqref{eq:energy}, including the vanishing when $k>td$.
+\end{proof}
+
+Apply Lemma~\ref{lem:twocopy} to remove the first-order terms, and bound
+all higher-order terms using Lemmas~\ref{lem:cross}--\ref{lem:energy}.
+Writing $m=td$ and $c=2B^2/\alpha^2$, we obtain
+\begin{equation}
+ \Var_h Z_h
+ \le H^{2t}P^2\,
+ \E\left[(1+c\vartheta)^m-1-mc\vartheta\right].
+ \label{eq:variancepolynomial}
+\end{equation}
+The coefficient estimate has already summed over input coordinate sets;
+there is no remaining factor depending on $n$.
+
+\section{An empirical exponential bound and the general theorem}
+\label{sec:concentration}
+\begin{lemma}[Exponential bounded differences]
+\label{lem:bd}
+Let $W=g(V_1,\ldots,V_D)$, where the $V_r$ are independent. Suppose
+changing $V_r$ alone changes $g$ by at most $c_r$. Then for real $s$,
+\begin{equation}
+ \E e^{s(W-\E W)}\le
+ \exp\left(\frac{s^2}{8}\sum_{r=1}^Dc_r^2\right).
+ \label{eq:bd}
+\end{equation}
+\end{lemma}
+\begin{proof}
+First, if a centered variable $U$ has range width at most $c$, let
+$\ell(s)=\log\E e^{sU}$. Its second derivative is the variance of $U$
+under an exponentially tilted law, still supported in the same interval.
+For a variable in $[a,b]$, the inequality
+$(U-a)(b-U)\ge0$ gives
+\[
+ \Var U\le(\E U-a)(b-\E U)\le(b-a)^2/4.
+\]
+Thus $\ell''(s)\le c^2/4$. Since $\ell(0)=\ell'(0)=0$, twice integrating
+gives $\E e^{sU}\le e^{s^2c^2/8}$.
+
+Reveal the independent coordinates successively and use the Doob
+martingale $M_r=\E[W\mid V_1,\ldots,V_r]$. Given the first $r-1$
+coordinates, the increment $M_r-M_{r-1}$ is centered and has range width
+at most $c_r$: coupling the same future coordinates preserves the
+bounded-difference estimate. Apply the one-variable inequality
+conditionally, then iterate over $r$.
+\end{proof}
+
+Let $\widehat\zeta$ be the empirical measure of the paired raw rows
+$(Y^{(r)},Y'^{(r)})$, and set
+\begin{equation}
+ T=\TV{\widehat\zeta-\nu\otimes\nu}.
+ \label{eq:T}
+\end{equation}
+These are $D$ independent samples from a distribution on at most $Q^2$
+points. Lemma~\ref{lem:TVmean} gives
+\begin{equation}
+ \E T\le\frac{Q}{2\sqrt D}.
+ \label{eq:ET}
+\end{equation}
+Changing one paired row changes $T$ by at most $1/D$. Hence
+\begin{equation}
+ \E e^{s(T-\E T)}\le e^{s^2/(8D)}.
+ \label{eq:Tmgf}
+\end{equation}
+
+Applying a fixed stochastic kernel contracts total variation, since
+$\sum_b|\sum_a\sigma(a)K(a,b)|\le\sum_a|\sigma(a)|$.
+For a fixed realization of the data, apply this to all the correction
+kernels, and then use the triangle inequality:
+\begin{align}
+ \vartheta
+ &\le\TV{\widehat\zeta-\widehat\nu_Y\otimes\widehat\nu_{Y'}}\notag\\
+ &\le\TV{\widehat\zeta-\nu\otimes\nu}
+      +\TV{\widehat\nu_Y-\nu}+\TV{\widehat\nu_{Y'}-\nu}
+ \le3T.
+ \label{eq:thetaT}
+\end{align}
+The last step uses marginal contraction. No independence between a
+correction kernel and the empirical source is assumed here; the
+contraction is applied pointwise after both are fixed.
+
+\begin{proposition}[Variance bound]
+\label{prop:variance}
+For $D\ge A^2d^2$,
+\begin{equation}
+ \Var_h Z_h\le\frac{4A^2d^2H^{2t}}{D}P^2.
+ \label{eq:variancefinal}
+\end{equation}
+\end{proposition}
+\begin{proof}
+For $u\ge0$, the power series with nonnegative coefficients give
+\[
+ (1+u)^m-1-mu\le e^{mu}-1-mu.
+\]
+Since $v\mapsto e^v-1-v$ is increasing for $v\ge0$,
+\eqref{eq:variancepolynomial} and \eqref{eq:thetaT} yield
+\[
+ \Var_h Z_h\le H^{2t}P^2\E[e^{sT}-1-sT],
+ \qquad s=3mc=\frac{6tdB^2}{\alpha^2}.
+\]
+Put $b=s\E T$ and $x=Ad/\sqrt D=sQ/(2\sqrt D)$. Then $0\le b\le x$,
+and \eqref{eq:Tmgf} gives
+\begin{align*}
+ \E[e^{sT}-1-sT]
+ &\le e^{b+s^2/(8D)}-1-b\\
+ &\le e^{x+x^2/2}-1-x.
+\end{align*}
+For the second step use $s^2/(8D)=x^2/(2Q^2)\le x^2/2$ and the fact
+that $e^{b+v}-1-b$ is increasing in each of $b,v\ge0$.
+The hypothesis implies $0\le x\le1$. The power series of
+$e^{x+x^2/2}$ has constant coefficient one, linear coefficient one,
+and nonnegative higher coefficients. Therefore
+\[
+ e^{x+x^2/2}-1-x
+ \le(e^{3/2}-2)x^2\le4x^2.
+\]
+Substitution proves \eqref{eq:variancefinal}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+The structural properties follow from Proposition~\ref{prop:structure}.
+The bias coefficient in \eqref{eq:bias} obeys
+\[
+ \frac{(t+1)(2^t-t-1)\sqrt Q}{\alpha}
+ \le \frac{3t(2^t-1)^2Q}{\alpha^2}=A,
+\]
+because $t+1\le3t$, $2^t-t-1\le(2^t-1)^2$, $\sqrt Q\le Q$,
+and $\alpha\le1$. Thus
+\[
+ |\E_hZ_h-\gamma|^2\le\frac{A^2d^2H^{2t}}D P^2.
+\]
+Adding Proposition~\ref{prop:variance} proves \eqref{eq:mainMSE}.
+If $P=0$, one input is identically zero on its full-support marginal
+product, so both correlations are zero. If $P>0$, Markov's inequality
+for $(Z_h-\gamma)^2$ gives
+\[
+ \Prob_h[|Z_h-\gamma|>\varepsilon P]
+ \le\frac{5A^2d^2H^{2t}}{D\varepsilon^2}.
+\]
+The dimension in \eqref{eq:mainD} is exactly the ceiling of the numerator
+divided by $\eta\varepsilon^2$. It satisfies $D\ge A^2d^2$ since
+$H\ge1$ and $\eta\varepsilon^2\le1$. Finally,
+\[
+ 5A^2=\frac{45t^2(2^t-1)^4Q^2}{\alpha^4},\qquad
+ H^{2t}=\left(\frac{(t-1)^t}{\alpha^{t-2}}\right)^d.
+\]
+At $t=2$, the latter expression is one, yielding \eqref{eq:tworoleD}.
+\end{proof}
+
+\section{A degree-free variance bound for bounded inputs}
+\label{sec:bounded}
+The better variance estimate for bounded inputs does not use the
+coefficient expansion. It uses the low rank of the empirical row
+sampling operators.
+
+\subsection{Sampling operators for a fixed pair of row multisets}
+Condition on the two unordered full-row multisets, as in
+Lemma~\ref{lem:twocopy}. Choose labeled lists $q_1,\ldots,q_D$ and
+$q'_1,\ldots,q'_D$ representing them, and keep
+$\lambda=D^{-1}\sum_rq_r$, $\lambda'=D^{-1}\sum_rq'_r$ fixed.
+
+On the space $\R^D$ use the uniform inner product
+$\ip uv=D^{-1}\sum_ru_rv_r$. Define
+\begin{equation}
+ L:L^2(\lambda)\to\R^D,\quad (Lu)(r)=\E_{q_r}u,
+ \qquad
+ L':L^2(\lambda')\to\R^D,\quad (L'v)(r)=\E_{q'_r}v.
+ \label{eq:samplingoperators}
+\end{equation}
+These are well-defined on their $L^2$ equivalence classes, because
+$q_r$ is absolutely continuous with respect to $\lambda$, and likewise
+in the other copy. Jensen's inequality shows
+\[
+ \norm{Lu}_{\R^D}^2\le\frac1D\sum_r\E_{q_r}u^2=\norm u_{L^2(\lambda)}^2.
+\]
+Both operators preserve constants and averages. Their restrictions to
+centered functions, denoted $L_0,L'_0$, therefore take values in
+\[
+ V=\{w\in\R^D:\textstyle\sum_rw_r=0\}.
+\]
+Let $\norm{\cdot}_{\mathrm{HS}}$ denote the Hilbert--Schmidt norm,
+the square root of the sum of squared matrix entries in orthonormal
+bases (equivalently, of the trace of the adjoint product).
+
+There are at most $Q$ distinct full raw rows. If two raw rows agree,
+their $q_r$'s agree because the correction kernels are fixed under the
+conditioning. The range of $L$ is therefore contained in the space of
+vectors constant on at most $Q$ classes of row indices. Intersecting
+with $V$ reduces its dimension by one. Consequently
+\begin{equation}
+ \rank L_0,\rank L'_0\le Q-1,
+ \qquad
+ \norm{L_0}_{\mathrm{HS}}^2,
+ \norm{L'_0}_{\mathrm{HS}}^2\le Q-1.
+ \label{eq:rankbound}
+\end{equation}
+The last inequalities use operator norm at most one. This argument does
+not assert that $\lambda$ itself has support size at most $Q$.
+
+For a uniform permutation $\pi\in S_D$, put
+$(P_\pi w)(r)=w(\pi(r))$. The conditional coupling is
+$\kappa_\pi=D^{-1}\sum_rq_r\otimes q'_{\pi(r)}$.
+Its centered correlation operator is
+\begin{equation}
+ C_\pi=L_0^*P_\pi L'_0:
+ L^2_0(\lambda')\longrightarrow L^2_0(\lambda).
+ \label{eq:Cpi}
+\end{equation}
+Indeed, $\E_{\kappa_\pi}u(x)v(x')=\ip{Lu}{P_\pi L'v}$.
+We have $\norm{C_\pi}_{\mathrm{op}}\le1$ and $\E_\pi C_\pi=0$,
+because the average of a permuted centered vector is zero.
+
+\begin{lemma}[Permutation second moment]
+\label{lem:perm}
+For $D\ge2$,
+\begin{equation}
+ \E_\pi\norm{C_\pi}_{\mathrm{HS}}^2
+ =\frac{\norm{L_0}_{\mathrm{HS}}^2
+        \norm{L'_0}_{\mathrm{HS}}^2}{D-1}
+ \le\frac{(Q-1)^2}{D-1}.
+ \label{eq:perm}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $M=L_0L_0^*$, extended by zero on the constant vectors in $\R^D$.
+The matrix $\overline M=\E_\pi P_\pi^*MP_\pi$ has equal diagonal entries
+and equal off-diagonal entries, by permutation invariance. It annihilates
+constant vectors. Hence, if $\Pi_V$ is the orthogonal projection onto $V$,
+\[
+ \overline M=\frac{\tr M}{D-1}\Pi_V.
+\]
+Taking traces gives
+\begin{align*}
+ \E_\pi\norm{L_0^*P_\pi L'_0}_{\mathrm{HS}}^2
+ &=\tr\bigl((L'_0)^*\overline M L'_0\bigr)\\
+ &=\frac{\tr M}{D-1}\norm{L'_0}_{\mathrm{HS}}^2
+ =\frac{\norm{L_0}_{\mathrm{HS}}^2
+         \norm{L'_0}_{\mathrm{HS}}^2}{D-1}.
+\end{align*}
+Equation~\eqref{eq:rankbound} proves the inequality.
+\end{proof}
+
+\subsection{Tensor products of the centered correlation operator}
+Treat a full $t$-tuple as one symbol and define
+\begin{equation}
+ F(x^{(1)},\ldots,x^{(n)})
+ =\prod_{i=1}^t f_i(x_{i,1},\ldots,x_{i,n}).
+ \label{eq:blockF}
+\end{equation}
+Let $F=\sum_{S\subseteq[n]}F_S$ be its orthogonal decomposition under
+$\lambda^{\otimes n}$, and let $F'=\sum_SF'_S$ be the decomposition of
+the same pointwise function under $(\lambda')^{\otimes n}$.
+These decompositions may differ, and both are fixed under the conditional
+matching randomness. If $\abs{f_i}\le1$, then $|F|\le1$ and
+\begin{equation}
+ \sum_S\norm{F_S}_2^2\le1,
+ \qquad \sum_S\norm{F'_S}_2^2\le1.
+ \label{eq:blockenergy}
+\end{equation}
+
+Because each coordinate coupling has marginals $\lambda,\lambda'$,
+components with distinct coordinate supports have zero correlation.
+On the centered part of a coordinate, its correlation operator is
+$C_\pi$; on constants it is the identity. It follows by expanding in
+orthonormal bases of constants and centered functions that
+\begin{equation}
+ \E_{\kappa_\pi^{\otimes n}}F(X)F(X')
+ -\E_{\lambda^{\otimes n}}F\,\E_{(\lambda')^{\otimes n}}F
+ =\sum_{\varnothing\ne S\subseteq[n]}
+   \ip{F_S}{C_\pi^{\otimes\abs S}F'_S}.
+ \label{eq:blockdecomposition}
+\end{equation}
+This formula includes no assumption about the degree of $F$ under
+$\lambda$, or about the degree of the output functions.
+
+The terms with $\abs S=1$ vanish after averaging over $\pi$. For every
+$\abs S\ge2$, since $\norm{C_\pi}_{\mathrm{op}}\le1$,
+\[
+ \abs{\ip{F_S}{C_\pi^{\otimes\abs S}F'_S}}
+ \le\norm{C_\pi}_{\mathrm{op}}^2\norm{F_S}_2\norm{F'_S}_2.
+\]
+Here the tensor-product norm bound follows, for example, by taking
+singular-value decompositions of the finite-dimensional operator.
+Using Cauchy--Schwarz and \eqref{eq:blockenergy},
+\begin{align}
+ &\abs{\E_\pi\left[
+ \E_{\kappa_\pi^{\otimes n}}F(X)F(X')
+ -\E_{\lambda^{\otimes n}}F\,\E_{(\lambda')^{\otimes n}}F
+ \right]}\notag\\
+ &\hspace{25pt}\le\E_\pi\norm{C_\pi}_{\mathrm{op}}^2
+ \le\E_\pi\norm{C_\pi}_{\mathrm{HS}}^2
+ \le\frac{(Q-1)^2}{D-1}.
+ \label{eq:conditionalboundedvariance}
+\end{align}
+Averaging over the row multisets and invoking
+\eqref{eq:varianceidentity} proves
+\begin{equation}
+ \boxed{\Var_h Z_h\le\frac{(Q-1)^2}{D-1}.}
+ \label{eq:boundedvariance}
+\end{equation}
+This bound holds for all bounded functions, regardless of degree. The
+degree assumption is needed to control the bias.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounded}]
+Add \eqref{eq:boundedvariance} to the square of
+\eqref{eq:boundedbias}, obtaining \eqref{eq:boundedMSE}.
+For $D\ge2$, $(D-1)^{-1}\le2/D$. Markov's inequality for
+$(Z_h-\gamma)^2$ then yields \eqref{eq:boundedD}.
+\end{proof}
+
+\section{Interpretation, limitations, and reproducibility checks}
+\label{sec:scope}
+\paragraph{What is preserved.}
+Every realization of the maps preserves constants exactly and is
+positive. In particular it maps $[0,1]$-valued functions to $[0,1]$-valued
+functions. If the same role map is applied componentwise to a function
+whose components are nonnegative and sum to one, the output components
+again sum to one. The correlation in both theorems is the genuine
+$t$-fold product expectation under the unmodified joint source.
+
+\paragraph{What is not asserted.}
+The map need not preserve the mean for an individual realization,
+although \eqref{eq:meanexpectation} holds. Output degree can increase.
+The construction need not be computationally efficient as an explicit
+table: \eqref{eq:map} can involve a sum over $\X_i^n$. These are existence
+and dimension bounds. No near-linear dependence on $t$, simultaneous
+uniform embedding of all inputs, or optimal source dependence is claimed.
+
+\paragraph{The role of the source parameters.}
+At $t=2$, equation~\eqref{eq:tworoleD} is quadratic in $d$ for a fixed
+finite source. It does not subsume alphabet-independent constants proved
+for special noise sources. If $\alpha$ decreases or $Q$ increases with
+$d$, their displayed dependence must be retained. For $t>2$ and arbitrary
+$L^2$-normalized inputs, the bound in this note still has an exponential
+factor in $d$. The bounded-input theorem removes that factor for absolute
+error, not for error relative to a possibly very small product of
+$L^2$ norms.
+
+\paragraph{Degenerate cases.}
+If an input has zero $L^2$ norm, both sides of the correlation comparison
+are zero. If $d=0$, all inputs are constants and the comparison is exact
+for every $D\ge1$. If the source is a single deterministic tuple, all
+marginal product spaces are singletons after deleting null symbols, and
+again the comparison is exact.
+
+\paragraph{Supplementary checks.}
+The proof above does not rely on numerical testing. As additional checks
+of the finite-state implementation, the correction kernels and the
+one-copy and two-copy identities were evaluated using exact rational
+arithmetic for two two-role sources with $n=D=2$:
+\[
+ \nu_1(-1,-1)=\nu_1(1,1)=\tfrac12,
+\]
+\[
+ \nu_2(-1,-1)=\tfrac12,\qquad
+ \nu_2(-1,1)=\nu_2(1,1)=\tfrac14.
+\]
+The inputs were
+\[
+ f_1(x)=\tfrac13+\tfrac12x_1-\tfrac14x_2+\tfrac15x_1x_2,
+ \qquad
+ f_2(x)=-\tfrac15+\tfrac13x_1+\tfrac25x_2-\tfrac12x_1x_2.
+\]
+All 13 conditional first-moment identities and 97 conditional
+second-moment identities in these enumerations agreed exactly. The
+computed means and variances of $Z_h$ were
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Source & $\E_h Z_h$ & $\Var_h Z_h$\\
+\midrule
+$\nu_1$ & $-1/12$ & $81/40000$\\
+$\nu_2$ & $-47/800$ & $22801/5760000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Separately, the permutation identity \eqref{eq:perm} was checked by
+exhausting all permutations for $D=2,3,4,5$ on sampled finite kernels;
+the largest floating-point discrepancy was less than $4\cdot10^{-18}$.
+These are limited consistency checks, not formal verification of the
+universal theorems. All universal claims are justified by the analytic
+proofs in Sections~\ref{sec:orthogonal}--\ref{sec:bounded}.
+
+\end{document}

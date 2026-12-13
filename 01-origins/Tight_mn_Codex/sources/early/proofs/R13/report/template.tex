@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundThirteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundThirteenSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundThirteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{amsmath,amssymb,mathtools,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第十三轮：近最优结构与真实熵几何},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第十三轮研究记录}
+\fancyhead[R]{2026-10-20}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}近最优输入、外部重编码与真实对数熵核\\单向 tight \(\sup m/n\) 第十三轮完整研究报告}
+\author{四路推导、交叉审查与主控整合}
+\date{2026 年 10 月 20 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+最终 tight rate 仍开放。本轮建立真实退极化完整 singlet 通道的无损谱正规形和支持旋转增益，给出含量子核心输入的外部局部比较，并证明固定边缘的 BS 量在所有正率近最优输入上不能以次线性误差替代操作泄漏。完整全阶对数交换子核和有效 fusion 接口均明确列出；尚未获得全覆盖补偿与新的最终容量括区。报告保留详细证明、适用范围、条件性尾界及严格反例。
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

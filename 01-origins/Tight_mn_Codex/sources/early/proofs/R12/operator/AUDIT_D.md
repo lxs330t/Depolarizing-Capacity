@@ -1,0 +1,17 @@
+# A's independent audit of D: full-reference Haar construction and all-partition gap
+
+Status: PASS on the inspected analytic chain, subject to the explicit inherited exact-KL near-score theorem and B's independent interval seed certificate. This is an internal proof audit, not external peer review.
+
+Inspected file: `../adversarial/PROOFS.md`, Sections 2--7 as present on 2026-10-20. Inspected primary source: Hayden--Leung--Winter, arXiv:quant-ph/0407049v2, Theorem IV.1 and equations (7)--(11), pp. 9--10 (PDF physical pages 9--10), https://arxiv.org/pdf/quant-ph/0407049.
+
+1. D3.1: Let the unscaled Haar-twirled operator be a I+b F on A^2. Its traces are s and s^2, giving a=s(D-s)/(D(D^2-1)), b=s(sD-1)/(D(D^2-1)). Multiplication by (D/s)^2 reproduces both coefficients in D3.1. The subtraction of the exact mean yields coefficient (1-Ds)/(s(D^2-1))<=0 and the other coefficient <=1, including subnormalized positive AE operators.
+2. D3.3: Trace norm is bounded by square root of support dimension s dim(E) times HS norm. The full logical reference dimension s is retained. Jensen and D3.2 give the stated bound; no classical reference substitution occurs.
+3. D3.6--D3.7: Pi_B and Pi_E commute because they act on different systems. Applying both to a single Stinespring pure vector produces an unnormalized pure vector, so AE and B purities coincide. Tracing the E projection is order dominated by tracing identity, giving psi_delta^B<=Pi_B psi_B^tensorL Pi_B. This justifies the purity bound without any false simultaneous marginal diagonalization.
+4. The typicality constants are conservative: surprisal range<16, delta=1/32 imply each tail<=2 exp[-L/131072]. The loss union and pure-vector gentle estimate give gamma_L<=4 exp[-L/262144]. Two approximation terms lead to 8 exp[-L/262144].
+5. D3.8--D3.9: With J>=1/3, 2delta=1/16, the residual exponent (J-2delta-R)/2 is >=5/48 for R=1/16 and >=7/96 for R=1/8.
+6. True environment support: the actual seed Choi RB state is strictly positive, since the all-replacement branch contributes q^4 I_32/32. Thus the true complement has support rank32 at the full input. Every restricted code state is dominated by a scalar multiple of the full input; complete positivity preserves this support inclusion. Using rank32^L for entropy continuity does not discard environmental information.
+7. HLW probability: the source explicitly uses log and exp base2. Its equation (9), converted to natural exponential, has negative denominator32 pi^2<320. Thus D4.2 is a valid weakening. Adding the coding failure probability after Markov is a union bound; independence is not needed.
+8. Selecting a near-score exact-KL subspace preserves the minimum entropy of every vector, and entropy concavity then preserves the marginal lower bound for every subprojection's flat state. Product S_4^m covariance is irreducible on (A_4)^tensor m, so the relative-entropy score identity legitimately bounds each marginal score by m t_C(Omega)+9.
+9. With all component local baselines zero, the exact entropy-of-mixture budget equals t(P) for every orthogonal partition. This establishes a gap for precisely the marginal-driven template; it is not a gap for arbitrary external comparison codes. The separately constructed local code pair pays the same family, so there is no contradiction with M.
+
+One presentational request was sent: state the source's base-two exponential convention explicitly in the HLW conversion. No mathematical correction was otherwise requested.

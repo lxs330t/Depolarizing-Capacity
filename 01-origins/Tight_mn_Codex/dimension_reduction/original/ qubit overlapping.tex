@@ -1,0 +1,681 @@
+% Standalone draft. Compile twice with pdflatex main.tex.
+% References are embedded; no external bibliography or images are needed.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Weighted Pauli Folding and Overlapping Qubits},
+pdfsubject={A self-contained comparison and its Hamiltonian consequences},
+pdfkeywords={Pauli folding, overlapping qubits, Hamiltonians, spectral moments, dimension reduction}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Weighted Pauli folding and overlapping qubits}
+\fancyhead[R]{\small Discussion draft}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{14pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}[theorem]{Input estimate}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\I}{I}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\op}[1]{\left\|#1\right\|_{\mathrm{op}}}
+\newcommand{\wn}[2]{\left\|#1\right\|_{\sigma,#2}}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle_{\sigma,2}}
+\newcommand{\bR}{\overline R_z}
+\newcommand{\bZ}{\overline Z}
+\newcommand{\wt}{\widetilde}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\LARGE\bfseries Weighted Pauli Folding\\[4pt]and Overlapping Qubits\par}
+\vspace{0.7em}
+{\large A self-contained comparison and its Hamiltonian consequences\par}
+\vspace{0.7em}
+{\small Discussion draft --- October 26, 2026\par}
+\end{center}
+\vspace{0.4em}
+\begin{abstract}
+State-adapted Pauli folding and the overlapping-qubit construction of
+Chao, Reichardt, Sutherland and Vidick both relax qubit algebra relations
+to allow a smaller ambient Hilbert space. Their guarantees differ in
+norm, quantifiers, and preservation of each individual qubit algebra.
+We define the folding map, state the estimate used from the supplied
+manuscript, and derive its consequences for low-degree commutators and
+ensemble energy moments. Two direct calculations expose the limits:
+when more source qubits than target qubits are hashed, some pair always
+has a large commutator; and a positive one-local Hamiltonian can acquire
+a negative ground energy. We also prove a perturbation lemma explaining
+how operator-norm separation of overlapping qubits yields a different,
+spectrally controlled Hamiltonian application.
+\end{abstract}
+
+\noindent\textbf{Status and dependencies.}
+The weighted folding manuscript \cite{folding} describes a proposed
+extension, not an independently validated published theorem. Its
+product bound is explicitly an input to this discussion. The
+counterexamples below follow directly from the map definition and do
+not depend on that bound. The moment corollaries are conditional on it.
+The CRSV packing and separation results are cited external theorems;
+the comparison and Hamiltonian deductions are proved here. No claim
+of priority, optimal constants, or a complete audit of \cite{folding}
+is made.
+
+\section{Notation and the question being compared}
+
+Let $\mathcal M_{2^n}$ denote the complex matrices on
+$(\C^2)^{\otimes n}$. We use
+\[
+ X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+ Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad
+ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\]
+Thus $Y=iXZ$, and $X,Y,Z$ are Hermitian unitaries. For
+$\alpha\in\{0,x,y,z\}^n$, let
+$P_\alpha=\bigotimes_iP_{\alpha_i}$, with $P_0=\I$, and let
+$|\alpha|$ count its nonidentity factors. The \emph{Pauli degree} of
+$A=\sum_\alpha a_\alpha P_\alpha$ is
+$\max\{|\alpha|:a_\alpha\ne0\}$.
+
+A Hermitian matrix has degree at most $k$ precisely when it can be
+written as a sum of terms each supported on at most $k$ qubits.
+This algebraic locality does not prescribe a lattice, interaction
+graph, number of terms, or coefficient normalization. We write
+$E_0(H)=\lambda_{\min}(H)$ for the ground energy.
+
+The common question is how much of the algebra of $n$ independent
+qubits can be reproduced using fewer degrees of freedom. Three
+different requirements should be distinguished:
+\begin{enumerate}
+\item approximate relations between designated generators;
+\item approximate products of designated low-degree polynomials;
+\item preservation of spectra or of the minimum energy over all states.
+\end{enumerate}
+The implications between these requirements depend on the norm and
+on whether the approximation holds for each fixed test or uniformly
+over a family.
+
+\section{The overlapping-qubit framework}
+\label{sec:crsv}
+
+A qubit algebra on a finite-dimensional Hilbert space $\mathcal H$
+can be specified by Hermitian reflections $X_i,Z_i$ satisfying
+\[
+ X_i^2=Z_i^2=\I,\qquad X_iZ_i=-Z_iX_i.
+\]
+Set $Y_i=iX_iZ_i$. Different qubits are independent when all their
+generators commute. Exact independence gives
+$\mathcal H\cong(\C^2)^{\otimes n}\otimes\mathcal K$, with the
+generators acting as ordinary Pauli matrices on the first factor.
+
+For example, to see this for one qubit, decompose $\mathcal H$ into
+the $\pm1$ eigenspaces of $Z$. Anticommutation makes $X$ a unitary
+bijection between these spaces. Using that bijection to identify
+their bases puts $(X,Z)$ into the form
+$(X_{\mathrm{Pauli}}\otimes\I,Z_{\mathrm{Pauli}}\otimes\I)$.
+Operators commuting with both have form $\I\otimes B$.
+Iterating proves the asserted decomposition.
+
+The operator-norm overlap condition is
+\begin{equation}
+ \max_{\substack{i\ne j\\S,T\in\{X,Z\}}}\op{[S_i,T_j]}\le\eps.
+ \label{eq:overlap}
+\end{equation}
+Theorem 3.1 of CRSV \cite{crsv} realizes $n$ exact qubit algebras
+satisfying \eqref{eq:overlap} in dimension
+$n^{O(1/\eps^2)}$. Their packing uses Johnson--Lindenstrauss
+geometry and Clifford algebra.
+
+For comparison, their separation theorem (Theorem 3.6) applies in
+the regime $0\le\eps<1$ and $\eps/(1-\eps)^2\le1/(64n)$. For exact individual qubits,
+it supplies independent generators on the same space, displaced by
+$\delta=O(n\eps)$ in operator norm. That space must consequently
+have dimension at least $2^n$.
+
+Their state-dependent analysis uses $\|A|\psi\rangle\|$, rather than
+operator norm. Lemma 4.2 shows that short-word relations on a state
+can hold in a small space; Theorem 4.3 uses a stronger sequential
+test whose Corollary 4.4 certifies large dimension. These are distinct from the
+sandwiched norms introduced next.
+
+\section{The state-adapted folding map}
+\label{sec:map}
+
+\subsection{Reference state and norms}
+
+Fix a faithful one-qubit state $\sigma>0$, $\Tr\sigma=1$, and set
+\[
+ \rho_m=\sigma^{\otimes m},\qquad
+ \kappa=\lambda_{\max}(\sigma)/\lambda_{\min}(\sigma).
+\]
+For $1\le p<\infty$, define
+\begin{equation}
+ \wn{A}{p}
+ =\left(\Tr\left|\rho_m^{1/(2p)}A\rho_m^{1/(2p)}\right|^p\right)^{1/p},
+ \qquad A\in\mathcal M_{2^m}.
+ \label{eq:norm}
+\end{equation}
+The Schatten norm inside this definition is unnormalized, so
+$\wn{\I}{p}=1$. At $\sigma=\I/2$ it becomes the normalized Schatten
+norm $(2^{-m}\Tr|A|^p)^{1/p}$.
+
+The associated Hilbert-space inner product is
+\begin{equation}
+ \ip{A}{B}=\Tr(\rho_m^{1/2}A^\dagger\rho_m^{1/2}B).
+ \label{eq:inner}
+\end{equation}
+In particular,
+\begin{equation}
+ |\Tr(\rho_m A)|=|\ip{\I}{A}|\le\wn{A}{2}.
+ \label{eq:trace-dual}
+\end{equation}
+These norms are monotone: $\wn{A}{p}\le\wn{A}{q}$ for $p\le q$.
+For $p<q$, the $p$-sandwich equals $\rho_m^\eta$ times the
+$q$-sandwich times $\rho_m^\eta$, where
+$\eta=(1/p-1/q)/2$. Schatten H\"older and
+$\|\rho_m^\eta\|_{S_{1/\eta}}=1$ give the claim.
+
+This is not generally the state-vector or GNS quadratic norm:
+\begin{equation}
+ \wn{A}{2}^2
+ \ne \Tr(\rho_m A^\dagger A).
+ \label{eq:not-gns}
+\end{equation}
+For one qubit with
+$\sigma=\diag(\lambda_+,\lambda_-)$ and
+$s=2\sqrt{\lambda_+\lambda_-}$, one has
+$\wn{X}{2}^2=s$, whereas $\Tr(\sigma X^2)=1$.
+Equality of the two quadratic quantities does hold when $A$
+commutes with $\rho_m$.
+
+\subsection{Local coordinates, hashing and symmetrization}
+
+Diagonalize $\sigma$ once and work in that basis. This does not
+change Pauli degree. Write
+\[
+ \sigma=\diag(\lambda_+,\lambda_-),\qquad
+ b=\lambda_+-\lambda_-,\qquad
+ s=\sqrt{1-b^2}>0.
+\]
+Define
+\begin{equation}
+ R_0=\I,\qquad R_x=X/\sqrt{s},\qquad
+ R_y=Y/\sqrt{s},\qquad R_z=(Z-b\I)/s.
+ \label{eq:basis}
+\end{equation}
+These matrices are orthonormal for \eqref{eq:inner} on one qubit.
+For example, their sandwiched forms are
+\[
+ \diag(\sqrt{\lambda_+},\sqrt{\lambda_-}),\quad
+ X/\sqrt2,\quad Y/\sqrt2,\quad
+ \diag(\sqrt{\lambda_-},-\sqrt{\lambda_+}),
+\]
+an ordinary Hilbert--Schmidt orthonormal basis. Therefore the
+tensor products $R_\alpha$ form a weighted orthonormal basis.
+Changing between this basis and the Pauli basis preserves the
+spaces of degree at most $k$.
+
+Independently for each source coordinate $i$, draw
+$h_i$ uniformly from $[D]$ and $\eps_i$ uniformly from $\{-1,1\}$.
+Here $D$ is the \emph{number of output qubits}, so the target
+Hilbert dimension is $2^D$. With
+\[
+ \bR=\frac1D\sum_{a=1}^D R_z^{(a)},
+\]
+define a local linear map by
+\begin{equation}
+ \begin{aligned}
+ J_i(\I)&=\I,&
+ J_i(R_x)&=\eps_iR_x^{(h_i)},\\
+ J_i(R_y)&=\eps_iR_y^{(h_i)},&
+ J_i(R_z)&=R_z^{(h_i)}-\bR.
+ \end{aligned}
+ \label{eq:J}
+\end{equation}
+For matrices $B_1,\ldots,B_\ell$, let
+\[
+ \Sym(B_1,\ldots,B_\ell)
+ =\frac1{\ell!}\sum_{\pi\in S_\ell}B_{\pi(1)}\cdots B_{\pi(\ell)},
+ \qquad \Sym(\varnothing)=\I.
+\]
+The folding map is the complex-linear extension of
+\begin{equation}
+ \boxed{\quad
+ \Psi_\omega(R_\alpha)
+ =\Sym\bigl(J_i(R_{\alpha_i}):i\in\supp\alpha\bigr).
+ \quad}
+ \label{eq:folding}
+\end{equation}
+For a nondiagonal $\sigma$, conjugate inputs into its eigenbasis
+and outputs back.
+
+\begin{proposition}[Immediate structural properties]
+For every seed, $\Psi_\omega$ is unital, adjoint-preserving and
+degree-nonincreasing. Moreover, for every $A$,
+\begin{equation}
+ \E_\omega\Psi_\omega(A)=\Tr(\rho_n A)\I.
+ \label{eq:mean}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Each $J_i(R_u)$ is Hermitian. Reversing each ordering in a
+symmetrized product proves that basis images are Hermitian.
+Every factor in \eqref{eq:J} has degree at most one, so degree
+cannot increase. The empty product proves unitality.
+
+For $u\ne0$, $\E_{h_i,\eps_i}J_i(R_u)=0$: signs center the $x,y$
+directions, and the hash average centers $z$. A nonconstant
+basis image is linear in one such factor, independently of
+the other source seeds; its expectation is zero. The coefficient
+of $\I$ in the weighted basis expansion is $\Tr(\rho_n A)$.
+\end{proof}
+
+The subtraction of $\bR$ is essential to this centering argument.
+It satisfies $\wn{\bR}{2}=D^{-1/2}$, since different centered
+output coordinates are orthogonal. It is nevertheless generally
+large in operator norm.
+
+\subsection{The quantitative input from the supplied manuscript}
+
+\begin{assumption}[Weighted product estimate from \cite{folding}]
+\label{ass:fold}
+For fixed operators $A_1,\ldots,A_t$, independent of the seed,
+with $t\ge2$, $\deg A_j\le k_j$, and $K=\sum_jk_j$, define
+\[
+ \Delta_\omega(A_1,\ldots,A_t)
+ =\Psi_\omega(A_1\cdots A_t)
+  -\Psi_\omega(A_1)\cdots\Psi_\omega(A_t).
+\]
+The same seed is used throughout. The manuscript states
+\begin{equation}
+ \E_\omega\wn{\Delta_\omega(A_1,\ldots,A_t)}{2}^2
+ \le \frac{16[48\kappa(2t-1)]^K}{D}
+       \prod_{j=1}^t\wn{A_j}{2}^{\,2}.
+ \label{eq:input}
+\end{equation}
+Replacing each input norm by $\wn{A_j}{2t}$ gives a weaker
+version. The error is zero for $K=0$.
+\end{assumption}
+
+The proof architecture in \cite{folding} has three ingredients.
+Before the centering correction, multiplication is exact on
+a tuple of basis tensors whenever their source supports hash
+injectively; collisions cost $O(K^2/D)$ in probability.
+The centering correction has weighted $L_2$ size of order
+$D^{-1/2}$, with degree-dependent constants. Finally, averaging
+the squared error eliminates any term with a source coordinate
+occurring only once. A scalar hypercontractive coefficient
+estimate sums the remaining terms without a factor depending
+on the total number of source coordinates.
+This explains the mechanism, but is not a replacement for the
+manuscript's proof of \eqref{eq:input}.
+
+For a fixed tuple normalized by its input norm product,
+\eqref{eq:input} requires
+$D=O_{\sigma,t,K}(\eta^{-2})$ for root-mean-square error $\eta$.
+This is a reduction in qubit count only when this $D$ is smaller
+than $n$. It is not a polynomial bound on the matrix dimension
+as a function of $1/\eta$.
+
+\section{The precise connection and the quantifier gap}
+\label{sec:gap}
+
+Both constructions replace an exact tensor-product description by
+operators in a smaller ambient space. For folding, approximate
+multiplicativity directly implies approximate commutation of
+fixed commuting low-degree inputs.
+
+\begin{corollary}[Commutators of fixed inputs; conditional]
+If $[A,B]=0$ and $\deg A+\deg B\le K$, then
+\begin{equation}
+ \E\wn{[\Psi(A),\Psi(B)]}{2}^2
+ \le \frac{64(144\kappa)^K}{D}
+          \wn{A}{2}^2\wn{B}{2}^2.
+ \label{eq:comm-bound}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Linearity gives
+$[\Psi(A),\Psi(B)]=\Delta(B,A)-\Delta(A,B)$.
+Use $\|U-V\|^2\le2\|U\|^2+2\|V\|^2$ and
+\eqref{eq:input} with $t=2$.
+\end{proof}
+
+The quantifiers in \eqref{eq:comm-bound} are: for each fixed
+pair, average over the seed. They do not assert a uniform
+bound over all pairs for one seed. A finite collection
+of tests can be handled by Markov's inequality and a union
+bound, but the required $D$ then depends on the collection.
+
+\begin{proposition}[Every compressed hash has a large overlap]
+\label{prop:collision}
+Suppose $\sigma=\I/2$ and $i\ne j$. Then
+\[
+ \op{[\Psi_\omega(X_i),\Psi_\omega(Y_j)]}
+ =2\,\mathbf1_{\{h_i=h_j\}},
+ \qquad
+ \E\op{[\Psi_\omega(X_i),\Psi_\omega(Y_j)]}^2=4/D.
+\]
+If $n>D$, for every seed,
+\begin{equation}
+ \max_{i\ne j}\op{[\Psi_\omega(X_i),\Psi_\omega(Y_j)]}=2.
+ \label{eq:max-gap}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The map sends $X_i$ to $\eps_iX^{(h_i)}$ and $Y_j$ to
+$\eps_jY^{(h_j)}$. Operators on different output coordinates
+commute, while $[X,Y]=2iZ$. A fixed pair collides with probability
+$1/D$. If $n>D$, the pigeonhole principle guarantees a collision.
+\end{proof}
+
+Although \eqref{eq:overlap} was written using $X,Z$, small
+$X,Z$ overlaps for exact qubit algebras imply small overlaps
+involving $Y_j=iX_jZ_j$, by
+$[A,BC]=[A,B]C+B[A,C]$. Thus \eqref{eq:max-gap} obstructs
+a uniform Pauli-overlap guarantee.
+There is also an internal-algebra obstruction:
+$\Psi(Z_i)=Z^{(h_i)}-D^{-1}\sum_a Z^{(a)}$ has a zero
+eigenvalue, and hence is not a reflection. The folded images
+therefore do not themselves constitute the exact individual
+qubits used in the packing theorem.
+
+\section{Hamiltonian moments that the estimate does preserve}
+\label{sec:moments}
+
+Let $H=H^\dagger$ be fixed independently of the seed, with
+degree at most $k$, and put $\wt H_\omega=\Psi_\omega(H)$.
+It is a Hermitian Hamiltonian of degree at most $k$ on $D$
+qubits. Folding can change the interaction graph and spread
+a local term over many terms.
+
+Define the reference-state energy moment
+\[
+ \mu_r^{(m)}(H)=\Tr(\rho_m H^r).
+\]
+If $H=\sum_\lambda\lambda\Pi_\lambda$ is its spectral
+decomposition, this is the $r$th moment of the probability
+measure assigning weight $\Tr(\rho_m\Pi_\lambda)$ to $\lambda$.
+At $\sigma=\I/2$, this is the empirical eigenvalue distribution
+counting multiplicity and normalized by the dimension.
+
+\begin{corollary}[Ensemble energy moments; conditional]
+\label{cor:moments}
+For every integer $r\ge2$,
+\begin{equation}
+ \boxed{\quad
+ \left|\E_\omega\mu_r^{(D)}(\wt H_\omega)
+                -\mu_r^{(n)}(H)\right|
+ \le \frac{4[48\kappa(2r-1)]^{kr/2}}{\sqrt D}
+             \wn{H}{2}^{\,r}.
+ \quad}
+ \label{eq:moment}
+\end{equation}
+The weaker right side with $\wn{H}{2r}^{\,r}$ also holds.
+The first moment is preserved exactly in expectation.
+For scalar $H$, every moment is preserved for every seed.
+\end{corollary}
+\begin{proof}
+Apply \eqref{eq:input} to $r$ copies of $H$, whose total
+degree is at most $kr$. This bounds the mean square of
+$\Psi(H^r)-\wt H_\omega^{\,r}$.
+By \eqref{eq:mean},
+\[
+ \E\Tr(\rho_D\Psi(H^r))=\Tr(\rho_nH^r).
+\]
+Consequently \eqref{eq:trace-dual} and scalar Cauchy--Schwarz give
+\begin{align*}
+ \left|\E\Tr(\rho_D\wt H_\omega^{\,r})-\Tr(\rho_nH^r)\right|
+ &\le \E\wn{\wt H_\omega^{\,r}-\Psi(H^r)}{2}\\
+ &\le
+ \left(\E\wn{\wt H_\omega^{\,r}-\Psi(H^r)}{2}^{\,2}\right)^{1/2}.
+\end{align*}
+Substitution proves \eqref{eq:moment}. Norm monotonicity gives
+the $2r$ version. The case $r=1$ is \eqref{eq:mean};
+scalar inputs follow from unitality and linearity.
+\end{proof}
+
+For example, with $r=2$ the displayed bound is
+$4(144\kappa)^kD^{-1/2}\wn{H}{2}^2$.
+In the tracial case, the separate expected quadratic-norm
+estimate stated in \cite{folding} improves this second-moment
+bias to order $D^{-1}$, with a degree-dependent constant.
+For noncommuting $H$ and $\rho_n$, that quadratic-norm estimate
+cannot be substituted directly for an energy-variance statement;
+\eqref{eq:not-gns} explains the distinction.
+
+The result controls a \emph{bias across random seeds}.
+It does not by itself bound
+$\E|\mu_r^{(D)}(\wt H_\omega)-\mu_r^{(n)}(H)|$ or establish
+concentration of a single seed's moments. In particular,
+$\Psi(H^r)$ is unbiased after averaging, but need not have
+the correct reference-state trace for each seed.
+
+For any fixed polynomial $f(x)=\sum_{r=0}^R a_rx^r$,
+linearity and the triangle inequality also bound the bias
+of $\Tr(\rho_D f(\wt H_\omega))$ by the sum of the right
+sides of \eqref{eq:moment} weighted by $|a_r|$, for $r\ge2$.
+The constant and linear terms contribute no bias.
+
+The parameters $k$, $r$, $\kappa$, and the normalization of $H$
+matter. The constant grows rapidly with $r$; for an extensive
+Hamiltonian the input norm may itself grow with $n$.
+No passage to all moments, an interacting Gibbs partition
+function, or a spectral edge follows merely by letting
+$r$ increase in a fixed-$D$ estimate.
+
+\section{An exact obstruction at the ground energy}
+\label{sec:ground}
+
+\begin{proposition}[One-local ground energies and positivity fail]
+\label{prop:ground}
+Let $\sigma=\I/2$ and take $H=Z_1$ on $n$ source qubits.
+For every seed and every $D\ge1$,
+\begin{equation}
+ E_0(H)=-1,\qquad
+ E_0(\Psi_\omega(H))=-2+\frac2D.
+ \label{eq:ground}
+\end{equation}
+For $D>2$, the positive operator $(\I+Z_1)/2$ has an image
+with a negative eigenvalue: its minimum is $-\tfrac12+\tfrac1D$.
+\end{proposition}
+\begin{proof}
+Write $h=h_1$. The definition gives
+\begin{equation}
+ \Psi_\omega(Z_1)
+ =Z^{(h)}-\bZ
+ =\left(1-\frac1D\right)Z^{(h)}
+       -\frac1D\sum_{a\ne h}Z^{(a)},
+ \qquad
+ \bZ=\frac1D\sum_{a=1}^D Z^{(a)}.
+ \label{eq:ZH}
+\end{equation}
+All terms are diagonal. For $D\ge2$ the minimum is attained
+by choosing $Z^{(h)}=-1$ and every other $Z^{(a)}=+1$.
+Its value is $-(1-1/D)-(D-1)/D=-2+2/D$.
+For $D=1$ the image is zero, agreeing with the formula.
+Unitality and linearity give the positive-input claim.
+\end{proof}
+
+This is a dimension-reduction example whenever $n>D$.
+Along the sequence $n=D+1\to\infty$, the ground-energy error
+tends to one for every seed. It establishes actual failure
+of positivity, not just absence of a positivity theorem.
+
+The mechanism is visible in the two norms of the correction:
+\begin{equation}
+ \wn{\bZ}{2}=D^{-1/2},\qquad \op{\bZ}=1.
+ \label{eq:small-large}
+\end{equation}
+For $D\ge2$, the vector producing the minimum in
+\eqref{eq:ground} has tracial weight $2^{-D}$.
+Such small spectral weight can be invisible to fixed-order
+normalized statistics while changing the smallest eigenvalue
+by a constant.
+
+For completeness, the second moment in this example is
+\[
+ 2^{-D}\Tr\bigl(\Psi(Z_1)^2\bigr)
+ =\left(1-\frac1D\right)^2+\frac{D-1}{D^2}
+ =1-\frac1D,
+\]
+whereas $2^{-n}\Tr(H^2)=1$. Thus even an explicit, accurate
+second-moment approximation coexists with the ground-energy
+failure. The map's finite-$p$ estimates are fully compatible
+with this calculation.
+
+\section{A different Hamiltonian consequence: separation}
+\label{sec:rounding}
+
+Here the two compared Hamiltonians act on the \emph{same}
+finite-dimensional Hilbert space. This is crucial: an arbitrary
+compression or embedding does not provide two-sided spectral
+control.
+
+\begin{lemma}[From generator displacement to energy displacement]
+\label{lem:telescoping}
+Suppose $(X_i,Z_i)$ and $(\widehat X_i,\widehat Z_i)$ are
+exact individual qubit pairs on $\mathcal H$, with
+\[
+ \max_i\{\op{X_i-\widehat X_i},\op{Z_i-\widehat Z_i}\}
+ \le\delta.
+\]
+Assume the hatted pairs commute at different sites.
+Set $Y_i=iX_iZ_i$ and
+$\widehat Y_i=i\widehat X_i\widehat Z_i$.
+For real coefficients $c_\alpha$ supported on $|\alpha|\le k$,
+form
+\begin{align*}
+ H_{\rm ov}
+ &=\sum_\alpha c_\alpha
+      \Sym(P_{\alpha_i}^{(i)}:i\in\supp\alpha),\\
+ H_{\rm ind}
+ &=\sum_\alpha c_\alpha
+      \prod_{i\in\supp\alpha}\widehat P_{\alpha_i}^{(i)},
+\end{align*}
+where $P_x^{(i)}=X_i$, $P_y^{(i)}=Y_i$, $P_z^{(i)}=Z_i$,
+and similarly for hatted generators.
+Then both Hamiltonians are Hermitian and
+\begin{equation}
+ \op{H_{\rm ov}-H_{\rm ind}}
+ \le 2\delta\sum_\alpha |c_\alpha|\,|\alpha|
+ \le 2k\delta\sum_\alpha|c_\alpha|.
+ \label{eq:telescoping}
+\end{equation}
+Their ground energies differ by at most the same bound.
+\end{lemma}
+\begin{proof}
+All Pauli generators are unitaries, and
+\[
+ \op{Y_i-\widehat Y_i}
+ \le\op{X_i-\widehat X_i}+\op{Z_i-\widehat Z_i}
+ \le2\delta.
+\]
+For products of $d$ contractions, the telescoping identity
+\[
+ B_1\cdots B_d-C_1\cdots C_d
+ =\sum_{\ell=1}^d
+ C_1\cdots C_{\ell-1}(B_\ell-C_\ell)B_{\ell+1}\cdots B_d
+\]
+bounds their difference by $\sum_\ell\op{B_\ell-C_\ell}$.
+Apply this to each ordering in the symmetrized monomial.
+All hatted orderings agree by independence, so the bound is
+$2d\delta$. Summing with $|c_\alpha|$ proves
+\eqref{eq:telescoping}. Finally,
+$-\eta\I\le H_{\rm ov}-H_{\rm ind}\le\eta\I$ for
+$\eta=\op{H_{\rm ov}-H_{\rm ind}}$; minimizing Rayleigh
+quotients proves the ground-energy assertion.
+\end{proof}
+
+By the exact decomposition in Section~\ref{sec:crsv},
+$H_{\rm ind}$ is unitarily equivalent to
+\[
+ \left(\sum_\alpha c_\alpha P_\alpha\right)\otimes\I_{\mathcal K}.
+\]
+Its ground energy therefore equals that of the ordinary
+$n$-qubit Hamiltonian with the same coefficients; there are
+no additional representation sectors with unrelated energies.
+
+Combining Lemma~\ref{lem:telescoping} with the separation result
+quoted in Section~\ref{sec:crsv} gives
+\[
+ |E_0(H_{\rm ov})-E_0(H_{\rm ind})|
+ =O\!\left(kn\eps\sum_\alpha|c_\alpha|\right)
+\]
+in its applicable small-overlap regime. This is a deduction
+from generator stability. The coefficient sum and the
+inverse-linear restriction on $\eps$ cannot be dropped.
+The conclusion is a spectral stability statement on an
+already sufficiently large space, rather than a compression
+theorem for ground energies.
+
+\section{Scope of the relationship}
+
+The comparison identifies a common algebraic theme, but not an
+equivalence of theorems or a demonstrated historical derivation
+of one construction from the other. Folding adds quantitative
+control of fixed low-degree polynomial products in a chosen
+weighted norm. It preserves algebraic locality, while changing
+both the qubit relations and potentially the interaction graph.
+
+A Hamiltonian application should therefore state its target
+quantity explicitly. Corollary~\ref{cor:moments} supplies a
+conditional ensemble moment statement. Proposition~\ref{prop:ground}
+rules out a general ground-energy or positivity guarantee for
+this particular map. Lemma~\ref{lem:telescoping} explains why
+operator-norm perturbations, when available on a common space,
+support a different conclusion about spectral edges.
+
+The product reference state $\sigma^{\otimes n}$ is also part
+of the hypothesis. It cannot simply be replaced by an arbitrary
+entangled ground state or an interacting Gibbs state. Faithfulness
+is needed for the local basis, and the supplied manuscript's
+finite-$p$ bounds do not supply a dimension-independent
+operator-norm endpoint. A new ground-energy reduction would need
+additional structural control or a different map.
+
+\begin{thebibliography}{9}
+\bibitem{crsv}
+Rui Chao, Ben W. Reichardt, Chris Sutherland, and Thomas Vidick.
+\emph{Overlapping Qubits}.
+In \emph{8th Innovations in Theoretical Computer Science Conference
+(ITCS 2017)}, LIPIcs 67, 48:1--48:21, 2017.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2017.48}
+{doi:10.4230/LIPIcs.ITCS.2017.48}.
+Author manuscript:
+\url{https://arxiv.org/abs/1701.01062}.
+Relevant results: Theorems 3.1, 3.6 and 4.3, Lemma 4.2, and Corollary 4.4.
+
+\bibitem{folding}
+\emph{State-adapted Pauli folding in weighted $L_p$ norms:
+A self-contained multifactor dimension-reduction estimate}.
+User-supplied manuscript dated October 14, 2026.
+Source file: \path{weighted_pauli_folding_proof (1).tex};
+author not specified.
+The manuscript labels its extension as proposed.
+Relevant parts: the state-adapted map, the weighted
+multifactor folding theorem, the weighted-mean proposition,
+and the scope limitations.
+\end{thebibliography}
+\end{document}

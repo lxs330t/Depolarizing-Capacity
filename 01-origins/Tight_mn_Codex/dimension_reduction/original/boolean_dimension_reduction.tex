@@ -1,0 +1,373 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{28,48,69}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,pdftitle={Dimension Reduction on the Boolean Cube by Signed Folding},pdfauthor={}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Boolean dimension reduction}}
+\fancyhead[R]{\small Signed folding}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ip}[3]{\langle #1,#2\rangle_{#3}}
+\newcommand{\norm}[1]{\lVert#1\rVert_2}
+\newcommand{\symd}{\mathbin{\triangle}}
+\newcommand{\fold}{\Phi_{h,\sigma}}
+\newcommand{\Qcube}[1]{\{-1,1\}^{#1}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\allowdisplaybreaks[2]
+
+\title{\vspace{-1.2em}\color{ink}\bfseries Dimension Reduction on the Boolean Cube\\[0.2em]\large A self-contained signed-folding proof with explicit constants}
+\author{}
+\date{23 October 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+\begin{abstract}
+A random signed identification of coordinates maps real multilinear polynomials of degree at most $d$ on $\Qcube N$ to polynomials of degree at most $d$ on $\Qcube D$. For each fixed pair of input polynomials and each fixed noise parameter $\rho\in[-1,1]$, we prove a mean-square error bound of $18d^2/D$ when the input $L^2$ norms are at most one and $D\ge8d^2$. Thus $D=\lceil18d^2/(\delta\varepsilon^2)\rceil$ suffices for error at most $\varepsilon$ with failure probability at most $\delta$, for $0<\varepsilon,\delta\le1$. The proof uses only finite sums, Cauchy--Schwarz, and elementary counting. A dependence issue in the earlier argument is resolved by introducing a hash-independent coefficient envelope. The accompanying Lean source is a partial, uncompiled formalization; it is not an end-to-end machine-checked proof of this theorem.
+\end{abstract}
+
+\section{Definitions and precise statement}
+
+Write $[n]=\{1,\ldots,n\}$, with $[0]=\varnothing$. Equip $\Qcube n$ with uniform probability. For $S\subseteq[n]$, let
+\[
+\chi_S(x)=\prod_{i\in S}x_i,\qquad \chi_\varnothing(x)=1.
+\]
+These characters are orthonormal: $\E\chi_S(X)\chi_T(X)=\ind_{S=T}$. Indeed, their product is $\chi_{S\symd T}(X)$, whose expectation is zero unless $S\symd T=\varnothing$.
+
+Let
+\begin{equation}\label{eq:expansions}
+ A(x)=\sum_{S\subseteq[N]}a_S\chi_S(x),\qquad
+ B(x)=\sum_{S\subseteq[N]}b_S\chi_S(x),
+\end{equation}
+where $a_S=b_S=0$ for $|S|>d$. Parseval's identity, obtained by expanding the square and using orthonormality, gives
+\[
+ \norm A^2=\sum_Sa_S^2,\qquad \norm B^2=\sum_Sb_S^2.
+\]
+All norms below use uniform probability on the relevant cube.
+
+For $\rho\in[-1,1]$, a pair $(X,Y)$ of $\rho$-correlated Rademacher vectors has independent coordinate pairs, each with law
+\[
+ \Prob(X_i=s,Y_i=t)=\frac{1+\rho st}{4},\qquad s,t\in\{-1,1\}.
+\]
+Consequently
+\begin{equation}\label{eq:noise}
+ \ip AB{\rho,N}:=\E[A(X)B(Y)]
+   =\sum_Sa_Sb_S\rho^{|S|}.
+\end{equation}
+To verify the last equality, a coordinate appearing in only one character contributes a zero expectation, while a coordinate appearing in both contributes $\E X_iY_i=\rho$. Throughout, $\rho^0=1$, including at $\rho=0$.
+
+For an integer $D\ge1$, choose independently a uniformly random function $h:[N]\to[D]$ and independent uniform signs $\sigma_1,\ldots,\sigma_N$. Equivalently, the values $h(i)$ are independent and uniform in $[D]$. Define the signed folding map by
+\begin{equation}\label{eq:map}
+ (\fold A)(z)=A(\sigma_1z_{h(1)},\ldots,\sigma_Nz_{h(N)}),
+ \qquad z\in\Qcube D,
+\end{equation}
+and set
+\[
+ Z=\ip{\fold A}{\fold B}{\rho,D},\qquad \mu=\ip AB{\rho,N}.
+\]
+The same $h,\sigma$ are used for both polynomials.
+
+\begin{theorem}[Signed-folding dimension reduction]\label{thm:main}
+Let $N\ge0$ and $d,D\ge1$ be integers, and let $A,B$ satisfy \eqref{eq:expansions}. For every fixed $\rho\in[-1,1]$,
+\begin{equation}\label{eq:finite-bound}
+ \E_{h,\sigma}(Z-\mu)^2
+ \le \left[
+ \frac{4\binom d2}{D}
+ +\sum_{r=1}^d\frac{(8d^2/D)^r}{r!}
+ \right]\norm A^2\norm B^2.
+\end{equation}
+In particular, if $D\ge8d^2$, then
+\begin{equation}\label{eq:main-mse}
+ \boxed{\E_{h,\sigma}(Z-\mu)^2
+       \le \frac{18d^2}{D}\norm A^2\norm B^2.}
+\end{equation}
+The outputs have multilinear degree at most $d$. Moreover, the map preserves the pointwise range: if $A$ takes values in $K\subseteq\R$, then so does $\fold A$.
+\end{theorem}
+
+\begin{corollary}[Accuracy and failure probability]\label{cor:dimension}
+Assume $\norm A,\norm B\le1$ and $0<\varepsilon,\delta\le1$. Taking
+\begin{equation}\label{eq:dimension}
+ D=\left\lceil\frac{18d^2}{\delta\varepsilon^2}\right\rceil
+\end{equation}
+gives
+\[
+ \Prob_{h,\sigma}\!\left(
+   \bigl|\ip{\fold A}{\fold B}{\rho,D}-\ip AB{\rho,N}\bigr|
+   \ge\varepsilon\right)\le\delta.
+\]
+In particular, for fixed positive $\varepsilon,\delta$, the target dimension is $O(d^2)=2^{O(\log d)}$, independently of $N$.
+\end{corollary}
+
+The probability statement is for a \emph{fixed} pair $A,B$ and a fixed $\rho$; it is not a simultaneous guarantee for every polynomial. The distribution of the map itself is independent of $A,B,\rho$. If the displayed target exceeds $N$, one may instead retain all $N$ variables and incur no error. For $d=0$, both polynomials are constant and any $D\ge1$ works exactly.
+
+\section{Characters under folding}
+
+For $S\subseteq[N]$, define
+\[
+ h_2(S)=\{j\in[D]:|S\cap h^{-1}(j)|\text{ is odd}\},
+ \qquad \sigma_S=\prod_{i\in S}\sigma_i.
+\]
+Because $z_j^2=1$ on the cube,
+\begin{equation}\label{eq:fold-character}
+ \chi_S(\sigma_1z_{h(1)},\ldots,\sigma_Nz_{h(N)})
+   =\sigma_S\chi_{h_2(S)}(z).
+\end{equation}
+In particular $|h_2(S)|\le|S|$, proving the degree assertion in Theorem~\ref{thm:main}. Also
+\begin{equation}\label{eq:parity-add}
+ h_2(S\symd T)=h_2(S)\symd h_2(T).
+\end{equation}
+This follows separately in each bin by addition modulo two.
+
+Apply \eqref{eq:noise} to the folded characters and use \eqref{eq:parity-add}. We obtain the exact identity
+\begin{equation}\label{eq:Z-expansion}
+ Z=\sum_{S,T}a_Sb_T\sigma_{S\symd T}
+       \ind_{h_2(S\symd T)=\varnothing}\rho^{|h_2(S)|}.
+\end{equation}
+Define the diagonal error
+\begin{equation}\label{eq:diag}
+ \Delta(h)=\sum_Sa_Sb_S\bigl(\rho^{|h_2(S)|}-\rho^{|S|}\bigr)
+\end{equation}
+and, for $U\ne\varnothing$,
+\begin{equation}\label{eq:off-coefficient}
+ C_U(h)=\sum_Sa_Sb_{S\symd U}\rho^{|h_2(S)|}.
+\end{equation}
+Then \eqref{eq:Z-expansion} reads
+\begin{equation}\label{eq:error-expansion}
+ Z-\mu=\Delta(h)+
+ \sum_{U\ne\varnothing}\sigma_U
+   \ind_{h_2(U)=\varnothing}C_U(h).
+\end{equation}
+Terms with $|U|>2d$ vanish, because $a_Sb_{S\symd U}\ne0$ implies $|U|\le|S|+|S\symd U|\le2d$.
+
+\begin{lemma}[Exact conditional second moment]\label{lem:orthogonality}
+For every fixed hash $h$,
+\begin{equation}\label{eq:conditional-mse}
+ \E_\sigma[(Z-\mu)^2\mid h]
+  =\Delta(h)^2+
+   \sum_{U\ne\varnothing}\ind_{h_2(U)=\varnothing}C_U(h)^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For nonempty $U$, $\E_\sigma\sigma_U=0$. Moreover,
+$\E_\sigma\sigma_U\sigma_V=\ind_{U=V}$, by independence of the signs. Expand the square in \eqref{eq:error-expansion}. The diagonal--off-diagonal cross term and all terms with $U\ne V$ vanish. The remaining indicators square to themselves.
+\end{proof}
+
+\section{Hash collision probabilities}
+
+\begin{lemma}[Ordinary and even-fiber collisions]\label{lem:collisions}
+If $S\subseteq[N]$ has size $s$, then
+\begin{equation}\label{eq:ordinary-collision}
+ \Prob_h(h\text{ is not injective on }S)\le\frac{\binom s2}{D}.
+\end{equation}
+If $U\subseteq[N]$ has odd size, then $h_2(U)\ne\varnothing$ for every $h$. If $|U|=2r$, then
+\begin{equation}\label{eq:even-collision}
+ \Prob_h(h_2(U)=\varnothing)
+   \le \frac{(2r)!}{2^r r!D^r}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For distinct $i,j$, $\Prob(h(i)=h(j))=1/D$. A union bound over the $\binom s2$ unordered pairs in $S$ proves \eqref{eq:ordinary-collision}.
+
+If $h_2(U)=\varnothing$, all bin occupancies of $U$ are even; their sum $|U|$ is therefore even. When $|U|=2r$, pair the elements within each bin. This produces a perfect matching on $U$ whose paired elements have equal hashes.
+
+There are $(2r)!/(2^r r!)$ perfect matchings: order all $2r$ elements and group consecutive positions into pairs, then divide by $2^r$ for the two orders within each pair and by $r!$ for the order of the pairs. For a fixed matching, its $r$ equal-hash requirements involve disjoint pairs of independent hash values, so the probability that all requirements hold is $D^{-r}$. A union bound over matchings proves \eqref{eq:even-collision}. The matching events need not be disjoint.
+\end{proof}
+
+\section{The diagonal error}
+
+\begin{lemma}[Diagonal estimate]\label{lem:diagonal}
+For every $D\ge1$,
+\begin{equation}\label{eq:diagonal-bound}
+ \E_h\Delta(h)^2
+   \le\frac{4\binom d2}{D}\norm A^2\norm B^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set $w_S=|a_Sb_S|$, $W=\sum_Sw_S$, and
+$e_S(h)=\rho^{|h_2(S)|}-\rho^{|S|}$. Cauchy--Schwarz gives
+\[
+ W\le\left(\sum_Sa_S^2\right)^{1/2}
+        \left(\sum_Sb_S^2\right)^{1/2}=\norm A\norm B.
+\]
+If $h$ is injective on $S$, then $|h_2(S)|=|S|$, so $e_S=0$. Always $|e_S|\le2$, since $|\rho|\le1$. Thus Lemma~\ref{lem:collisions} gives
+\[
+ \E_h e_S(h)^2\le\frac{4\binom d2}{D}
+ \quad\text{whenever }w_S\ne0.
+\]
+Weighted Cauchy--Schwarz yields
+\[
+ \Delta(h)^2\le\left(\sum_Sw_S|e_S(h)|\right)^2
+ \le W\sum_Sw_Se_S(h)^2.
+\]
+The same inequality is trivial when $W=0$. Average over $h$ and use the preceding estimates to obtain
+\[
+ \E_h\Delta(h)^2\le\frac{4\binom d2}{D}W^2
+ \le\frac{4\binom d2}{D}\norm A^2\norm B^2.
+\]
+\end{proof}
+
+\section{A deterministic coefficient-energy inequality}
+
+The central point is to remove all dependence on $h$ \emph{before} averaging the collision indicator. Define
+\begin{equation}\label{eq:envelope}
+ c_U:=\sum_S|a_Sb_{S\symd U}|.
+\end{equation}
+Since $|\rho^{|h_2(S)|}|\le1$, we have $|C_U(h)|\le c_U$ for every $h$. Hence
+\begin{equation}\label{eq:dependence-repair}
+ \E_h\!\left[\ind_{h_2(U)=\varnothing}C_U(h)^2\right]
+ \le\Prob_h(h_2(U)=\varnothing)c_U^2.
+\end{equation}
+No independence assertion is being made about $C_U(h)$ and the collision event.
+
+\begin{lemma}[Level-wise envelope energy]\label{lem:energy}
+For every integer $k\ge0$,
+\begin{equation}\label{eq:level-bound}
+ \sum_{|U|=k}c_U^2
+ \le 2^k\binom{2d}{k}\norm A^2\norm B^2.
+\end{equation}
+As usual, a binomial coefficient is zero if its lower index exceeds its nonnegative upper index.
+\end{lemma}
+\begin{proof}
+For $R,Q\subseteq[N]$, define
+\[
+ \alpha_R=\sum_{S\supseteq R}a_S^2,
+ \qquad \beta_Q=\sum_{T\supseteq Q}b_T^2.
+\]
+Fix $U$ of size $k$. Every set $S$ has a unique representation
+$S=I\cup R$, with $R=S\cap U\subseteq U$ and $I=S\setminus U$ disjoint from $U$. In that representation,
+$S\symd U=I\cup(U\setminus R)$. Therefore
+\[
+ c_U=\sum_{R\subseteq U}\;
+       \sum_{I\subseteq[N]\setminus U}
+       |a_{I\cup R}b_{I\cup(U\setminus R)}|.
+\]
+For each $R\subseteq U$, Cauchy--Schwarz bounds the square of the inner sum by $\alpha_R\beta_{U\setminus R}$. Another Cauchy--Schwarz inequality, over the $2^k$ choices of $R$, gives
+\begin{equation}\label{eq:two-cs}
+ c_U^2\le2^k\sum_{R\subseteq U}\alpha_R\beta_{U\setminus R}.
+\end{equation}
+Summing over $|U|=k$, put $Q=U\setminus R$. Dropping the disjointness restriction on $R,Q$ can only increase the sum, because all summands are nonnegative. Thus
+\begin{align}\label{eq:drop-disjoint}
+ \sum_{|U|=k}c_U^2
+ &\le2^k\sum_{r=0}^k
+   \left(\sum_{|R|=r}\alpha_R\right)
+   \left(\sum_{|Q|=k-r}\beta_Q\right).
+\end{align}
+Double counting yields
+\begin{equation}\label{eq:energy-count}
+ \sum_{|R|=r}\alpha_R
+   =\sum_Sa_S^2\binom{|S|}{r}
+   \le\binom dr\norm A^2,
+\end{equation}
+and the corresponding bound holds for $\beta$. The equality counts the $r$-element subsets of each fixed $S$; the inequality uses $|S|\le d$ whenever $a_S\ne0$.
+
+Substitute \eqref{eq:energy-count} in \eqref{eq:drop-disjoint}. Finally,
+\[
+ \sum_{r=0}^k\binom dr\binom d{k-r}=\binom{2d}k:
+\]
+this identity counts the $k$-element subsets of the union of two disjoint $d$-element sets, according to how many elements lie in the first set. This proves \eqref{eq:level-bound}.
+\end{proof}
+
+\section{Completion of the mean-square estimate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $L=\norm A^2\norm B^2$. Average \eqref{eq:conditional-mse} over $h$. The diagonal term is at most $4\binom d2L/D$ by Lemma~\ref{lem:diagonal}.
+
+For the off-diagonal term, \eqref{eq:dependence-repair}, Lemma~\ref{lem:collisions}, and Lemma~\ref{lem:energy} give
+\begin{align}\label{eq:off-bound}
+ &\sum_{U\ne\varnothing}
+   \E_h\!\left[\ind_{h_2(U)=\varnothing}C_U(h)^2\right]\notag\\
+ &\quad\le\sum_{r=1}^d
+       \frac{(2r)!}{2^r r!D^r}\sum_{|U|=2r}c_U^2\notag\\
+ &\quad\le L\sum_{r=1}^d
+       \frac{(2r)!}{2^r r!D^r}\,2^{2r}\binom{2d}{2r}\notag\\
+ &\quad\le L\sum_{r=1}^d\frac{(8d^2/D)^r}{r!}.
+\end{align}
+The last step follows from
+\[
+ \binom{2d}{2r}\le\frac{(2d)^{2r}}{(2r)!},
+\]
+which is immediate from the falling-factorial formula. Odd $|U|$ contribute zero, and $|U|>2d$ have $c_U=0$. This proves \eqref{eq:finite-bound} for every $D\ge1$.
+
+Now suppose $D\ge8d^2$, and put $x=8d^2/D\in[0,1]$. For every $r\ge1$, $x^r\le x$ and $r!\ge2^{r-1}$, the latter because all factors $2,\ldots,r$ are at least two. Consequently
+\begin{equation}\label{eq:series}
+ \sum_{r=1}^d\frac{x^r}{r!}
+ \le x\sum_{r=1}^d2^{-(r-1)}
+ =2x(1-2^{-d})\le2x.
+\end{equation}
+This uses only a finite geometric sum. Thus \eqref{eq:off-bound} is at most $16d^2L/D$. Since $4\binom d2=2d(d-1)\le2d^2$, adding the diagonal estimate gives \eqref{eq:main-mse}.
+
+Degree preservation was proved using \eqref{eq:fold-character}. For range preservation, the vector $(\sigma_i z_{h(i)})_{i=1}^N$ belongs to $\Qcube N$, so evaluating $A$ there produces a value already in the range of $A$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dimension}]
+The chosen $D$ is at least $18d^2$, and hence at least $8d^2$. Pointwise,
+\[
+ \varepsilon^2\ind_{|Z-\mu|\ge\varepsilon}\le(Z-\mu)^2.
+\]
+Taking expectations and applying Theorem~\ref{thm:main} gives
+\[
+ \Prob(|Z-\mu|\ge\varepsilon)
+ \le\frac{\E(Z-\mu)^2}{\varepsilon^2}
+ \le\frac{18d^2}{D\varepsilon^2}\le\delta.
+\]
+\end{proof}
+
+\section{Scope, variants, and checks}
+
+\textbf{Boolean-valued functions.} The argument applies to all real-valued low-degree functions on the cube. If $A$ is $\{-1,1\}$-valued or $\{0,1\}$-valued, its folded version retains that property pointwise. In particular the theorem is not merely a sketch of Fourier coefficient vectors.
+
+\textbf{Linearity and the shared map.} For a fixed $h,\sigma$, $\fold$ is linear as an operator on functions and is given by one common coordinate substitution. Using independent foldings for $A$ and $B$ would not give the same theorem.
+
+\textbf{Several fixed pairs.} For $m$ prescribed pairs, each with norms at most one, a union bound gives simultaneous accuracy with total failure at most $\delta$ if $D\ge18md^2/(\delta\varepsilon^2)$. This is a finite-family statement, not a uniform embedding of the whole degree-$d$ function space.
+
+\textbf{A degree-one check.} Take $A=B=(x_1+x_2)/\sqrt2$. If $h(1)\ne h(2)$, then $Z=\rho$. If the two hashes coincide, then $Z=\rho(1+\sigma_1\sigma_2)$. Thus
+\[
+ \E(Z-\rho)^2=\rho^2\Prob(h(1)=h(2))=\frac{\rho^2}{D}.
+\]
+This checks the inverse-$D$ mean-square scale for this example; it does not establish optimality of the dependence on $d$.
+
+\textbf{Small-instance arithmetic tests.} The supplied Python script enumerates all hashes and computes the sign-averaged error exactly with rational arithmetic for 20 small instances. It checks the finite coefficient-energy and MSE bounds. These tests passed in the authoring environment. They are consistency checks, not substitutes for the proof above or for Lean verification.
+
+\section{Formalization status and verification boundary}\label{sec:lean}
+
+\textbf{The Lean deliverable is partial and uncompiled.} Lean and Lake were not available in the authoring environment, and a toolchain could not be downloaded there. Therefore no claim is made that the source elaborates successfully. Even successful compilation of the supplied file would establish only its explicit, conditional theorems, not Theorem~\ref{thm:main} in full.
+
+The source \texttt{BooleanFolding.lean} includes concrete definitions of cube points, characters, coefficients, degree, parity images, signed folding, noise inner products, and the exact target MSE statement. It also supplies proof scripts for finite weighted averages, a squared Markov inequality, a deterministic envelope estimate, orthogonal second-moment expansion, the factorial tail bound \eqref{eq:series}, and a conditional collision-model theorem. No unfinished mathematical step is inserted as an admitted theorem or an extra axiom.
+
+The central conditional declaration is
+\begin{center}
+\texttt{mean\_square\_from\_collision\_data}.
+\end{center}
+Its hypotheses explicitly require reconstruction of the error, centered orthogonality, coefficient support on collision events, deterministic envelopes, probability bounds, and a diagonal bound. The declaration
+\begin{center}
+\texttt{mse\_eighteen\_from\_collision\_data}
+\end{center}
+additionally assumes the numerical collision budget. These assumptions have complete mathematical proofs in this note, but their Boolean instantiation is not yet supplied in Lean.
+
+The remaining formal work is substantive: it includes the character/folding identities and their probability interpretation, the ordinary and even-fiber collision counts (Lemma~\ref{lem:collisions}), the level-wise coefficient-energy inequality (Lemma~\ref{lem:energy}), the diagonal estimate, the factorial/binomial budget conversion, and assembly under the uniform hash/sign law. In the Lean file, \texttt{LevelEnvelopeStatement}, \texttt{EvenCollisionStatement}, and \texttt{FullBooleanMSEStatement} are definitions of propositions, \emph{not proofs} of those propositions.
+
+The package includes a target toolchain, a Mathlib dependency declaration, a checking script, and a README describing the boundary. The target is Lean/Mathlib v4.19.0; compatibility has not been compiler-tested. The source contains proof-term audit commands for use after successful compilation. Completing the outstanding obligations and obtaining a clean compiler run are both necessary before describing the Boolean theorem as formally verified.
+
+\end{document}

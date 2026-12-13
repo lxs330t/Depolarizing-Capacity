@@ -1,0 +1,678 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{28,48,69}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={Positive, Unital Dimension Reduction on Finite Product Spaces},pdfauthor={}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Large-alphabet dimension reduction}}
+\fancyhead[R]{\small Positive and unital maps}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\opnorm}[1]{\lVert #1\rVert_{\mathrm{op}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\corr}[3]{\langle #1,#2\rangle_{#3}}
+\newcommand{\symd}{\mathbin{\triangle}}
+\newcommand{\fold}{\mathcal F_{h,\theta}}
+\newcommand{\good}{\mathrm{good}}
+\newcommand{\bad}{\mathrm{bad}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\degp}{\operatorname{deg}}
+\newcommand{\Gam}{\Gamma_M}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+
+\title{\vspace{-1.5em}\color{ink}\bfseries Positive, Unital Dimension Reduction\\on Finite Product Spaces\\[0.35em]
+\large A self-contained large-alphabet proof with explicit constants}
+\author{}
+\date{23 October 2026}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink}Positive, Unital Dimension Reduction\\[0.15em]
+on Finite Product Spaces\par}
+\vspace{0.5em}
+{\normalsize A self-contained large-alphabet proof with explicit constants\par}
+\vspace{0.6em}
+{\small 23 October 2026\par}
+\end{center}
+\thispagestyle{plain}
+\vspace{-0.7em}
+\begin{abstract}
+Let $\mu$ be an arbitrary probability measure on a finite alphabet, and consider real functions of product-space degree at most $d$ on $\mu^{\otimes N}$. We construct random positive, unital linear maps into functions of degree at most $d$ on $D$ independent uniform finite-alphabet variables. For every fixed pair of input functions with $L^2$ norms at most one, and every fixed resampling-noise parameter, their noise inner product is preserved to accuracy $\varepsilon$ with failure probability at most $\delta$ when
+$D=\lceil800d^2/(\delta\varepsilon^2)\rceil$.
+The target alphabet may be taken to have size
+$M=\lceil4d/(p_*\varepsilon)\rceil$, where $p_*$ is the smallest positive input atom. For a uniform input alphabet, the alphabet can remain unchanged and the constant $800$ improves to $200$. The proof separates hash-colliding orthogonal components from collision-free components, and then uses a positive stochastic encoding for nonuniform marginals. All estimates are proved below. Limitations of full second-moment bounds and unchanged target marginals are also established.
+\end{abstract}
+
+\section{Statement and scope}\label{sec:statement}
+
+Throughout, $[n]=\{1,\ldots,n\}$, $\lambda^n$ abbreviates $\lambda^{\otimes n}$, and all functions are real-valued. The input distribution is a \emph{product} distribution; arbitrary dependence among the $N$ coordinates is not covered. A function has degree at most $d$ if it is a sum of functions each depending on at most $d$ coordinates. Section~\ref{sec:background} proves the equivalent orthogonal-decomposition formulation and defines resampling-noise inner products.
+
+\begin{theorem}[Arbitrary finite marginal]\label{thm:main}
+Let $\Omega$ be a finite set and let $\mu(a)>0$ for every $a\in\Omega$. Write
+\[
+ p_*:=\min_{a\in\Omega}\mu(a).
+\]
+Let $N,d\ge1$ be integers and $0<\varepsilon,\delta\le1$. Choose integers
+\begin{equation}\label{eq:parameters}
+ \boxed{\quad M\ge\frac{4d}{p_*\varepsilon},\qquad
+ D\ge\frac{800d^2}{\delta\varepsilon^2}.\quad}
+\end{equation}
+Let $\Gam=\Z/M\Z$ and let $\nu_M$ be its uniform probability measure. There is a distribution over linear maps
+\[
+ \Phi:\R^{\Omega^N}\longrightarrow\R^{\Gam^D}
+\]
+with the following properties for every realization:
+\begin{equation}\label{eq:structural}
+ \Phi1=1,\qquad F\ge0\Longrightarrow\Phi F\ge0,
+ \qquad \degp_{\nu_M}(\Phi F)\le\degp_\mu(F).
+\end{equation}
+For every \emph{fixed} pair $F,G$ of degree at most $d$ satisfying
+$\lVert F\rVert_{L^2(\mu^N)},\lVert G\rVert_{L^2(\mu^N)}\le1$, and every fixed $\rho\in[0,1]$,
+\begin{equation}\label{eq:main-guarantee}
+ \Prob_\Phi\!\left[
+ \left|\corr{\Phi F}{\Phi G}{\rho,\nu_M^D}
+       -\corr F G{\rho,\mu^N}\right|>\varepsilon\right]\le\delta.
+\end{equation}
+The distribution of the map is independent of $F,G,\rho$.
+\end{theorem}
+
+Zero-probability symbols may be removed from $\Omega$. For $d=0$, functions are constant, so any positive unital map preserves their inner products exactly. The dimension in \eqref{eq:parameters} counts \emph{coordinates}, not bits: the target alphabet size still depends on $p_*$. No assertion of a simultaneous guarantee for all functions is made. The theorem also does not assert that the output has marginal $\mu$.
+
+The construction is explicit. Partition $[0,1)$ into consecutive half-open intervals $I_a$ of lengths $\mu(a)$, and put
+\begin{equation}\label{eq:kernel-overview}
+ C_t=[t/M,(t+1)/M),\qquad K(t,a)=M\,|C_t\cap I_a|,
+ \quad 0\le t<M.
+\end{equation}
+Here $|\cdot|$ denotes interval length. Choose independent uniform hash values $h(i)\in[D]$ and independent uniform shifts $\theta_i\in\Gam$. Then
+\begin{equation}\label{eq:main-map}
+ (\Phi_{h,\theta}F)(z)
+ =\sum_{x\in\Omega^N}F(x)
+   \prod_{i=1}^N K(z_{h(i)}+\theta_i,x_i),
+ \qquad z\in\Gam^D,
+\end{equation}
+with all additions in $\Gam$. Each row of $K$ is a probability distribution, so \eqref{eq:main-map} is a pointwise average of values of $F$.
+
+\paragraph{Proof status and background.}
+This is a self-contained mathematical derivation, not a machine-checked formalization. The standard product-space framework is discussed, for example, in~\cite{BOW10}; the elementary facts needed here are proved in Section~\ref{sec:background}. That reference is background, not an attribution of the dimension-reduction theorem proved in this note.
+
+\section{Product-space degree and resampling noise}\label{sec:background}
+
+Let $(\Lambda,\lambda)$ be a finite probability space with full support. On $\Lambda^n$, let $E_i$ average over coordinate $i$ with law $\lambda$, leaving the other coordinates fixed. It is an orthogonal projection in $L^2(\lambda^n)$: averaging twice is the same as averaging once, and changing the order of finite sums gives self-adjointness. The operators $E_i$ commute.
+
+For $S\subseteq[n]$, define
+\begin{equation}\label{eq:projection}
+ P_S=\prod_{i\in S}(I-E_i)\prod_{j\notin S}E_j,
+ \qquad f_S=P_Sf.
+\end{equation}
+
+\begin{lemma}[Orthogonal decomposition and degree]\label{lem:decomposition}
+Every $f:\Lambda^n\to\R$ has the unique decomposition
+\begin{equation}\label{eq:parseval}
+ f=\sum_{S\subseteq[n]}f_S,\qquad
+ \norm f^2=\sum_{S\subseteq[n]}\norm{f_S}^2.
+\end{equation}
+The component $f_S$ depends only on $x_S$, and its average over any one coordinate in $S$, with all other coordinates fixed, is zero. Components with distinct supports are orthogonal.
+Moreover, $f_S=0$ for all $|S|>d$ if and only if $f$ is a sum of functions each depending on at most $d$ coordinates.
+\end{lemma}
+\begin{proof}
+Expanding $\prod_{i=1}^n(E_i+(I-E_i))$ proves $\sum_SP_S=I$. The operators $P_S$ are orthogonal projections, and if $S\ne T$, a coordinate in $S\symd T$ supplies the factor $E_i(I-E_i)=0$, so $P_SP_T=0$. This proves uniqueness, orthogonality, and \eqref{eq:parseval}. The asserted dependence and centering follow directly from \eqref{eq:projection}.
+
+If $u$ depends only on $x_R$, then $(I-E_i)u=0$ for every $i\notin R$. Hence $P_Su=0$ unless $S\subseteq R$. This proves one direction of the degree equivalence. The other follows by taking the sum of the components $f_S$ with $|S|\le d$.
+\end{proof}
+
+We use the convention that the zero function has degree at most every nonnegative integer. For other functions, $\degp_\lambda(f)=\max\{|S|:f_S\ne0\}$. This degree counts the number of coordinates involved, rather than powers of a numerical label assigned to a symbol.
+
+\begin{definition}[Resampling noise]
+For $\rho\in[0,1]$, draw $X\sim\lambda^n$. Independently for each $i$, set $Y_i=X_i$ with probability $\rho$ and otherwise draw a fresh independent $Y_i\sim\lambda$. Define
+\[
+ T_{\rho,\lambda}^{(n)}g(x)=\E[g(Y)\mid X=x],\qquad
+ \corr f g{\rho,\lambda^n}=\E[f(X)g(Y)].
+\]
+\end{definition}
+
+\begin{lemma}[Noise diagonalization]\label{lem:noise}
+For every $f,g$,
+\begin{equation}\label{eq:noise}
+ T_{\rho,\lambda}^{(n)}g=\sum_S\rho^{|S|}g_S,
+ \qquad
+ \corr f g{\rho,\lambda^n}=\sum_S\rho^{|S|}\ip{f_S}{g_S}.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:noise-contract}
+ \norm{T_{\rho,\lambda}^{(n)}g}\le\norm g,
+ \qquad |\corr f g{\rho,\lambda^n}|\le\norm f\norm g.
+\end{equation}
+Here $\rho^0=1$, also when $\rho=0$.
+\end{lemma}
+\begin{proof}
+By the definition of resampling,
+$T_{\rho,\lambda}^{(n)}=\prod_i(\rho I+(1-\rho)E_i)$.
+On the range of $P_S$, $E_i$ is zero for $i\in S$ and the identity for $i\notin S$. This gives the first identity in \eqref{eq:noise}; orthogonality gives the second. Parseval and $|\rho^{|S|}|\le1$ prove contraction, and Cauchy--Schwarz proves the last bound.
+\end{proof}
+
+\section{Uniform alphabets: the folding estimates}\label{sec:uniform}
+
+Fix $M\ge1$ and use uniform probability on $\Gam$. Let $h:[N]\to[D]$ be a uniform random function and let $\theta\in\Gam^N$ be independent and uniform. Define
+\begin{equation}\label{eq:fold}
+ (\fold f)(z)=f(z_{h(1)}+\theta_1,\ldots,z_{h(N)}+\theta_N).
+\end{equation}
+This composition operator is positive and unital. A summand depending on $S$ becomes a function depending on $h(S)$, so its degree is at most $|S|$. Lemma~\ref{lem:decomposition} consequently shows that \eqref{eq:fold} does not increase degree.
+
+\begin{theorem}[Uniform-alphabet estimate]\label{thm:uniform}
+Let $f,g:\Gam^N\to\R$ have degree at most $d\ge1$ and $\norm f,\norm g\le1$. Fix $\rho\in[0,1]$. For $D\ge8d^2$ and $0<\alpha\le1$,
+\begin{equation}\label{eq:uniform-tail}
+ \Prob\!\left[
+ \left|\corr{\fold f}{\fold g}{\rho,\nu_M^D}
+       -\corr f g{\rho,\nu_M^N}\right|>\alpha\right]
+ \le\frac{162d^2}{D\alpha^2}.
+\end{equation}
+In particular, $D\ge200d^2/(\delta\alpha^2)$ suffices for failure probability at most $\delta\in(0,1]$, independently of $M$ and $N$.
+\end{theorem}
+
+The proof occupies this section and Section~\ref{sec:uniform-finish}. All expectations in these sections are over $h,\theta$, except where another variable is specified.
+
+\subsection{Good and bad supports}
+
+For fixed $h$, a support $S$ is \emph{good} if the restriction $h|_S$ is injective. Write
+\begin{equation}\label{eq:goodbad}
+ f_h^{\good}=\sum_{S:\,h|_S\text{ injective}}f_S,
+ \qquad f_h^{\bad}=f-f_h^{\good},
+\end{equation}
+and define the corresponding functions for $g$. Put
+\begin{equation}\label{eq:beta}
+ \beta=\frac{\binom d2}{D}.
+\end{equation}
+For $|S|\le d$, a union bound over pairs in $S$ gives
+$\Prob_h[S\text{ bad}]\le\binom{|S|}{2}/D\le\beta$.
+Thus Parseval implies
+\begin{equation}\label{eq:bad-input}
+ \E_h\norm{f_h^{\bad}}^2\le\beta,
+ \qquad \E_h\norm{g_h^{\bad}}^2\le\beta.
+\end{equation}
+
+For any fixed $h,z$, the vector $(z_{h(i)}+\theta_i)_{i=1}^N$ is uniform on $\Gam^N$, since its coordinates have independent uniform shifts. Consequently, for every function $u$ fixed after conditioning on $h$,
+\begin{equation}\label{eq:shift-isometry}
+ \E_\theta\norm{\fold u}^2=\norm u^2.
+\end{equation}
+Applying this conditionally to $f_h^{\bad},g_h^{\bad}$ proves
+\begin{equation}\label{eq:bad-output}
+ \E\norm{\fold f_h^{\bad}}^2\le\beta,
+ \qquad \E\norm{\fold g_h^{\bad}}^2\le\beta.
+\end{equation}
+This is an averaged identity, not a claim that every folding is an $L^2$ contraction.
+
+\subsection{A deterministic coefficient envelope}
+
+\begin{lemma}[Support convolution bound]\label{lem:envelope}
+Let $a_S,b_S\ge0$ vanish when $|S|>d$, and suppose
+$\sum_Sa_S^2,\sum_Sb_S^2\le1$. For $U\subseteq[N]$, define
+\[
+ c_U=\sum_{S\subseteq[N]}a_Sb_{S\symd U}.
+\]
+Then, for every integer $k\ge0$,
+\begin{equation}\label{eq:envelope}
+ \sum_{|U|=k}c_U^2\le2^k\binom{2d}{k}.
+\end{equation}
+Binomial coefficients outside their usual range are interpreted as zero.
+\end{lemma}
+\begin{proof}
+Define
+\[
+ A_R=\sum_{S\supseteq R}a_S^2,
+ \qquad B_Q=\sum_{T\supseteq Q}b_T^2.
+\]
+For fixed $U$, write $S=I\cup R$, where $R\subseteq U$ and $I\cap U=\varnothing$. Then
+\[
+ c_U=\sum_{R\subseteq U}\sum_{I\cap U=\varnothing}
+        a_{I\cup R}b_{I\cup(U\setminus R)}.
+\]
+Cauchy--Schwarz first over the $2^k$ sets $R$, and then over $I$, gives
+\[
+ c_U^2\le2^k\sum_{R\subseteq U}A_RB_{U\setminus R}.
+\]
+Also, by counting subsets of each $S$,
+\[
+ \sum_{|R|=r}A_R
+ =\sum_Sa_S^2\binom{|S|}{r}\le\binom dr,
+ \qquad
+ \sum_{|Q|=k-r}B_Q\le\binom d{k-r}.
+\]
+Sum the preceding bound for $c_U^2$ over $|U|=k$, and drop the disjointness restriction on $R,Q$:
+\[
+ \sum_{|U|=k}c_U^2
+ \le2^k\sum_{r=0}^k
+       \left(\sum_{|R|=r}A_R\right)
+       \left(\sum_{|Q|=k-r}B_Q\right)
+ \le2^k\sum_{r=0}^k\binom dr\binom d{k-r}.
+\]
+The last sum is $\binom{2d}{k}$: count a $k$-element subset of two disjoint $d$-element sets according to its intersection with the first set.
+\end{proof}
+
+\subsection{Shift orthogonality and necessary hash pairings}
+
+Put $a_S=\norm{f_S}$ and $b_S=\norm{g_S}$. For supports $S,T$ good for $h$, set
+\[
+ Q_{S,T}(h,\theta)
+ =\corr{\fold f_S}{\fold g_T}{\rho,\nu_M^D}.
+\]
+When $S$ is good, $\fold f_S$ is coordinatewise centered on $h(S)$ and has norm $a_S$. Indeed, the variables $(z_{h(i)}+\theta_i)_{i\in S}$ are independent and uniform, and averaging a single variable is the same as averaging the corresponding coordinate of $f_S$. The noise formula therefore gives
+\begin{equation}\label{eq:cross-properties}
+ \begin{aligned}
+ Q_{S,T}&=0&&\text{if }h(S)\ne h(T),\\
+ |Q_{S,T}|&\le a_Sb_T,\\
+ Q_{S,S}&=\rho^{|S|}\ip{f_S}{g_S}.
+ \end{aligned}
+\end{equation}
+For the last equality, the same shifts are applied to both functions; a uniform coordinate pair under resampling noise is invariant under adding the same shift to both entries.
+
+\begin{lemma}[Orthogonality by symmetric difference]\label{lem:shiftorth}
+Fix $h$. Suppose $S,T$ are good, $h(S)=h(T)$, and $S\ne T$. Set $U=S\symd T$. As a function of $\theta$, $Q_{S,T}$ depends only on $\theta_U$ and has mean zero in each coordinate $\theta_i$, $i\in U$, with the remaining shifts fixed.
+Consequently, sums of these cross terms associated with distinct nonempty sets $U$ are orthogonal in $L^2(\theta)$.
+\end{lemma}
+\begin{proof}
+In the representation
+\[
+ Q_{S,T}=\E_{z,w}\left[
+ f_S((z_{h(i)}+\theta_i)_{i\in S})
+ g_T((w_{h(j)}+\theta_j)_{j\in T})\right],
+\]
+$(z,w)$ is the coordinatewise $\rho$-resampling pair on $\Gam^D$.
+A shift outside $S\cup T$ does not occur. If $i\in S\cap T$, injectivity on both supports implies that its bin $h(i)$ is occupied by no other coordinate of $S\cup T$. Translating both $z_{h(i)}$ and $w_{h(i)}$ removes $\theta_i$ and leaves their joint law unchanged. Thus $Q_{S,T}$ depends only on $\theta_U$.
+
+If $i\in S\setminus T$, averaging $\theta_i$ averages exactly one coordinate of $f_S$ uniformly and does not affect $g_T$. This is zero by centering of $f_S$. The case $i\in T\setminus S$ is identical. Finally, for distinct $U,V$, choose $i\in U\symd V$ and average over $\theta_i$ to see that the product of a centered $U$-term and a centered $V$-term has expectation zero.
+\end{proof}
+
+For a nonempty set $U$ of size $2r$, let $\mathcal E_U$ be the event that $U$ has a partition into pairs such that the two elements of each pair receive the same hash value. Set $\mathcal E_U=\varnothing$ when $|U|$ is odd. There are
+\[
+ (2r-1)!!=\frac{(2r)!}{2^r r!}
+\]
+pair partitions: order the elements and divide by the $2^r$ within-pair orderings and the $r!$ pair orderings. For any fixed partition, its $r$ equal-hash events use disjoint coordinates and each has probability $1/D$. Hence
+\begin{equation}\label{eq:matching}
+ \Prob_h(\mathcal E_U)\le\frac{(2r)!}{2^r r!D^r}.
+\end{equation}
+
+If good supports $S,T$ satisfy $h(S)=h(T)$, then $|S|=|T|$. Their common coordinates occupy distinct bins unused by the remaining coordinates. Matching the remaining equal bins therefore pairs $S\setminus T$ bijectively with $T\setminus S$. In particular, $\mathcal E_{S\symd T}$ is necessary for a nonzero off-diagonal term.
+
+\subsection{Second moments of the good part}
+
+Define
+\[
+ Z_{\good}=\corr{\fold f_h^{\good}}{\fold g_h^{\good}}{\rho,\nu_M^D},
+ \qquad c=\corr f g{\rho,\nu_M^N}.
+\]
+Write
+\begin{equation}\label{eq:z-good-expansion}
+ Z_{\good}=m_h+O(h,\theta),\qquad
+ m_h=\sum_{S:\,h|_S\text{ injective}}
+            \rho^{|S|}\ip{f_S}{g_S},
+\end{equation}
+where $O$ is the sum of the off-diagonal terms. By Lemma~\ref{lem:shiftorth},
+$\E_\theta[O\mid h]=0$.
+
+Group the off-diagonal sum as $O=\sum_{U\ne\varnothing}O_U$. The preceding lemmas give, for every $h,\theta$,
+\begin{equation}\label{eq:pointwise-envelope}
+ |O_U(h,\theta)|\le\ind_{\mathcal E_U}(h)c_U,
+ \qquad c_U=\sum_Sa_Sb_{S\symd U}.
+\end{equation}
+Crucially, $c_U$ does not depend on the hash or the shifts. Orthogonality, \eqref{eq:matching}, and Lemma~\ref{lem:envelope} imply
+\begin{align}
+ \E O^2
+ &=\sum_{U\ne\varnothing}\E O_U^2\notag\\
+ &\le\sum_{r=1}^d\frac{(2r)!}{2^r r!D^r}
+                 \sum_{|U|=2r}c_U^2\notag\\
+ &\le\sum_{r=1}^d\frac{(2r)!}{2^r r!D^r}
+                  2^{2r}\binom{2d}{2r}\notag\\
+ &\le\sum_{r=1}^d\frac{(8d^2/D)^r}{r!}
+ \le \exp(8d^2/D)-1=:v.\label{eq:v}
+\end{align}
+In the penultimate inequality we used
+$\binom{2d}{2r}\le(2d)^{2r}/(2r)!$.
+No independence between an actual cross coefficient and its collision event is assumed; the pointwise deterministic envelope \eqref{eq:pointwise-envelope} is what permits the probability factor in this estimate.
+
+The omitted diagonal satisfies
+\begin{equation}\label{eq:diag-bound}
+ \E_h(m_h-c)^2\le\beta.
+\end{equation}
+Indeed, let $w_S=|\rho^{|S|}\ip{f_S}{g_S}|\le a_Sb_S$. Then
+$\sum_Sw_S\le1$ by Cauchy--Schwarz, and
+\[
+ |m_h-c|\le\sum_Sw_S\ind_{S\text{ bad}},\qquad
+ (m_h-c)^2\le\left(\sum_Sw_S\right)
+                 \left(\sum_Sw_S\ind_{S\text{ bad}}\right).
+\]
+Average over $h$ and apply the collision bound. Since $\E_\theta O=0$ conditionally on $h$, the diagonal and off-diagonal errors have zero cross expectation. Thus
+\begin{equation}\label{eq:good-mse}
+ \boxed{\E(Z_{\good}-c)^2\le\beta+v.}
+\end{equation}
+
+We also require a norm bound for the good output. Apply the same off-diagonal argument with $g=f$ and noise parameter $1$. The conditional mean of
+$V=\norm{\fold f_h^{\good}}^2$ is
+\[
+ m_h^f=\sum_{S:\,h|_S\text{ injective}}\norm{f_S}^2\le1,
+\]
+and $\E_h\Var_\theta(V\mid h)\le v$. If $V>2$, then $V-m_h^f>1$. Markov's inequality applied to $(V-m_h^f)^2$ yields
+\begin{equation}\label{eq:good-norm-tail}
+ \Prob\bigl(\norm{\fold f_h^{\good}}>\sqrt2\bigr)\le v,
+ \qquad
+ \Prob\bigl(\norm{\fold g_h^{\good}}>\sqrt2\bigr)\le v.
+\end{equation}
+
+\section{Completing the uniform-alphabet proof}\label{sec:uniform-finish}
+
+Let
+\[
+ Z=\corr{\fold f}{\fold g}{\rho,\nu_M^D}.
+\]
+Consider the event on which all five inequalities hold:
+\begin{align*}
+ |Z_{\good}-c|&\le\alpha/2,\\
+ \norm{\fold f_h^{\good}},\ \norm{\fold g_h^{\good}}&\le\sqrt2,\\
+ \norm{\fold f_h^{\bad}},\ \norm{\fold g_h^{\bad}}&\le\alpha/8.
+\end{align*}
+The noise contraction bound \eqref{eq:noise-contract} and bilinearity give
+\begin{align}
+ |Z-Z_{\good}|
+ &\le \norm{\fold f_h^{\good}}\norm{\fold g_h^{\bad}}
+      +\norm{\fold f_h^{\bad}}\norm{\fold g_h^{\good}}
+      +\norm{\fold f_h^{\bad}}\norm{\fold g_h^{\bad}}\notag\\
+ &\le 2\sqrt2\,\frac\alpha8+\frac{\alpha^2}{64}
+ <\frac\alpha2.\label{eq:restore}
+\end{align}
+For the last inequality, use $\sqrt2<3/2$ and $\alpha\le1$ to bound the coefficient by $3/8+1/64=25/64<1/2$. Thus $|Z-c|\le\alpha$ on this event.
+
+By \eqref{eq:good-mse}, \eqref{eq:good-norm-tail}, and \eqref{eq:bad-output}, Markov's inequality and the union bound show that the complement has probability at most
+\begin{equation}\label{eq:failure-uncombined}
+ \frac{4(\beta+v)}{\alpha^2}+2v+\frac{128\beta}{\alpha^2}.
+\end{equation}
+If $D\ge8d^2$, set $x=d^2/D\le1/8$. Then $\beta\le x/2$ and
+\[
+ v=e^{8x}-1\le 16x.
+\]
+To verify the latter inequality without an approximation, for $0\le y\le1$ the exponential series gives
+$e^y-1\le y\sum_{r\ge1}1/r!\le2y$; here $e<3$ follows from $r!\ge2^{r-1}$ for $r\ge1$, with strict inequality for some $r$.
+Consequently \eqref{eq:failure-uncombined} is at most
+\[
+ \frac{132\beta+4v}{\alpha^2}+2v
+ \le\frac{66x+64x+32x}{\alpha^2}
+ =\frac{162d^2}{D\alpha^2}.
+\]
+This proves \eqref{eq:uniform-tail}. The choice
+$D\ge200d^2/(\delta\alpha^2)$ is stronger than $D\ge8d^2$ and makes the displayed failure probability at most $(162/200)\delta\le\delta$. This completes the proof of Theorem~\ref{thm:uniform}.
+
+\section{Encoding an arbitrary marginal}\label{sec:encoding}
+
+We now prove the properties of the kernel in \eqref{eq:kernel-overview}. Let $\Omega=\{a_1,\ldots,a_q\}$, in any fixed order, and partition $[0,1)$ into intervals $I_a$ of lengths $\mu(a)$. Define the cells $C_t$ and the kernel $K$ as in \eqref{eq:kernel-overview}, and put
+\begin{equation}\label{eq:J}
+ (Ju)(t)=\sum_{a\in\Omega}K(t,a)u(a),\qquad
+ J:L^2(\mu)\longrightarrow L^2(\nu_M).
+\end{equation}
+
+\begin{lemma}[Positive near-isometric encoding]\label{lem:encoding}
+The operator $J$ is positive, unital, mean-preserving, and an $L^2$ contraction. With $\eta=2/(Mp_*)$, every $u:\Omega\to\R$ satisfies
+\begin{equation}\label{eq:J-loss}
+ 0\le\lVert u\rVert_{L^2(\mu)}^2-\lVert Ju\rVert_{L^2(\nu_M)}^2
+ \le\eta\lVert u\rVert_{L^2(\mu)}^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The interval partitions give
+\begin{equation}\label{eq:kernel-marginals}
+ K(t,a)\ge0,\qquad \sum_aK(t,a)=1,\qquad
+ \frac1M\sum_tK(t,a)=\mu(a).
+\end{equation}
+The first two identities prove positivity and unitality. The last proves mean preservation. Jensen's inequality for a finite weighted average yields
+\[
+ \frac1M\sum_t(Ju)(t)^2
+ \le\frac1M\sum_t\sum_aK(t,a)u(a)^2
+ =\sum_a\mu(a)u(a)^2.
+\]
+
+For the quantitative loss, choose $U$ uniformly on $[0,1)$ and set $Q(U)=a$ on $I_a$. Conditional on $U\in C_t$, the law of $Q(U)$ is $K(t,\cdot)$, and $Ju(t)$ is the conditional mean of $u(Q(U))$. Expanding the square of a conditional mean gives
+\[
+ \norm u^2-\norm{Ju}^2
+ =\E\bigl[\Var(u(Q(U))\mid\text{cell containing }U)\bigr].
+\]
+A cell contained, up to endpoints, in a single $I_a$ has zero conditional variance. Call the other cells mixed. On a mixed cell, variance is at most the conditional second moment. Inside each interval $I_a$, the part belonging to mixed cells has length at most $2/M$: only its two boundary cells can be mixed. Therefore
+\[
+ \norm u^2-\norm{Ju}^2
+ \le\frac2M\sum_a u(a)^2
+ \le\frac{2}{Mp_*}\sum_a\mu(a)u(a)^2,
+\]
+which proves \eqref{eq:J-loss}.
+\end{proof}
+
+Let $J_N=J^{\otimes N}$. Explicitly,
+\begin{equation}\label{eq:JN}
+ (J_NF)(t_1,\ldots,t_N)
+ =\sum_{x\in\Omega^N}F(x)\prod_{i=1}^NK(t_i,x_i).
+\end{equation}
+It is positive, unital, mean-preserving, and contractive in $L^2$ by the same averaging argument. Since $J$ takes constants to constants and mean-zero functions to mean-zero functions, $J_N$ maps each source support component into the target component with the same support. In particular, it does not increase degree.
+
+\begin{lemma}[Tensorized noise-inner-product error]\label{lem:tensor-encoding}
+Suppose $0\le\eta=2/(Mp_*)\le1$. For degree-at-most-$d$ functions $F,G$ with $\norm F,\norm G\le1$ and every $\rho\in[0,1]$,
+\begin{equation}\label{eq:tensor-bias}
+ \left|\corr{J_NF}{J_NG}{\rho,\nu_M^N}
+            -\corr F G{\rho,\mu^N}\right|\le d\eta.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $H=J^*J$, where the adjoint uses the indicated probability inner products. Inequality \eqref{eq:J-loss} is equivalent to
+\[
+ (1-\eta)I\preceq H\preceq I.
+\]
+Here $A\preceq B$ means $\ip u{(B-A)u}\ge0$ for every $u$.
+The matrix $H$ is self-adjoint, $\opnorm H\le1$, and $\opnorm{I-H}\le\eta$. These norm statements follow by diagonalizing a real self-adjoint matrix and applying the quadratic-form bounds to each eigenvector.
+Mean preservation and unitality give $H1=1$:
+\[
+ \ip u{H1}=\ip{Ju}{J1}=\E_{\nu_M}Ju=\E_\mu u=\ip u1.
+\]
+Self-adjointness then shows that $H$ preserves the mean-zero subspace.
+
+On a support space indexed by $S$, the operator $H_N=H^{\otimes N}$ acts as a product of $|S|$ copies of the restriction of $H$ to the mean-zero subspace; the other tensor factors are constants. Using orthonormal eigenbases for these factors, its eigenvalues are products of $|S|$ numbers in $[1-\eta,1]$. Thus
+\[
+ \opnorm{(I-H_N)|_{\operatorname{ran}P_S}}
+ \le1-(1-\eta)^{|S|}\le |S|\eta.
+\]
+The last inequality follows by induction from $(1-\eta)^k\ge1-k\eta$. Since distinct support spaces are orthogonal and invariant, on the degree-at-most-$d$ subspace we have
+\begin{equation}\label{eq:H-degree}
+ \opnorm{I-H_N}\le d\eta.
+\end{equation}
+
+Finally, $J$ preserves constants and means, so it intertwines the one-coordinate resampling operators:
+\[
+ J(\rho I+(1-\rho)E_\mu)
+ =(\rho I+(1-\rho)E_{\nu_M})J.
+\]
+Tensoring gives
+$J_NT_{\rho,\mu}^{(N)}=T_{\rho,\nu_M}^{(N)}J_N$. Hence
+\begin{align*}
+ \corr{J_NF}{J_NG}{\rho,\nu_M^N}
+ &=\ip{J_NF}{J_NT_{\rho,\mu}^{(N)}G}\\
+ &=\ip F{H_NT_{\rho,\mu}^{(N)}G}.
+\end{align*}
+Subtract $\ip F{T_{\rho,\mu}^{(N)}G}$, use \eqref{eq:H-degree}, and apply noise contraction and Cauchy--Schwarz. This gives \eqref{eq:tensor-bias}.
+\end{proof}
+
+\section{Proof of the main theorem and consequences}\label{sec:mainproof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $K,J_N$ as above and set
+\[
+ \Phi_{h,\theta}=\mathcal F_{h,\theta}\circ J_N.
+\]
+This is exactly formula \eqref{eq:main-map}. Each factor is linear, positive, and unital, so their composition has these properties. Each also does not increase degree, proving \eqref{eq:structural}.
+
+For fixed input functions $F,G$, put $f=J_NF$, $g=J_NG$. They have degree at most $d$ and norms at most one. The choice of $M$ gives
+\[
+ \eta=\frac{2}{Mp_*}\le\frac{\varepsilon}{2d}\le1,
+\]
+so Lemma~\ref{lem:tensor-encoding} gives the deterministic error bound
+\[
+ \left|\corr f g{\rho,\nu_M^N}-\corr F G{\rho,\mu^N}\right|
+ \le\varepsilon/2.
+\]
+Apply Theorem~\ref{thm:uniform} with $\alpha=\varepsilon/2$. Since
+\[
+ D\ge\frac{800d^2}{\delta\varepsilon^2}
+   =\frac{200d^2}{\delta\alpha^2},
+\]
+with probability at least $1-\delta$ the random folding contributes error at most $\varepsilon/2$. The triangle inequality proves \eqref{eq:main-guarantee}.
+The kernel depends only on $\mu,M$, and the random hashes and shifts do not depend on $F,G,\rho$, proving the final assertion.
+\end{proof}
+
+\begin{corollary}[Uniform and rational marginals]\label{cor:exact-encoding}
+If $\mu$ is uniform on a $q$-element alphabet, identify that alphabet with $\Z/q\Z$ and use the pure folding map \eqref{eq:fold}, without stochastic encoding. Then the target alphabet is unchanged and
+\[
+ D=\left\lceil\frac{200d^2}{\delta\varepsilon^2}\right\rceil
+\]
+suffices.
+More generally, if all $\mu(a)$ are integer multiples of $1/M$, a uniform target alphabet of size $M$ admits the same dimension bound, regardless of the lower bound on $M$ in \eqref{eq:parameters}.
+\end{corollary}
+\begin{proof}
+The uniform assertion is Theorem~\ref{thm:uniform}. For rational masses with common denominator $M$, choose $Q:\Gam\to\Omega$ with $|Q^{-1}(a)|=M\mu(a)$. Then $Ju=u\circ Q$ is an exact $L^2$ isometry, is positive and unital, and preserves means. It intertwines resampling noise, since it preserves constants and means. Thus $J_N$ introduces no noise-inner-product error, and Theorem~\ref{thm:uniform} applies with $\alpha=\varepsilon$.
+\end{proof}
+
+\paragraph{Range and simplex preservation.}
+If $a\le F\le b$ pointwise, positivity applied to $F-a1$ and $b1-F$, together with $\Phi1=1$, gives $a\le\Phi F\le b$. More generally, if $(F_1,\ldots,F_k)$ is pointwise in a convex subset of $\R^k$, formula \eqref{eq:main-map} puts $(\Phi F_1,\ldots,\Phi F_k)$ in the same set. In particular, nonnegative coordinates summing to one retain both properties. The stochastic encoding need not preserve a nonconvex range such as $\{0,1\}$; the deterministic composition maps in Corollary~\ref{cor:exact-encoding} do preserve the exact range.
+
+\paragraph{Several prescribed pairs.}
+For $L$ prescribed pairs and prescribed noise parameters, replace $\delta$ by $\delta/L$ and apply the union bound. The same map then satisfies all $L$ inequalities with probability at least $1-\delta$. This does not give a uniform guarantee over the entire low-degree space.
+
+\paragraph{Different coordinate marginals.}
+The construction also works for a finite product $\prod_{i=1}^N(\Omega_i,\mu_i)$. Use an interval kernel $J_i$ for each coordinate, a common $M\ge4d/(p_*\varepsilon)$ with $p_*:=\min_{i,a:\mu_i(a)>0}\mu_i(a)$, and $J_N=\bigotimes_iJ_i$. Each $H_i=J_i^*J_i$ has spectrum in $[1-\eta,1]$, so the same support-wise product bound proves Lemma~\ref{lem:tensor-encoding}. The rest of the argument is unchanged.
+
+\paragraph{Dimension versus representation size.}
+For constant positive $\varepsilon,\delta$, the coordinate count is $D=O(d^2)$. A target point uses $D\lceil\log_2M\rceil$ bits under a direct encoding. The theorem is not an alphabet-independent bound on this bit count, nor an assertion of polynomial-time evaluation for an arbitrary truth-table input.
+
+\section{Why the full second moment is not alphabet-independent}\label{sec:spike}
+
+The use of good and bad components is necessary for the proof above. In particular, the analogue of the Boolean full mean-square estimate is false for uniform-alphabet folding with an alphabet-independent constant.
+
+Let $q\ge2$, use the uniform measure on $(\Z/q\Z)^2$, and set
+\[
+ f(x_1,x_2)=q\,\ind_{\{x_1=0,\ x_2=0\}}.
+\]
+This has degree at most two and $\norm f^2=q^2/q^2=1$. Fold its two coordinates into $D$ coordinates and put $Z=\norm{\fold f}^2$.
+
+If $h(1)\ne h(2)$, the two output constraints involve independent coordinates and $Z=1$. If $h(1)=h(2)$, the constraints are compatible exactly when $\theta_1=\theta_2$, an event of probability $1/q$. In that case $Z=q$; otherwise $Z=0$. Since $\Prob[h(1)=h(2)]=1/D$,
+\begin{equation}\label{eq:spike}
+ \E(Z-1)^2
+ =\frac1D\left[\frac1q(q-1)^2+\left(1-\frac1q\right)\right]
+ =\frac{q-1}{D}.
+\end{equation}
+On the other hand, for every $0<\alpha<1$, the probability $\Prob(|Z-1|>\alpha)$ is exactly $1/D$. Thus \eqref{eq:spike} does not contradict Theorem~\ref{thm:uniform}; it explains why one should not attempt to prove that theorem by an alphabet-independent bound on $\E(Z-1)^2$ for the full folded function.
+
+\section{Why the target marginal may need to change}\label{sec:obstruction}
+
+The next proposition isolates the scope of the target-distribution qualification. It concerns the strong guarantee for \emph{all real $L^2$-normalized degree-one functions}, not merely a selected family of bounded functions.
+
+\begin{proposition}[Same-marginal obstruction]\label{prop:obstruction}
+Let $\mu=\operatorname{Bernoulli}(1/4)$ on $\{0,1\}$. Suppose a random linear map
+\[
+ \Psi:\R^{\{0,1\}^N}\longrightarrow\R^{\{0,1\}^D}
+\]
+is positive and unital for every realization, sends every degree-one function to a degree-at-most-one function, and uses $\mu^N,\mu^D$ as the source and target measures. Suppose further that for every fixed degree-at-most-one $F,G$ with norms at most one,
+\begin{equation}\label{eq:obstruction-assumption}
+ \Prob\!\left[
+ |\ip{\Psi F}{\Psi G}_{\mu^D}-\ip F G_{\mu^N}|>1/100
+ \right]\le1/100.
+\end{equation}
+Then $D>N/2$.
+\end{proposition}
+\begin{proof}
+Write $p=1/4$, $s=\sqrt{p(1-p)}$, and
+$f_i(x)=(x_i-p)/s$. These functions are orthonormal, have mean zero, and have degree one. Put $q_i=\Psi x_i$. Positivity and unitality imply $0\le q_i\le1$. Degree preservation implies the affine representation
+\begin{equation}\label{eq:affine}
+ q_i(y)=a_i+\sum_{j=1}^Db_{ij}(y_j-p),\qquad
+ a_i=\E_{\mu^D}q_i.
+\end{equation}
+The width of the range of this affine function over the cube is $\sum_j|b_{ij}|$. Since the whole range is contained in $[0,1]$,
+\begin{equation}\label{eq:rowl1}
+ \sum_j|b_{ij}|\le1.
+\end{equation}
+
+Call $i$ good when both tests \eqref{eq:obstruction-assumption} for $(f_i,1)$ and $(f_i,f_i)$ succeed. For such an $i$, linearity and unitality give
+\[
+ |a_i-p|\le s/100,
+\]
+and orthogonality of the centered target coordinates gives
+\begin{align*}
+ \sum_jb_{ij}^2
+ &=\norm{\Psi f_i}^2-\left(\frac{a_i-p}{s}\right)^2\\
+ &\ge1-\frac1{100}-\frac1{10000}\ge0.98.
+\end{align*}
+Using \eqref{eq:rowl1},
+$\sum_jb_{ij}^2\le(\max_j|b_{ij}|)\sum_j|b_{ij}|$,
+so some coefficient has magnitude at least $0.98$.
+
+That coefficient cannot be negative. Indeed, minimizing \eqref{eq:affine} by choosing $y_j=0$ for positive coefficients and $y_j=1$ for negative coefficients yields
+\[
+ a_i\ge p\sum_{b_{ij}>0}b_{ij}
+          +(1-p)\sum_{b_{ij}<0}|b_{ij}|.
+\]
+A negative coefficient of magnitude at least $0.98$ would imply $a_i\ge0.735$, whereas $|a_i-p|\le s/100$ gives $a_i<0.26$. Therefore a good row has a positive coefficient at least $0.98$ and total absolute value at most $0.02$ in all its remaining coefficients. In particular,
+\begin{equation}\label{eq:good-row-sum}
+ \sum_jb_{ij}\ge0.96\quad\text{for good }i.
+\end{equation}
+Every other row still has sum at least $-1$.
+
+By the union bound, each $i$ is bad with probability at most $0.02$. The expected number of bad coordinates is at most $0.02N$. Markov's inequality implies that with probability at least $0.8$, at least $90\%$ of the coordinates are good.
+
+Now let $L=N^{-1/2}\sum_{i=1}^Nf_i$. It has degree one and norm one. Its norm test succeeds with probability at least $0.99$, giving $\norm{\Psi L}^2\le1.01$. The two events have intersection probability at least $0.79$, so there is a realization satisfying both. For that realization, \eqref{eq:good-row-sum} gives
+\[
+ \sum_{i,j}b_{ij}\ge (0.9\cdot0.96-0.1)N\ge\frac34N.
+\]
+The variance of $\Psi L$ under the target product measure is
+\[
+ \Var(\Psi L)=\frac1N\sum_{j=1}^D\left(\sum_{i=1}^Nb_{ij}\right)^2.
+\]
+Cauchy--Schwarz therefore implies
+\[
+ 1.01\ge\norm{\Psi L}^2\ge\Var(\Psi L)
+ \ge\frac1{ND}\left(\sum_{i,j}b_{ij}\right)^2
+ \ge\frac{9N}{16D}.
+\]
+It follows that $D\ge(225/404)N>N/2$.
+\end{proof}
+
+This obstruction uses ordinary inner products, that is, noise parameter $\rho=1$. It does not rule out variants that abandon exact degree preservation, restrict the test class, or change the target marginal as in Theorem~\ref{thm:main}.
+
+\begin{thebibliography}{9}
+\bibitem{BOW10}
+Eric Blais, Ryan O'Donnell, and Karl Wimmer.
+\newblock Polynomial regression under arbitrary product distributions.
+\newblock \emph{Machine Learning} \textbf{80} (2010), 273--294.
+\newblock DOI: \href{https://doi.org/10.1007/s10994-010-5179-6}{10.1007/s10994-010-5179-6}.
+\newblock Sections 2.1--2.3 give background on orthogonal decomposition and resampling noise; the present note proves the needed identities directly.
+\end{thebibliography}
+
+\end{document}

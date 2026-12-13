@@ -1,0 +1,47 @@
+% Optional insertion in root report after its relative-entropy extraction proof.
+% Uses the root report macros and theorem environments.
+\subsection{更弱的解码后比较：只约束与成功有关的结构}
+设 $\omega=(\id_R\otimes K_1\otimes K_2)(\xi)$，
+$\mathcal D:B_1B_2\to C_1C_2$ 是达到目标重叠 $F$ 的同一个合法联合解码器。
+定义由合法局部输入产生的乘积输出凸包
+\[
+\mathfrak P_K=\operatorname{conv}\left\{
+[(\id_{R_1}\otimes K_1)(\rho_1)]\otimes
+[(\id_{R_2}\otimes K_2)(\rho_2)] :
+\rho_i\succeq0,\ \Tr\rho_i=1,\ \supp\rho_i\subseteq R_iA_i\right\},
+\]
+以及它经过该解码器后的像
+\[
+\omega_{\rm dec}=(\id_R\otimes\mathcal D)(\omega),\qquad
+\mathfrak P_{K,\mathcal D}=(\id_R\otimes\mathcal D)(\mathfrak P_K).
+\]
+\begin{proposition}[解码后相对熵提取]
+若有显式比较态 $\sigma_{\rm dec}\in\mathfrak P_{K,\mathcal D}$ 满足
+$\Drel(\omega_{\rm dec}\Vert\sigma_{\rm dec})\le u$，且 $F\ge f_0>0$，
+则存在两个合法局部 generation 码，其目标维数为 $M_1,M_2$，满足
+\[
+F_1F_2\ge2^{-(u+1)/f_0},\qquad F_i\ge2^{-(u+1)/f_0}.
+\]
+因此前述全块长成本式保持不变。
+\end{proposition}
+\begin{proof}
+对解码后的两态使用二元效应 $\Phi_{M_1}\otimes\Phi_{M_2}$，
+令其在比较态上的重叠为 $q$。二元相对熵计算给
+$q\ge2^{-(u+1)/f_0}$。
+比较态的像表示提供一个显式分解
+\[
+\sigma_{\rm dec}=\sum_y p_y(\id_R\otimes\mathcal D)
+(\sigma_1^y\otimes\sigma_2^y),\qquad
+\sigma_i^y=(\id_{R_i}\otimes K_i)(\rho_i^y).
+\]
+每一项在该联合解码器下的目标重叠不超过
+$f_{M_1}(\sigma_1^y)f_{M_2}(\sigma_2^y)$，这是固定乘积输出态的合法解码 SDP 乘法性。
+故至少一个 $y$ 给出所需局部乘积成功下界。选取局部最优 CPTP 解码器，
+再分别选择纯初态准备分量，不减重叠。
+\end{proof}
+解码后的凸包未必跨两半可分离，因为 $\mathcal D$ 可以是纠缠解码。
+必须给出它在合法乘积局部输入凸包中的显式前像；任意可分离目标比较态不能替代此条件。
+当 $\mathcal D$ 丢弃与参考无关的纯纠缠因子的噪声输出时，
+将该输入因子替换成局部纯乘积因子可以使解码后态完全不变，故不会受到下面原始输出反例的虚假成本。
+这一改进仍未证明全码覆盖；若不能利用实际信道结构构造上述前像并界定 $u$，
+仅定义这个凸包仍是问题重述。

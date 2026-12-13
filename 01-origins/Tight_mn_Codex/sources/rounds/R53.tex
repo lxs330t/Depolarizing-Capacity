@@ -1,0 +1,221 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=21mm,right=21mm,top=22mm,bottom=21mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,mathtools,booktabs,array,tabularx,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\definecolor{ink}{HTML}{26365A}
+\definecolor{accent}{HTML}{3C6276}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=accent,pdftitle={单向蒸馏率与相距广延的 Pauli 错误},pdfauthor={新方法 · 单向纠缠蒸馏}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}单向纠缠蒸馏 \enspace 理论研究札记}
+\fancyhead[R]{\small\sffamily\color{ink}2026 年 11 月 19 日}
+\fancyfoot[C]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{2em}\linespread{1.22}\raggedbottom
+\newcommand{\ket}[1]{\lvert#1\rangle}
+\newcommand{\sect}[1]{{\Large\sffamily\bfseries\color{ink}#1}\par\smallskip}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{accent}#1}\par}
+\newcommand{\tr}{\operatorname{Tr}}\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}\newcommand{\Fopt}{F_{\mathrm{opt}}}
+\newcommand{\Ft}{F_{\mathrm{tr}}}\newcommand{\cN}{\mathcal N}
+\newcommand{\id}{\mathrm{id}}\newcommand{\ii}{\mathbb I}
+\newcommand{\cT}{\mathcal T_n}\newcommand{\C}{\mathbb C}
+\newcommand{\qeq}{\mathsf R_{\to}(p)}
+\begin{document}
+{\Large\sffamily\bfseries\color{ink}单向蒸馏率与相距广延的 Pauli 错误}\par
+{\large 从同一个解码器出发研究一般噪声下的 tight \(m/n\)}\par\medskip
+退极化噪声可以看成抽取一个 Pauli 字符串。量子码的任务是恢复逻辑态。两个不同的物理错误有时容许同一种恢复。若要超过 hashing 可达率，这种简并必须以多大的规模出现？
+
+本文给出一个对所有等距编码成立的回答。以文献中的转置恢复代替未知最优解码，只改变总错误率至多一个常数因子。恢复成功的权重恰可分布到一对 Pauli 标签 \(e,f\) 上。设逻辑速率为 \(R\)，且 \(g=R+h_4(p)-1>0\)。在典型错误中，任意每个标签至多有 \(2^{n\gamma}\) 个伙伴的对称配对图，其成功权重在 \(\gamma<g\) 时一致趋零。结论覆盖任意码投影，也允许根据码选择配对图。下一步要界定其余相距线性位数的配对能够共同贡献多少。本文未得到新的渐近容量端点。
+
+\subt{操作模型与符号}
+每份资源是退极化信道 \(\cN_p\) 的归一化 Choi 态，允许 Alice 到 Bob 的单向经典通信，要求输出最大纠缠态的全局误差趋于零。Pauli 协变性允许用一个 Choi 态和正向经典消息精确模拟一次信道。反向可用一次信道制备一个 Choi 态。正向经典通信不增加量子容量。故最优渐近 \(m/n\) 等于 \(Q(\cN_p)\)，渐近可使用等距子空间码和纠缠保真度。[1,2]
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}\toprule
+记号 & 定义\\\midrule
+\(n,m,D,K\) & 物理比特数、逻辑比特数、\(D=2^n,\ K=2^m\)。\\
+\(W,P\) & 等距编码 \(W:\C^K\to\C^D\)，码投影 \(P=WW^\dagger\)。\\
+\(e,f,U_e\) & 模去相位的 \(n\) 位 Pauli 标签与其厄米代表。标签逐位相加 \(e+f\)，\(|e+f|\) 等于汉明距离。\\
+\(q_e\) & \(q_e=(1-p)^{n-|e|}(p/3)^{|e|}\)，独立物理误差概率。\\
+\(h_4(x)\) & \(h_2(x)+x\log_2 3\)，其中 \(h_2\) 是二元熵。\\
+\(B\) & \(B=\cN_p^{\otimes n}(P)=\sum_eq_eU_ePU_e^\dagger\)，迹为 \(K\)。\\\bottomrule
+\end{tabularx}
+全篇的保真度均指与理想最大纠缠态的重叠概率。逆算子在支撑上取逆。对数以 2 为底，\(\exp\) 以自然常数 \(\mathrm e\) 为底。重点是 \(0<p<1/4\)。零噪声与反可降解区间已有精确速率。
+
+\newpage
+\sect{1\quad 同一个恢复映射给出成功概率}
+记 \(\Pi_e=U_ePU_e^\dagger\)。相对于均匀逻辑输入的转置恢复有 Kraus 算子
+\[
+ R_f=\sqrt{q_f}\,W^\dagger U_f^\dagger B^{-1/2},
+ \qquad \sum_f R_f^\dagger R_f=\Pi_{\supp B}.
+\]
+在支撑外可任意补全为信道。由最大纠缠态恒等式
+\(\langle\Phi_K|(\ii\otimes T)|\Phi_K\rangle=\tr T/K\)，得到
+\begin{align}
+ Z_{ef}&=\frac{\sqrt{q_e q_f}}{K}\tr(W^\dagger U_e^\dagger B^{-1/2}U_fW),
+ & \Gamma(e,f)&=|Z_{ef}|^2, \label{eq:Z}\\
+ \Ft(P)&=\sum_{e,f}\frac{q_e}{K^2}|\tr(R_fU_eW)|^2
+          =\sum_{e,f}\Gamma(e,f). \label{eq:Ft}
+\end{align}
+这里 \(e\) 是信道错误，\(f\) 是这一个恢复映射的 Kraus 标签。\(\Gamma(e,f)\) 是该对标签与最终 Bell 检验成功的联合概率。Bob 执行此映射只需要知道码和噪声分布。Barnum--Knill 的近最优恢复界及 Zheng 等的显式公式给出 [3,4]
+\[
+ \tfrac12(1-\Ft(P))\le 1-\Fopt(P)\le1-\Ft(P).                 \tag{3}
+\]
+因此同一列码的两种恢复在全局误差趋零时等价。
+
+\subt{三个对任何同一真实码都成立的约束}
+第一，\(Z\) 是向量 \(\sqrt{q_e/K}\,B^{-1/4}U_eW\) 在 Hilbert--Schmidt 内积下的 Gram 矩阵。所以 \(Z\succeq0\)，\(\Gamma(e,f)=\Gamma(f,e)\)，且 \(\Gamma(e,f)\le Z_{ee}Z_{ff}\)。
+
+第二，固定 \(e\) 后，\(\sum_f\Gamma(e,f)\) 至多是发生 \(e\) 的概率 \(q_e\)。由对称性列和也至多是 \(q_f\)。总缺失概率恰是转置恢复的错误率。
+
+第三，令 \(M_e=q_e B^{-1/2}\Pi_e B^{-1/2}\)，\(s_e=\tr(M_e\Pi_e)/K\)。这是区分态 \(\Pi_e/K\) 的平方根测量在标签 \(e\) 下猜对的概率。由 \(\sum_e M_e=\Pi_{\supp B}\)、\(\Pi_e\le\ii\)，以及秩 \(K\) 上的 Cauchy--Schwarz 不等式，
+\begin{align}
+ &0\le s_e\le 1,\qquad \sum_e s_e\le D/K, \nonumber\\
+ &Z_{ee}^2=\frac{q_e^2}{K^2}(\tr\Pi_e B^{-1/2}\Pi_e)^2
+ \le \frac{q_e^2}{K}\tr[(\Pi_eB^{-1/2}\Pi_e)^2]=q_e s_e.       \tag{4}
+\end{align}
+特别地，\(\sum_e Z_{ee}^2\le\sum_{j\le D/K}q_j^\downarrow\)，右端按概率从大到小排列。式 (4) 把一个严格的经典辨错预算嵌入了量子解码的完整表达式。
+
+\newpage
+\sect{2\quad 淘汰相差少数位置的错误对}
+\textbf{一般图界。}给定标签集合 \(T\) 和一个对称的有序配对关系 \(\mathcal H\subseteq T^2\)。每个顶点至多出现 \(d\) 个伙伴，可含自环。由 \(Z\succeq0\)、\(2ab\le a^2+b^2\) 和式 (4)，
+\[
+ \sum_{(e,f)\in\mathcal H}\Gamma(e,f)
+ \le d\sum_{e\in T}Z_{ee}^2
+ \le d\,\frac DK\,\max_{e\in T}q_e.                              \tag{5}
+\]
+含非典型端点的成功概率至多 \(2q(T^c)\)。两条界都直接用于真实信道上的同一个 \(B^{-1/2}\)。
+
+\textbf{典型化和显式误差。}取
+\[
+ \cT=\{e:\,||e|-np|\le n^{2/3}\},\qquad
+ a_p=\log_2\frac{3(1-p)}p .
+\]
+Hoeffding 界给 \(q(\cT^c)\le2\exp(-2n^{1/3})\)。又有
+\[
+ -\log_2 q_e=n h_4(p)+(|e|-np)a_p,\qquad
+ \max_{e\in\cT}q_e\le 2^{-nh_4(p)+a_p n^{2/3}} .
+\]
+对任意 \(0<\xi<3/4\)，距离至多 \(\xi n\) 的伙伴数至多
+\(\sum_{j\le\xi n}\binom nj3^j\le(n+1)2^{nh_4(\xi)}\)。
+任意两个典型串的距离至多 \(2pn+2n^{2/3}\)。令
+\[
+ A_w(P)=\sum_{|e+f|=w}\Gamma(e,f),\qquad
+ M_n(P;p,\xi)=\sum_{\xi n<w\le 2pn+2n^{2/3}} A_w(P).
+\]
+则对 \(\log_2 K/n\ge R\) 的每个码，
+\[
+ \boxed{\begin{aligned}
+ 0\le\Ft(P)-M_n(P;p,\xi)
+ &\le 4\exp(-2n^{1/3})\\
+ &\quad +(n+1)\,2^{-n[R+h_4(p)-1-h_4(\xi)]+a_p n^{2/3}} .
+ \end{aligned}}                                                     \tag{6}
+\]
+可同时取上界 \(1\)。两个端点至少有一个不典型的事件只需计费一次。
+
+\textbf{推论。}当 \(h_4(\xi)<R+h_4(p)-1\)，右侧一致趋零。更一般地，典型串之间每个顶点最多有 \(2^{n\gamma}\) 个伙伴的任何配对图，在 \(\gamma<R+h_4(p)-1\) 时承担的成功权重趋零。这是对配对图总权重的结论，允许个别误差有特殊行为。
+
+取 \(p=1/5,\ R=0.09,\ \xi=0.01\)。此时 \(h_4(p)=1.0389205950\)，\(h_4(\xi)=0.0966427609\)，式 (6) 中乘 \(n\) 的正间隔为 \(0.0322778341\)。凡能可靠传输的这类码，必须把趋于一的成功权重放在 \(0.01n<w\le 0.4n+2n^{2/3}\)。这是渐近约束，式 (6) 在小块长可能只给平凡上界。
+
+\newpage
+\sect{3\quad 剩余中间距离之和可以精确计算}
+设 \(\mathcal P_P(z)=\sum_{w=0}^n A_w(P)z^w\)。引入两份物理空间，\(\widetilde U_a=U_a\otimes\overline{U_a}\)，\(q_0=1-p,\ q_X=q_Y=q_Z=p/3\)。定义单位置线性映射
+\[
+ \mathcal L_z(Y)=
+ \sum_{a,b=0,X,Y,Z}q_aq_b z^{\mathbf1_{a\ne b}}\,
+             \widetilde U_a^\dagger Y\widetilde U_b .
+\]
+按位置重排两份物理空间。展开 \(\mathcal L_z^{\otimes n}\) 并使用
+\(|\tr X|^2=\tr(X\otimes\bar X)\) 就得到
+\[
+ \boxed{\mathcal P_P(z)=\frac1{K^2}\tr\!\left[
+ (P\otimes\bar P)\,\mathcal L_z^{\otimes n}
+        (B^{-1/2}\otimes\overline{B^{-1/2}})\right].}               \tag{7}
+\]
+全部系数非负，\(z=1\) 时为实际的 \(\Ft\)。算子 \(B=\cN_p^{\otimes n}(P)\) 由左端同一个投影确定。
+
+单位置的 \(\widetilde U_a\) 彼此对易。把 Pauli 算子向量化为归一化 Bell 基 \(|s\rangle\!\rangle\)，则 \(\widetilde U_a|s\rangle\!\rangle=\chi_s(a)|s\rangle\!\rangle\)，其中 \(\chi_s(a)=\pm1\) 是交换符号。在矩阵单位 \(|s\rangle\!\rangle\langle\!\langle t|\) 上，\(\mathcal L_z\) 的特征乘子为
+\[
+ z\,\widehat q(s)\widehat q(t)+(1-z)\,\widehat{q^2}(s+t),
+ \quad \widehat q(s)=\sum_a q_a\chi_s(a),\quad
+ \widehat{q^2}(u)=\sum_a q_a^2\chi_u(a).                           \tag{8}
+\]
+直接将 \(z^{\mathbf1_{a\ne b}}=z+(1-z)\mathbf1_{a=b}\) 代入即得。式 (7) 与 (8) 把对 \(16^n\) 个错误对的同一次求和化成已知局部映射的张量幂。一般码上的边界矩阵仍是指数维。
+
+\subt{逆平方根可以统一截断}
+令 \(X\) 的第 \(e\) 个列块为 \(\sqrt{q_e}U_eW\)，则 \(XX^\dagger=B\)，\(Z=K^{-1}\tr_L(X^\dagger B^{-1/2}X)\)。令 \(B^{-1/2}_u=B^{-1/2}\mathbf1_{\{B\ge u\}}\)，相应矩阵记为 \(Z_u\)。用 \(\|\tr_L H\|_2\le\sqrt K\|H\|_2\) 和循环迹，
+\[
+ \|Z-Z_u\|_2^2\le K^{-1}\tr[B\,\mathbf1_{\{0<B<u\}}]\le Du/K .
+\]
+取 \(u=\epsilon^2K/D\)。因 \(0\preceq Z_u\preceq Z\) 且 \(\|Z\|_2\le1\)，任一组矩阵元的平方和误差均至多 \(2\epsilon\)。在 \([u,1]\) 上按比率 \(1+\epsilon\) 分箱再取逆平方根的下端值，相对误差至多 \(\epsilon/2\)，使上述任一权重误差总计至多 \(3\epsilon\)。此处 \(B\le\ii\) 源自信道保持恒等算子且码投影至多为恒等算子。该误差界覆盖任意秩，无需假设谱隙。\(\|\cdot\|_2\) 表示 Hilbert--Schmidt 范数。
+
+\newpage
+\sect{4\quad 两个能判定路线成败的对照}
+\subt{稳定子码给出可读的物理意义}
+设 \(s\) 是稳定子综合征，\(\ell\) 是在该综合征内的逻辑 Pauli 标签，\(p_{s,\ell}\) 为相应类的总概率，\(p_s=\sum_\ell p_{s,\ell}\)。不同 \(s\) 的噪声码投影 \(P_s\) 两两正交。此时 \(B=\sum_s p_sP_s\)。代入式 (1)，只有 \(e,f\) 同综合征且同逻辑标签时迹非零，其模为 \(K/\sqrt{p_s}\)（此处指未乘概率系数的迹）。因此
+\[
+ \Ft=\sum_{s:p_s>0}\frac{\sum_\ell p_{s,\ell}^2}{p_s},
+ \qquad \Fopt=\sum_s\max_\ell p_{s,\ell}.                           \tag{9}
+\]
+后式由按综合征选择最大后验逻辑类达到。对任一条件解码，所有逻辑 Pauli 的成功概率之和为 \(1\)，因为均匀混合全部 \(K^2\) 个逻辑 Pauli 后输出与参考独立、Bell 重叠为 \(1/K^2\)，故不能超过最大后验值。前式说明 \(\Ft\) 正好是同综合征下两次后验抽样得到同一逻辑类的概率。式 (1) 则为一般码保留了全部复振幅。[5]
+
+\subt{满速率检验与松弛的失效边界}
+满空间码 \(P=\ii\) 时 \(B=\ii\)。Pauli 正交性给
+\[
+ \Gamma(e,f)=q_e^2\mathbf1_{e=f},\qquad
+ \Ft=\big[(1-p)^2+p^2/3\big]^n.
+\]
+当 \(p>0\)，这个码的成功权重全部在 \(w=0\) 并趋零，符合式 (6)。反过来，若仅保留 \(\Gamma\) 的非负性、对称性与边缘上界，则独立配对 \(q_e q_f\) 始终有总质量 \(1\)，并且两串距离集中在 \((2p-4p^2/3)n\)。它在 \(p=1/5\) 的检验窗口内通过。故真正的逆向论证必须用到生成 \(Z\) 的同一个 \(P\)、真实 \(B\) 或与它们等价的约束。
+
+\subt{反可降解端点}
+在 \(p=1/4\)，环境可以模拟 Bob 的输出。两个接收端各自执行同一解码，所得 \(RA\) 与 \(RB\) 的 Bell 重叠相同。因此 \(2\Fopt\le 1+1/K\)。具体地，两个 Bell 投影 \(\Phi_{RA}\otimes\ii_B\) 与 \(\Phi_{RB}\otimes\ii_A\) 的乘积算子范数为 \(1/K\)，由展开 \(\ket{\Phi_K}=K^{-1/2}\sum_i\ket{ii}\) 可得。两投影之和的算子范数便为 \(1+1/K\)。于是对任意码 \(M_n\le\Ft\le(1+1/K)/2\)。这给出了本判据在已知零容量点的全码检验。
+
+\subt{有限矩阵核对}
+以 \(n=1,2,3\) 的满空间码、固定随机种子的复等距编码和三比特重复码，共核对九组输入。直接构造的 \(\Gamma\) 与式 (7) 在 \(z=0,0.37,1\) 的结果相符，绝对误差小于 \(10^{-11}\)。另逐一核对了边缘支配、平方根测量界、按距离求和的图界。例取 \(p=1/5\) 的三比特重复码，得到
+\[
+ (A_0,A_1,A_2,A_3)=(0.50682165,0,0.06978384,0),\quad
+ \Ft=0.57660549,\quad \Fopt=0.67288889 .
+\]
+这些小块检查用于排查归一化、复共轭和距离计数错误。
+
+\newpage
+\sect{5\quad 如何接回完整渐近速率}
+\small
+固定 \(0<p<1/4\)。给定测试速率 \(R>1-h_4(p)\) 与满足式 (6) 的 \(\xi\)，写
+\[
+ S_n(R,p)=\sup_{\substack{P^2=P=P^\dagger\\\rk P=2^m,\ m\ge nR}}
+ \sum_{\xi n<w\le 2pn+2n^{2/3}}[z^w]\mathcal P_P(z).
+\]
+若 \(\limsup_n S_n(R,p)<1\)，式 (3)、(6) 对所有高率码给出统一正解码误差，于是 \(\qeq\le R\)。反之，若 \(\limsup_n S_n(R,p)=1\)，取一列块长和码使得 \(\Ft\to1\)。设解码的 Bell 误差为 \(d\)。对输出逻辑对施行双边幺正 twirl 得到各向同性态，其 coherent information 是 \(m-h_2(d)-d\log_2(K^2-1)\)。条件熵凹、相干信息凸，因此 twirl 前的相干信息至少取该值。再用解码数据处理与量子编码定理 [1,6]，
+\[
+ Q(\cN_p)\ge\frac{m-h_2(d)-d\log_2(K^2-1)}{n}
+             \ge(1-2d)\frac mn-\frac{h_2(d)}{n}.
+\]
+令 \(d\to0\) 得 \(\qeq\ge R\)。这也解释了为什么只需排除保真度趋一，且任意稀疏的高保真块长子序列都有操作意义。
+
+\textbf{下一条应证明的不等式。}在 \(p=1/5,\ R=0.09\) 检验 \(\limsup_n S_n(R,p)<1\)。这个数略低于项目的已认证上界 \(0.09718439115\)，用于检验能否实质降低上端。证明要在式 (7) 的同一 \(P\) 与 \(B^{-1/2}\) 上完成。先用式 (8) 精确组织中间距离系数，配合第 4 页的谱截断与投影等式 \(P^2=P\) 控制总和。保持稳定子例 (9) 所允许的真实简并。若能构造使总和趋一的真实码序列，反方向将给出 \(Q(\cN_{1/5})\ge0.09\)。两种方向均待证明。
+
+\textbf{可以立即使用的严格约束。}取第 4 页的 \(X\)，令 \(G=X^\dagger B^{-1/2}X\)，\(H=G-Z\otimes\ii_K\)。由 \(G^2=X^\dagger X\) 和 \(\tr_LH=0\) 有 \(\|H\|_2^2/K=1-\Ft\)，同时
+\[
+ \sum_g G_{eg}G_{gf}=\sqrt{q_eq_f}\,W^\dagger U_e^\dagger U_fW .
+\]
+对所有具有同一差标签 \(e+f\) 的错误对，右侧去掉确定的相位与概率系数后是同一个逻辑矩阵。中间距离质量接近一将迫使这整组恒等式同时与很小的 \(\|H\|_2/\sqrt K\) 相容。这提供了超出概率边缘与单个 Pauli 乘子的具体代数约束。
+
+\textbf{完整目标。}例如令 \(L_s(p)=\max\{0,1-h_4(p),a_s/s\}\)，其中 \(a_s\) 是项目的偶数单块最优 \(t\) 得分。因 \(t=I_c-I(R:E)\le I_c\)，三项均为可达下界。若能对 \(U_s=L_s+\varepsilon_s\) 证明上述逆定理，并有显式 \(\varepsilon_s\to0\)，就得到 \(L_s\le\qeq\le U_s\)。本轮消去的是短距离配对的权重，尚待控制 \(S_n\) 的中间距离权重。原 \(G_n\) 的有效尾也仍开放。
+
+\subt{文献与项目出处}
+{\small
+[1] Bennett, DiVincenzo, Smolin, Wootters，单向蒸馏与量子编码，\href{https://arxiv.org/abs/quant-ph/9604024}{Phys. Rev. A 54, 3824 (1996)}。\quad
+[2] Barnum, Knill, Nielsen，编码等价与正向经典辅助，\href{https://arxiv.org/abs/quant-ph/9809010}{IEEE Trans. Inf. Theory 46, 1317 (2000)}。\par
+[3] Barnum, Knill，近最优转置恢复，\href{https://arxiv.org/abs/quant-ph/0004088}{J. Math. Phys. 43, 2097 (2002)}。\quad
+[4] Zheng 等，显式纠错矩阵公式，\href{https://arxiv.org/abs/2401.02022}{Phys. Rev. Lett. 132, 250602 (2024)}。\par
+[5] DiVincenzo, Shor, Smolin，简并码与很嘈杂的信道，\href{https://arxiv.org/abs/quant-ph/9706061}{Phys. Rev. A 57, 830 (1998)}。\quad
+[6] Devetak，量子编码定理，\href{https://arxiv.org/abs/quant-ph/0304127}{IEEE Trans. Inf. Theory 51, 44 (2005)}。\par
+Ahmed 等的对称子空间构造见 \href{https://arxiv.org/html/2609.39747v3}{arXiv:2609.39747v3}。项目 \(p=1/5\) 的端点见\href{https://chatgpt.com/library?file_id=libfile_6bfdf815b5f4819189c3f15b3fc031b7&account_id=personal}{研究总览第 3 节}。式 (5)--(8) 为本轮从标准恢复公式所作的推导，未作独立文献优先权认定。}
+\end{document}
+

@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont[Path=../fonts/,BoldFont=NotoSerifCJKsc-Regular.otf,BoldFeatures={FakeBold=2},ItalicFont=NotoSerifCJKsc-Regular.otf,ItalicFeatures={FakeSlant=.15}]{NotoSerifCJKsc-Regular.otf}
+\setmonofont{DejaVu Sans Mono}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,hyperref,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{退极化信道：tight rate 集中研究记录}\fancyhead[R]{2026-10-16}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\newtheorem{proposition}{命题}
+\newtheorem{lemma}{引理}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Ic}{{I_{\mathrm c}}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Loss}{\mathcal L}
+\newcommand{\UpperBound}{0.10698}
+\newcommand{\LowerBound}{2\times10^{-12}}
+\newcommand{\LossBound}{0.09302}
+\newcommand{\SlopeBound}{0.5349}
+\newcommand{\IntervalLossBound}{0.4651}
+\begin{document}
+\begin{center}
+{\Large\bfseries 从函数与 CV 结构推进 tight $\sup m/n$}\par\vspace{5pt}
+{\large 全块数上界证书、可达编码与严格障碍}\par\vspace{4pt}
+2026 年 10 月 16 日集中推导与交叉审查
+\end{center}
+
+\textbf{结论状态。} 本轮没有确定退极化信道的精确量子容量。在原先约定的单向 LOCC、全局误差渐近趋零模型下，选择总 Pauli 错误率 $q=1/5$ 为研究点，已经得到可复现的严格结论
+\[
+\boxed{\LowerBound<Q(\D_{1/5})=D_\rightarrow(\rho_{1/5})<\UpperBound.}
+\]
+一次相干信息优化可解析闭合为 $C_1(1/5)=0$，而本轮已认证 $C_{1000}(1/5)>2\times10^{-9}$，构成严格超加性见证。上界来自本轮重新优化的扩展态与降解映射；最终证书独立于优化器。下界先由 CV 结构发现输入，再以精确 SU(2) 算子字典和整数区间运算直接认证真实千份 qubit 信道。上下界尚有明显间距，不能称为 tight，也未完成全球最佳上界的优先权审查。
+
+\section{精确模型与本轮真正闭合的命题}
+使用总 Pauli 错误率，而非白噪声混合参数：
+\[
+\D_q(X)=(1-q)X+\frac q3\sum_{a=x,y,z}\sigma_aX\sigma_a,
+\quad \eta=1-\frac{4q}{3},\quad
+\rho_q=(\operatorname{id}\otimes\D_q)(\Phi_2).
+\]
+令 $\omega$ 为任意 $n$-qubit 输入，$R$ 为其纯化参考系统，
+\[
+f_n(\omega;q)=\Ic(\omega,\D_q^{\otimes n})=S(B^n)-S(E^n),\quad
+C_n(q)=\max_\omega f_n(\omega;q),\quad Q(\D_q)=\sup_n C_n(q)/n.
+\]
+这里 $C_n$ 是有限块相干信息优化；它不是指定有限误差下恰能输出的 Bell 对数。
+以下记 $H_4(q)=h_2(q)+q\log_2 3$ 为 Pauli 错误标签的熵。
+
+在 $0\le q\le1/4$，设 $a=1-4q$，有精确分解
+$\D_q=a\,\operatorname{id}+(1-a)\D_{1/4}$。令独立标签 $T_i$ 以概率 $a$ 选择恒等支路，其余选择反降解信道 $\D_{1/4}$；$\mathcal N_T$ 是相应乘积信道。定义带支路旗标的输出 $\tau_{RB^nT}$，以及
+\[
+\Loss_n(\omega)=\sum_Tp_T\bigl[|T|-\Ic(\omega,\mathcal N_T)\bigr]+I(R:T\mid B^n)_\tau.
+\]
+由于反降解信道的相干信息不大于零，增加 $|T|$ 个理想 qubit 至多增加 $|T|$ 比特相干信息，所以每一项都非负。条件互信息的链式恒等式给出
+\[
+f_n(\omega;q)=na-\Loss_n(\omega).
+\]
+
+本轮主上界证书因此直接给出所要求形式的非平凡全量词损失下界：
+\begin{proposition}
+对于所有整数 $n\ge1$ 与所有 $n$-qubit 输入 $\omega$，
+\[
+\boxed{\Loss_n(\omega;1/5)>\LossBound\,n.}
+\]
+这里没有依赖未知容量的定义，也没有未控制的边界项。
+\end{proposition}
+这个命题已经闭合；将系数提高到最优值并与可达率相匹配，仍然开放。
+
+\section{重新优化的扩展态如何产生全块数 converse}
+上界沿用文献 [2] 的近似降解条件熵方法，而不是假设原信道单字母化。对 $\rho_{1/5}$ 的 Bell 规范纯化，取等距映射
+\[
+V:E_0\longrightarrow F\widehat E,\qquad |E_0|=4,\ |F|=2,\ |\widehat E|=4.
+\]
+得到扩展态 $\sigma_{ABF}=\Tr_{\widehat E}|\psi_V\rangle\langle\psi_V|$，其 $AB$ 边缘\emph{精确}等于 $\rho_{1/5}$。再取 CPTP 映射 $\mathcal M:BF\to E'$，$|E'|=4$，定义
+\[
+\varepsilon=\tfrac12\|\sigma_{AE'}-\sigma_{A\widehat E}\|_1,
+\quad U_{\mathcal M}(\sigma)=S(BF)_\sigma-S(E')_{\mathcal M(\sigma)}.
+\]
+参考 [2] 的同边缘条件熵连续性与混合序列证明，可得对每个有限 $n$、每个 Alice 全局 instrument 的上界
+\[
+D_\rightarrow^{(1)}(\sigma^{\otimes n})
+\le n\bigl[U_{\mathcal M}(\sigma)+\varepsilon\log_2(4^2-1)+h_2(\varepsilon)\bigr].
+\]
+其关键是把总条件熵写成逐份条件熵误差之和，使用强次可加性，且每一份误差的条件系统边缘相同。量词包括跨全部 $n$ 份的 Alice 操作，并未限制编码为独立编码。原 Choi 态可由扩展态丢弃 $F$ 得到；退极化信道又可通过 Choi 态作单向 teleportation 模拟。因此任意 $f_n(\omega;1/5)$ 也受同一上界约束。
+
+本轮联合优化了 $8\times4$ 的 $V$ 和降解映射的 $64\times4$ Stinespring 等距矩阵 $W$。优化使用浮点数寻找见证，最终定义则使用每个元素均为精确有理数的 $V_0,W_0$，并作\emph{精确正极分解}：
+\[
+V=V_0(V_0^\dagger V_0)^{-1/2},\qquad
+W=W_0(W_0^\dagger W_0)^{-1/2}.
+\]
+这确保了扩展态边缘、完全正性与保迹性，而不是只检验很小的数值残差。
+
+区间证书严格验证
+\[
+\varepsilon<1.3\times10^{-8},\qquad U_{\mathcal M}(\sigma)<0.11996414.
+\]
+由于 $\varepsilon\log_2 15+h_2(\varepsilon)$ 在这个区间递增，
+\[
+U_{\mathcal M}+\varepsilon\log_2 15+h_2(\varepsilon)
+<0.119964550104484<0.1199646.
+\]
+近似特征向量只是未受信任的提示；证书以 Gram 残差、正极因子扰动界和 Weyl 不等式包住真实谱，再用向外舍入的对数区间估计熵。最终验证不需要 SDP 求解器或作者仓库。
+
+\textbf{复现。} 运行
+\begin{quote}\ttfamily\small
+python research\_round/verify\_geometry\_new\_interval.py
+\end{quote}
+输入见证是 \texttt{geometry\_new\_witness\_2000.json}，验证器只依赖 \texttt{mpmath}。证明所用连续性定理属于已有理论；本轮产物是重新优化后的具体见证、物理约束修复与区间证书，不主张整个方法首次提出。
+
+\textbf{扩大辅助算子空间后的主上界。} 上述 $|F|=2$ 是原型证书。本轮进一步取 $|F|=4$、$|BF|=8$，而纯化环境与降解目标仍为四维。新的 $V_0$ 为 $16\times4$，$W_0$ 为 $128\times8$；同一正极修复与同一条件熵定理给出更低的严格成本
+\[
+\varepsilon<2\times10^{-9},\quad U<0.10697933,\quad
+U+\varepsilon\log_2 15+h_2(\varepsilon)
+<0.106979398493877<\UpperBound.
+\]
+因此环境连续性项仍使用 $\log_2 15$，不随着 $BF$ 维数替换成更大的数。主见证为 \nolinkurl{geometry_F4_final_witness_2000.json}；复现命令是
+\begin{quote}\ttfamily\small
+python research\_round/verify\_geometry\_general\_interval.py\par
+research\_round/geometry\_F4\_final\_witness\_2000.json
+\end{quote}
+运行时将两行连成同一命令。中间的三维 $F$ 见证也已认证 $Q<0.11321$，并保留为独立检查。上述数值改善只证明这些特定见证有效，没有证明辅助维数四已经足够达到最优。
+
+作为参照，本轮复现的 KFG 单份旗标凸包值约为 $0.14150904$；从 [2] 公开扩展态加反降解支路组合得到的已审查证书为 $0.128182$。新见证直接在 $q=1/5$ 验证，无需该凸化步骤。这里只与实际复现的基线比较，不把它称为已核定的文献最佳值。
+
+新的辅助扩展包含不同 Bell 错误扇区之间的相干，超出了给每个 Pauli 错误分别附加纯旗标的子族。原始噪声有对称性，并不授权把所有辅助算子也限制到这个较小的可行锥。这解释了为何纯旗标的两份优化停滞，而完整扩展仍有下降空间。
+若需要恢复协变性，可以对新见证作有限群 twirl，并在 Bob 端保留正交群标签；降解器按标签运行，平均条件熵成本界保持。需要保留的是辅助群标签与相干信息，不能在固定很小的辅助维数内直接把它们删掉。
+
+上述近似降解成本还可以和 Bob 端二可扩展态作严格凸化：把二可扩展态的对称扩展按 swap 的正、负特征向量分解，每一纯化支路都同时可降解、反降解，且相干信息为零。给双方支路旗标后，异质乘积态的同一条件熵混合序列证明只对非零成本支路收费。因此，对于 $1/5\le q\le1/4$，得到区间形式
+\[
+Q(\D_q)\le\SlopeBound(1-4q),\qquad
+\Loss_n(\omega;q)\ge\IntervalLossBound(1-4q)n.
+\]
+端点 $q=1/4$ 的容量为零。这个推导使用特定零成本支路的结构，没有假定一般量子容量关于混合是凸函数。
+
+\subsection*{从数值矩阵提取出的双角度解析降解族}
+辅助维数二的原型还可以完全解析化，而不保留数值矩阵作为黑箱。令
+$b=q/3$，$w=1-2b$，$A=\sqrt{1-q}$，$B=\sqrt b$，并取
+$x=\cos\theta_p$、$y=\cos\theta_e$。写
+\[
+D=\frac w2(1-xy)-AB\sqrt{1-x^2}\sqrt{1-y^2},\quad
+N=\frac w2x\sqrt{1-y^2}-AB y\sqrt{1-x^2},\quad
+\Delta=\frac\eta2(y-x).
+\]
+只要 $D>0$、$\Delta\ne0$ 且 $N^2/\Delta^2+2b/D=1$，就存在附录给出的显式双 Kraus 降解器，并有
+\[
+Q(\D_q)\le u_2(q;x,y)
+=1+h_2\!\left(\frac{1+\sqrt{X^2+Z^2}}2\right)
+-H\!\left(\frac{w+\eta y}{2},b,b,\frac{w-\eta y}{2}\right),
+\]
+其中 $X=2AB\sqrt{1-y^2}+2b\sqrt{1-x^2}$，$Z=wy+2bx$。这不是对 $\D_q$ 的单份相干信息取最大值，而是对一个确实可降解的扩展信道求容量，再通过 Bob 后处理得到上界。
+
+具体而言，令 $c_j=\sqrt{(1+\cos\theta_j)/2}$、$s_j=\sqrt{(1-\cos\theta_j)/2}$，四个非归一化旗标为
+\[
+r_0=(Ac_e,Bs_e),\quad r_z=(Bc_e,As_e),\quad
+r_x=r_y=B(c_p,s_p).
+\]
+信道 $\mathcal N'(\omega)=\sum_iP_i\omega P_i^\dagger\otimes r_ir_i^\dagger$
+由一个满足精确 frame identity 的两 Kraus 映射降解。其原始 Pauli 权重已经改变；对 $BF$ 施加 CZ 后再丢弃 $F$，才\emph{精确恢复}原来的 $\D_q$。这解释了为何固定原错误概率、只允许丢旗标的子族不能找到这一点。
+
+在 $q=1/5$，固定有理数 $y=762774/10^6$，纯有理区间验证在
+$x\in[0.52098038,0.52098039]$ 的两端异号，且整个区间 $D,\Delta>0$。中值定理因此定义一个精确根；整数平方根与有余项的对数级数给出
+\[
+0.1199640844556393<u_2<0.1199640871980330<0.119965.
+\]
+这个较弱但完全解析的上界没有近似降解误差。其全输入、全块长证明依靠显式完全正降解映射，而不是对原始损失作未经证明的张量化。
+完整代数与验证器分别为 \nolinkurl{analytic_flag_family.md} 和
+\nolinkurl{certify_analytic_flag_family.py}。
+
+\section{严格正容量与一次优化的分离}
+在 $q=1/5$，$\eta=11/15$，[1] 的低激发高斯极限为
+\[
+\mathcal G=\mathcal A_{13/11}\circ\mathcal L_{121/195}.
+\]
+本轮构造了支持光子数 $0,\ldots,90$ 的 rank-two 输入，其纯化为
+\[
+|\Psi\rangle=Z^{-1/2}\sum_{r=0}^1\sum_n a_{r,n}|r\rangle_R|n\rangle_A,
+\quad Z=\sum_{r,n}a_{r,n}^2.
+\]
+$a_{r,n}$ 是见证文件中列出的非负整数，且只在 $n\equiv r\pmod3$ 非零。输出保留 $0,\ldots,134$ 层，高层\emph{全部}收集为一个正交旗标，因此是 CPTP 后处理，而不是非物理的迹丢失截断。
+
+对失去 $l$ 个光子、再增加 $h$ 个光子的 Kraus 路径，其系数平方为有理数
+\[
+\binom nl\frac{74^l121^{n-l}}{195^n}
+\binom{n-l+h}{h}\frac{2^h11^{n-l+1}}{13^{n-l+h+1}}.
+\]
+利用整数平方根把其平方根夹在相邻的 $2^{-110}$ 格点之间，再构造输出矩阵的逐元素包络。整数 Gram 与特征残差证书将谱包在半径 $2^{-44}$ 的区间；对数用有严格余项的有理级数计算。得到
+\[
+\Ic(\omega,\mathcal T_{135}\circ\mathcal G)
+\in[1.5283087644,1.6284838353]\times10^{-8},
+\quad \Ic>\frac{3}{200000000}.
+\]
+数据处理保证未经该后处理的 $\mathcal G$ 也有至少同样的相干信息。
+
+为了把 CV 数值传回 qubit，本轮逐项代入 [1] 的式 IV.32、IV.43、IV.48：取 $M=10^{52}$，$K=90$，可用初等有理数界证明
+\[
+\epsilon_{M,K}<4\times10^{-11},\quad
+\epsilon_{M,K}^{\rm att}<2\times10^{-11},\quad
+\Delta_{M,K}<4\times10^{-9}.
+\]
+因此将同一个输入置于 $M$-qubit 的 Dicke 基，得到
+\[
+\Ic(\omega_M,\D_{1/5}^{\otimes M})>1.1\times10^{-8},\quad
+Q(\D_{1/5})>10^{-60}.
+\]
+这是独立的保守备用验证：先得到有限块相干信息，再按块重复并应用编码定理。它不是把一个 CV 比特直接算成一个物理 qubit 的速率。完整常数推导在附带的 \texttt{achievability.md}。
+
+\textbf{复现。} 运行
+\begin{quote}\ttfamily\small
+python research\_round/certify\_cv\_comb.py\par
+\normalfont 所需依赖：NumPy、SciPy；精确整数与有理数检查负责最终符号。
+\end{quote}
+
+\subsection*{更强的主下界：直接认证 $M=1000$}
+利用上述输入在 Dicke 基中的同一整数振幅，本轮直接计算真实有限自旋信道，而不依赖保守的 CV 极限误差。精确多极传递系数为
+\[
+b_{M,k}=\frac{M!(M+1)!}{(M-k)!(M+k+1)!},\qquad
+t_{M,N,k}=\frac{\sum_{s=k}^N\pi_s b_{s,k}}{\sqrt{b_{M,k}b_{N,k}}}.
+\]
+这是损失与克隆字典在不可约算子基上的对角形式。基函数由三对角 SU(2) Casimir 递推生成；所有平方根、递推误差与完整 $s$ 求和均用 $2^{-400}$ 整数格点向外包住。保留 $k\le400$，余项使用严格单调性 $t_{k+1}\le t_k$ 给出 HS 算子范数界；这一误差界保留任意参考系统。
+
+自旋扇区概率精确为有理数。程序计算 156 个扇区，剩余扇区总质量严格小于 $10^{-12}$，其相干信息损失用参考维数二所给的 $|\Ic|\le1$ 控制。光子高层仍以 CPTP 旗标处理。最终认证的是这一后处理信道的区间
+\[
+\Ic_{1000}^{\rm cut}\in
+[2.6797820273,4.6362802429]\times10^{-9},\quad
+\Ic_{1000}^{\rm cut}>2\times10^{-9}.
+\]
+区间的上端\emph{不是}原信道相干信息的上界；其下端通过数据处理给原信道合法下界。于是
+\[
+\boxed{C_{1000}(1/5)>2\times10^{-9},\qquad Q(\D_{1/5})>2\times10^{-12}.}
+\]
+此速率来自随后按块使用相干信息编码定理，不表示千份输入在一次有限误差协议中直接产出分数个 Bell 对。
+
+独立重算命令为
+\begin{quote}\ttfamily\small
+OPENBLAS\_NUM\_THREADS=1 python\par
+research\_round/certify\_finite\_spin.py --jobs 4
+\end{quote}
+实际运行时把两行连成同一 shell 命令；耗时数分钟。默认不信任既存扇区缓存。\texttt{--resume} 只用于继续同一台机器此前已经检查过的过程，不是独立验证任意缓存的方式。完整推导见 \texttt{finite\_spin\_derivation.md}。
+
+\subsection*{为何不能把一次损失相加}
+本轮也补全了 $C_1(1/5)=0$ 的解析证明。设输入 Bloch 长度为 $r$、$x=r^2$，写 $h(z)=h_2((1+z)/2)$，则
+\[
+\Ic(r)=h(11r/15)-h_2(13/15)
+-\frac{13}{15}h\!\left(\sqrt{\frac{121+48x}{169}}\right)-\frac{2}{15}h(r).
+\]
+使用
+$h(\sqrt y)=1-(\ln2)^{-1}\sum_{k\ge1}y^k/[2k(2k-1)]$，可逐项证明 $x^j$ 的系数在 $j\ge2$ 时非负：$j=2,3$ 用有限个正项给出有理下界，$j\ge4$ 用 $(11/15)^{2j}<2/15$。因此它关于 $x$ 凸。两个端点中，纯输入给零，混合输入给 $1-H_4(1/5)<0$，所以最大值是零。
+
+和严格正容量证书合并，得
+\[
+\boxed{C_1(1/5)=0<C_{1000}(1/5).}
+\]
+从而 $\inf_\omega\Loss_n(\omega)\ge n\inf_\omega\Loss_1(\omega)$ 本身就是错误目标，不能当作待证的“自然张量化”。
+
+\subsection*{有限块 rate 与 CV 阈值的优化目标不同}
+本轮也用精确 SU(2) 通道字典直接计算了同一个输入的有限 $M$ 行为。以下曲线是该固定编码的\emph{浮点数值估计}，不是全部输入优化后的容量曲线。
+\begin{center}
+\includegraphics[width=.94\linewidth]{fixed_code_rate.pdf}
+\end{center}
+数值上 $M=1500$ 的相干信息率约为 $5.3384\times10^{-12}$，而 $M=4000$ 时约为 $3.2472\times10^{-12}$。固定输入与 CPTP 输出截断后，若极限输出严格正定，Kraus 系数与条件熵的展开提示
+\[
+\Ic_M=\Ic_\infty-c/M+O(M^{-2}),\qquad
+\Ic_M/M=\Ic_\infty/M-c/M^2+O(M^{-3}).
+\]
+本轮数值计算得到 $c\approx1.1769\times10^{-5}>0$，因此一阶模型的最优块长约为 $2c/\Ic_\infty\approx1500$。该数值系数及有效余项常数尚未形成统一误差定理，不能用这一展开代替有限块证书。它解释了为何阈值优化倾向更大的块长，而 rate 优化会选择有限块。
+
+\section{函数化与连续化：已经精确，难点在熵和可行锥}
+对任意算子 $A=\sum_\alpha a_\alpha\sigma_\alpha$，在独立球面 $r_i\in S^2$ 上定义
+\[
+W_n(A)=\sum_\alpha a_\alpha\prod_i\xi_{\alpha_i}(r_i),
+\qquad \xi_0=1,\quad\xi_a=\sqrt3\,r_a.
+\]
+这是归一化 Hilbert--Schmidt 空间的精确等距嵌入，并满足
+\[
+W_n\D_q^{\otimes n}=e^{(t/2)\sum_i\Delta_{S^2,i}}W_n,
+\qquad t=-\ln\eta.
+\]
+它保留所有 $4^n$ 个算子系数；无需低激发假设。乘法必须是继承矩阵代数的 star product，
+$\xi_a\star\xi_b=\delta_{ab}+i\sum_c\epsilon_{abc}\xi_c$。正算子的符号可为负，因此量子熵必须用 $\log_\star$，不能替换成普通连续概率密度的熵。
+
+这个表示可以直接通到条件熵生产。令 $P_i$ 把 $B_i$ 替换为 $I/2$，其余系统保留，$J(X,Y)=D(X\Vert Y)+D(Y\Vert X)$ 使用自然对数。沿上述热流，
+\[
+-\frac{d}{dt}\Ic(\omega,\D_{q(t)}^{\otimes n})
+=\frac1{\ln2}\sum_i\{J(\sigma_{RB},P_i\sigma_{RB})-J(\sigma_B,P_i\sigma_B)\}\ge0.
+\]
+不等式逐项来自相对熵的数据处理。积分到 $t_a=\ln(3/2)$ 的反降解端点，得到\emph{任意输入、任意块长}的精确关系
+\[
+\Ic(q)=\Ic(1/4)+\frac1{\ln2}\int_{t(q)}^{t_a}\sum_i J_i^{\rm cond}(t)\,dt.
+\]
+需要追 tight 的是“正耗散积分”与“非正端点”的联合约束。单独抛弃端点，至多恢复较弱的已验证界
+$Q(\D_q)\le H_4(1/4)-H_4(q)$，在 $q=1/5$ 为约 $0.16859815$。
+
+\section{三条已严格排除的闭合捷径}
+\textbf{低阶信息不足。} 对任意满足 $h_2(\delta)+\delta\log_2 3<1$ 的 $\delta$，随机 stabilizer 的计数证明存在纯态 $\psi_n$，其所有非恒等、权重不超过 $\delta n$ 的 Pauli 系数均为零，与 $I/2^n$ 相同。然而二者经过同一信道的相干信息分别为 $0$ 和 $n[1-H_4(q)]$。在 $q=1/5$ 差为约 $0.038920595n$。所以仅依靠这些低阶数据，不可能对所有输入统一达到 $o(n)$ 精度。这不排除保留完整 positivity cone 或对被丢弃变量作有效变分界的证明。
+
+\textbf{资源删除不保持无辅助可行锥。} Bell 误差计数上的线性删除算子为
+$T_qf(w)=(1-q)f(w)+qf(w+1)$。但一份输入直接输出的真实单向协议有 $f=(1,0)$；删除后成为零份资源时的标量 $1-q$，而无资源可分输出的 Bell overlap 至多为 $1/2$。在 $q=1/5$ 即 $4/5>1/2$。因此线性 intertwiner 精确，并不等于操作可行锥闭合。
+
+\textbf{零容量不意味着每步增量非正。} 在 $q=1/4$，两 qubit 纯 Bell 输入的总相干信息为零，旧一份边缘却有相干信息 $1-H_4(1/4)<0$，故固定输入的最后一份增量约为 $0.20751875>0$。严格 reduction 必须携带边界量或量子记忆。
+
+对于 $0<q<1$，正确噪声测度 $\operatorname{Bin}(n,q)$ 下的归一化 Krawtchouk 基满足
+\[
+T_q\phi_{n,k}=\sqrt{1-k/n}\,\phi_{n-1,k},\qquad
+\|f\|_2^2-\|T_qf\|_2^2=\frac1n\sum_k k|\widehat f_k|^2.
+\]
+线性谱已经完全明确；尚待研究的结构在操作锥、熵的非交换性和记忆项。
+
+\section{剩余缺口与下一条可证伪命题}
+现有 $\Loss_n>\LossBound n$ 已是全块数结果，但不等式中的余量尚不能由编码饱和。用扩展态产生更多有限维、可验证的 converse 见证是可执行路径；其最优值是否会收敛到真正容量，不能预先假定。
+
+\textbf{精确单份降解扩展本身也有方法下限。}
+令 $\sigma_{AC}$ 是 $\rho_q$ 的任意 Bob 端精确降解扩展（$C=BF$），$E$ 为纯化环境，$u=S(C)-S(E)$。降解映射的互信息损失为
+$I(A:C)-I(A:E)=2u$。相对熵可恢复性 [6] 给出只作用在 $E$ 上的恢复映射，使恢复后的 $AC$ 态与 $\sigma_{AC}$ 的平方 fidelity 至少 $2^{-2u}$。在原纯化的 $E$ 上运行该映射，再交换两个 $C$ 系统作平均，可构造二可扩展态，距 $\sigma_{AC}$ 的 trace distance 至多
+$\frac12\sqrt{1-2^{-2u}}$。
+另一方面，$\rho_q$ 到 Bob 二可扩展态的 trace distance 恰为 $1/4-q$：Bell projector 给出下界，$\rho_{1/4}$ 达到它。因此
+\[
+\boxed{u\ge-\tfrac12\log_2\!\left[1-4(1/4-q)^2\right].}
+\]
+在 $q=1/5$，这个\emph{上界方法的成本下限}约为 $0.0072497848$，不是原信道容量的下界。它只约束精确单份降解扩展；不能未经误差分析套用于所有近似降解成本。它也不证明此方法不能达到真正容量，因为真正容量的位置尚未知。其实际含义是：增加辅助维数不能被当作自动趋近零或自动达到 tight 的论据。
+
+一个比泛泛寻找 CV 字典更精确的候选，是比较相对熵亏损。令 $\pi=I/2^n$，$w_q=(\D_q^c)^{\otimes n}(\pi)$，定义
+\[
+\delta_q(\omega)=D(\D_q^{c\otimes n}(\omega)\Vert w_q)
+-D(\D_q^{\otimes n}(\omega)\Vert\pi),
+\]
+此处相对熵改用 base two，且 $w_q$ 表示 $n$ 份环境参考态。精确恒等式为
+\[
+\Ic(\omega,\D_q^{\otimes n})=n[1-H_4(q)]+\delta_q(\omega).
+\]
+若能对全部 $n,\omega$ 证明一个显式常数 $s<1$ 满足
+\[
+\delta_{1/5}(\omega)\le s\,\delta_{1/4}(\omega),
+\]
+则利用反降解性立即有
+\[
+Q(\D_{1/5})\le1-H_4(1/5)+s[H_4(1/4)-1].
+\]
+$s=1$ 可由已证明的熵传递关系获得；严格收缩以及最优 $s$ 都\emph{尚未证明}。不能把 $\delta_{1/5}$ 当作处处非负的资源量：在最大混态附近它可为负。也不能用一份数值最优值张量化，三份 repetition 输入已经超过纯输入对应的比值。
+
+这个候选也经过了对抗检验。纯输入要求 $s\ge0.1875521855$；三份经典 repetition 混合态已严格超过这个值。更强的经典线性码构造给出 $s\ge0.3138609983$ 的渐近必要条件：对 $C=\ker H$、生成矩阵 $G$，输入 $\omega_C$ 为码字等权对角混合时，精确有 $S(B)=\dim C+H(HX)$、$S(E)=H(X,GZ)$。随机线性压缩与哈希的熵极限可把两噪声下的比值推到该常数。因此小块搜索没有给出 all-$n$ 证明，也不能把纯态比值认作最优收缩常数。详细证明和有理对数证书见 \texttt{deficit\_transport.md}。
+
+这条命题的函数与算子结构可精确固定：在 Pauli Kraus 基下，环境输出具有
+\[
+\D_q^{c\otimes n}(\omega)=W_qK(\omega)W_q,\qquad
+K_{st}(\omega)=\Tr(P_t^\dagger P_s\omega),
+\]
+其中 $K$ 与 $q$ 无关，$W_q$ 是 Pauli 错误概率平方根构成的对角权重。因而问题是同一正算子嵌入在两套 Gram 权重下的条件熵比较，并非重新寻找一个低维高斯近似。这是本轮对后续 tight converse 最明确的结构性定位。
+
+\section*{材料与复现范围}
+附带目录包含四路证明记录、主上下界与解析族的严格见证及验证器、独立审查结果、数值探索脚本和来源记录。优化脚本和有限块浮点估计均与严格证书分开标记。多个模型意见一致不构成证明；本记录采用的是显式推导、整数或向外舍入区间比较，以及可独立执行的证书。
+
+\begin{thebibliography}{9}\small
+\bibitem{gaussian} R. G. Ahmed et al., \emph{A depolarizing choir sings in Gaussian harmony}, arXiv:2609.39747v2.\par\url{https://arxiv.org/abs/2609.39747v2}
+\bibitem{geometry} C. Zhu, H. Mao, K. Fang, X. Wang, \emph{Geometric optimization for quantum communication}, arXiv:2509.15106v2.\par\url{https://arxiv.org/abs/2509.15106v2}
+\bibitem{flags} F. Kianvash, M. Fanizza, V. Giovannetti, \emph{Bounding the quantum capacity with flagged extensions}, Quantum 6, 647 (2022), arXiv:2008.02461v2.
+\bibitem{useful} F. Leditzky, N. Datta, G. Smith, \emph{Useful states and entanglement distillation}, IEEE Trans. Inf. Theory 64, 4689--4708 (2018), arXiv:1701.03081v4.
+\bibitem{cert} A. Krohn-Grimberghe, \emph{A certified lower bound on the quantum-capacity threshold of the depolarizing channel}, arXiv:2608.15870v2. 该文提供既有严格数值基线；本轮未声称全面审计其附件。
+\bibitem{recover} M. Junge, R. Renner, D. Sutter, M. M. Wilde, A. Winter, \emph{Universal recovery maps and approximate sufficiency of quantum relative entropy}, Ann. Henri Poincaré 19, 2955--2978 (2018), arXiv:1509.07127v3.
+\end{thebibliography}
+\end{document}

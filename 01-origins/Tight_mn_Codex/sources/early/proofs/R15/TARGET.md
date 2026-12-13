@@ -1,0 +1,15 @@
+# Round 15: mechanisms before inequalities
+
+The user authorizes a sustained autonomous multi-agent research round. Broad primary literature must precede focused proving. Final tight one-way noisy-EPR sup m/n is OPEN. Do not freeze the Round14 residual or any hoped-for inequality as the explanation.
+
+All logs base2 unless ln. Physical Pauli channel N_p=(1-p)id+(p/3)sum_a Ad_sigma_a, p total nonidentity probability in any declared compact I inside (0,1/4); p=1/5 auxiliary only. Even n, full singlet A_n=M_{n,0}, d_n=Cat_(n/2), embedding V_n, K_n=N_p^tensor n Ad_V_n. Joint domain A_n tensor A_n, not arbitrary A_(2n). Full reference R, genuine whole complement E. t_K(tau)=2Ic-S=S(tau)-2I(R:E); a_n=max t, b_n=max joint t, G_n=b_n-2a_n. Inherited historical premise R(p)=sup m/n=D_to(rho_p)=Q(N_p)=lim a_n/n; not re-proved yet. G_n/n ->0 qualitatively already. Tight rate and effective physical fusion tail not known.
+
+Read research_round14/TARGET.md, RESUME.md, CURRENT_RESULTS.json, root/ENTROPY_DEFICIT_AND_NEXT_TARGET.md for established scopes. Other Round14 proofs are research material; audit before importing.
+
+Questions (not answers): Why is logical information invisible to each environment site but visible jointly? Which physical structure predicts response to adding real noise, splitting/removing/merging blocks, or changing logical orientation? What must a reduction retain, or can a uniform inequality allow arbitrary large quantum side information? Tools (entropy, representation, CV, codes) are free choices, not branch deliverables.
+
+Stage1 A and B independently submit MECHANISMS.md with at least two competing explanations, concrete predictions, failure tests, PRIMARY literature applicability. Do not read each other's new proposals before notifying root of submission. Stage2 C/D select discriminating actual interventions, predictions before calculation where possible. Mixed isospectral lawful inputs and product singlet embeddings may amplify finite differences; always scope what is refuted. Stage3 root chooses at most two focus propositions from evidence. Stage4 rigorous proofs, independent audit, exact or interval certificates, final rate implications.
+
+Branch ownership: A mechanism/, B response/, C intervention/, D audit/. Root owns integration, targets and artifacts. Each branch maintain LITERATURE.md, PROOFS.md, STATUS.json. No cross-directory edits without coordination. Discuss freely after Stage1. No novelty/priority claim. Same-model agreement is not proof.
+
+Success may be a new certified mechanism or a precise route barrier, not necessarily new capacity bounds. Minimum conceptual standard: rebuild two established phenomena and correctly predict a new actual variation, with a failure boundary. Every global claim must keep all n,p and full references; small examples alone never prove a universal converse. Do not confuse universal lawful candidate lists with performance, or changes of environment representation with free physical dephasing. Code constructions serve saturation/refutation, not enumeration of all codes.

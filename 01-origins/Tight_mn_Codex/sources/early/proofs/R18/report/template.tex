@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundEighteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundEighteenSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundEighteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\setkeys{Gin}{keepaspectratio}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第十八轮：常数成本长度归约与噪声计数高斯化},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第十八轮完整研究记录}
+\fancyhead[R]{2026-10-21}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}常数成本长度归约与噪声计数高斯化\\单向 tight \(\sup m/n\) 第十八轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 21 日（Asia/Shanghai）}
+\allowdisplaybreaks[2]
+\begin{document}
+\maketitle
+\begin{abstract}
+最终 tight rate 仍开放。本轮独立推导实际完整 singlet 每删除两个 spins 的常数成本界，并将完整融合与普通物理输入比较转为同长度的显式可求和误差。保留全部量子条件的噪声计数 Gaussian 规约具有统一对数信息误差；同一非负 shell 剖面进一步给出有限泄漏响应约束。平坦量子记忆正规形与矩阵 Gaussian 曲率提升支付一段弱相关路径的局部重优化信用。实际强相关补偿与最终有效增益尾尚未证明。本报告完整保留解析推导、一手文献适用边界、独立审查与精确算术证书。
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

@@ -1,0 +1,1693 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{definition}[proposition]{Definition}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Corr}{\operatorname{Corr}}
+\newcommand{\Val}{\operatorname{Val}}
+\newcommand{\id}{I}
+\newcommand{\C}{\mathbb C}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\wn}[2]{\norm{#1}_{#2,2}}
+\newcommand{\cn}[2]{\norm{\bigl(#1\bigr)#2^{1/4}}_4}
+\newcommand{\M}{\mathcal M}
+\title{An NEXP upper bound from fixed qudit resources\\with maximal correlation below one}
+\author{}
+\date{October 19, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a self-contained proof, apart from explicitly stated standard
+matrix-analysis and entropy facts, of an NEXP upper bound for classical
+one-round games whose shared resource is an arbitrary finite tensor power of
+a fixed bipartite state $\psi$ of any fixed local dimensions.
+The assumptions are faithful marginals, quantum maximal correlation
+$\rho_{\max}(\psi)<1$, and polynomial-time access to the fixed matrix entries
+to any requested precision. The joint state need not be full rank.
+The proof uses complete relative-entropy contraction, low-degree approximation
+for a weighted reset semigroup, a centered random folding map, and a
+finite-precision coefficient certificate. An exponential dependence of the
+copy count on the degree suffices. No canonical form of the joint state or
+polynomial dependence of the copy count on the answer count is assumed.
+\end{abstract}
+
+\section{Statement and conventions}
+Fix integers $d_A,d_B\ge2$ and a density matrix
+$\psi\in\M_{d_A}\otimes\M_{d_B}$.
+Throughout, $\psi$ and these dimensions are fixed independently of the
+verifier input length. Put
+\[
+ \sigma_A=\Tr_B\psi,\qquad
+ \widehat\sigma_B=\Tr_A\psi,\qquad
+ \sigma_B=\widehat\sigma_B^{\mathsf T},
+ \qquad \sigma_A,\widehat\sigma_B>0.
+\]
+The transpose is in a fixed computational basis.
+The maximal correlation is
+\[
+ \mu=\rho_{\max}(\psi)
+ :=\sup_{\substack{\Tr(\sigma_AX)=\Tr(\widehat\sigma_BY)=0\\
+     \Tr(\sigma_AXX^\dagger)=\Tr(\widehat\sigma_BYY^\dagger)=1}}
+       \left|\Tr[\psi(X\otimes Y^\dagger)]\right|.
+\]
+Here $X\in\M_{d_A}$ and $Y\in\M_{d_B}$ may be arbitrary complex matrices,
+not necessarily Hermitian. This is the maximal correlation of
+Beigi~\cite{Beigi13}. We assume $\mu<1$.
+
+\begin{theorem}\label{thm:nexp-main}
+Suppose that $b$-bit approximations to the real and imaginary parts of the
+entries of the fixed state $\psi$ can be computed in time polynomial in $b$.
+Every language with a uniform polynomial-time classical one-round two-prover
+protocol, polynomial-length questions and answers, a fixed positive
+completeness--soundness gap, and shared resource restricted to arbitrary finite
+tensor powers of $\psi$, belongs to $\mathrm{NEXP}$.
+\end{theorem}
+
+The number of resource copies and the measurements may depend on the input.
+The provers have no additional shared resource. Arbitrary local ancillas and
+local operations are included by allowing arbitrary POVMs on their resource
+registers. The argument also tolerates shared classical randomness, since
+averaging cannot exceed the best deterministic choice of its seed.
+The theorem concerns classical questions and answers sent in one round.
+Completeness and soundness thresholds may be taken to be fixed rationals
+$c>s$ by slightly decreasing the completeness threshold and increasing the
+soundness threshold within the fixed gap.
+The numerical hypothesis is access to the known fixed state parameters; it
+does not require the entries to be algebraic.
+
+Here is the quantitative information used in the proof.
+For a game with at most $t$ answers per side and tolerance $\varepsilon>0$,
+every finite-copy strategy can be approximated using $D$ copies, where
+\[
+ k=\operatorname{poly}_{\psi}(\log(2t),\varepsilon^{-1}),
+ \qquad
+ \log D=O_\psi\bigl(k+\log(2t)+\log(1/\varepsilon)\bigr).
+\]
+The certificate consists of degree-at-most-$k$ block coefficients before
+POVM rounding. Its length and verification cost are
+$\operatorname{poly}(q,t)D^{O(k)}$, up to polynomial bit-precision factors,
+where $q$ is the number of supported question pairs. Thus the exponential
+dependence of $D$ on $k$ is compatible with NEXP.
+All specialized estimates are proved below; the complete SDPI proof is in
+Appendix~\ref{app:maxcorr-complete-sdpi}.
+
+\paragraph{Standard facts used.}
+We use the finite-dimensional spectral theorem, Schatten H\"older inequality,
+the polar decomposition, Hahn--Banach distance duality, and the scalar
+three-lines and three-circles theorems.
+A quantum channel is a completely positive trace-preserving linear map.
+Its adjoint is unital and obeys
+$\mathcal N^*(X)^\dagger\mathcal N^*(X)\preceq
+\mathcal N^*(X^\dagger X)$.
+The Choi convention is
+\[
+ J_{\mathcal N}=\sum_{i,j}|i\rangle\langle j|\otimes
+       \mathcal N(|i\rangle\langle j|),\qquad
+ \Tr[\mathcal N(Z)Y]=\Tr[J_{\mathcal N}(Z^{\mathsf T}\otimes Y)].
+\]
+
+For density matrices, set
+$S(\rho)=-\Tr\rho\log\rho$ and
+$D(\rho\|\omega)=\Tr\rho(\log\rho-\log\omega)$ if
+$\supp\rho\subseteq\supp\omega$, and $+\infty$ otherwise.
+We use the following standard entropy facts~\cite{Watrous18}:
+\[
+ \begin{gathered}
+ D(\rho\|\omega)\ge0,\qquad
+ D(\rho\|\omega)\ge\tfrac12\|\rho-\omega\|_1^2,\\
+ D\!\left(\rho\middle\|\sum_jp_j\omega_j\right)
+       \le\sum_jp_jD(\rho\|\omega_j),\\
+ D(\mathcal N(\rho)\|\mathcal N(\omega))\le D(\rho\|\omega)
+ \quad\text{for every quantum channel }\mathcal N.
+ \end{gathered}
+\]
+We also use operator monotonicity of the logarithm. Mutual information is
+$I(F:G)=S(F)+S(G)-S(FG)=D(\rho_{FG}\|\rho_F\otimes\rho_G)$.
+If $C$ is classical with at most $t$ values, then
+$0\le I(C:H)\le H(C)\le\log t$.
+For clarity, the upper bound follows by writing
+$\rho_{CH}=\bigoplus_c p_c\rho_c$ and
+$\bar\rho=\sum_cp_c\rho_c$:
+$\bar\rho\succeq p_c\rho_c$ gives
+$D(\rho_c\|\bar\rho)\le-\log p_c$, and
+$I(C:H)=\sum_cp_cD(\rho_c\|\bar\rho)$.
+No result from the original qubit manuscript is used.
+
+\section{Norms and correlation}
+All undecorated Schatten norms in this note use the ordinary, unnormalized trace.
+All logarithms are natural.
+For a faithful density matrix $\rho$, put
+\[
+ \wn{X}{\rho}=\norm{\rho^{1/4}X\rho^{1/4}}_2.
+\]
+For a column block operator $Q:\C^d\longrightarrow\C^t\otimes\C^d$, the norm
+needed for stability and rounding is $\norm{Q\rho^{1/4}}_4$. It satisfies
+\[
+ \norm{Q\rho^{1/4}}_4^2=\wn{Q^\dagger Q}{\rho}.
+ \tag{1}
+\]
+In particular $Q^\dagger Q=\id$ implies $\cn{Q}{\rho}=1$.
+
+Bob's measurement effects are represented by their transposes. Define
+\[
+ \Corr_{\psi,m}(X,Y)=\Tr\bigl[\psi^{\otimes m}(X\otimes Y^{\mathsf T})\bigr].
+\]
+Write $\rho_A=\sigma_A^{\otimes m}$ and $\rho_B=\sigma_B^{\otimes m}$.
+
+A finite game is a tuple
+$\mathsf G=(\mathcal X,\mathcal Y,\mathcal A,\mathcal B,p,V)$, where $p$ is a
+probability distribution on $\mathcal X\times\mathcal Y$ and
+$0\le V(a,b\mid x,y)\le1$. Write
+$p_X(x)=\sum_yp(x,y)$ and $p_Y(y)=\sum_xp(x,y)$.
+A POVM strategy consists of positive matrices satisfying
+\[
+ \sum_a A_a^x=\id,\qquad \sum_b B_b^y=\id.
+\]
+The measured Bob effects are $(B_b^y)^{\mathsf T}$, and the game value is
+\[
+ \Val_{\mathsf G}^{\psi^{\otimes m}}(\mathscr A,\mathscr B)
+ =\sum_{x,y,a,b}p(x,y)V(a,b\mid x,y)
+       \Corr_{\psi,m}(A_a^x,B_b^y).
+\]
+For column families $\mathcal Q=(Q^x)_x$, $\mathcal R=(R^y)_y$, with
+$Q^x=\sum_a|a\rangle\otimes Q_a^x$ and
+$R^y=\sum_b|b\rangle\otimes R_b^y$, we also write
+\[
+ \Val(\mathcal Q,\mathcal R)
+ :=\sum_{x,y,a,b}p(x,y)V(a,b\mid x,y)
+ \Corr_{\psi,m}((Q_a^x)^\dagger Q_a^x,(R_b^y)^\dagger R_b^y).
+\]
+This expression is defined even when the positive families are not normalized.
+
+\begin{lemma}
+For arbitrary complex matrices $X,Y$,
+\[
+ \abs{\Corr_{\psi,m}(X,Y)}
+ \le \wn{X}{\rho_A}\wn{Y}{\rho_B}.
+ \tag{2}
+\]
+\end{lemma}
+\begin{proof}
+The Choi correspondence gives the unital completely positive map
+\[
+ K(Y)=\rho_A^{-1/2}\Tr_B\bigl[\psi^{\otimes m}
+                  (\id\otimes Y^{\mathsf T})\bigr]\rho_A^{-1/2},
+ \qquad \Tr(\rho_AK(Y))=\Tr(\rho_BY).
+\]
+Schwarz's inequality for $K$ yields both
+\[
+ \norm{K(Y)\rho_A^{1/2}}_2\le\norm{Y\rho_B^{1/2}}_2,\qquad
+ \norm{\rho_A^{1/2}K(Y)}_2\le\norm{\rho_B^{1/2}Y}_2.
+\]
+Interpolating these two weighted Hilbert-space bounds gives
+$\wn{K(Y)}{\rho_A}\le\wn{Y}{\rho_B}$.
+For completeness, apply the three-lines theorem to the matrix-valued family
+\[
+ F_z(Z)=\rho_A^{z/2}
+ K\bigl(\rho_B^{-z/2}Z\rho_B^{-(1-z)/2}\bigr)
+ \rho_A^{(1-z)/2},\qquad 0\le\Re z\le1.
+\]
+On both boundary lines its Hilbert--Schmidt operator norm is at most one:
+the imaginary powers are unitaries, and the remaining factors give exactly the
+two displayed bounds. At $z=1/2$ this is the asserted contraction.
+Finally,
+\[
+ \Corr_{\psi,m}(X,Y)
+ =\Tr(\rho_A^{1/2}X\rho_A^{1/2}K(Y)),
+\]
+and Hilbert--Schmidt Cauchy--Schwarz proves (2).
+\end{proof}
+
+For $0\le V_{ab}\le1$, define the four-block expression
+\[
+ G(Q_1,Q_2;R_1,R_2)
+ =\sum_{a,b}V_{ab}\Corr_{\psi,m}
+       (Q_{1,a}^\dagger Q_{2,a},R_{1,b}^\dagger R_{2,b}).
+\]
+The tensor identity
+\[
+ Q_{1,a}^\dagger Q_{2,a}\otimes(R_{1,b}^\dagger R_{2,b})^{\mathsf T}
+ =(Q_{1,a}\otimes\overline{R_{2,b}})^\dagger
+   (Q_{2,a}\otimes\overline{R_{1,b}})
+\]
+gives, by Cauchy--Schwarz for the positive state,
+\begin{align*}
+ |G|^2\le{}&
+ \left[\sum_{a,b}V_{ab}\Corr_{\psi,m}
+       (Q_{1,a}^\dagger Q_{1,a},R_{2,b}^\dagger R_{2,b})\right]\\
+ &\quad\times
+ \left[\sum_{a,b}V_{ab}\Corr_{\psi,m}
+       (Q_{2,a}^\dagger Q_{2,a},R_{1,b}^\dagger R_{1,b})\right].
+\end{align*}
+Put $S_j=\sum_aQ_{j,a}^\dagger Q_{j,a}$ and
+$T_j=\sum_bR_{j,b}^\dagger R_{j,b}$.
+The summands in both brackets are nonnegative. Using $0\le V_{ab}\le1$
+and then (2),
+\[
+ |G|^2\le\Corr_{\psi,m}(S_1,T_2)\Corr_{\psi,m}(S_2,T_1)
+ \le\prod_{j=1}^2\wn{S_j}{\rho_A}\wn{T_j}{\rho_B}.
+\]
+Equation (1) therefore yields
+\[
+ \abs{G(Q_1,Q_2;R_1,R_2)}
+ \le \prod_{j=1}^2\cn{Q_j}{\rho_A}\cn{R_j}{\rho_B}.
+ \tag{3}
+\]
+In particular, suppose $Q_0^x,R_0^y$ are isometries and, for every question,
+\[
+ \cn{Q^x-Q_0^x}{\rho_A}\le\eta,\qquad
+ \cn{R^y-R_0^y}{\rho_B}\le\eta,\qquad 0\le\eta\le1.
+\]
+Expand $G(Q^x,Q^x;R^y,R^y)$ in its four positions around $Q_0^x,R_0^y$.
+There are $\binom4j$ terms containing exactly $j$ errors. The isometric
+columns have norm one by (1), so (3), followed by averaging over questions,
+gives
+\[
+ |\Val(\mathcal Q,\mathcal R)-\Val(\mathcal Q_0,\mathcal R_0)|
+ \le\sum_{j=1}^4\binom4j\eta^j\le15\eta.
+\]
+
+\section{POVM rounding}
+\begin{lemma}
+For positive semidefinite $A,B$,
+\[
+ \norm{\sqrt A-\sqrt B}_4^2\le\norm{A-B}_2.
+ \tag{4}
+\]
+\end{lemma}
+\begin{proof}
+Write $X=\sqrt A$, $Y=\sqrt B$, $H=X-Y=H_+-H_-$, and $C=A-B$.
+Using $C=YH+HY+H^2=XH+HX-H^2$ gives
+\[
+ \Tr\bigl[(H_+^2-H_-^2)C\bigr]
+ =\Tr H^4+2\Tr(H_+^3Y)+2\Tr(H_-^3X)
+ \ge\Tr H^4.
+\]
+Hilbert--Schmidt Cauchy--Schwarz bounds the left side in absolute value by
+$(\Tr H^4)^{1/2}\norm C_2$. Division proves (4), with the zero case immediate.
+Thus no commutation assumption is used.
+\end{proof}
+
+\begin{proposition}
+Let $\rho>0$, $\Tr\rho=1$, and let $Q:\C^d\to\C^t\otimes\C^d$.
+There is an isometry $U$ such that
+\[
+ \cn{Q-U}{\rho}^4\le \wn{Q^\dagger Q-\id}{\rho}^2.
+ \tag{5}
+\]
+\end{proposition}
+\begin{proof}
+Take the polar decomposition
+\[
+ Q\rho^{1/4}=UP,\qquad
+ P=(\rho^{1/4}Q^\dagger Q\rho^{1/4})^{1/2},
+\]
+and extend $U$ to an isometry on the kernel; the output dimension is at least
+the input dimension. Then
+\[
+ (Q-U)\rho^{1/4}=U(P-\rho^{1/4}).
+\]
+Apply (4) to $A=\rho^{1/4}Q^\dagger Q\rho^{1/4}$ and $B=\rho^{1/2}$.
+This gives (5), and $U^\dagger U=\id$.
+\end{proof}
+
+The effects $U_a^\dagger U_a$ are therefore a POVM.
+
+For families indexed by questions, suppose the average squared normalization
+defects on both sides are at most $\beta\le1$.
+Equation (5) bounds the average fourth powers of the column errors by $\beta$.
+Expanding $G$ and applying H\"older with exponent $4$ over the question distribution
+to each of its four factors gives
+\[
+ \abs{\Val(\mathcal Q,\mathcal R)-\Val(\mathcal U,\mathcal V)}
+ \le 4\beta^{1/4}+6\beta^{1/2}+4\beta^{3/4}+\beta
+ \le15\beta^{1/4}.
+ \tag{6}
+\]
+This also justifies the use of average defects rather than a maximum over questions.
+
+\section{Centered folding}\label{sec:folding}
+For a faithful density matrix $\sigma\in\M_d$, $d\ge2$, put
+$r_d=d^2-1$, $\kappa_\sigma=\lambda_{\min}(\sigma)^{-1}$, and
+$M_\sigma=\sqrt{\kappa_\sigma}$. When working on one side, abbreviate these
+by $\kappa,M$.
+Choose Hermitian matrices $R_0,\ldots,R_{r_d}$ such that
+\[
+ R_0=I,\qquad
+ \Tr(\sigma R_u)=0\ (u>0),\qquad
+ \Tr(\sigma^{1/2}R_u\sigma^{1/2}R_v)=\delta_{uv}.
+\]
+Such a basis is obtained by real Gram--Schmidt on the real vector space of
+Hermitian matrices, starting with the fixed basis consisting of $I$,
+$|i\rangle\langle i|$ for $1\le i<d$, and
+$|i\rangle\langle j|+|j\rangle\langle i|$,
+$\mathrm i(|i\rangle\langle j|-|j\rangle\langle i|)$ for $i<j$.
+Its complex span is all of $\M_d$.
+This construction uses only the marginal, and does not diagonalize the joint
+state or its correlation matrix.
+For $\alpha\in\{0,\ldots,r_d\}^n$, put
+\[
+ R_\alpha=\bigotimes_{i=1}^nR_{\alpha_i},\qquad
+ \supp\alpha=\{i:\alpha_i\ne0\},\qquad |\alpha|=|\supp\alpha|.
+\]
+These tensors are orthonormal for the two-sided weighted inner product.
+For $A=\sum_\alpha a_\alpha R_\alpha$, degree at most $k$ means
+$a_\alpha=0$ when $|\alpha|>k$; a column has this degree if every block does.
+Equivalently, degree is measured by the number of nonconstant factors in
+\[
+ \M_d=\C I\oplus\{X:\Tr(\sigma X)=0\}.
+\]
+In particular it is independent of the selected centered basis.
+
+For $u>0$, put $H_u=\sigma^{1/4}R_u\sigma^{1/4}$.
+Then $\|H_u\|_2=1$ and
+\[
+ R_u=\sigma^{-1/4}H_u\sigma^{-1/4},\qquad
+ \sigma^{1/4}R_u\sigma^{-1/4}=H_u\sigma^{-1/2},\qquad
+ \sigma^{-1/4}R_u\sigma^{1/4}=\sigma^{-1/2}H_u.
+\]
+It follows that
+\[
+ \wn{R_u}{\sigma}=1,\qquad
+ \norm{R_u}_\infty\le M,\qquad
+ \norm{\sigma^{\pm1/4}R_u\sigma^{\mp1/4}}_\infty\le M .
+ \tag{7}
+\]
+For two parties we choose these bases separately, with
+$r_A=d_A^2-1$, $r_B=d_B^2-1$ and weights $\sigma_A,\sigma_B$.
+All constants below may depend on these fixed dimensions and marginals.
+
+Let $h_1,\ldots,h_n$ be independent uniform elements of $[D]$, shared by Alice
+and Bob. For $Q\in\M_d$ and $a\in[D]$, write
+\[
+ Q^{(a)}:=I_d^{\otimes(a-1)}\otimes Q\otimes I_d^{\otimes(D-a)}.
+\]
+Define
+\[
+ J_i^\sigma(Q)=Q^{(h_i)}-\frac1D\sum_{a=1}^D Q^{(a)}
+                       +\Tr(\sigma Q)\id .
+ \tag{8}
+\]
+For a product basis tensor put
+\[
+ \Phi_\sigma(R_\alpha)
+ =\Sym\bigl(J_i^\sigma(R_{\alpha_i}):i\in\supp\alpha\bigr).
+ \tag{9}
+\]
+Here $\Sym$ is the average of the products over all orderings; the empty product
+is $\id$. Extend linearly. The same formula holds for arbitrary pure tensors,
+including non-centered local factors, because $J_i^\sigma(\id)=\id$.
+The map is unital, complex-linear, adjoint-preserving, and degree-nonincreasing.
+It is not asserted to be positive. Also
+$\E_{h_i}J_i^\sigma(Q)=\Tr(\sigma Q)\id$.
+
+\subsection{Multiplication}
+Set
+\[
+ \Lambda_\sigma:=108r_d\kappa_\sigma.
+\]
+\begin{proposition}\label{prop:multiplication}
+For matrices $A,B$ of degrees at most $k_1,k_2$, put $K=k_1+k_2$.
+If $K\ge1$, then
+\[
+ \E\norm{\Phi_\sigma(AB)-\Phi_\sigma(A)\Phi_\sigma(B)}
+                 _{\sigma^{\otimes D},2}^2
+ \le\frac{16\Lambda_\sigma^K}{D}
+       \wn{A}{\sigma^{\otimes n}}^2\wn{B}{\sigma^{\otimes n}}^2.
+ \tag{10}
+\]
+The error is zero for $K=0$.
+\end{proposition}
+\begin{proof}
+For any faithful $\rho$ and square matrices $U,X,V$, Schatten H\"older gives
+\[
+ \wn{UXV}{\rho}
+ \le\norm{\rho^{1/4}U\rho^{-1/4}}_\infty
+       \wn X\rho
+       \norm{\rho^{-1/4}V\rho^{1/4}}_\infty.
+\]
+Consider first two basis tensors with a total of $p\le K$ nonidentity
+occurrences and support union $S$. At each $i\in S$ let $Q_i$ be the ordered
+product of the $p_i$ local occurrences, so $\sum_i p_i=p$.
+Temporarily replace $J_i(Q_i)$ by $L_i(Q_i)=Q_i^{(h_i)}$.
+If $h$ is injective on $S$, this uncentered map preserves the product exactly:
+different source coordinates now occupy different output factors, and each
+$L_i$ preserves multiplication. In all cases the difference has operator norm
+at most $2M^p$, while the collision probability is at most
+$\binom{|S|}{2}/D$.
+
+Write
+\[
+ C_D(Q)=D^{-1}\sum_{a=1}^DQ^{(a)}-\Tr(\sigma Q)I,\qquad
+ J_i(Q)=L_i(Q)-C_D(Q).
+\]
+Centering is an orthogonal projection for the two-sided weighted inner product.
+Independence of the output factors and (7) give
+\[
+ \wn{C_D(Q_i)}{\sigma^{\otimes D}}
+ \le\frac{M^{p_i-1}}{\sqrt D},\qquad
+ \norm{(\sigma^{\otimes D})^{\pm1/4}C_D(Q_i)
+             (\sigma^{\otimes D})^{\mp1/4}}_\infty\le2M^{p_i}.
+\]
+Indeed $\wn{Q_i}{\sigma}\le M^{p_i-1}$ by the multiplication estimate above.
+For a single centered basis matrix $R_u$ the last bound improves to $M$.
+
+In the folded source product, the term from a nonempty subset $T\subseteq S$
+of centering corrections has weighted $2$-norm at most
+$2^{|T|-1}M^{p-1}/\sqrt D$: estimate one correction in weighted $2$-norm
+and all other factors in their conjugated operator norms.
+Their total is at most $(3^{|S|}-1)M^{p-1}/(2\sqrt D)$.
+In the product of separately folded tensors, every occurrence is a centered
+basis matrix, so the total correction is at most
+$(2^p-1)M^{p-1}/\sqrt D$.
+These bounds hold for each ordering and hence for the symmetrized products.
+Minkowski and the collision estimate bound the root mean square basis error by
+\[
+ \frac{1}{\sqrt D}
+ \left[\left(\frac{3^K-1}{2}+2^K-1\right)M^{K-1}
+                  +2M^K\sqrt{\binom K2}\right]
+ \le\frac{4(3M)^K}{\sqrt D}.
+\]
+
+We next sum the coefficients without a factor depending on $n$.
+The squared error expansion has four basis tensors.
+If a source coordinate occurs in exactly one of them, its contribution
+vanishes: conditional on all other hashes, its only occurrence is linear in
+$J_i(R_u)$, whose mean is zero.
+For four coefficient arrays $f_{\ell,\alpha}$ of degrees at most $d_\ell$,
+we claim
+\[
+ \sum_{\substack{\alpha_1,\ldots,\alpha_4:\\
+                 \text{no coordinate occurs exactly once}}}
+       \prod_{\ell=1}^4|f_{\ell,\alpha_\ell}|
+ \le (6r_d)^{\frac12\sum_\ell d_\ell}
+       \prod_{\ell=1}^4
+            \left(\sum_\alpha|f_{\ell,\alpha}|^2\right)^{1/2}.
+ \tag{11}
+\]
+Here is a scalar proof. Let the independent variables $\xi_i$ equal $\sqrt3$
+with probability $1/4$ and $-1/\sqrt3$ otherwise. Then
+\[
+ \E\xi=0,\qquad \E\xi^2=1,\qquad
+ \E\xi^j=\frac{3^{j/2}+3(-1)^j3^{-j/2}}4\ge1
+ \quad\text{for every integer }j\ge2.
+\]
+Put $b_\ell(S)=\sum_{\supp\alpha=S}|f_{\ell,\alpha}|$ and
+$g_\ell=\sum_S b_\ell(S)\prod_{i\in S}\xi_i$.
+Expanding $\E\prod_\ell g_\ell$ majorizes the left side of (11), so it is
+enough to prove
+\[
+ \|g\|_{L_4}\le(\sqrt6)^{\deg g}\|g\|_{L_2}.
+\]
+For a scalar $a$ and a mean-zero random variable $v$, let
+$F(u)=\E|a+uv|^4$, $f(u)=F(u)^{1/2}$.
+Differentiation and H\"older give
+\[
+ F''(u)\le12\,\E(|a+uv|^2|v|^2),\qquad
+ f''(u)\le\tfrac12F(u)^{-1/2}F''(u)\le6\|v\|_{L_4}^2.
+\]
+The discarded square term is nonpositive. The inequality across zeros
+follows by a limit, and $f'(0)=0$. Thus
+$\|a+v\|_{L_4}^2\le|a|^2+3\|v\|_{L_4}^2$.
+On this two-point space,
+$\|v\|_{L_4}\le\sqrt2\|v\|_{L_2}$.
+Consequently $\mathsf N f:=\E f+6^{-1/2}(f-\E f)$ contracts $L_2$ to $L_4$.
+For two independent coordinates, Minkowski gives
+\[
+ \|\mathsf N_x\mathsf N_y f\|_{L_4(x;L_4(y))}
+ \le\|\mathsf N_x f\|_{L_4(x;L_2(y))}
+ \le\|\mathsf N_x f\|_{L_2(y;L_4(x))}
+ \le\|f\|_{L_2(y;L_2(x))}.
+\]
+Induction tensorizes this estimate. Apply it to
+$\sum_S6^{|S|/2}b(S)\prod_{i\in S}\xi_i$ and use orthogonality of the
+products to obtain the degree bound.
+Finally
+\[
+ \sum_S b_\ell(S)^2
+ \le r_d^{d_\ell}\sum_\alpha|f_{\ell,\alpha}|^2,
+\]
+since a support of size $j$ has $r_d^j$ labels. H\"older proves (11).
+
+In the squared multiplication error, $\sum_\ell d_\ell=2K$.
+Cauchy--Schwarz bounds the expected inner product of any two basis errors by
+$16(9M^2)^K/D$.
+Equation (11) and Parseval therefore give the bound
+$16(54r_d M^2)^K/D$ times
+$\wn A{\sigma^{\otimes n}}^2\wn B{\sigma^{\otimes n}}^2$.
+Increasing the constant to $\Lambda_\sigma=108r_dM^2$ proves (10).
+\end{proof}
+
+\subsection{Second moments and joint correlations}
+Set $F(0)=0$ and, for $\ell\ge1$, set
+\[
+ F(\ell)=\ell(\ell-1)+(4^\ell-1)(2\ell-1).
+\]
+For degree at most $\ell$,
+\[
+ \left|\E\wn{\Phi_\sigma(A)}{\sigma^{\otimes D}}^2
+                       -\wn A{\sigma^{\otimes n}}^2\right|
+ \le\frac{(r_d\kappa)^\ell F(\ell)}D\,\wn A{\sigma^{\otimes n}}^2 .
+ \tag{12}
+\]
+For $A,B$ of degrees at most $\ell$, using the same hashes on the two sides,
+\[
+ \left|\E\Corr_{\psi,D}(\Phi_A(A),\Phi_B(B))
+                       -\Corr_{\psi,n}(A,B)\right|
+ \le\frac{(\sqrt{r_A r_B\kappa_A\kappa_B})^\ell F(\ell)}D
+       \wn A{\sigma_A^{\otimes n}}\wn B{\sigma_B^{\otimes n}} .
+ \tag{13}
+\]
+These are expectation statements, not concentration bounds.
+
+To verify (12)--(13), expand in the centered product bases.
+Different supports vanish, on both the source and the expected output,
+by a centered singleton coordinate. For equal support of size $p$, the
+uncentered maps reproduce the source quantity when the hashes are injective.
+The absolute collision error is at most
+$(M_AM_B)^p p(p-1)/D$.
+In every nonempty centering term, choose one averaging location.
+Unless it equals one of at most $2p-1$ other locations, the expectation over
+the product state is zero. The $4^p-1$ terms consequently contribute at most
+$(M_AM_B)^p(4^p-1)(2p-1)/D$.
+For (12) the identical argument uses the weighted inner product with
+$M_A=M_B=M$.
+Writing $a_S=(a_\alpha)_{\supp\alpha=S}$ and similarly $b_S$, the two sides of a support
+of size $p$ have $r_A^p$ and $r_B^p$ labels, respectively. Therefore
+\[
+ \sum_{\supp\alpha=S}|a_\alpha|
+ \sum_{\supp\beta=S}|b_\beta|
+ \le(r_A r_B)^{p/2}\norm{a_S}_2\norm{b_S}_2.
+\]
+The basis-tensor error is at most $(M_AM_B)^pF(p)/D$. Summing over supports,
+using $p\le\ell$, and applying Cauchy--Schwarz gives
+\[
+ \frac{(\sqrt{r_A r_B}M_AM_B)^\ell F(\ell)}D
+ \sum_S\norm{a_S}_2\norm{b_S}_2
+ \le\frac{(\sqrt{r_A r_B}M_AM_B)^\ell F(\ell)}D
+       \wn A{\sigma_A^{\otimes n}}\wn B{\sigma_B^{\otimes n}}.
+\]
+This proves (13). The same coefficient estimate for the weighted inner
+product proves (12).
+
+\section{Combining the bounds}
+Write $\rho_A=\sigma_A^{\otimes n}$ and $\rho_B=\sigma_B^{\otimes n}$.
+Let all input blocks $Q_a^x,R_b^y$ have degree at most $k\ge1$ and assume
+\[
+ \wn{\sum_a(Q_a^x)^\dagger Q_a^x-\id}{\sigma_A^{\otimes n}}\le\delta,\qquad
+ \wn{\sum_b(R_b^y)^\dagger R_b^y-\id}{\sigma_B^{\otimes n}}\le\delta,
+ \qquad 0\le\delta\le1 .
+ \tag{14}
+\]
+There are at most $t$ answers on either side. The game and its question
+distribution are otherwise arbitrary and finite.
+Write $r_*=\max(r_A,r_B)$, $\kappa=\max(\kappa_A,\kappa_B)$, and
+\[
+ H=(r_*\kappa)^{2k}F(2k),\quad M_k=16(108r_*\kappa)^{2k},\qquad
+ e=H/D,\quad m=M_k/D .
+\]
+Define output positive effects
+$\widetilde A_a^x=\Phi_A(Q_a^x)^\dagger\Phi_A(Q_a^x)$ and similarly for Bob.
+Let $V(h)$ be their game value and define
+\begin{align*}
+ N_A(h)&=\sum_xp_X(x)
+   \wn{\sum_a\widetilde A_a^x-\id}{\sigma_A^{\otimes D}}^2,\\
+ N_B(h)&=\sum_yp_Y(y)
+   \wn{\sum_b\widetilde B_b^y-\id}{\sigma_B^{\otimes D}}^2.
+\end{align*}
+
+For $S=\sum_aQ_a^\dagger Q_a$, positivity of cross terms gives
+\[
+ \sum_a\wn{Q_a^\dagger Q_a}{\rho}^2\le\wn S\rho^2\le4.
+\]
+Moreover H\"older gives
+$\wn{Q_a}{\rho}\le\norm{Q_a\rho^{1/4}}_4$, so
+$\sum_a\wn{Q_a}{\rho}^4\le4$.
+Applying (10) therefore bounds the sum of expected squared
+multiplication errors by $4m$.
+Combining this with (12), and writing the normalization defect as
+\[
+ \Phi_A(S-\id)+
+ \sum_a\bigl[\Phi_A(Q_a)^\dagger\Phi_A(Q_a)-\Phi_A(Q_a^\dagger Q_a)\bigr],
+\]
+gives
+\[
+ \E N_A,\E N_B\le\alpha:=2(1+e)\delta^2+8tm .
+ \tag{15}
+\]
+
+For a fixed question pair, suppress $x,y$ and put
+\[
+ A_a=Q_a^\dagger Q_a,\qquad B_b=R_b^\dagger R_b,\qquad
+ E_a=\widetilde A_a-\Phi_A(A_a),\qquad
+ F_b=\widetilde B_b-\Phi_B(B_b).
+\]
+All norms in the next estimates use the corresponding input or output weight.
+The preceding bounds and (10)--(12) imply
+\begin{gather*}
+ \sum_a\wn{A_a}{\rho_A}^2\le4,\qquad
+ \sum_b\wn{B_b}{\rho_B}^2\le4,\\
+ \E\sum_a\norm{E_a}_{\sigma_A^{\otimes D},2}^2\le4m,
+ \qquad
+ \E\sum_a\norm{\Phi_A(A_a)}_{\sigma_A^{\otimes D},2}^2\le4(1+e),
+\end{gather*}
+and the same bounds hold on Bob's side.
+Expand, with $\Corr=\Corr_{\psi,D}$ on output operators,
+\begin{align*}
+ \Corr(\widetilde A_a,\widetilde B_b)
+ ={}&\Corr(\Phi_A(A_a),\Phi_B(B_b))
+     +\Corr(E_a,\Phi_B(B_b))\\
+ &+\Corr(\Phi_A(A_a),F_b)+\Corr(E_a,F_b).
+\end{align*}
+The real matrix $(V_{ab})$ satisfies
+$\norm V_{\mathrm{op}}\le\norm V_{\mathrm F}\le t$.
+Equation (13) bounds the error of the first term, after answer summation,
+by $4te$. For either single-error term, (2) and Cauchy--Schwarz give, for example,
+\begin{align*}
+ \E\left|\sum_{a,b}V_{ab}\Corr(E_a,\Phi_B(B_b))\right|
+ &\le t\left(\E\sum_a\norm{E_a}_{\sigma_A^{\otimes D},2}^2\right)^{1/2}
+        \left(\E\sum_b\norm{\Phi_B(B_b)}_{\sigma_B^{\otimes D},2}^2\right)^{1/2}\\
+ &\le4t\sqrt{m(1+e)}.
+\end{align*}
+The same calculation bounds the double-error term by $4tm$.
+Thus the four contributions are $4te$, $4t\sqrt{m(1+e)}$,
+$4t\sqrt{m(1+e)}$, and $4tm$. Averaging over the question distribution gives
+\[
+ \E V\ge v_0-\Delta,\qquad
+ \Delta=4t\bigl[e+2\sqrt{m(1+e)}+m\bigr],
+ \tag{16}
+\]
+where the input positive-family game value is
+\[
+ v_0=\sum_{x,y,a,b}p(x,y)V(a,b\mid x,y)
+ \Corr_{\psi,n}((Q_a^x)^\dagger Q_a^x,(R_b^y)^\dagger R_b^y).
+\]
+No union bound over questions is used.
+Positivity and (2) also give, for every hash,
+\[
+ 0\le V(h)\le(1+\sqrt{N_A(h)})(1+\sqrt{N_B(h)}).
+ \tag{17}
+\]
+
+If $\beta>2\alpha$, Markov and Cauchy--Schwarz imply that one common hash
+satisfies $N_A,N_B\le\beta$ and
+\[
+ V(h)\ge v_0-\Delta-
+             4\left(\frac\alpha\beta+\frac\alpha{\sqrt\beta}+\alpha\right).
+ \tag{18}
+\]
+For clarity, the complement of the good event has probability at most
+$2\alpha/\beta$. On that complement the expectations of $\sqrt{N_A}$ and
+$\sqrt{N_B}$ are each at most $2\alpha/\sqrt\beta$, while
+$\E\sqrt{N_AN_B}\le\alpha$. Apply these bounds to (17), subtract the
+bad-event contribution, and take a conditional average on the good event.
+If the resulting lower bound is nonpositive, use $V\ge0$ and the positive
+probability of the good event. Otherwise, dividing by that probability can
+only increase the lower bound.
+
+\begin{theorem}
+\label{thm:conditional-compression}
+Under (14), if $\beta>2\alpha$ and $\beta\le1$, there are genuine POVMs on
+$\psi^{\otimes D}$ with value at least
+\[
+ v_0-\Delta-
+ 4\left(\frac\alpha\beta+\frac\alpha{\sqrt\beta}+\alpha\right)
+ -15\beta^{1/4}.
+ \tag{19}
+\]
+\end{theorem}
+\begin{proof}
+Choose the common hash from (18), and apply (5) to all its output columns.
+The resulting effects are POVMs, and (6) proves (19).
+\end{proof}
+
+For an explicit $\varepsilon$-loss version, let $0<\varepsilon\le1$, and choose
+\[
+ \beta=(\varepsilon/45)^4,\qquad
+ \delta^2\le\varepsilon\beta/288,\qquad
+ D\ge\max\left\{
+ \frac{36tH}{\varepsilon},
+ \frac{576tM_k}{\varepsilon\beta},
+ \frac{10368t^2M_k}{\varepsilon^2}\right\}.
+ \tag{20}
+\]
+Then $\alpha\le\varepsilon\beta/36$, $\Delta\le\varepsilon/3$,
+the loss in (18) is at most $\varepsilon/3$, and the rounding loss is
+$\varepsilon/3$. Thus (19) is at least $v_0-\varepsilon$.
+The bound depends on the fixed marginals, $k,t,\varepsilon$, but not $n$
+or the number of questions. Its degree dependence is exponential.
+
+\section{A factorization of a smoothed POVM}
+Fix a faithful density matrix $\sigma\in\M_d$, and put $\rho=\sigma^{\otimes n}$.
+On observables and states, respectively, define
+\[
+ E_i(X)=\id_i\otimes\Tr_i(\sigma_iX),\qquad
+ \mathcal E_i(\tau)=\sigma_i\otimes\Tr_i\tau,
+ \qquad
+ T_u=\prod_{i=1}^n\bigl(e^{-u}\mathrm{id}+(1-e^{-u})E_i\bigr).
+ \tag{21}
+\]
+Tensor factors in these formulas occupy their original positions.
+When several weights occur, a superscript $\sigma$ on $E_i$, $\mathcal E_i$,
+or $T_u$ specifies the weight used in (21); the index is omitted for a single
+factor.
+The maps $E_i$ are commuting orthogonal projections for
+$\langle X,Y\rangle_\rho=\Tr(\rho X^\dagger Y)$.
+The eigenspace of $\sum_i(\mathrm{id}-E_i)$ with eigenvalue $\ell$ consists of
+degree-$\ell$ tensors in the decomposition
+$\M_d=\C\id\oplus\ker\Tr(\sigma\,\cdot)$.
+These are the same degree subspaces as for the two-sided weighted inner
+product in Section~\ref{sec:folding}: constant and centered factors are
+orthogonal for both inner products. The selected centered basis need not
+be orthonormal for the right-weighted inner product. These statements also
+apply entrywise to columns.
+
+For a POVM $(A_a)_{a=1}^t$, put
+\[
+ \begin{aligned}
+ M_a(u)&=T_u(A_a),&
+ \tau_a(u)&=\rho^{1/2}M_a(u)\rho^{1/2},\\
+ L_a(u)&=\sqrt{\tau_a(u)}\rho^{-1/2},&
+ W_u&=\sum_a|a\rangle\otimes L_a(u).
+ \end{aligned}
+ \tag{22}
+\]
+Then
+\[
+ L_a(u)^\dagger L_a(u)=M_a(u),\qquad W_u^\dagger W_u=\id.
+\]
+The factors $L_a(u)$ need not be Hermitian. Only their products
+$L_a(u)^\dagger L_a(u)$ represent the POVM elements.
+
+\begin{lemma}
+\label{lem:weighted-modulus}
+For every $s>0$, some $u\in[s,2s]$ satisfies, for every $\theta\ge0$,
+\[
+ \norm{(W_u-T_\theta W_u)\rho^{1/4}}_4^4
+ \le\frac{\theta\log t}{s}.
+ \tag{23}
+\]
+\end{lemma}
+\begin{proof}
+Let $\tau(u)=\bigoplus_a\tau_a(u)$ and
+$\vartheta=(\id_t/t)\otimes\rho$. Both are density matrices. Since
+$0\le M_a(u)\le\id$, operator monotonicity of the logarithm gives
+\[
+ 0\le D(\tau(u)\|\vartheta)\le\log t.
+\]
+Here $D(\tau\|\omega)=\Tr\tau(\log\tau-\log\omega)$.
+The intertwining identity
+\[
+ \rho^{1/2}E_i(X)\rho^{1/2}
+ =\mathcal E_i(\rho^{1/2}X\rho^{1/2})
+\]
+gives $\tau'=-\sum_i(\tau-\mathcal E_i\tau)$, where the register $a$ is
+untouched. Consequently
+\[
+ -\frac d{du}D(\tau\|\vartheta)
+ =\sum_i\Tr[(\tau-\mathcal E_i\tau)(\log\tau-\log\vartheta)]
+ =\sum_i\{D(\tau\|\mathcal E_i\tau)+D(\mathcal E_i\tau\|\tau)\}.
+ \tag{24}
+\]
+For the last identity, $\log(\mathcal E_i\tau)-\log\vartheta$ is the
+identity on factor $i$ tensored with an operator on the remaining factors,
+and $\Tr_i(\tau-\mathcal E_i\tau)=0$.
+Zero-probability outcomes can be removed; the other blocks are positive
+definite for $u>0$, because $T_u$ contains a positive multiple of the full reset.
+
+On Hilbert--Schmidt matrices the orthogonal projection
+\[
+ P_i(B)=\sigma_i^{1/2}\otimes\Tr_i(\sigma_i^{1/2}B)
+\]
+satisfies $E_i(L_a)\rho^{1/2}=P_i(\sqrt{\tau_a})$.
+Writing $B=\sqrt\tau$ and $B_i=\sqrt{\mathcal E_i\tau}$, we have
+$P_iB_i=B_i$, $\norm B_2=\norm{B_i}_2=1$, and
+\[
+ \norm{B-P_iB}_2^2
+ =1-\norm{P_iB}_2^2
+ \le1-(\Tr BB_i)^2\le2(1-\Tr BB_i).
+\]
+For any two density matrices $\gamma,\omega$,
+\[
+ D(\gamma\|\omega)+D(\omega\|\gamma)
+ \ge8(1-\Tr\sqrt\gamma\sqrt\omega).
+\]
+Indeed, diagonalize the two matrices separately, multiply
+$(r-s)(\log r-\log s)\ge4(\sqrt r-\sqrt s)^2$
+by the squared overlaps of their eigenvectors, and sum.
+It follows that
+\[
+ 4\mathcal E_2(W_u)\le-\frac d{du}D(\tau(u)\|\vartheta),\qquad
+ \mathcal E_2(W):=\sum_{i,a}\norm{(L_a-E_iL_a)\rho^{1/2}}_2^2.
+\]
+Integrating over $[s,2s]$ gives a choice of $u$ with
+$\mathcal E_2(W_u)\le\log t/(4s)$.
+
+By orthogonality of the degree subspaces and
+$(1-e^{-\theta d})^2\le\theta d$,
+\[
+ \norm{(W_u-T_\theta W_u)\rho^{1/2}}_2^2
+ \le\theta\mathcal E_2(W_u).
+\]
+The map $T_\theta$ is unital and completely positive. Its column amplification
+satisfies $\norm{T_\theta W_u}_\infty\le1$, so
+$\norm{W_u-T_\theta W_u}_\infty\le2$.
+For every column $C$, with $H=C^\dagger C$,
+\[
+ \norm{C\rho^{1/4}}_4^4
+ =\Tr(\rho^{1/2}H\rho^{1/2}H)
+ \le\norm C_\infty^2\Tr(\rho H)
+ =\norm C_\infty^2\norm{C\rho^{1/2}}_2^2.
+\]
+These bounds prove (23).
+\end{proof}
+
+\section{Low-degree approximation}
+For this section only write
+$\norm X_{p,\rho}^{\mathrm R}:=\norm{X\rho^{1/p}}_p$ for columns.
+The superscript distinguishes this norm from the two-sided norm in (1).
+The following argument has no dependence on the number of tensor factors.
+
+\begin{lemma}
+\label{lem:complex-contraction}
+For $|\arg z|\le\pi/4$,
+$\norm{T_z}_{(4/3,\rho)^{\mathrm R}\to(4/3,\rho)^{\mathrm R}}\le1$.
+\end{lemma}
+\begin{proof}
+For real $v\ge0$, $T_v$ is a contraction in the right weighted trace norm:
+\[
+ (T_vX)\rho=\mathcal T_{v,*}(X\rho),
+\]
+where $\mathcal T_{v,*}$ is the trace-preserving completely positive reset
+semigroup. For columns, embed the column in an off-diagonal corner and
+apply the identity on the auxiliary factor. Trace-norm contractivity follows
+by duality from operator-norm contractivity of the unital adjoint.
+In the right weighted Hilbert--Schmidt norm, $T_z$ is a contraction whenever
+$\Re z\ge0$, by the commuting orthogonal projections in (21).
+
+Here is the interpolation step, including the weights. Write
+$z=re^{i\varphi}$ and consider
+\[
+ A(w)=T_{r e^{2i\varphi w}},\qquad 0\le\Re w\le1.
+\]
+On $\Re w=0$ the time is positive real, so the first endpoint has norm at
+most one. On $\Re w=1$ its real part is nonnegative, so the second endpoint
+has norm at most one. Interpolating gives exponent $4/3$ at $w=1/2$.
+Explicitly, put $a(w)=1-w/2$, $p=4/3$, and let
+$B=X\rho^{3/4}=U|B|$, with $\norm B_p=1$. The input family
+\[
+ F(w)=U|B|^{p a(w)}\rho^{-a(w)}
+\]
+equals $X$ at $1/2$. On boundary $j=0,1$ it satisfies
+\[
+ \norm{F(j+iy)\rho^{a(j)}}_{1/a(j)}=1.
+\]
+The imaginary powers on either side are unitaries on their supports.
+The corresponding dual family, for $Z=V|Z|$ with $\norm Z_4=1$, is
+\[
+ G(w)=\rho^{a(w)}|Z|^{4(1-a(w))}V^\dagger.
+\]
+H\"older on the boundary and the three-lines theorem applied to
+$\Tr[G(w)A(w)F(w)]$ give
+\[
+ |\Tr[Z^\dagger A(1/2)X\rho^{3/4}]|\le1.
+\]
+Taking the supremum over $Z$ proves the assertion. Singular matrices are
+handled on their supports, or by a limit. In each fixed finite dimension the
+families are bounded on the strip, so the three-lines theorem applies.
+\end{proof}
+
+\begin{lemma}
+\label{lem:coarse-approximation}
+Let $\theta>0$, $r=e^{-\theta}$, and
+\[
+ L=\left\lceil\frac{\log(1/(1-r))}{\log(512/511)}\right\rceil,
+ \qquad k=2^L.
+\]
+For every column $W$ there is a column $Q$ of degree at most $k$ such that
+\[
+ \norm{(W-Q)\rho^{1/4}}_4
+ \le2\norm{(W-T_\theta W)\rho^{1/4}}_4.
+ \tag{25}
+\]
+In particular $k\le2(1+\theta^{-1})^{512}$.
+\end{lemma}
+\begin{proof}
+The polynomial
+\[
+ H(z)=\prod_i\bigl(E_i+z(\mathrm{id}-E_i)\bigr)
+\]
+has norm at most one on right weighted $L_{4/3}$ when
+\[
+ z\in\Omega:=\{0\}\cup
+ \{z:0<|z|<1,\ |\operatorname{Arg}z|<-\log|z|\}.
+\]
+For $z\ne0$ this follows from Lemma~\ref{lem:complex-contraction}, with
+$T_{-\log z}=H(z)$; at zero it follows by continuity.
+For each $0\le x<1$, the closed disk centered at $x$ with radius
+$a(x)=(1-x)/128$ lies in $\Omega$.
+Indeed, for $|z|\le1/32$ the defining inequality follows from
+$\log32>\pi$. Otherwise $|z|\le x+a(x)$ implies
+$\Re z\ge x-a(x)>1/32-2a(x)\ge1/64$, and
+\[
+ |\operatorname{Arg}z|\le64a(x)=\frac{1-x}{2},\qquad
+ -\log|z|\ge1-x-a(x)=\frac{127(1-x)}{128}.
+\]
+
+Let $Y$ have only degrees greater than $k$ and
+$\norm Y_{4/3,\rho}^{\mathrm R}=1$.
+Then $H(z)Y$ vanishes to order at least $k+1$ at zero.
+The maximum principle on the disk of radius $a(0)$ gives
+\[
+ \sup_{|z|\le a(0)/4}\norm{H(z)Y}_{4/3,\rho}^{\mathrm R}
+ \le4^{-(k+1)}.
+\]
+Choose centers
+\[
+ x_j=\min\{r,1-(511/512)^j\},\qquad a_j=a(x_j),\qquad 0\le j\le L.
+\]
+Then $x_0=0$, $x_L=r$, $a_{j+1}\le a_j$, and
+$0\le x_{j+1}-x_j\le a_j/4$.
+On each disk centered at $x_j$ with radius $a_j$ the function has
+norm at most one. The three-circles inequality for radii $a_j/4,a_j/2,a_j$ says
+that an upper bound $b$ on the inner disk improves to $\sqrt b$ on the middle
+disk. The next disk of radius $a_{j+1}/4$ is contained in that middle disk,
+because
+\[
+ (x_{j+1}-x_j)+a_{j+1}/4\le a_j/2.
+\]
+Applying this $L$ times gives
+\[
+ \norm{T_\theta Y}_{4/3,\rho}^{\mathrm R}
+ \le4^{-(k+1)2^{-L}}\le\tfrac14.
+ \tag{26}
+\]
+The scalar three-circles inequality applies after composing with any
+norm-one linear functional; taking the supremum gives the asserted norm bound.
+
+Under $\langle X,Y\rangle_\rho=\Tr\rho X^\dagger Y$, the dual of the right
+weighted $L_4$ norm is the right weighted $L_{4/3}$ norm, since
+\[
+ \Tr\rho X^\dagger Y
+ =\Tr[(X\rho^{1/4})^\dagger(Y\rho^{3/4})].
+\]
+The annihilator of the degree-at-most-$k$ subspace consists exactly of the
+higher degrees. On this subspace (26) implies
+$\norm{(\mathrm{id}-T_\theta)^{-1}}\le2$.
+For a norm-one $Z$ in the annihilator, put
+$Y=(\mathrm{id}-T_\theta)^{-1}Z$. Self-adjointness for the pairing gives
+\[
+ |\langle W,Z\rangle_\rho|
+ =|\langle W-T_\theta W,Y\rangle_\rho|
+ \le2\norm{(W-T_\theta W)\rho^{1/4}}_4.
+\]
+Finite-dimensional distance duality proves (25), with a minimizer $Q$.
+Finally, $\log(512/511)\ge1/512$ and $\log2<1$ imply
+\[
+ 2^L\le2(1-r)^{-512}\le2(1+\theta^{-1})^{512},
+\]
+where $1-e^{-\theta}\ge\theta/(1+\theta)$ was used in the last step.
+\end{proof}
+
+Combining Lemmas~\ref{lem:weighted-modulus} and~\ref{lem:coarse-approximation},
+for $t\ge2$ and $0<\eta\le1$, choose
+\[
+ \theta=\min\left\{1,\frac{s\eta^4}{16\log t}\right\}.
+\]
+Some $u\in[s,2s]$ and some degree-$k$ column $Q$ then satisfy
+\[
+ \norm{(W_u-Q)\rho^{1/4}}_4\le\eta,\qquad
+ \wn{Q^\dagger Q-\id}{\rho}\le(2+\eta)\eta.
+ \tag{27}
+\]
+The second inequality follows by expanding around $W_u^\dagger W_u=\id$
+and applying Schatten H\"older. This is the precise column approximation needed
+for (3) and (14), with no restriction that the individual blocks be Hermitian.
+
+\section{Smoothing game value}
+Use the fixed state and marginal conventions from Section~1, and put
+\[
+ \gamma:=\frac{(1-\mu^2)^2}{8}
+ \min\left\{\frac{\lambda_{\min}(\sigma_A)}{d_A},
+            \frac{\lambda_{\min}(\widehat\sigma_B)}{d_B}\right\}>0.
+ \tag{28}
+\]
+\begin{lemma}
+\label{lem:maxcorr-smoothing}
+For a strategy with at most $t$ answers on each side, replace Alice's effects
+by $T_{u_x}^A(A_a^x)$ and Bob's transposed effects by $T_{v_y}^B(B_b^y)$,
+where $0\le u_x,v_y\le2s$. The absolute change in game value is at most
+\[
+ 4\sqrt{\frac{s\log t}{\gamma}}.
+ \tag{29}
+\]
+\end{lemma}
+\begin{proof}
+Let $N$ be the channel whose Choi matrix is
+$(\sigma_A^{-1/2}\otimes\id)\psi(\sigma_A^{-1/2}\otimes\id)$.
+It maps the input state $\sigma_A^{\mathsf T}$ to $\widehat\sigma_B$.
+Lemma~\ref{lem:maxcorr-complete-sdpi} gives, with
+$\alpha=1-\gamma$, for every auxiliary system $C$ and every state $\omega$,
+\[
+ D((\mathrm{id}_C\otimes N)\omega\|
+       \omega_C\otimes\widehat\sigma_B)
+ \le\alpha D(\omega\|\omega_C\otimes\sigma_A^{\mathsf T}).
+ \tag{30}
+\]
+There is no bound on the dimension of $C$ in this inequality.
+
+An Alice POVM gives the classical-quantum input state
+\[
+ \zeta=\bigoplus_a
+   \bigl(\rho_A^{1/2}A_a\rho_A^{1/2}\bigr)^{\mathsf T},\qquad
+ \zeta_{A^n}=(\sigma_A^{\mathsf T})^{\otimes n}.
+\]
+Its output $Z=(\mathrm{id}_C\otimes N^{\otimes n})\zeta$ has blocks
+\[
+ Z_a=N^{\otimes n}\bigl((\rho_A^{1/2}A_a\rho_A^{1/2})^{\mathsf T}\bigr)
+     =\Tr_{A^n}\bigl[\psi^{\otimes n}(A_a\otimes I_{B^n})\bigr],
+\]
+the unnormalized conditional states on Bob's system. In this proof, the state
+resets $\mathcal E_i$ from (21) use the weight $\widehat\sigma_B$ on Bob's
+output factors. Let $N_i$ act on factor $i$ and set
+\[
+ \zeta_0=\zeta,\qquad \zeta_i=N_i(\zeta_{i-1})\quad(1\le i\le n),
+ \qquad \zeta_n=Z.
+\]
+Their marginals after tracing out $C$ are
+\[
+ \rho_i:=\Tr_C\zeta_i
+ =\widehat\sigma_B^{\otimes i}\otimes
+       (\sigma_A^{\mathsf T})^{\otimes(n-i)}.
+\]
+Since $N_i$ is trace preserving, the two successive states have the common
+marginal
+\[
+ \eta_i:=\Tr_{A_i}\zeta_{i-1}=\Tr_{B_i}\zeta_i.
+\]
+Define
+\[
+ a_i=D(\zeta_{i-1}\|\sigma_{A_i}^{\mathsf T}\otimes\eta_i),
+ \qquad
+ b_i=D(\zeta_i\|\widehat\sigma_{B_i}\otimes\eta_i).
+\]
+By (30), $b_i\le\alpha a_i$, so
+$\gamma b_i\le\alpha(a_i-b_i)$.
+Expanding the relative entropies cancels the terms involving $\eta_i$:
+\begin{align*}
+ a_i-b_i
+ &=S(\sigma_A)-S(\widehat\sigma_B)+S(\zeta_i)-S(\zeta_{i-1})\\
+ &=D(\zeta_{i-1}\|\zeta_C\otimes\rho_{i-1})
+   -D(\zeta_i\|\zeta_C\otimes\rho_i).
+\end{align*}
+Apply the remaining channels $N_{i+1},\ldots,N_n$ to both arguments in
+$b_i$. The second argument becomes $\mathcal E_i Z$, so data processing gives
+\[
+ D(Z\|\mathcal E_i Z)\le b_i.
+\]
+Summing over $i$ cancels the intermediate relative entropies:
+\[
+ \begin{aligned}
+ \sum_i D(Z\|\mathcal E_i Z)
+ &\le\frac{\alpha}{\gamma}\sum_i(a_i-b_i)\\
+ &=\frac{\alpha}{\gamma}
+   \bigl[D(\zeta\|\zeta_C\otimes\rho_0)
+         -D(Z\|\zeta_C\otimes\rho_n)\bigr]\\
+ &\le\frac{\alpha}{\gamma}I(C:A^n)_\zeta
+ \le\frac{\log t}{\gamma}.
+ \end{aligned}
+ \tag{31}
+\]
+The last two inequalities use nonnegativity of relative entropy and
+$I(C:A^n)_\zeta\le\log t$, since $C$ is classical with at most $t$ values.
+
+For a subset $S=\{i_1,\ldots,i_m\}$, put
+$S_j=\{i_1,\ldots,i_j\}$, $S_0=\varnothing$, and
+$\mathcal E_S=\prod_{i\in S}\mathcal E_i$.
+Expanding the logarithms of the product reset states and then applying
+data processing under $\mathcal E_{S_{j-1}}$ gives
+\[
+ \begin{aligned}
+ D(Z\|\mathcal E_S Z)
+ &=\sum_{j=1}^m
+   \bigl[D(Z\|\mathcal E_{S_j}Z)-D(Z\|\mathcal E_{S_{j-1}}Z)\bigr]\\
+ &=\sum_{j=1}^m
+   D(\mathcal E_{S_{j-1}}Z\|\mathcal E_{S_j}Z)\\
+ &\le\sum_{i\in S}D(Z\|\mathcal E_i Z).
+ \end{aligned}
+\]
+The state reset semigroup is
+\[
+ \mathcal T_{u,*}
+ =\sum_{S\subseteq[n]}(1-e^{-u})^{|S|}e^{-u(n-|S|)}\mathcal E_S.
+\]
+Convexity in the second argument therefore yields
+\[
+ D(Z\|\mathcal T_{u,*}Z)
+ \le(1-e^{-u})\sum_iD(Z\|\mathcal E_i Z)
+ \le\frac{u\log t}{\gamma}.
+\]
+Pinsker's inequality gives
+$\norm{Z-\mathcal T_{u,*}Z}_1\le\sqrt{2u\log t/\gamma}$.
+Resetting Alice's observables induces exactly this reset on $Z$.
+For one input factor, the observation-to-state identity, including the
+transpose, is
+\[
+ (\sigma_A^{1/2}E^{\sigma_A}(A)\sigma_A^{1/2})^{\mathsf T}
+ =\sigma_A^{\mathsf T}\Tr(\sigma_A A)
+ =\mathcal E^{\sigma_A^{\mathsf T}}
+       ((\sigma_A^{1/2}A\sigma_A^{1/2})^{\mathsf T}).
+\]
+Tensoring gives the corresponding identity for the block state $\zeta$.
+On states $N\mathcal E_A=\mathcal E_BN$, since $N$ is trace preserving and
+$N(\sigma_A^{\mathsf T})=\widehat\sigma_B$.
+The acceptance probability against any Bob POVM changes by at most this
+trace norm. Average over questions, and use $u_x\le2s$.
+Repeat with Alice and Bob interchanged, after the first replacement; Alice's
+smoothed effects still form POVMs. Bob's notation is consistent because
+\[
+ (T_u^{\sigma_B}(B))^{\mathsf T}
+ =T_u^{\widehat\sigma_B}(B^{\mathsf T}).
+\]
+The two losses sum to (29).
+\end{proof}
+
+\section{The resulting finite-copy bound}
+\begin{theorem}
+\label{thm:maxcorr-finite-copy}
+Fix a density matrix $\psi\in\M_{d_A}\otimes\M_{d_B}$ with faithful marginals and
+$\rho_{\max}(\psi)<1$, an integer $t\ge2$,
+and $0<\varepsilon\le1$. There is a finite integer $D=D(\psi,t,\varepsilon)$
+such that, for every finite game with at most $t$ answers on each side and every
+POVM strategy $(\mathscr A,\mathscr B)$ on $\psi^{\otimes n}$, there is a
+POVM strategy $(\mathscr A^\sharp,\mathscr B^\sharp)$ on $\psi^{\otimes D}$
+such that
+\[
+ \Val_{\mathsf G}^{\psi^{\otimes D}}(\mathscr A^\sharp,\mathscr B^\sharp)
+ \ge\Val_{\mathsf G}^{\psi^{\otimes n}}(\mathscr A,\mathscr B)-\varepsilon.
+\]
+The same $D$ works for every $n$ and every question set.
+\end{theorem}
+\begin{proof}
+Use $\gamma$ from (28) and set
+\[
+ s=\frac{\gamma\varepsilon^2}{144\log t},\qquad
+ \varepsilon_c=\varepsilon/3,\qquad
+ \beta_c=(\varepsilon_c/45)^4,
+ \qquad
+ \eta=\min\left\{\frac\varepsilon{45},
+          \frac13\sqrt{\frac{\varepsilon_c\beta_c}{288}}\right\}.
+\]
+For each question, choose the time in $[s,2s]$ supplied by
+Lemma~\ref{lem:weighted-modulus}, on the appropriate side.
+Lemma~\ref{lem:maxcorr-smoothing} bounds the total smoothing loss by
+$\varepsilon/3$.
+Use (27) with
+$\theta=\min\{1,s\eta^4/(16\log t)\}$ and the common degree $k$ from
+Lemma~\ref{lem:coarse-approximation}. The four-block estimate (3) bounds the
+game-value loss from these approximations by $15\eta\le\varepsilon/3$.
+Their normalization defects satisfy
+\[
+ \delta\le(2+\eta)\eta\le3\eta,
+ \qquad \delta^2\le\varepsilon_c\beta_c/288.
+\]
+Choose $D$ by (20), with $\varepsilon_c$ in place of $\varepsilon$.
+Theorem~\ref{thm:conditional-compression} loses at most $\varepsilon_c$ in
+folding and rounding. Adding the three losses proves the theorem.
+\end{proof}
+
+The explicit construction has, with absolute constants in the first bound,
+\[
+ k=O\!\left(\left(1+\frac{(\log t)^2}{\gamma\varepsilon^{12}}\right)^{512}\right),\qquad
+ \log D=O_\psi\bigl(k+\log t+\log(1/\varepsilon)\bigr).
+ \tag{32}
+\]
+For fixed $\psi,t,\varepsilon$, both are constants. Neither the proof nor
+these bounds require the joint state $\psi$ to have full rank.
+For $t=1$, both players have only one possible answer, so every strategy has
+the same value.
+
+\section{Checking a coefficient certificate}
+The certificate uses the low-degree columns before the rounding in (5).
+The proof of Theorem~\ref{thm:maxcorr-finite-copy}, specifically the common
+hash in (18), gives degree-$k$ output columns with
+\[
+ N_A:=\sum_xp_X(x)\wn{S_x-\id}{\rho_A}^2\le\beta_c,\qquad
+ N_B:=\sum_yp_Y(y)\wn{T_y-\id}{\rho_B}^2\le\beta_c,
+\]
+where $S_x=\sum_a(Q_a^x)^\dagger Q_a^x$, $T_y=\sum_b(R_b^y)^\dagger R_b^y$,
+$\rho_s=\sigma_s^{\otimes D}$, and $\beta_c=(\varepsilon/135)^4$.
+Their positive-family value is at least the initial strategy value minus
+$\varepsilon$. Conversely, (5)--(6) round any such columns, irrespective of
+their construction, to POVMs losing at most $15\beta_c^{1/4}$ in value.
+
+Use the two product bases from (7), writing them as $R_\alpha^A,R_\alpha^B$,
+and expand
+\[
+ Q_a^x=\sum_{|\alpha|\le k}q_{a,\alpha}^xR_\alpha^A,\qquad
+ R_b^y=\sum_{|\beta|\le k}r_{b,\beta}^yR_\beta^B.
+\]
+There are
+$P_s=\sum_{j=0}^{\min(k,D)}r_s^j\binom Dj
+ \le(e r_*D)^k$ coefficients per entry on side $s$.
+Indeed $\binom Dj\le D^j$ and
+$\sum_{j=0}^k(r_*D)^j\le(1+r_*D)^k\le(e r_*D)^k$. All basis matrices are Hermitian. The fixed local
+tables needed to evaluate the certificate are
+\begin{align*}
+ h^s_{uv}&=\Tr(\sigma_s R_u^sR_v^s),\\
+ m^s_{uv wz}&=\Tr(\sigma_s^{1/2}R_u^sR_v^s
+                          \sigma_s^{1/2}R_w^sR_z^s),\\
+ c_{uv wz}&=\Tr\bigl[\psi(R_u^AR_v^A\otimes(R_w^BR_z^B)^{\mathsf T})\bigr].
+\end{align*}
+The indices of $h^s,m^s$ lie in $\{0,\ldots,r_s\}$; for $c$,
+$u,v\in\{0,\ldots,r_A\}$ and $w,z\in\{0,\ldots,r_B\}$.
+The entire Bob product is transposed in the last line:
+$(R_w^BR_z^B)^{\mathsf T}=(R_z^B)^{\mathsf T}(R_w^B)^{\mathsf T}$.
+
+For example, suppressing the question index, direct expansion gives
+\begin{align*}
+ \wn{S-\id}{\rho_A}^2
+ ={}&\sum_{a,d}\sum_{\alpha,\beta,\mu,\nu}
+ \overline{q_{a,\alpha}}q_{a,\beta}
+ \overline{q_{d,\mu}}q_{d,\nu}
+ \prod_i m^A_{\alpha_i\beta_i\mu_i\nu_i}\\
+ &-2\Re\sum_a\sum_{\alpha,\beta}
+ \overline{q_{a,\alpha}}q_{a,\beta}
+ \prod_i h^A_{\alpha_i\beta_i}+1,\\
+ \Corr_{\psi,D}(Q_a^\dagger Q_a,R_b^\dagger R_b)
+ ={}&\sum_{\alpha,\beta,\mu,\nu}
+ \overline{q_{a,\alpha}}q_{a,\beta}
+ \overline{r_{b,\mu}}r_{b,\nu}
+ \prod_i c_{\alpha_i\beta_i\mu_i\nu_i}.
+\end{align*}
+Every product has at most $4k$ nonidentity positions; a position at which all
+indices vanish contributes exactly one. Each support is stored as a list of
+at most $k$ binary coordinate indices, each using $O(\log D)$ bits. Products
+are evaluated on the union of these supports using the local tables.
+Averaging the first expression over
+questions gives $N_A,N_B$, and summing the second with the game coefficients
+gives the score. Thus all three tests use
+$\operatorname{poly}(q,t)D^{O(k)}$ arithmetic operations, even though the
+correlation table need not be diagonal.
+
+\subsection{Finite precision}
+Suppose $N_A,N_B\le1$ and every supported question has marginal probability
+at least $2^{-R}$. Then
+\[
+ \norm{Q^x\rho_A^{1/4}}_4^4
+ =\wn{S_x}{\rho_A}^2
+ \le2+2\wn{S_x-\id}{\rho_A}^2\le2+2^{R+1}.
+\]
+The same bound holds for Bob. Take a common upper bound $B\ge1$ on all these
+column norms. Each coefficient satisfies
+\[
+ |q_{a,\alpha}^x|
+ \le\wn{Q_a^x}{\rho_A}
+ \le\norm{Q_a^x\rho_A^{1/4}}_4
+ \le\norm{Q^x\rho_A^{1/4}}_4\le B.
+\]
+The first inequality is Parseval in the weighted orthonormal basis, the second
+is H\"older, and the third follows from
+$0\preceq(Q_a^x)^\dagger Q_a^x\preceq S_x$ and positivity of the weighted
+inner products of positive matrices.
+
+Let $L_0$ be the total coefficient count and
+$M=\max(\sqrt{\kappa_A},\sqrt{\kappa_B})$.
+Rounding each complex coefficient to a mesh of width $d$ perturbs any column
+by $E$ with
+\[
+ \norm{E\rho_s^{1/4}}_4\le\norm E_\infty\le C L_0M^k d=:e.
+\]
+For $e\le1$, H\"older and (3) give
+\begin{align*}
+ \wn{(Q+E)^\dagger(Q+E)-Q^\dagger Q}{\rho_s}&\le(2B+e)e,\\
+ |\Delta N_A|+|\Delta N_B|+|\Delta\Val|&\le C(B+1)^3e.
+\end{align*}
+Consequently $N_A,N_B$ and the score can all be preserved to error $\delta$
+using
+\[
+ O\!\left(\log B+\log L_0+k\log M+\log(1/\delta)\right)
+\]
+bits per real and imaginary coefficient. The universal constants can be
+increased to cover the sum of the three errors.
+
+The local tables are determined by the known parameters of $\psi$.
+For the bit-complexity statement, the numerical access used here is that
+$b$-bit approximations of these fixed parameters are available in time
+polynomial in $b$. Positive matrix square roots and inverse square roots are
+polynomial-time computable to this precision in fixed dimension with a fixed
+positive lower eigenvalue bound. The Gram--Schmidt procedure uses a fixed
+linearly independent Hermitian basis, so every exact pivot norm is strictly
+positive. The finitely many pivot norms have a fixed positive lower bound.
+Consequently the basis and the local tables have the same numerical access
+property; no choice of eigenvectors at a repeated eigenvalue is required.
+A product contains at most $4k$ entries from these tables.
+For arbitrary guessed coefficients of modulus at most $B+1$, no bound on the
+column norms is assumed. Instead, choose a fixed $C_\psi\ge2$ bounding the
+moduli of both exact and approximated table entries. If each table entry has
+error at most $\xi\le1$, telescoping a product of $j\le4k$ entries gives
+\[
+ \left|\prod_{i=1}^j u_i-\prod_{i=1}^j\widetilde u_i\right|
+ \le j\xi C_\psi^{j-1}\le4k\xi C_\psi^{4k-1}.
+\]
+There are at most $CL_0^4$ monomials, each with at most four coefficients.
+Game probabilities and acceptance weights are at most one. Thus each test
+has evaluation error at most
+\[
+ CL_0^4(B+1)^4\,4k\xi C_\psi^{4k-1}.
+\]
+Consequently
+$O_\psi(k+\log L_0+\log B+\log(1/\delta))$ bits of local-table precision
+suffice for error $\delta$, even for a certificate that fails normalization.
+The identity table entries are set to one exactly. Choose coefficients and
+table approximations as dyadic rationals and perform the remaining arithmetic
+exactly. Each product has polynomial bit length, and summing at most
+$CL_0^4$ terms adds only $O(\log L_0)$ bits.
+The verifier takes the real parts of the evaluated normalization and score
+polynomials; their exact values are real, and the same error bounds apply.
+No matrix of dimension $d_A^D$ or $d_B^D$ is constructed.
+
+The integer parameters can also be selected without exact comparisons of
+transcendental numbers. Since $\psi$ is fixed, its marginals are faithful,
+and $\mu<1$, its numerical access permits certification of fixed rationals
+$a>0$ and $0\le q_0<1$ such that
+\[
+ \sigma_A,\widehat\sigma_B\succeq a\id,\qquad \mu^2\le q_0.
+\]
+For the latter computation, $\mu$ is the Hilbert--Schmidt operator norm of
+$Z\mapsto\widehat\sigma_B^{-1/2}N_0((\sigma_A^{\mathsf T})^{1/2}Z)$,
+where $N_0(X)=N(X)-\Tr(X)\widehat\sigma_B$; this is proved in
+Appendix~\ref{app:maxcorr-complete-sdpi}. Thus it is a singular-value
+calculation for a fixed $d_B^2\times d_A^2$ matrix. Increasing the working precision
+eventually certifies the two strict bounds.
+Set $\gamma_0=a(1-q_0)^2/(8\max(d_A,d_B))$ and choose an integer $\kappa_0\ge1/a$.
+Then $0<\gamma_0\le\gamma$, and $\kappa_0$ bounds $\kappa_A,\kappa_B$.
+Given a rational tolerance $\varepsilon$, use an integer upper bound
+$\ell\ge\max\{1,\log t\}$ from the answer length, and set
+\[
+ s_0=\frac{\gamma_0\varepsilon^2}{144\ell}.
+\]
+Choose a rational $\eta>0$ depending only on $\varepsilon$, with
+$\eta\le\varepsilon/45$ and $9\eta^2\le\varepsilon_c\beta_c/288$.
+Then take
+\[
+ \theta_0=\min\{1,s_0\eta^4/(16\ell)\},\qquad
+ k_0=\left\lceil2(1+\theta_0^{-1})^{512}\right\rceil.
+\]
+The preceding estimates hold with these conservative choices. Use $k_0$ and
+$\kappa_0$ in (20), with $\varepsilon_c=\varepsilon/3$, and round the resulting
+rational lower bound for $D$ upward. These calculations use rational arithmetic
+and integer powers. For fixed $\psi,\varepsilon$, they still give
+$k_0=\operatorname{poly}(\ell)$ and $\log D=\operatorname{poly}(\ell)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:nexp-main}]
+% NEXP closure is proved directly below.
+
+On an input of length $N$, let $R(N)$ be the number of verifier random bits,
+$q$ the number of supported question pairs, and $t$ the larger answer count,
+increased to two if necessary. Then
+\[
+ R(N)\le\operatorname{poly}(N),\quad q\le2^{R(N)},\quad
+ \log t\le\operatorname{poly}(N),\quad p_X(x),p_Y(y)\ge2^{-R(N)}
+\]
+for supported questions. Choose a fixed approximation tolerance smaller than
+one tenth of the gap. By (32), $k$ and $\log D$ are polynomial in $N$; therefore
+\[
+ L_0\le\operatorname{poly}(q,t)D^{O(k)}=2^{\operatorname{poly}(N)},\qquad
+ \log B=O(R(N)).
+\]
+The preceding precision bounds are polynomial in $N$. Take, for example,
+$B=2^{R(N)+2}$. The machine guesses rational coefficients of these lengths,
+rejects any coefficient of magnitude greater than $B+1$, and evaluates
+$N_A,N_B$ and the score in exponential time, using the local tables.
+The explicit coefficient bound controls numerical evaluation even for
+certificates that fail the normalization tests. Enumerating the protocol
+verifier's random strings and all answer pairs determines the coefficients
+$p(x,y)V(a,b\mid x,y)$ exactly in $2^{R(N)}\operatorname{poly}(N,t)$ time.
+
+For explicit acceptance margins, let $\Delta$ be the fixed gap and choose
+$\varepsilon=\Delta/10$ in the construction, so
+$\beta_c=(\Delta/1350)^4$. Make the changes caused by coefficient rounding
+and by test evaluation each at most $\beta_c/4$ for normalization and
+$\Delta/100$ for value. Accept if the computed normalization errors are at
+most $2\beta_c$ and the computed score is at least the midpoint of the
+completeness and soundness thresholds.
+Completeness follows from the low-degree columns preceding this section:
+they have normalization errors at most $\beta_c$ and lose at most
+$\Delta/10$ in score. A supremum over finite strategies can be approached
+within an additional arbitrarily small fixed tolerance.
+
+For soundness, an accepted certificate has true errors at most
+$3\beta_c$ and true score at least the midpoint minus $\Delta/100$.
+Equations (5)--(6) give a genuine strategy on $\psi^{\otimes D}$ with loss at
+most
+\[
+ 15(3\beta_c)^{1/4}
+ =\frac{15\,3^{1/4}}{1350}\Delta<\frac\Delta{50}.
+\]
+Its score would exceed the soundness threshold, a contradiction.
+Thus the verifier has the claimed nondeterministic exponential running time.
+\end{proof}
+
+The finite-copy theorem above applies to every fixed finite-dimensional bipartite state with
+faithful marginals and maximal correlation below one;
+the certificate verifier uses the known parameters only for the numerical
+evaluations just described. Neither statement asserts the same parameter
+bounds when the resource state is supplied as part of the input, its marginal
+eigenvalues approach zero, or its maximal correlation approaches one with the
+input length.
+
+
+\appendix
+\numberwithin{equation}{section}
+\section{Complete SDPI from maximal correlation}
+\label{app:maxcorr-complete-sdpi}
+
+The entropy comparison below follows the method of Gao and Rouz\'e
+\cite[proof of Theorem~4.1]{GR22}. We prove the weighted contraction and
+all estimates needed here, without a symmetry assumption on the channel.
+
+\begin{lemma}
+\label{lem:maxcorr-complete-sdpi}
+Let $\psi\in\M_{d_A}\otimes\M_{d_B}$ have faithful marginals
+$\sigma_A,\widehat\sigma_B$ and maximal correlation $\mu<1$.
+Let $N$ have Choi matrix
+$(\sigma_A^{-1/2}\otimes\id)\psi(\sigma_A^{-1/2}\otimes\id)$,
+so that $N(\sigma_A^{\mathsf T})=\widehat\sigma_B$.
+For every finite auxiliary system $C$ and every state $\omega_{AC}$,
+\[
+ D((N\otimes\mathrm{id}_C)\omega\|
+       \widehat\sigma_B\otimes\omega_C)
+ \le(1-\gamma)D(\omega\|\sigma_A^{\mathsf T}\otimes\omega_C),
+\]
+where $\gamma$ is given in (28). The same $\gamma$ works with Alice and Bob
+interchanged, and does not depend on $\dim C$.
+\end{lemma}
+
+\begin{proof}
+Write $\sigma=\sigma_A^{\mathsf T}$ and $\tau=\widehat\sigma_B$.
+The proposed Choi matrix is positive and has partial trace $I_A$ over $B$,
+so it defines a channel. Moreover, for every $Y\in\M_{d_B}$,
+\[
+ \Tr[N(\sigma)Y]
+ =\Tr[J_N(\sigma_A\otimes Y)]
+ =\Tr[\psi(I_A\otimes Y)]=\Tr(\tau Y),
+\]
+which verifies $N(\sigma)=\tau$ without assuming that $\psi$ is invertible.
+For a trace-zero matrix $Z$, put
+$X=(\sigma^{-1/2}Z\sigma^{-1/2})^{\mathsf T}$.
+The Choi identity and direct calculation give
+\begin{gather*}
+ \Tr[N(Z)Y^\dagger]=\Tr[\psi(X\otimes Y^\dagger)],\qquad
+ \Tr(\sigma_AX)=\Tr Z=0,\\
+ \Tr(\sigma_AXX^\dagger)=\Tr(Z^\dagger\sigma^{-1}Z).
+\end{gather*}
+Since $\Tr N(Z)=0$, Hilbert--Schmidt duality gives
+\[
+ \norm{\tau^{-1/2}N(Z)}_2
+ =\sup_{\substack{\Tr(\tau Y)=0\\\Tr(\tau YY^\dagger)=1}}
+       |\Tr[N(Z)Y^\dagger]|
+ \le\mu\norm{\sigma^{-1/2}Z}_2.
+\]
+The dual optimizer, when $N(Z)\ne0$, is proportional to $\tau^{-1}N(Z)$,
+so the centering condition does not alter the supremum. Taking the supremum
+also over $Z$ shows that the norm in this inequality is exactly $\mu$.
+Applying it to $Z^\dagger$ gives the corresponding bound with both weights
+on the right.
+
+Define $N_0(Z)=N(Z)-\Tr(Z)\tau$. The decomposition
+$Z=Z_0+\Tr(Z)\sigma$, with $\Tr Z_0=0$, is orthogonal for both weighted
+norms just used. Consequently, for every complex matrix $Z$,
+\[
+ \norm{\tau^{-1/2}N_0(Z)}_2\le\mu\norm{\sigma^{-1/2}Z}_2,
+ \qquad
+ \norm{N_0(Z)\tau^{-1/2}}_2\le\mu\norm{Z\sigma^{-1/2}}_2.
+\]
+
+For a positive definite matrix $a$, define linear maps
+$L_a(X)=aX$ and $R_a(X)=Xa$ on the Hilbert--Schmidt space, and put
+\[
+ \mathfrak q_a(X)
+ :=\int_0^1\Tr\!\left[
+       X^\dagger\bigl((1-v)L_a+vR_a\bigr)^{-1}(X)\right]dv.
+\]
+In an eigenbasis of $a$, with eigenvalues $a_i>0$, this is
+\[
+ \mathfrak q_a(X)
+ =\sum_{i,j}|X_{ij}|^2\frac{\log a_i-\log a_j}{a_i-a_j},
+\]
+where the quotient is $1/a_i$ when $a_i=a_j$. In particular, for Hermitian
+$H$ with $\Tr H=0$,
+\[
+ \frac{d^2}{dt^2}D(a+tH\|a)=\mathfrak q_{a+tH}(H)
+\]
+whenever $a+tH$ is positive definite and $\Tr a=1$.
+
+Let $\nu$ be any faithful density matrix on $C$, and put
+$a=\sigma\otimes\nu$, $b=\tau\otimes\nu$, and
+$\mathcal T=N_0\otimes\mathrm{id}_C$.
+The preceding weighted norm bounds are equivalent to
+\[
+ N_0L_\sigma N_0^*\preceq\mu^2L_\tau,\qquad
+ N_0R_\sigma N_0^*\preceq\mu^2R_\tau,
+\]
+where $*$ denotes the Hilbert--Schmidt adjoint of a linear map, and these
+are inequalities between operators on the Hilbert--Schmidt space.
+Tensoring with $L_\nu$ or $R_\nu$, respectively, gives
+\[
+ \mathcal T L_a\mathcal T^*\preceq\mu^2L_b,\qquad
+ \mathcal T R_a\mathcal T^*\preceq\mu^2R_b.
+\]
+For $0\le v\le1$, add these inequalities with coefficients $1-v,v$.
+For positive definite $A,B$, the equivalence
+\[
+ TAT^*\preceq cB
+ \quad\Longleftrightarrow\quad
+ T^*B^{-1}T\preceq cA^{-1}
+\]
+follows by taking the operator norm of $B^{-1/2}TA^{1/2}$.
+It therefore gives
+\[
+ \mathcal T^*\bigl((1-v)L_b+vR_b\bigr)^{-1}\mathcal T
+ \preceq\mu^2\bigl((1-v)L_a+vR_a\bigr)^{-1}.
+\]
+Integrating over $v$ proves
+\begin{equation}\label{eq:complete-hessian-contraction}
+ \mathfrak q_b(\mathcal T H)\le\mu^2\mathfrak q_a(H).
+\end{equation}
+No eigenvalue of $\nu$ enters this estimate.
+
+We also need two consequences of the same formula for $\mathfrak q$.
+First, $a\preceq cb$ implies
+\begin{equation}\label{eq:hessian-order-comparison}
+ \mathfrak q_a(H)\ge c^{-1}\mathfrak q_b(H),
+\end{equation}
+because inversion reverses the order of $(1-v)L_a+vR_a$.
+Second, for a channel $\mathcal N$ with positive definite $a$ and $\mathcal N(a)$,
+\begin{equation}\label{eq:hessian-data-processing}
+ \mathfrak q_{\mathcal N(a)}(\mathcal N(H))\le\mathfrak q_a(H).
+\end{equation}
+Indeed, Schwarz's inequality for the unital completely positive map
+$\mathcal N^*$ gives
+\[
+ \mathcal N L_a\mathcal N^*\preceq L_{\mathcal N(a)},\qquad
+ \mathcal N R_a\mathcal N^*\preceq R_{\mathcal N(a)}.
+\]
+The same addition, inverse, and integration argument proves
+\eqref{eq:hessian-data-processing}.
+
+Now let $\nu=\omega_C$ and restrict $C$ to the support of $\nu$.
+This makes $\nu$ faithful without changing either relative entropy.
+Write $\mathcal N=N\otimes\mathrm{id}_C$,
+$a=\sigma\otimes\nu$, $b=\mathcal N(a)=\tau\otimes\nu$,
+and $H=\omega-a$. Since $\Tr_AH=0$, we have
+$\mathcal N(H)=\mathcal T(H)$.
+For $P_i=|i\rangle\langle i|\otimes I_C$, $1\le i\le d_A$, pinching gives
+\[
+ \omega\preceq d_A\sum_{i=1}^{d_A}P_i\omega P_i
+ \preceq d_A I_A\otimes\nu
+ \preceq C_0a,\qquad C_0:=\frac{d_A}{\lambda_{\min}(\sigma)}.
+\]
+To verify the first inequality, set
+$U=\sum_{i=1}^{d_A}e^{2\pi\mathrm i(i-1)/d_A}P_i$. Then
+\[
+ d_A\sum_iP_i\omega P_i-\omega
+ =\sum_{j=1}^{d_A-1}U^j\omega U^{-j}\succeq0.
+\]
+For the second inequality, each diagonal block is positive and is bounded
+above by their sum $\nu$.
+Thus $C_0$ is independent of $\dim C$ as well.
+
+Put $\omega_t=a+tH$ and
+$g(t)=D(\omega_t\|a)-D(\mathcal N(\omega_t)\|b)$.
+For $0\le t<1$,
+\[
+ (1-t)a\preceq\omega_t\preceq(1+(C_0-1)t)a.
+\]
+Using \eqref{eq:complete-hessian-contraction} and
+\eqref{eq:hessian-order-comparison},
+\begin{align*}
+ g''(t)
+ &=\mathfrak q_{\omega_t}(H)
+   -\mathfrak q_{\mathcal N(\omega_t)}(\mathcal N(H))\\
+ &\ge\left(\frac1{1+(C_0-1)t}-\frac{\mu^2}{1-t}\right)
+       \mathfrak q_a(H).
+\end{align*}
+In addition, \eqref{eq:hessian-data-processing} gives $g''(t)\ge0$ throughout.
+Let $r=1-\mu^2$ and $t_0=r/(2C_0)$. For $0\le t\le t_0$,
+\[
+ \frac{1-t}{1+(C_0-1)t}-\mu^2
+ =\frac{r-[1+\mu^2(C_0-1)]t}{1+(C_0-1)t}
+ \ge\frac{r/2}{1+r/2}\ge\frac r4.
+\]
+Since $g(0)=g'(0)=0$, integration gives
+\[
+ D(\omega\|a)-D(\mathcal N(\omega)\|b)
+ =\int_0^1(1-t)g''(t)\,dt
+ \ge\frac{r^2}{8C_0}\mathfrak q_a(H).
+\]
+Also, $\omega_t\succeq(1-t)a$ and
+\eqref{eq:hessian-order-comparison} imply
+\[
+ D(\omega\|a)
+ =\int_0^1(1-t)\mathfrak q_{\omega_t}(H)\,dt
+ \le\mathfrak q_a(H).
+\]
+If $\omega$ is singular, these integral identities follow by first stopping
+at $t<1$ and then taking the limit. Therefore the contraction factor is at most
+\[
+ 1-\frac{r^2}{8C_0}
+ =1-\frac{\lambda_{\min}(\sigma_A)}{8d_A}(1-\mu^2)^2
+ \le1-\gamma.
+\]
+Finally, maximal correlation is unchanged when the two parties are
+interchanged: swapping $X,Y$ conjugates the correlation and preserves both
+constraints. Applying the same argument in the reverse direction replaces
+$\lambda_{\min}(\sigma_A)/d_A$ by $\lambda_{\min}(\widehat\sigma_B)/d_B$, so (28)
+works for both directions.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{Beigi13}
+S.~Beigi, \emph{A new quantum data processing inequality},
+Journal of Mathematical Physics \textbf{54} (2013), 082202.
+\href{https://doi.org/10.1063/1.4818985}{doi:10.1063/1.4818985}.
+\bibitem{Watrous18}
+J.~Watrous, \emph{The Theory of Quantum Information},
+Cambridge University Press, 2018, Chapters~2, 3, and~5.
+\bibitem{GR22}
+L.~Gao and C.~Rouz\'e, \emph{Complete entropic inequalities for quantum
+Markov chains}, Archive for Rational Mechanics and Analysis
+\textbf{245} (2022), 183--238.
+\href{https://doi.org/10.1007/s00205-022-01785-1}{doi:10.1007/s00205-022-01785-1}.
+\end{thebibliography}
+\end{document}
+

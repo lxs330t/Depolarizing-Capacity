@@ -1,0 +1,12 @@
+# Independent audit of branch C (Round 12)
+
+Auditor: branch D. Scope: `../coverage/PROOFS.md`, Theorems C12.1--C12.3 and shifted-path extension, read in full on 2026-10-20.
+
+**PASS as stated.** This is an internal mathematical cross-check, not external peer review or a physical proof of M.
+
+1. C12.1: the pointwise-complete upper hierarchy becomes an effective uniform approximation because the rate has a supplied uniform parameter modulus. A finite computable grid, a finite simultaneous strict gap test, and dovetailing terminate at each precision; uniform computability of the upper-value algorithm is essential and explicitly retained. No modulus for the hierarchy itself is assumed. The tiling estimate for superadditivity uses the nonnegative remainder and the bound `a_m/m≤1` correctly. Exact dyadic gains telescope with the denominator in equation (7), and the parameter supremum is placed outside their sum.
+2. C12.2: the allowed child lies in `[L/2,3L/4)`, so the stopped terminal length is in `[N,2N]`. Dividing the shifted fusion recurrence by the parent length gives the additional `(2m−L)/L` term; the constants `27+10=37` include it. For `f(t)=sqrt(log₂(t+1)/t)`, the geometric sum is bounded by `f(x)+(1/ln(4/3))∫_x^∞ f(t)dt/t`. Substitution `t=xe^u` and square-root concavity give the displayed factor `1+(2/ln(4/3))(1+1/ln(x+1))`. The path keeps a common parameter rather than selecting a fresh maximizing noise value at each scale.
+3. C12.3: every completed hat level is constant, while a prefix has Lipschitz constant at most one after multiplying by its height. This proves the derivative bounds for `r_j`. Its monotonicity in the stage index proves superadditivity of `a_n=n r_floor(log₂n)` directly. At least half the hat centers are in the chosen compact interval; each gives the claimed positive supremum and total `3/64` per level. The actual fixed-parameter gains nevertheless telescope uniformly with an explicit modulus.
+4. Shifted-path extension: in a strictly descending path with child-to-parent ratio below `3/4`, at most three child lengths can lie in the same dyadic band, since `(3/4)^3·2<1`. Together with `2m/L<3/2`, this gives the factor `9/2` and the effective accumulated-path estimate.
+
+No physical realizability is established for the abstract hat construction, and the text makes no such claim. It rigorously separates two proof requirements within the inherited recurrence architecture; it does not refute a summable scalar bound for the actual depolarizing channel.

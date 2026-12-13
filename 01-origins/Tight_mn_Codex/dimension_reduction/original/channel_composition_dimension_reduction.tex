@@ -1,0 +1,1013 @@
+% Standalone source; no external figures or bibliography files are required.
+% Compile with: pdflatex channel_composition_dimension_reduction.tex
+% Run twice to resolve cross-references, or use latexmk -pdf.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype,fancyhdr,needspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={Dimension reduction for compositions of quantum channels},pdfauthor={},pdfsubject={Length-independent Choi-norm bounds, a dimension obstruction, and exact Pauli-channel compression},pdfkeywords={quantum channels, Choi degree, composition, dimension reduction, Pauli channels}}
+\setlength{\parindent}{15pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Dimension reduction for quantum channels}
+\fancyhead[R]{\small Multiple compositions}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Ad}{Ad}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\spanop}{span}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\nn}[2]{\left\lVert #1\right\rVert_{#2}}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\jn}[2]{\nn{#1}{J,2;#2}}
+\newcommand{\pn}[2]{\nn{#1}{#2,\tau}}
+\newcommand{\cstar}{c_*}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\LARGE Dimension reduction for compositions\\[5pt]of quantum channels\par}
+\vspace{0.65em}
+{\large Length-independent bounds in normalized Choi Schatten norm\par}
+\vspace{0.5em}
+{\small Research note}
+\end{center}
+
+\begin{abstract}
+We study a single linear reduction applied to every factor of an ordered composition of $n$-qubit channels. Degree means the ordinary Pauli degree of the Choi matrix, with output and input Pauli weights added. For channels of degree at most $k\geq2$, a physical subsystem reduction produces $d$-qubit CPTP maps and has composition error at most $\sqrt2\,c_*^{\,2k-2}2^{-d}$, simultaneously for every finite composition and every seed, where $c_*=1+4/\sqrt3$. We give a self-contained elementary proof of this estimate. Standard quantum hypercontractivity improves $c_*$ to $e$, yielding $d=O(k+\log(1/\eps))$, independently of the composition length. The key degree estimate depends only on the first and last channels. We also prove a worst-case $\Omega(k)$ lower bound for oblivious linear reductions preserving identity and depolarizing channels, even without positive or trace-preserving outputs. Finally, Pauli channels admit exact composition-preserving hashing for arbitrarily many factors, with an explicit expected Choi-distance formula.
+\end{abstract}
+
+\noindent\textbf{Status and scope. [Inference]} The compression statements and their extensions are derived in this note, not attributed to the cited background sources. The elementary upper bound, the lower bound, and the Pauli-channel results are proved here. The sharper numerical constant $e$ uses one explicitly stated published hypercontractive theorem; it is not needed for the self-contained asymptotic result. The norm is an absolute normalized Choi norm, not diamond norm. No preservation of the full input-channel geometry is asserted. The lower bound has additional noncollapse hypotheses that are stated explicitly.
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+\section{Conventions and a summary of the results}
+\label{sec:conventions}
+
+Let $M_N=M_N(\C)$, let $N=2^n$, and let a quantum channel mean a complex-linear, completely positive, trace-preserving map $M_N\to M_N$. Complete positivity means that $\cA\otimes\id_{M_r}$ is positive for every $r\geq1$. Composition is ordered as
+\[
+ \cE_1\circ\cdots\circ\cE_t(X)
+ =\cE_1\bigl(\cE_2(\cdots\cE_t(X)\cdots)\bigr);
+\]
+thus $\cE_1$ is the outermost channel and $\cE_t$ acts first. All logarithms written as $\log_2$ have base two, and $e$ is the base of natural logarithms. Both $n$ and the output qubit number $d$ are positive integers, with $1\leq d\leq n$.
+
+\subsection{Choi normalization}
+For an arbitrary linear map $\cA:M_N\to M_N$, define
+\begin{equation}
+ J_n(\cA)=\sum_{i,j=1}^N \cA(|i\rangle\langle j|)\otimes |i\rangle\langle j|,
+ \qquad
+ \rho_n(\cA)=\frac{J_n(\cA)}{N}.
+ \label{eq:choi}
+\end{equation}
+The output register is first. Our norm is
+\begin{equation}
+ \jn{\cA}{n}
+ =\left(\frac{\Tr[J_n(\cA)^\dagger J_n(\cA)]}{N^2}\right)^{1/2}
+ =\nn{\rho_n(\cA)}{\mathrm F},
+ \label{eq:norm}
+\end{equation}
+where $\nn{X}{\mathrm F}=(\Tr X^\dagger X)^{1/2}$ is the unnormalized Frobenius norm. Thus the \emph{unnormalized} Choi matrix receives the \emph{normalized} Schatten $2$-norm. Applying a normalized Schatten norm to $\rho_n(\cA)$ instead would introduce another factor $N^{-1}$; that is a different convention.
+
+The following facts are standard for the Choi representation; see, for example, \cite{IBM}. We include their proofs to specify every normalization used later.
+\begin{lemma}[Choi channel conditions]
+\label{lem:choi}
+The map $\cA$ is completely positive if and only if $J_n(\cA)\geq0$. It is trace-preserving if and only if
+\begin{equation}
+ \Tr_{\mathrm{out}}J_n(\cA)=I_N.
+ \label{eq:choitp}
+\end{equation}
+In particular, for a channel $\rho_n(\cA)$ is a density matrix, and $\Tr J_n(\cA)=N$.
+\end{lemma}
+\begin{proof}
+Write $|\Omega_N\rangle=\sum_i|i\rangle\otimes|i\rangle$. Equation~\eqref{eq:choi} gives
+$J_n(\cA)=(\cA\otimes\id)(|\Omega_N\rangle\langle\Omega_N|)$, proving necessity of positivity. Conversely, decompose a positive Choi matrix as $\sum_a|v_a\rangle\langle v_a|$. Define $K_a$ by
+$|v_a\rangle=\sum_i K_a|i\rangle\otimes|i\rangle$.
+Taking input matrix blocks of the Choi matrix gives
+$\cA(X)=\sum_a K_aXK_a^\dagger$ for every $X$. This expression is completely positive, including after tensoring with any identity map. Finally, the $(i,j)$ input block of $\Tr_{\mathrm{out}}J_n(\cA)$ is $\Tr\cA(|i\rangle\langle j|)$, so \eqref{eq:choitp} is exactly trace preservation on a matrix-unit basis. Taking its trace proves the last assertion.
+\end{proof}
+
+\subsection{Pauli degree and transfer matrices}
+Let $G=\F_2^2$, with Pauli matrices
+\[
+ P_{00}=I,\qquad P_{10}=X,\qquad P_{01}=Z,\qquad P_{11}=Y,
+\]
+where $X=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$,
+$Y=\bigl(\begin{smallmatrix}0&-i\\i&0\end{smallmatrix}\bigr)$, and
+$Z=\diag(1,-1)$.
+For $\alpha\in G^m$, set $P_\alpha=\bigotimes_iP_{\alpha_i}$ and
+$|\alpha|=|\{i:\alpha_i\ne0\}|$.
+The Pauli matrices are an orthonormal basis for the normalized inner product
+$2^{-m}\Tr(A^\dagger B)$.
+The degree of an operator is the largest weight in its Pauli expansion.
+
+For a superoperator on $n$ qubits, define its Pauli transfer matrix by
+\begin{equation}
+ R_\cA(\alpha,\beta)=\frac1N\Tr\bigl[P_\alpha\cA(P_\beta)\bigr].
+ \label{eq:transfer}
+\end{equation}
+The source and target indices of $R_\cA$ range over $G^n$, so $R_\cA$ is an $N^2\times N^2$ matrix.
+\begin{lemma}[Transfer identities]
+\label{lem:transfer}
+For arbitrary linear maps $\cA,\cB$ on $M_N$,
+\begin{align}
+ \cA(P_\beta)&=\sum_\alpha R_\cA(\alpha,\beta)P_\alpha, \label{eq:transferaction}\\
+ J_n(\cA)&=\frac1N\sum_{\alpha,\beta}R_\cA(\alpha,\beta)
+                 P_\alpha\otimes P_\beta^{\mathsf T}, \label{eq:choipauli}\\
+ \jn{\cA}{n}&=\frac1N\nn{R_\cA}{\mathrm F},
+ \qquad R_{\cA\circ\cB}=R_\cA R_\cB. \label{eq:transferproduct}
+\end{align}
+Trace preservation is equivalent to
+\begin{equation}
+ R_\cA(0,\beta)=\mathbf1_{\{\beta=0\}}.
+ \label{eq:tprow}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first identity is Pauli expansion. Pauli orthogonality gives
+$|\Omega_N\rangle\langle\Omega_N|=N^{-1}\sum_\beta P_\beta\otimes P_\beta^{\mathsf T}$.
+Apply $\cA$ to the first tensor factor and use the first identity to obtain the second. The products $P_\alpha\otimes P_\beta^{\mathsf T}$ remain orthonormal for the normalized trace on $M_{N^2}$, proving the norm formula. Applying the first identity twice proves the composition formula. The last assertion follows because only the identity Pauli has nonzero trace.
+\end{proof}
+
+\begin{definition}[Ordinary Choi Pauli degree]
+Throughout this note,
+\begin{equation}
+ \deg_J(\cA):=\deg J_n(\cA)
+ =\max\{\,|\alpha|+|\beta|:R_\cA(\alpha,\beta)\ne0\,\}.
+ \label{eq:degree}
+\end{equation}
+Transposing an input Pauli changes at most its sign, not its support.
+\end{definition}
+This is not degree in the alternative expansion
+$\cA(X)=\sum_{\alpha,\beta}\chi_{\alpha,\beta}P_\alpha XP_\beta$.
+That alternative is used in the low-degree-channel literature, for example \cite{ADGP}.
+In our convention the identity channel has degree $2n$, whereas it has degree zero in that alternative convention. The results below use \eqref{eq:degree} exclusively.
+
+Write $\Delta_N(X)=\Tr(X)I_N/N$. Its transfer matrix is $P_0=\diag(1,0,\ldots,0)$, while that of $\id_{M_N}$ is $I_{N^2}$. Consequently,
+\begin{equation}
+ \deg_J(\Delta_N)=0,\quad \deg_J(\id_{M_N})=2n,
+ \quad\jn{\Delta_N}{n}=N^{-1},\quad\jn{\id_{M_N}}{n}=1.
+ \label{eq:anchors}
+\end{equation}
+
+\subsection{Main conclusions}
+For $t\geq2$, let the outermost and innermost channels have degree bounds $k_1$ and $k_t$, and define
+\begin{equation}
+ r=\max\{k_1,k_1+k_t-2\}=k_1+\max\{k_t-2,0\}.
+ \label{eq:r}
+\end{equation}
+No degree bounds on the intermediate channels are needed for the principal estimate.
+We construct a common reduction $\Phi_S$ for which
+\begin{equation}
+ \jn{\Phi_S(\cE_1\circ\cdots\circ\cE_t)
+       -\Phi_S(\cE_1)\circ\cdots\circ\Phi_S(\cE_t)}{d}
+ \leq \sqrt2\,c_*^r2^{-d},
+ \qquad c_*=1+\frac4{\sqrt3}.
+ \label{eq:preview}
+\end{equation}
+The construction is in Section~\ref{sec:construction}, the degree estimate is in Section~\ref{sec:degree}, and a self-contained proof of the analytic bound is in Section~\ref{sec:analytic}.
+Section~\ref{sec:main} proves the theorem and gives the $e^r$ refinement.
+Sections~\ref{sec:lower}--\ref{sec:pauli} give the lower bound and the exact Pauli-channel counterpart.
+
+\section{A physical subsystem reduction}
+\label{sec:construction}
+
+Fix $S\subseteq[n]$ with $|S|=d$. Write $Q=2^d$ and $B=2^{n-d}$, and use a fixed qubit permutation to identify the retained subsystem with $\C^Q$ and its complement with $\C^B$.
+Define
+\begin{equation}
+ \iota_S(X)=X\otimes\frac{I_B}{B},\qquad
+ \pi_S(Y)=\Tr_{S^c}Y,\qquad
+ \boxed{\ \Phi_S(\cA)=\pi_S\circ\cA\circ\iota_S.\ }
+ \label{eq:construction}
+\end{equation}
+A randomized reduction is obtained by choosing $S$ uniformly among the $d$-element subsets. The same $S$ is used for every factor and every composite channel. All estimates below hold for each $S$, so this randomization is optional.
+
+\begin{proposition}[Physicality, anchors, and degree]
+\label{prop:construction}
+The map $\Phi_S$ is complex-linear on superoperators and maps every CPTP map to a CPTP map. It also maps every trace-preserving linear map to a trace-preserving linear map. Moreover,
+\begin{equation}
+ \Phi_S(\id_{M_N})=\id_{M_Q},\qquad
+ \Phi_S(\Delta_N)=\Delta_Q.
+ \label{eq:anchorpreservation}
+\end{equation}
+If $\alpha\uparrow S$ denotes extension of a $d$-qubit Pauli label by zeros off $S$, then
+\begin{equation}
+ R_{\Phi_S(\cA)}(\alpha,\beta)
+ =R_\cA(\alpha\uparrow S,\beta\uparrow S).
+ \label{eq:submatrix}
+\end{equation}
+In particular, $\deg_J(\Phi_S(\cA))\leq\deg_J(\cA)$.
+\end{proposition}
+\begin{proof}
+The insertion map has Kraus operators
+$V_b:x\mapsto x\otimes|b\rangle/\sqrt B$, and
+$\sum_b V_b^\dagger V_b=I_Q$.
+The partial trace has Kraus operators $W_b=I_Q\otimes\langle b|$, and
+$\sum_b W_b^\dagger W_b=I_N$.
+Thus both maps are CPTP; the Kraus form or the definition of complete positivity shows that their composition with any CPTP map is CPTP. Trace preservation is preserved by composition independently of positivity. Linearity is immediate.
+The identity $\pi_S\iota_S=\id_{M_Q}$ proves the first anchor identity. Direct evaluation on $X$ gives
+$\pi_S\Delta_N\iota_S(X)=\Tr(X)I_Q/Q$, proving the second.
+
+For \eqref{eq:submatrix}, insert $P_\beta\otimes I_B/B$, expand its image in the Pauli basis, and trace out $S^c$. Every term with a nonidentity Pauli on $S^c$ vanishes, and the trace of $I_B$ cancels the factor $1/B$. Pauli coefficients on $S$ therefore equal the indicated source coefficients. The degree assertion follows because zero extension preserves weight.
+\end{proof}
+
+The same statement can be read directly from normalized Choi matrices:
+\begin{equation}
+ \rho_d(\Phi_S(\cA))
+ =\Tr_{\mathrm{out},S^c;\	hinspace\mathrm{in},S^c}\rho_n(\cA).
+ \label{eq:choireduction}
+\end{equation}
+To verify it, substitute \eqref{eq:choipauli}. Tracing both discarded registers contributes $B^2$ to the surviving terms, and $B^2/N^2=Q^{-2}$ is exactly the coefficient of the reduced normalized Choi expansion.
+
+\subsection{The exact composition defect}
+Let $\mathsf P_S=\iota_S\pi_S$. This is an idempotent CPTP map on $M_N$ which discards the environment and replaces it with the maximally mixed state. Directly from \eqref{eq:construction},
+\begin{align}
+ \Phi_S(\cE_1\circ\cdots\circ\cE_t)
+ &=\pi_S\cE_1\cE_2\cdots\cE_t\iota_S,\label{eq:onecompression}\\
+ \Phi_S(\cE_1)\circ\cdots\circ\Phi_S(\cE_t)
+ &=\pi_S\cE_1\mathsf P_S\cE_2\mathsf P_S\cdots
+             \mathsf P_S\cE_t\iota_S.\label{eq:manycompression}
+\end{align}
+Here juxtaposition denotes composition. Subtracting and telescoping gives the exact identity
+\begin{equation}
+ \sum_{j=1}^{t-1}
+ \pi_S\cE_1\mathsf P_S\cdots\mathsf P_S\cE_j
+ (\id-\mathsf P_S)\cE_{j+1}\cdots\cE_t\iota_S.
+ \label{eq:telescoping}
+\end{equation}
+For $j=1$, the prefix before $\cE_1$ is empty. Although this formula has $t-1$ terms, the norm estimate below does not sum their individual errors. Positivity and the endpoint degree bound avoid any dependence on $t$.
+
+\section{Degree of a composition: only the endpoints matter}
+\label{sec:degree}
+
+\begin{lemma}[Endpoint degree estimate]
+\label{lem:endpoint}
+Let $t\geq2$, and let $\cE_1,\ldots,\cE_t$ be trace-preserving linear maps on $M_{2^n}$. Suppose $\deg_J(\cE_1)\leq k_1$ and $\deg_J(\cE_t)\leq k_t$. Then
+\begin{equation}
+ \deg_J(\cE_1\circ\cdots\circ\cE_t)
+ \leq\max\{k_1,k_1+k_t-2\}.
+ \label{eq:endpoint}
+\end{equation}
+No degree restriction is imposed on $\cE_2,\ldots,\cE_{t-1}$.
+\end{lemma}
+\begin{proof}
+Write $R_j=R_{\cE_j}$ and expand an entry of their product:
+\begin{equation}
+ (R_1\cdots R_t)(\alpha,\beta)
+ =\sum_{\gamma_1,\ldots,\gamma_{t-1}}
+   R_1(\alpha,\gamma_1)R_2(\gamma_1,\gamma_2)
+       \cdots R_t(\gamma_{t-1},\beta).
+ \label{eq:path}
+\end{equation}
+It suffices to consider a nonzero summand. If $\beta=0$, its first factor implies $|\alpha|\leq k_1$.
+If $\beta\ne0$, none of $\alpha,\gamma_1,\ldots,\gamma_{t-1}$ can be zero: by \eqref{eq:tprow}, once a row label is zero, nonvanishing forces the next column label to be zero, and then forces every subsequent label, including $\beta$, to be zero.
+Thus $|\gamma_1|,|\gamma_{t-1}|\geq1$. The degree restrictions on the endpoint factors give
+\[
+ |\alpha|+|\gamma_1|\leq k_1,
+ \qquad |\gamma_{t-1}|+|\beta|\leq k_t.
+\]
+Consequently $|\alpha|+|\beta|\leq k_1+k_t-2$. The two cases prove the claim. Cancellations in the sum cannot create an entry outside these support bounds.
+\end{proof}
+
+\begin{corollary}[Uniform degree bound for arbitrary words]
+\label{cor:degreewords}
+If all channels in a family have Choi degree at most $k\geq2$, every composition of at least two of them has Choi degree at most $2k-2$, regardless of its length. Every one-letter word has degree at most $k\leq2k-2$.
+The same statements hold for their images under $\Phi_S$.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:endpoint}, and then Proposition~\ref{prop:construction} for the compressed family.
+\end{proof}
+
+\begin{lemma}[Degree zero or one]
+\label{lem:replacement}
+Every channel of Choi degree at most one is a replacement channel
+\begin{equation}
+ \cA(X)=\Tr(X)\eta,
+ \qquad\eta\geq0,\quad\Tr\eta=1.
+ \label{eq:replacement}
+\end{equation}
+If the outermost channel of a word is a replacement channel, the composition defect of $\Phi_S$ is exactly zero for every $S$ and every $d$.
+\end{lemma}
+\begin{proof}
+For $\beta\ne0$, a nonzero transfer coefficient must have $\alpha\ne0$ by trace preservation, but then $|\alpha|+|\beta|\geq2$. Hence only column zero remains. Pauli expansion gives
+$\cA(X)=\Tr(X)\cA(I_N)/N$; set $\eta=\cA(I_N)/N$.
+Its positivity and unit trace follow from complete positivity and trace preservation. A replacement channel composed on the right with any trace-preserving map is unchanged. Its reduction is again the replacement channel with state $\Tr_{S^c}\eta$. Apply this observation to both sides of the desired identity.
+\end{proof}
+
+If a replacement channel occurs anywhere in the word, both complete compositions in \eqref{eq:onecompression}--\eqref{eq:manycompression} are replacement channels. In that case their degree is at most $k_1$, so $r=k_1$ can be used in the later bound. Their equality is only automatic when the outermost channel is a replacement channel.
+
+\section{A self-contained positive low-degree norm bound}
+\label{sec:analytic}
+
+This section proves the analytic ingredient without invoking quantum hypercontractivity. For operators on $m$ qubits, write
+\[
+ \tau_m(X)=2^{-m}\Tr X,\qquad
+ \pn{X}{p}=\bigl(\tau_m(|X|^p)\bigr)^{1/p}.
+\]
+We will prove that every positive operator $H$ of degree at most $r$ satisfies
+\begin{equation}
+ \boxed{\quad \pn{H}{2}\leq c_*^r\tau_m(H),
+ \qquad c_*=1+\frac4{\sqrt3}.\quad}
+ \label{eq:positivitybound}
+\end{equation}
+
+\subsection{A four-point scalar inequality}
+Give $G=\F_2^2$ its uniform probability measure. Its four real characters are $1,\chi_1,\chi_2,\chi_3$, with $\chi_3=\chi_1\chi_2$.
+
+\begin{lemma}[One-coordinate $2$-to-$4$ estimate]
+\label{lem:fourpoint}
+For a real function $f=a+g$ on $G$, where $\E g=0$ and $b^2=\E g^2$, one has
+\begin{equation}
+ \nn{a+g}{L_4(G)}^2\leq a^2+c_*b^2.
+ \label{eq:fourpoint}
+\end{equation}
+Consequently, the averaging operator
+$T_\eta f=\E f+\eta(f-\E f)$, with $\eta=c_*^{-1/2}$, satisfies
+$\nn{T_\eta f}{L_4}\leq\nn{f}{L_2}$.
+\end{lemma}
+\begin{proof}
+Write $g=u_1\chi_1+u_2\chi_2+u_3\chi_3$. Character orthogonality gives
+\[
+ b^2=u_1^2+u_2^2+u_3^2,\qquad
+ \E g^3=6u_1u_2u_3,\qquad
+ \E g^4=3b^4-2\sum_i u_i^4.
+\]
+The arithmetic--geometric mean inequality and Cauchy--Schwarz therefore imply
+\[
+ |\E g^3|\leq\frac2{\sqrt3}b^3,
+ \qquad \E g^4\leq\frac73 b^4.
+\]
+Expanding the fourth power,
+\begin{equation}
+ \E(a+g)^4
+ \leq a^4+6a^2b^2+\frac8{\sqrt3}|a|b^3+\frac73 b^4.
+ \label{eq:fourpointpoly}
+\end{equation}
+For $c=c_*$, the difference between $(a^2+cb^2)^2$ and the last expression is
+\[
+ (2c-6)a^2b^2-\frac8{\sqrt3}|a|b^3+(c^2-7/3)b^4.
+\]
+It is the square
+\[
+ \left(\sqrt{2c-6}\,|a|b-\sqrt{c^2-7/3}\,b^2\right)^2,
+\]
+since $2c-6>0$ and $(2c-6)(c^2-7/3)=16/3$.
+This proves \eqref{eq:fourpoint}. Replace $g$ by $\eta g$ and use $c_*\eta^2=1$ for the last assertion.
+\end{proof}
+
+\begin{lemma}[Tensorization]
+\label{lem:tensorization}
+For every real function $f$ on $G^m$,
+\begin{equation}
+ \nn{T_\eta^{\otimes m}f}{L_4(G^m)}\leq\nn{f}{L_2(G^m)}.
+ \label{eq:scalartensor}
+\end{equation}
+If $f=\sum_\alpha\widehat f(\alpha)\chi_\alpha$ is supported on labels of weight at most $r$, then
+\begin{equation}
+ \nn{f}{L_4(G^m)}\leq c_*^{r/2}\nn{f}{L_2(G^m)}.
+ \label{eq:scalarlow}
+\end{equation}
+\end{lemma}
+\begin{proof}
+We first verify tensorization for any two real linear $L_2$-to-$L_4$ contractions $T$ and $S$ on finite probability spaces $X$ and $Y$. Applying $T$ for each fixed $y$ gives
+\[
+ \nn{(T\otimes S)f}{L_4(X\times Y)}
+ \leq\nn{(I\otimes S)f}{L_4(Y;L_2(X))}.
+\]
+For any $g$, the triangle inequality in $L_2(Y)$, applied to $\E_x|g(x,\cdot)|^2$, gives
+\begin{align*}
+ \nn{g}{L_4(Y;L_2(X))}^2
+ &=\nn{\E_x|g(x,\cdot)|^2}{L_2(Y)}\\
+ &\leq\E_x\nn{|g(x,\cdot)|^2}{L_2(Y)}
+ =\nn{g}{L_2(X;L_4(Y))}^2.
+\end{align*}
+Applying $S$ for each fixed $x$ now yields the required product contraction. Induction using Lemma~\ref{lem:fourpoint} proves \eqref{eq:scalartensor}.
+For the degree statement, define
+$h=\sum_{|\alpha|\leq r}\eta^{-|\alpha|}\widehat f(\alpha)\chi_\alpha$.
+Then $f=T_\eta^{\otimes m}h$, so Parseval and \eqref{eq:scalartensor} give
+\[
+ \nn{f}{L_4}^2\leq\nn{h}{L_2}^2
+ =\sum_\alpha\eta^{-2|\alpha|}|\widehat f(\alpha)|^2
+ \leq c_*^r\nn{f}{L_2}^2.
+\]
+\end{proof}
+
+\subsection{From scalar characters to Pauli matrices}
+\begin{lemma}[An elementary fourth-moment bound]
+\label{lem:pauli4}
+Every Hermitian $m$-qubit operator $H$ of degree at most $r$ satisfies
+\begin{equation}
+ \pn{H}{4}\leq c_*^{r/2}\pn{H}{2}.
+ \label{eq:pauli4}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $H=\sum_\alpha h_\alpha P_\alpha$. Its coefficients are real. Let
+$f(x)=\sum_\alpha |h_\alpha|\chi_\alpha(x)$ on $G^m$, using any fixed identification with the character group.
+A product of Pauli matrices is a unit-modulus scalar times the Pauli whose label is their sum. Therefore
+\[
+ \tau_m(P_{\alpha_1}P_{\alpha_2}P_{\alpha_3}P_{\alpha_4})=0
+ \quad\hbox{unless}\quad \alpha_1+\alpha_2+\alpha_3+\alpha_4=0,
+\]
+and its absolute value is at most one in all cases. Since $H$ is Hermitian,
+\begin{align*}
+ \pn{H}{4}^4=\tau_m(H^4)
+ &\leq\sum_{\alpha_1+\cdots+\alpha_4=0}
+           |h_{\alpha_1}h_{\alpha_2}h_{\alpha_3}h_{\alpha_4}|\\
+ &=\E_x f(x)^4.
+\end{align*}
+The last equality is scalar character orthogonality. The function $f$ has degree at most $r$, and $\nn{f}{L_2}^2=\sum_\alpha|h_\alpha|^2=\pn{H}{2}^2$.
+Apply \eqref{eq:scalarlow} and take fourth roots.
+\end{proof}
+
+\begin{proposition}[Positive low-degree operators]
+\label{prop:positive}
+Equation~\eqref{eq:positivitybound} holds for every $H\geq0$.
+\end{proposition}
+\begin{proof}
+Let $\lambda$ be a uniformly sampled eigenvalue of $H$. Scalar H\"older with exponents $3/2$ and $3$ gives
+\[
+ \E\lambda^2
+ =\E(\lambda^{2/3}\lambda^{4/3})
+ \leq(\E\lambda)^{2/3}(\E\lambda^4)^{1/3}.
+\]
+Thus $\pn{H}{2}\leq\pn{H}{1}^{1/3}\pn{H}{4}^{2/3}$.
+If $H\ne0$, substitute Lemma~\ref{lem:pauli4} and divide by $\pn{H}{2}^{2/3}$ to get
+$\pn{H}{2}\leq c_*^r\pn{H}{1}$.
+For a positive operator $\pn{H}{1}=\tau_m(H)$, proving the result. The zero case is immediate.
+\end{proof}
+
+\begin{corollary}[Small Choi norm at bounded degree]
+\label{cor:smallchoi}
+For a $d$-qubit channel $\cA$ of Choi degree at most $r$,
+\begin{equation}
+ \jn{\cA}{d}\leq c_*^r2^{-d}.
+ \label{eq:smallchoi}
+\end{equation}
+For two such channels $\cA,\cB$,
+\begin{equation}
+ \jn{\cA-\cB}{d}\leq\sqrt2\,c_*^r2^{-d}.
+ \label{eq:smallchoidiff}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Set $Q=2^d$ and $H=QJ_d(\cA)$. By Lemma~\ref{lem:choi}, $H\geq0$, and its normalized trace as a $Q^2\times Q^2$ matrix is one. Its Pauli degree is at most $r$ and $\pn{H}{2}=Q\jn{\cA}{d}$. Proposition~\ref{prop:positive} proves \eqref{eq:smallchoi}.
+For positive matrices $J_A,J_B$, one has
+$\Tr(J_AJ_B)=\Tr(J_A^{1/2}J_BJ_A^{1/2})\geq0$.
+Consequently
+\[
+ \jn{\cA-\cB}{d}^2
+ \leq\jn{\cA}{d}^2+\jn{\cB}{d}^2,
+\]
+which proves \eqref{eq:smallchoidiff}.
+\end{proof}
+
+\section{The multiple-composition theorem}
+\label{sec:main}
+
+\begin{theorem}[Length-independent CPTP dimension reduction]
+\label{thm:main}
+Let $n\geq1$, $t\geq2$, and let $\cE_1,\ldots,\cE_t$ be $n$-qubit channels. Suppose that the outermost and innermost channels have Choi degrees at most $k_1$ and $k_t$. Let $r$ be as in \eqref{eq:r}. For every $1\leq d\leq n$, every $d$-element subset $S$, and the common map $\Phi_S$ in \eqref{eq:construction}, all images are CPTP and
+\begin{equation}
+ \boxed{
+ \jn{\Phi_S(\cE_1\circ\cdots\circ\cE_t)
+ -\Phi_S(\cE_1)\circ\cdots\circ\Phi_S(\cE_t)}{d}
+ \leq\sqrt2\,c_*^r2^{-d}.
+ }
+ \label{eq:mainbound}
+\end{equation}
+For $d=n$ the defect is exactly zero. Therefore, for $0<\eps<1$, the choice
+\begin{equation}
+ d=\min\left\{n,\left\lceil r\log_2c_*+
+                 \log_2\frac{\sqrt2}{\eps}\right\rceil\right\}
+ \label{eq:elementaryd}
+\end{equation}
+makes the defect at most $\eps$. The result requires no degree assumptions on intermediate channels. If $\cE_1$ has degree at most one, the defect is exactly zero for every $d$.
+\end{theorem}
+\begin{proof}
+Let
+\[
+ \cA_S=\Phi_S(\cE_1\circ\cdots\circ\cE_t),\qquad
+ \cB_S=\Phi_S(\cE_1)\circ\cdots\circ\Phi_S(\cE_t).
+\]
+Proposition~\ref{prop:construction} shows that both are channels.
+Lemma~\ref{lem:endpoint} gives degree at most $r$ for the source composition, and Proposition~\ref{prop:construction} then gives $\deg_J(\cA_S)\leq r$.
+The endpoint compressed channels have degrees at most $k_1$ and $k_t$, and all intermediate compressed maps are trace-preserving, so another application of Lemma~\ref{lem:endpoint} gives $\deg_J(\cB_S)\leq r$.
+Apply Corollary~\ref{cor:smallchoi} to these two positive Choi matrices. This proves \eqref{eq:mainbound} without expanding the telescoping sum.
+When $d=n$, there is no environment and $\Phi_S$ is the identity map on superoperators. If the ceiling in \eqref{eq:elementaryd} is at most $n$, substitute it in \eqref{eq:mainbound}; otherwise use this exact case. The final assertion is Lemma~\ref{lem:replacement}.
+\end{proof}
+
+\begin{corollary}[One reduction for all words, with no length penalty]
+\label{cor:allwords}
+Let $\mathscr C$ be any family of $n$-qubit channels, finite or infinite, all with Choi degree at most $k\geq2$. For every seed $S$, simultaneously for every finite word $\cW=\cE_{i_1}\circ\cdots\circ\cE_{i_t}$ in this family,
+\begin{equation}
+ \jn{\Phi_S(\cW)-\Phi_S(\cE_{i_1})\circ\cdots\circ
+                  \Phi_S(\cE_{i_t})}{d}
+ \leq\sqrt2\,c_*^{2k-2}2^{-d}.
+ \label{eq:uniformword}
+\end{equation}
+Words of length zero or one have zero error, with the empty word interpreted as the identity channel. Thus
+\begin{equation}
+ d=\min\left\{n,\left\lceil(2k-2)\log_2c_*+
+                         \log_2\frac{\sqrt2}{\eps}\right\rceil\right\}
+ \label{eq:uniformd}
+\end{equation}
+works for every word, independently of the number of factors, the size of the family, or the number of words. For $k\leq1$, every nonempty word is handled exactly with any $1\leq d\leq n$.
+\end{corollary}
+\begin{proof}
+For $t\geq2$, use Theorem~\ref{thm:main} with $r=2k-2$. The proof holds for every subset and every channel sequence; no probabilistic choice or union bound is involved. Length-one words are tautological and the empty word uses anchor preservation. For $k\leq1$, the leftmost channel is a replacement channel.
+\end{proof}
+
+For any distribution on subsets, squaring the pointwise estimate also gives
+\begin{equation}
+ \E_S\jn{\Phi_S(\cW)-\Phi_S(\cE_{i_1})\circ\cdots\circ
+                         \Phi_S(\cE_{i_t})}{d}^{\,2}
+ \leq 2c_*^{4k-4}4^{-d}.
+ \label{eq:meansquare}
+\end{equation}
+This expectation does not improve the deterministic assertion.
+
+\subsection{Sharper constant from standard quantum hypercontractivity}
+\label{sec:refinement}
+The elementary proof above establishes the full scaling without an external analytic theorem. For completeness, the better constant used in the preceding two-channel discussion follows from the following known result.
+
+\begin{theorem}[Standard low-degree quantum hypercontractivity, \cite{MO}]
+\label{thm:HC}
+For a Hermitian $m$-qubit operator $H$ of Pauli degree at most $r$ and every real $p>2$,
+\begin{equation}
+ \pn{H}{p}\leq(p-1)^{r/2}\pn{H}{2}.
+ \label{eq:HC}
+\end{equation}
+\end{theorem}
+This is Corollary~51 of the cited version of \cite{MO}. We use this standard theorem as an external input only in this subsection; its full proof is not reproduced here.
+
+\begin{proposition}[The $e^r$ refinement]
+\label{prop:erefine}
+Every $H\geq0$ of degree at most $r$ satisfies
+\begin{equation}
+ \pn{H}{2}\leq e^r\tau_m(H).
+ \label{eq:epositive}
+\end{equation}
+Consequently, $c_*$ can be replaced by $e$ in Theorem~\ref{thm:main}, Corollary~\ref{cor:allwords}, and \eqref{eq:meansquare}. In particular, for $k\geq2$ it suffices to take
+\begin{equation}
+ \boxed{
+ d=\min\left\{n,\left\lceil(2k-2)\log_2 e+
+                         \log_2\frac{\sqrt2}{\eps}\right\rceil\right\}.
+ }
+ \label{eq:sharpd}
+\end{equation}
+\end{proposition}
+\begin{proof}
+By homogeneity assume $\tau_m(H)=1$; the zero case is immediate.
+For $p>2$, set $\theta=(p-2)/(2(p-1))$. Applied to the nonnegative eigenvalues of $H$, scalar H\"older interpolation gives
+\[
+ \pn{H}{2}\leq\pn{H}{1}^{\theta}\pn{H}{p}^{1-\theta}.
+\]
+For clarity, this follows by writing $\lambda^2=\lambda^a(\lambda^p)^b$, where
+$a=(p-2)/(p-1)$, $b=1/(p-1)$, and using H\"older with conjugate exponents $1/a$ and $1/b$, followed by a square root.
+Insert Theorem~\ref{thm:HC}, divide by $\pn{H}{2}^{1-\theta}$, and raise to the power $1/\theta$ to obtain
+\[
+ \pn{H}{2}\leq(p-1)^{rp/[2(p-2)]}.
+\]
+Since $\lim_{p\downarrow2}p\log(p-1)/(2(p-2))=1$, letting $p\downarrow2$ proves \eqref{eq:epositive}. Repeating Corollary~\ref{cor:smallchoi} and Theorem~\ref{thm:main} with this estimate proves the remaining assertions.
+\end{proof}
+
+\subsection{What the bound preserves}
+The reduction preserves CPTP structure, identity and depolarizing channels, and composition in the stated absolute norm. It does not claim that
+$\jn{\Phi_S(\cA)-\Phi_S(\cB)}{d}$ approximates $\jn{\cA-\cB}{n}$, or that operational distinguishing probabilities are preserved.
+Indeed, the proof bounds the error by separately bounding the norms of two positive, low-degree Choi matrices. It uses neither their proximity before compression nor closeness in diamond norm. The absence of a word-length penalty is a consequence of this endpoint-degree and small-norm argument, not a claim that intermediate environment resets have negligible operational effects.
+
+
+\begin{example}[Small Choi error need not mean small operational error]
+\label{ex:weaknorm}
+Fix $n=d+1$ and retain $S=\{1,\ldots,d\}$. Let $j=d+1$ be the discarded coordinate. Let $\mathcal F$ transmit input qubit $1$ to output qubit $j$ and replace every other output qubit by a maximally mixed state. Let $\mathcal E$ transmit input qubit $j$ to output qubit $1$ and replace the other outputs by maximally mixed states. These are CPTP maps: each is a partial trace followed by maximally mixed insertion and a permutation.
+Their only nonzero transfer coefficients are the identity coefficient and
+\[
+ R_{\mathcal F}(u_j,u_1)=1,
+ \qquad R_{\mathcal E}(u_1,u_j)=1
+ \quad (u=X,Y,Z),
+\]
+where $u_a$ denotes the single-coordinate label at $a$. Hence both channels have Choi degree two. Their reduced channels are both $\Delta_Q$, whereas
+\[
+ \Phi_S(\mathcal E\circ\mathcal F)
+ =\id_{M_2}\otimes\Delta_{2^{d-1}}.
+\]
+The difference between this channel and $\Delta_Q$ has exactly three nonzero transfer entries, each equal to one. Therefore
+\begin{equation}
+ \jn{\Phi_S(\mathcal E\circ\mathcal F)
+      -\Phi_S(\mathcal E)\circ\Phi_S(\mathcal F)}{d}
+ =\frac{\sqrt3}{2^d}.
+ \label{eq:weaknormexample}
+\end{equation}
+Nevertheless, on an input with qubit $1$ in $|0\rangle$, measuring that output qubit in the computational basis gives outcome $0$ with probabilities $1$ and $1/2$ for the two channels. This constant operational discrepancy persists for every $d$. The same example extends to any longer word by repeating the idempotent degree-two channel $\mathcal E\circ\mathcal F$ on the right; the source product is unchanged and both sides of \eqref{eq:weaknormexample} are unchanged.
+\end{example}
+
+\section{A dimension obstruction for arbitrary compositions}
+\label{sec:lower}
+
+This section proves a lower bound for an \emph{oblivious linear} reduction: its distribution is fixed independently of the input channels, and a common seed is used throughout the word. We assume exact preservation of both anchor channels. These hypotheses exclude the constant reductions discussed in Section~\ref{sec:scope} and are not consequences of approximate composition alone.
+
+\begin{theorem}[No compression of all unitary words]
+\label{thm:lower}
+Let $n\geq2$, $d\geq1$, and $t\geq2$. Set $N=2^n$ and $Q=2^d$. Suppose a measurable distribution of complex-linear maps $\Phi_\omega$ on superoperators satisfies, for every seed,
+\begin{equation}
+ \Phi_\omega(\id_{M_N})=\id_{M_Q},\qquad
+ \Phi_\omega(\Delta_N)=\Delta_Q.
+ \label{eq:loweranchors}
+\end{equation}
+Suppose that for every $U_1,\ldots,U_t\in U(N)$,
+\begin{equation}
+ \E_\omega\jn{
+ \Phi_\omega(\Ad_{U_1\cdots U_t})
+ -\Phi_\omega(\Ad_{U_1})\circ\cdots\circ\Phi_\omega(\Ad_{U_t})
+ }{d}^{\,2}\leq\eps^2,
+ \label{eq:lowerhyp}
+\end{equation}
+where $\Ad_U(X)=UXU^\dagger$. If $0<\eps\leq1/4$, then $d\geq n$.
+No complete positivity, positivity, trace preservation, or Hermiticity preservation of the outputs is assumed.
+\end{theorem}
+
+\begin{corollary}[Worst-case linear dependence on degree]
+\label{cor:klower}
+Fix $t\geq2$ and $0<\eps\leq1/4$. A universal oblivious linear reduction satisfying \eqref{eq:loweranchors} and the mean-square composition bound for every length-$t$ word of channels of Choi degree at most $k\geq4$ must have, in the worst case,
+\begin{equation}
+ d\geq\lfloor k/2\rfloor.
+ \label{eq:klower}
+\end{equation}
+Thus a bound $d=O(\log k)$, uniform in $n$ at fixed error, is impossible under these additional hypotheses, even with merely linear outputs.
+\end{corollary}
+\begin{proof}[Proof of the corollary from the theorem]
+Take $n=\lfloor k/2\rfloor$. Every $n$-qubit Choi matrix has degree at most $2n\leq k$, including every unitary channel and the identity. Apply Theorem~\ref{thm:lower}.
+\end{proof}
+
+We prove the theorem in detail. In the proof, the letter $M$ denotes the transfer-matrix dimension $Q^2$, not the output Hilbert-space dimension $Q$.
+
+\subsection{The irreducible conjugation representation}
+\begin{lemma}[Conjugation on traceless matrices]
+\label{lem:irrep}
+The action $X\mapsto UXU^\dagger$ of $U(N)$ on
+$V=\{X\in M_N:\Tr X=0\}$ is a nontrivial irreducible complex unitary representation of dimension
+\begin{equation}
+ L=N^2-1.
+ \label{eq:L}
+\end{equation}
+Choose an orthonormal basis of $V$ and denote its representation matrix by $\pi(U)$. With normalized Haar probability measure,
+\begin{equation}
+ \int\pi_{ac}(U)\overline{\pi_{be}(U)}\,dU
+ =\frac1L\delta_{ab}\delta_{ce},\qquad
+ \int\pi(U)\,dU=0.
+ \label{eq:schur}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Conjugation preserves the Hilbert--Schmidt inner product and the trace, so the action is unitary on $V$.
+Let $W\subseteq V$ be a nonzero complex invariant subspace and choose $0\ne X\in W$.
+If $X$ has an off-diagonal entry $x_{ij}\ne0$, average $D X D^\dagger$ over diagonal unitaries $D=\diag(z_1,\ldots,z_N)$ with weight $\overline z_i z_j$. The result is $x_{ij}|i\rangle\langle j|$, which lies in $W$.
+If $X$ is diagonal, its diagonal entries cannot all be equal, because it is nonzero and traceless. A unitary rotation on two coordinates with different entries creates a nonzero off-diagonal entry, reducing to the preceding case.
+Permutation conjugations then put every off-diagonal matrix unit in $W$.
+A $45$-degree unitary rotation of a matrix unit on two coordinates, followed by subtraction of its off-diagonal part, puts a nonzero multiple of $|i\rangle\langle i|-|j\rangle\langle j|$ in $W$.
+These diagonal differences and the off-diagonal units span $V$, proving irreducibility.
+
+For completeness, any complex matrix commuting with this irreducible representation is scalar: choose an eigenvalue, and its nonzero eigenspace is invariant, hence the whole space. For matrix units on $V$, the twirl
+$T_{ce}=\int\pi(U)|c\rangle\langle e|\pi(U)^\dagger\,dU$
+commutes with the representation by Haar invariance, so it equals a scalar multiple of $I_L$. Taking its trace gives $T_{ce}=\delta_{ce}I_L/L$. Its $(a,b)$ entry is the first formula in \eqref{eq:schur}.
+The Haar mean of $\pi(U)$ maps into invariant vectors; there are none because a matrix commuting with every unitary is scalar, and $V$ is traceless. This proves the second formula.
+\end{proof}
+
+\subsection{A kernel rank lemma}
+For $M\times M$ matrices define $\nn{A}{2,M}^2=M^{-1}\Tr A^\dagger A$.
+
+\begin{lemma}[Composition defect versus variance]
+\label{lem:kernel}
+Let $\Phi_\omega$ be any measurable distribution of complex-linear reductions from $n$-qubit to $d$-qubit superoperators. No anchor conditions are needed. Put
+\begin{align}
+ F_\omega(U)&=R_{\Phi_\omega(\Ad_U)},
+ & C_\omega&=R_{\Phi_\omega(\Delta_N)},\label{eq:FGdef}\\
+ G_\omega(U)&=F_\omega(U)-C_\omega,
+ & v&=\E_{\omega,U}\nn{G_\omega(U)}{2,M}^{\,2},\qquad M=Q^2.
+ \label{eq:vdef}
+\end{align}
+If $M<L=N^2-1$, then
+\begin{equation}
+ \E_{\omega,U,V}
+ \nn{F_\omega(UV)-F_\omega(U)F_\omega(V)}{2,M}^{\,2}
+ \geq\left(1-\frac ML\right)v.
+ \label{eq:kernelvariance}
+\end{equation}
+The Haar variables $U,V$ are independent of each other and of $\omega$.
+\end{lemma}
+\begin{proof}
+Fix the seed. Haar twirling satisfies $\int\Ad_U\,dU=\Delta_N$: its value on $X$ commutes with all unitaries and has trace $\Tr X$, so it equals $\Tr(X)I_N/N$. Linearity gives $\int F(U)\,dU=C$ and $\int G(U)\,dU=0$.
+The transfer matrix of $\Ad_U$ decomposes as $1\oplus\pi(U)$ on the scalar and traceless subspaces. Consequently, there exist coefficient matrices $A_{ab}\in M_M$ such that
+\begin{equation}
+ G(U)=\sum_{a,b=1}^L A_{ab}\pi_{ab}(U).
+ \label{eq:Gcoeff}
+\end{equation}
+This follows simply by applying a linear map entrywise to the block $\pi(U)$.
+
+Consider the matrix-valued kernels
+\begin{equation}
+ K(U,V)=G(UV^{-1}),\qquad B(U,V)=G(U)G(V^{-1}).
+ \label{eq:kernels}
+\end{equation}
+In $L_2(U(N)\times U(N);M_M)$, subtracting the mean separately in each variable is an orthogonal projection. Apply this projection to
+$F(UV^{-1})-F(U)F(V^{-1})$.
+The first term becomes $G(UV^{-1})$, and the second becomes
+$(F(U)-C)(F(V^{-1})-C)$; their difference is exactly $K-B$. It follows that
+\begin{equation}
+ \int\!\!\int\nn{F(UV^{-1})-F(U)F(V^{-1})}{\mathrm F}^2\,dU\,dV
+ \geq\int\!\!\int\nn{K(U,V)-B(U,V)}{\mathrm F}^2\,dU\,dV.
+ \label{eq:centerprojection}
+\end{equation}
+
+View these kernels as integral operators on the finite-dimensional space
+\[
+ \cH=\spanop\{\sqrt L\,\pi_{ac}:1\leq a,c\leq L\}\otimes\C^M.
+\]
+Schur orthogonality makes the displayed scalar functions orthonormal. Both kernels have their range and their co-range in this space. Their squared Hilbert--Schmidt operator norm equals the integral of the squared Frobenius norm of the kernel, by expansion in this orthonormal basis.
+The operator associated with $B$ has rank at most $M$, because it factors through $\C^M$:
+\[
+ f\longmapsto\int G(V^{-1})f(V)\,dV
+ \longmapsto G(U)\int G(V^{-1})f(V)\,dV.
+\]
+
+For $K$, use
+\[
+ \pi_{ab}(UV^{-1})=\sum_{c=1}^L\pi_{ac}(U)\overline{\pi_{bc}(V)}.
+\]
+Together with \eqref{eq:Gcoeff}, this shows that its matrix in the orthonormal basis above is the direct sum of $L$ identical blocks
+\begin{equation}
+ \frac1L\mathbf A,\qquad
+ \mathbf A=[A_{ab}]_{a,b=1}^L\in M_{LM}.
+ \label{eq:kernelblocks}
+\end{equation}
+Indeed, on the input function $\sqrt L\,\pi_{bc}(V)x$, the output is
+$L^{-1}\sum_a\sqrt L\,\pi_{ac}(U)A_{ab}x$, and the index $c$ is unchanged. In particular,
+\begin{equation}
+ \nn{K}{\mathrm{op}}^2
+ =\frac{\nn{\mathbf A}{\mathrm{op}}^2}{L^2}
+ \leq\frac{\nn{\mathbf A}{\mathrm F}^2}{L^2}
+ =\frac1L\nn{K}{\mathrm{HS}}^2.
+ \label{eq:kernelop}
+\end{equation}
+Let $P$ be the orthogonal projection onto the range of $B$. Since $\rank P\leq M$ and $(I-P)B=0$,
+\begin{align}
+ \nn{K-B}{\mathrm{HS}}^2
+ &\geq\nn{(I-P)K}{\mathrm{HS}}^2\nonumber\\
+ &=\nn{K}{\mathrm{HS}}^2-\nn{PK}{\mathrm{HS}}^2\nonumber\\
+ &\geq\nn{K}{\mathrm{HS}}^2-M\nn{K}{\mathrm{op}}^2
+ \geq\left(1-\frac ML\right)\nn{K}{\mathrm{HS}}^2.
+ \label{eq:rankbound}
+\end{align}
+Haar invariance gives
+$\nn{K}{\mathrm{HS}}^2=\int\nn{G(U)}{\mathrm F}^2\,dU$.
+Combine this with \eqref{eq:centerprojection}, divide by $M$, and average over the seed. Replace $V^{-1}$ by $V$, which preserves Haar measure. This proves \eqref{eq:kernelvariance}. All fixed-seed expressions are finite-dimensional and finite. The averaged assertion also holds for extended nonnegative expectations; in particular, a finite left side with $M<L$ forces $v<\infty$.
+\end{proof}
+
+\subsection{Inverse pairs force noncollapse}
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Pad the pair $(\Ad_U,\Ad_V)$ with $t-2$ identity channels. By \eqref{eq:loweranchors}, the length-$t$ assumption implies
+\begin{equation}
+ \E_\omega\nn{F_\omega(UV)-F_\omega(U)F_\omega(V)}{2,M}^{\,2}\leq\eps^2
+ \quad\hbox{for every }U,V.
+ \label{eq:pairhyp}
+\end{equation}
+Here we used Lemma~\ref{lem:transfer} to identify the Choi norm with normalized Frobenius norm on transfer matrices.
+Suppose for a contradiction that $d<n$. Then $M=Q^2<L=N^2-1$.
+Lemma~\ref{lem:kernel} and \eqref{eq:pairhyp} imply
+\begin{equation}
+ \eps^2\geq\left(1-\frac ML\right)v.
+ \label{eq:upperv}
+\end{equation}
+In particular $v$ is finite.
+The anchor assumptions give
+\begin{equation}
+ F_\omega(I_N)=I_M,
+ \qquad C_\omega=P_0=\diag(1,0,\ldots,0).
+ \label{eq:Fanchors}
+\end{equation}
+Apply \eqref{eq:pairhyp} to $(U,U^{-1})$. Since
+$|M^{-1}\Tr Z|\leq\nn{Z}{2,M}$, Cauchy--Schwarz in the probability variables gives
+\begin{equation}
+ \E_{\omega,U}\operatorname{Re}\frac1M
+      \Tr\bigl(F_\omega(U)F_\omega(U^{-1})\bigr)\geq1-\eps.
+ \label{eq:inversetrace}
+\end{equation}
+For any two complex matrices $A,B$,
+\[
+ \operatorname{Re}\frac1M\Tr(AB)
+ \leq\nn{A}{2,M}\nn{B}{2,M}
+ \leq\frac12\left(\nn{A}{2,M}^2+\nn{B}{2,M}^2\right).
+\]
+The first inequality is Hilbert--Schmidt Cauchy--Schwarz applied to $A^\dagger$ and $B$; the second is arithmetic--geometric mean. Haar inversion invariance and \eqref{eq:inversetrace} imply
+\[
+ 1-\eps\leq\E_{\omega,U}\nn{F_\omega(U)}{2,M}^2
+ =v+\nn{P_0}{2,M}^2=v+\frac1M.
+\]
+The equality uses $\E_U G_\omega(U)=0$ for every seed. Therefore
+\begin{equation}
+ v\geq1-\eps-\frac1M.
+ \label{eq:lowerv}
+\end{equation}
+Combining \eqref{eq:upperv} and \eqref{eq:lowerv},
+\begin{equation}
+ \boxed{\quad
+ \eps^2\geq
+ \left(1-\frac{Q^2}{N^2-1}\right)
+ \left(1-\eps-\frac1{Q^2}\right).
+ \quad}
+ \label{eq:lowernumeric}
+\end{equation}
+If $1\leq d<n$ and $n\geq2$, then $4\leq Q^2\leq N^2/4$, so
+$1-Q^2/(N^2-1)\geq1/2$.
+For $\eps\leq1/4$, the second factor is also at least $1/2$.
+Equation~\eqref{eq:lowernumeric} would give $\eps^2\geq1/4$, contrary to $\eps^2\leq1/16$. Hence $d\geq n$.
+\end{proof}
+
+\subsection{A quantitative statement without anchor assumptions}
+Lemma~\ref{lem:kernel} has a useful interpretation even when the anchors are not fixed. If an oblivious linear reduction has mean-square pair-composition error at most $\eps^2$ for every unitary pair, then, for $Q^2<N^2-1$,
+\begin{equation}
+ \E_{\omega,U}
+ \jn{\Phi_\omega(\Ad_U)-\Phi_\omega(\Delta_N)}{d}^{\,2}
+ \leq\frac{\eps^2}{1-Q^2/(N^2-1)}.
+ \label{eq:collapsevariance}
+\end{equation}
+Thus, when $Q^2/(N^2-1)$ is small, small composition error forces the images of Haar unitary channels to concentrate in Choi norm near the image of the depolarizing channel. An input-pair-dependent choice of the distribution is not covered by this argument.
+
+\section{Exact compression for arbitrarily many Pauli channels}
+\label{sec:pauli}
+
+For a probability distribution $p$ on $G^n$, define
+\begin{equation}
+ \cE_p=\sum_{\alpha\in G^n}p(\alpha)\Ad_{P_\alpha}.
+ \label{eq:paulichannel}
+\end{equation}
+These are Pauli channels. No Choi-degree bound is needed in this section.
+For $1\leq d\leq n$, let $H:G^n\to G^d$ be a surjective $\F_2$-linear map and define the pushforward distribution
+\begin{equation}
+ (H_*p)(u)=\sum_{\alpha:H\alpha=u}p(\alpha),
+ \qquad
+ \boxed{\quad\Psi_H(\cE_p)=\cE_{H_*p}.\quad}
+ \label{eq:paulireduction}
+\end{equation}
+The map is linear on the span of Pauli unitary channels, and its action there is unambiguous by the Choi orthogonality proved below.
+
+\begin{theorem}[Exact preservation of all Pauli-channel words]
+\label{thm:pauliexact}
+The map $\Psi_H$ sends Pauli channels to CPTP Pauli channels, preserves identity and depolarizing channels, and for every $t\geq1$ and every collection $p_1,\ldots,p_t$,
+\begin{equation}
+ \boxed{\quad
+ \Psi_H(\cE_{p_1}\circ\cdots\circ\cE_{p_t})
+ =\Psi_H(\cE_{p_1})\circ\cdots\circ\Psi_H(\cE_{p_t}).
+ \quad}
+ \label{eq:pauliexact}
+\end{equation}
+This identity holds for each seed $H$, simultaneously for all words.
+\end{theorem}
+\begin{proof}
+Every output in \eqref{eq:paulireduction} is a convex combination of unitary conjugations, so it is CPTP.
+The Pauli multiplication rule is $P_\alpha P_\beta=\zeta_{\alpha,\beta}P_{\alpha+\beta}$, with $|\zeta_{\alpha,\beta}|=1$. Scalar phases cancel under conjugation, giving
+\[
+ \Ad_{P_\alpha}\circ\Ad_{P_\beta}=\Ad_{P_{\alpha+\beta}}.
+\]
+Thus $\cE_p\circ\cE_q=\cE_{p*q}$, where
+$(p*q)(\gamma)=\sum_\alpha p(\alpha)q(\gamma-\alpha)$.
+Linearity of $H$ gives $H_*(p*q)=(H_*p)*(H_*q)$: both sides are the distribution of $H(A+B)=H(A)+H(B)$ for independent $A\sim p$, $B\sim q$.
+Iterate this identity to prove \eqref{eq:pauliexact}.
+The point mass at zero pushes forward to the point mass at zero, proving identity preservation.
+The uniform distribution on $G^n$ produces $\Delta_N$: averaging Pauli conjugations annihilates every nonidentity Pauli, since it anticommutes with some Pauli and the average pairs with its negative. A surjection has equal-size fibers, so it sends the uniform distribution to the uniform distribution on $G^d$, proving depolarizing-channel preservation.
+\end{proof}
+
+\begin{theorem}[Expected Choi-distance preservation]
+\label{thm:paulimetric}
+Choose $H$ uniformly among surjective linear maps $\F_2^{2n}\to\F_2^{2d}$. For any two Pauli channels $\cE_p,\cE_q$,
+\begin{equation}
+ \E_H\jn{\Psi_H(\cE_p)-\Psi_H(\cE_q)}{d}^{\,2}
+ =(1-\eta)\jn{\cE_p-\cE_q}{n}^{\,2},
+ \label{eq:paulimetric}
+\end{equation}
+where
+\begin{equation}
+ \eta=\frac{4^{n-d}-1}{4^n-1}<4^{-d}.
+ \label{eq:eta}
+\end{equation}
+The same formula applies to any two composite Pauli channels; the exact word identity \eqref{eq:pauliexact} uses the same hash for all their factors.
+\end{theorem}
+\begin{proof}
+Define normalized vectors $|v_\alpha\rangle=N^{-1/2}(P_\alpha\otimes I)|\Omega_N\rangle$.
+Then
+\[
+ \langle v_\alpha|v_\beta\rangle=N^{-1}\Tr(P_\alpha^\dagger P_\beta)
+ =\delta_{\alpha,\beta},
+ \qquad
+ \rho_n(\cE_p)=\sum_\alpha p(\alpha)|v_\alpha\rangle\langle v_\alpha|.
+\]
+Therefore $\jn{\cE_p-\cE_q}{n}^2=\sum_\alpha|p(\alpha)-q(\alpha)|^2$, and the same holds on the output.
+
+For uniformly random surjective $H$, the probability that a fixed nonzero vector lies in its kernel is the same for all nonzero vectors, by invertible changes of source coordinates. Every kernel has exactly $4^{n-d}-1$ nonzero vectors. Averaging their indicator functions over the $4^n-1$ nonzero source vectors proves the collision probability \eqref{eq:eta}.
+In particular, $\Prb(H\alpha=H\beta)=\eta$ whenever $\alpha\ne\beta$.
+Set $v_\alpha=p(\alpha)-q(\alpha)$, so $\sum_\alpha v_\alpha=0$. Expanding,
+\begin{align*}
+ \E_H\sum_u\left|\sum_{\alpha:H\alpha=u}v_\alpha\right|^2
+ &=\sum_\alpha|v_\alpha|^2
+   +\eta\sum_{\alpha\ne\beta}v_\alpha\overline{v_\beta}\\
+ &=(1-\eta)\sum_\alpha|v_\alpha|^2.
+\end{align*}
+This is \eqref{eq:paulimetric}. The strict inequality in \eqref{eq:eta} follows by comparing $(4^{n-d}-1)/(4^n-1)$ with $4^{-d}$ for $d\geq1$.
+Apply the same statement to the convolution distributions of two words for the final assertion.
+\end{proof}
+
+This expected squared-distance identity is not a uniform pointwise isometry and by itself gives no simultaneous high-probability distance guarantee. Exact composition, however, is pointwise and simultaneous. The restricted Pauli family does not contain all unitary channels, so Theorem~\ref{thm:pauliexact} does not conflict with the lower bound.
+
+\section{Scope, noncollapse, and the meaning of the dimension bound}
+\label{sec:scope}
+
+\subsection{Why approximate composition alone is insufficient}
+For any target size $Q$, define the linear functional
+\[
+ \lambda(\cA)=\frac{\Tr J_n(\cA)}{N}
+\]
+and the linear reduction
+\begin{equation}
+ \Phi_{\mathrm{const}}(\cA)=\lambda(\cA)\Delta_Q.
+ \label{eq:constantmap}
+\end{equation}
+For every channel, $\lambda(\cA)=1$, so this maps all channels to $\Delta_Q$. For every word of channels,
+\[
+ \Phi_{\mathrm{const}}(\cE_1\circ\cdots\circ\cE_t)
+ =\Delta_Q=\Delta_Q\circ\cdots\circ\Delta_Q.
+\]
+Thus the literal composition requirement, with no noncollapse condition, has zero error on one output qubit regardless of $n,k,t$. This map preserves the depolarizing channel but not the identity channel when $Q>1$. A constant-identity reduction has the opposite issue. This is why both anchor conditions are explicitly present in Theorem~\ref{thm:lower}.
+
+\subsection{What is established for multiple channels}
+For the ordinary Choi Pauli degree, the physical reduction \eqref{eq:construction} has a target size
+\[
+ d=O\bigl(k+\log(1/\eps)\bigr)
+\]
+for every word of degree-$k$ channels, \emph{with no dependence on word length}. The fully elementary constant is specified in \eqref{eq:uniformd}; the standard-hypercontractive refinement is \eqref{eq:sharpd}. For heterogeneous endpoints, replace $2k-2$ by $\max\{k_1,k_1+k_t-2\}$. The intermediate channels may have arbitrary degree.
+
+For a universal oblivious linear reduction with both anchors fixed and constant error at most $1/4$, the worst-case lower bound is $d\geq\lfloor k/2\rfloor$. It applies to each fixed composition length $t\geq2$, to CPTP reductions, and even to reductions with unrestricted linear outputs. It is a worst-case statement over the source size $n$ and channel family, not a lower bound for each specified tuple or for an input-dependent choice of reduction.
+
+The parameter $d$ counts \emph{qubits}. The compressed channel acts on $2^d\times2^d$ matrices; its Choi and transfer matrices each have size $4^d\times4^d$. No algorithmic bound for obtaining the full reduced channel from an implicit description of the source channel is asserted.
+
+\subsection{Boundary of the claims}
+The norm used here is \eqref{eq:norm}. Replacing it by diamond norm, by a relative-error requirement, or by a requirement to preserve all source Choi distances changes the problem. Likewise, degree in the process-matrix expansion $\chi_{\alpha,\beta}$ changes the admissible family. The present proofs do not establish these variants. Pauli channels are a separate restricted family for which both exact word composition and the expected metric identity \eqref{eq:paulimetric} hold.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{MO}
+Ashley Montanaro and Tobias J. Osborne.
+\emph{Quantum boolean functions}.
+arXiv:0810.2435v1, 2008, Section~8, Corollary~51.
+\href{https://arxiv.org/html/0810.2435v1}{Online text}.
+
+\bibitem{ADGP}
+Srinivasan Arunachalam, Arkopal Dutt, Francisco Escudero Guti\'errez, and Carlos Palazuelos.
+\emph{Learning Low-Degree Quantum Objects}.
+ICALP 2024, LIPIcs 297, 13:1--13:19, 2024.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2024.13}{doi:10.4230/LIPIcs.ICALP.2024.13}.
+For the alternative channel-degree convention, see
+\href{https://arxiv.org/html/2405.10933v1}{the preprint, Section~1.2}.
+
+\bibitem{IBM}
+IBM Quantum Learning.
+\href{https://quantum.cloud.ibm.com/learning/en/courses/general-formulation-of-quantum-information/quantum-channels/representations-of-channels}{\emph{Channel representations}},
+in \emph{General formulation of quantum information}.
+All representation facts used in this note are proved in Section~\ref{sec:conventions}.
+\end{thebibliography}
+\end{document}

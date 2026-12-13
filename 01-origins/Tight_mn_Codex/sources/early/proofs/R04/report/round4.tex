@@ -1,0 +1,705 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs,booktabs,array,enumitem,microtype}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=18pt}
+\newcommand{\Ic}{I_{\mathrm c}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Cat}{\operatorname{Cat}}
+\newcommand{\D}{\mathscr D}
+\newcommand{\ph}{\phi}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\one}{\mathbb I}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Tight one-way noisy-EPR rate: Round 4\\[3pt]
+\large Finite-block certificates, controlled fusion,\\and a square-root obstruction}
+\author{Research derivation and adversarial audit}
+\date{16 October 2026}
+\begin{document}
+\maketitle
+
+\textbf{Outcome.} The tight capacity is not determined, and the numerical
+capacity endpoints have not improved. This round closes the smallest
+nontrivial singlet one-shot optimization, improves the quantitative
+singlet reductions, and proves that a generic logarithmic convergence
+theorem for the fixed leakage penalty is false. A conditional
+finite-window converse now isolates one remaining, precise
+multiplicity correlation inequality. That inequality is not proved.
+
+\section{Frozen model and the distinction between the targets}
+
+The physical channel is the qubit depolarizing channel with total
+Pauli-error probability $q=1/5$:
+\[
+ N(X)=\frac45X+\frac1{15}\sum_{a=x,y,z}\sigma_aX\sigma_a
+ =\frac{11}{15}X+\frac4{15}\Tr(X)\frac{\one}{2}.
+\]
+For $\rho_q=(\id\otimes N)(\Phi_2)$, the original task is one-way
+Alice-to-Bob LOCC distillation, with vanishing global error:
+\[
+ R_* =D_\rightarrow(\rho_q)=Q(N).
+\]
+The previous strictly certified interval remains
+\[
+ \boxed{\frac7{187500000000}<R_*<0.09719.}
+\]
+The sharper frozen upper-certificate cost is below
+$0.097184391141471$. These are inherited endpoint certificates; the
+expensive 750-qubit endpoint calculation was not repeated this round.
+
+Let $R$ purify the full input, and let $B,E$ be true complementary
+outputs. All logarithms in entropies are base two. Define
+\[
+ \delta_n(\rho)=S(\rho)-\Ic(\rho,N^{\otimes n})=I(R:E),
+ \qquad T_{n,\lambda}=S(\rho)-\lambda\delta_n(\rho)
+ =\lambda\Ic-(\lambda-1)S,
+\]
+where $1\le\lambda<\infty$ is fixed; the benchmark is $\lambda=2$.
+For even $n$, the complete singlet input space has dimension
+$d_n=\Cat_{n/2}$ and an exact channel $K_n$ with a true complementary
+multiplicity channel. Write
+\[
+ a_{n,\lambda}=\max_{\tau\in\D(M_{n,0})}T_\lambda(\tau,K_n).
+\]
+The previously proved capacity-preserving normal form gives
+\[
+ 0\le a_{n,\lambda}\le n,\quad
+ a_{n+m,\lambda}\ge a_{n,\lambda}+a_{m,\lambda},\quad
+ \lim_{n\text{ even}}\frac{a_{n,\lambda}}n
+ =\sup_{n\text{ even}}\frac{a_{n,\lambda}}n=Q(N).
+\]
+Pure-singlet padding also gives $a_{n+2,\lambda}\ge a_{n,\lambda}$.
+None of these statements supplies an effective convergence rate.
+
+\begin{center}
+\begin{tabular}{p{0.61\linewidth}p{0.29\linewidth}}
+\toprule
+Statement & Status in this round\\
+\midrule
+$\Ic(\rho,K_4)\le-S(\rho)/50$ on the full Bloch ball & Proved, rational certificate\\
+Square-root-scale singlet normal forms and coherent fusion & Proved, explicit errors\\
+Generic logarithmic fusion theorem for covariant qubit channels & Disproved by erasure model\\
+Logarithmic theorem for this fixed depolarizing channel & Open\\
+Optimized multiplicity inequality (H), Section~\ref{sec:window} & Open; consequences proved\\
+Tight numerical $R_*$ or matching converse and codes & Open\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The first nontrivial singlet kernel: a closed optimization}
+
+\begin{theorem}\label{thm:k4}
+For every logical qubit state $\rho$ in the complete four-physical-qubit
+singlet space,
+\[
+ \boxed{\Ic(\rho,K_4)\le-\frac1{50}S(\rho).}
+\]
+Consequently $\max_\rho\Ic(\rho,K_4)=0$, the maximizers are exactly
+the pure inputs, and $a_{4,\lambda}=0$ for every $\lambda\ge1$.
+In particular $T_{4,2}\le-26S/25$.
+\end{theorem}
+
+The instrument is exact, with denominator $D=50625$ and branch
+probabilities
+\[
+ (p_0,p_1,p_2)=\frac1D(22285,24960,3380).
+\]
+The first branch is a Pauli channel
+\[
+ L_0(\rho)=\frac{21029\rho+580X\rho X+96Y\rho Y+580Z\rho Z}{22285}.
+\]
+The second is a classical trit with effects
+$E_i=(8320\one+6292\mathbf n_i\cdot\boldsymbol\sigma)/D$,
+where the unit vectors form a trine in the $xz$ plane. The final branch
+is constant. For $t_i=\Tr(E_i\rho)$ and
+$\rho_i=\sqrt{E_i}\rho\sqrt{E_i}/t_i$, true complementarity yields
+\begin{equation}\label{eq:instrument}
+ \Ic(\rho,K_4)=p_0\Ic(\rho,L_0)-\sum_i t_iS(\rho_i)-p_2S(\rho).
+\end{equation}
+The physical integer verifier independently checks all 56 logical
+matrix elements in the three highest-weight output sectors.
+
+\subsection*{Filtering entropy and a radial upper envelope}
+For arbitrary positive qubit effects $F_i$ summing to $p\one$, set
+$b=\sum_i\sqrt{\det F_i}$. With
+$\mathcal E(c)=h_2((1+\sqrt{1-c^2})/2)$ and
+$c(\rho)=2\sqrt{\det\rho}$, qubit filtering gives
+\[
+ c(\widehat\rho_i)=\frac{c(\rho)\sqrt{\det F_i}}{\Tr(F_i\rho)}.
+\]
+The function $\mathcal E$ is convex, and
+$z\mapsto\mathcal E(\sqrt z)$ is concave with value zero at zero.
+Jensen therefore gives
+\[
+ \sum_i\Tr(F_i\rho)S(\widehat\rho_i)
+ \ge p\mathcal E\left(\frac bp c(\rho)\right)
+ \ge\frac{b^2}{p}S(\rho).
+\]
+These two scalar curvature signs follow directly from
+$\operatorname{atanh}y\ge y$ and
+$\operatorname{atanh}y\le y/(1-y^2)$ for $0\le y<1$.
+
+Write $H(r)=h_2((1+r)/2)$, $s=121/160$, and
+$t_*=20933/22285$. If $r$ is the input Bloch radius, the trine term obeys
+\[
+ \sum_i t_iS(\rho_i)\ge
+ p_1H\left(\sqrt{s^2+(1-s^2)r^2}\right).
+\]
+For the Pauli complement $E_0$, decompose
+$\rho=(1-r)\one/2+r\psi_{\mathbf u}$. At $\one/2$, $E_0$ has
+spectrum $w=(21029,580,96,580)/22285$. If the pure output Bloch radius
+is $t_{\mathbf u}\le t_*$, entropy concavity gives
+\[
+ S(E_0\rho)\ge(1-r)H(w)+rH(t_{\mathbf u}),
+\]
+whereas the receiver entropy is $H(rt_{\mathbf u})$. The function
+$H(rt)-rH(t)$ increases with $t$ because its derivative is
+$r[\operatorname{atanh}t-\operatorname{atanh}(rt)]/\ln2$.
+Thus the whole Bloch ball has the scalar upper bound
+\begin{align*}
+ \Ic(\rho,K_4)&\le U(r),\\
+ U(r)&=p_0[H(t_*r)-rH(t_*)-(1-r)H(w)]\\
+ &\hspace{8mm}-p_1H\left(\sqrt{s^2+(1-s^2)r^2}\right)-p_2H(r).
+\end{align*}
+This is an entropy inequality, not an assumption that an optimal input
+has a preferred direction or is maximally mixed.
+
+\subsection*{A rigorous bulk cover and the entire pure boundary}
+On each of the 990 intervals $[a,b]=[k/1000,(k+1)/1000]$ covering
+$[0,0.99]$, monotonicity bounds $U(r)+H(r)/50$ above by
+\begin{align*}
+ p_0[H(t_*a)-aH(t_*)-(1-b)H(w)]
+ -p_1H\left(\sqrt{s^2+(1-s^2)b^2}\right)
+ -p_2H(b)+H(a)/50.
+\end{align*}
+All these upper bounds are strictly negative. The largest is less than
+$-0.0025599$. Every entropy is enclosed by rational intervals using 32
+terms of the logarithm series, range reduction to $[1,2]$, and the
+explicit geometric remainder. Square roots are bracketed at denominator
+$2^{56}$ and checked by integer squares.
+
+For $0.99\le r<1$, the alternative pure-state decomposition gives
+$\Ic(\rho,L_0)\le H(t_*r)-H(t_*)$.
+The ratio $b_t(r)=[H(tr)-H(t)]/H(r)$ decreases with $r$: it is the
+weighted tail average of
+$g_t(u)=t\operatorname{atanh}(tu)/\operatorname{atanh}u$.
+For $F(v)=(1-v^2)\operatorname{atanh}(v)/v$, the power series shows
+$F$ decreases, and
+\[
+ \frac{g_t'(u)}{g_t(u)}=\frac1u
+ \left[\frac1{F(tu)}-\frac1{F(u)}\right]\le0.
+\]
+Hence on this entire continuum,
+\[
+ \frac{\Ic(\rho,K_4)}{H(r)}
+ \le p_0 b_{t_*}(0.99)-p_1(1-s^2)-p_2
+ <-0.05527<-1/50.
+\]
+At $r=1$, both entropies in the theorem vanish. This completes the
+boundary without a numerical eigenvalue cutoff. The analytic reduction
+and interval arithmetic were separately reviewed and recomputed.
+
+\textbf{Scope.} This closes the Round-3 open one-shot question. It does
+not prove $Q(K_4)=0$, zero private capacity, convexity of the full
+coherent-information function, or any tensorization statement.
+For inputs to $K_4^{\otimes\ell}$ the new result instead gives a useful
+necessary condition. If $\mathfrak T$ denotes total correlation,
+\[
+ T_{2}\le-\frac{26}{25}\sum_iS(\rho_i)+3\mathfrak T_A.
+\]
+Thus positive $T_2$ requires
+$\mathfrak T_A>(26/75)\sum_i S(\rho_i)$ in this product-of-local-singlets
+subspace. Correlations are precisely what the one-block proof does not
+control.
+
+\section{A binomial environment-leakage barrier}
+
+Put $t=4/15$. For every physical input, define
+\[
+ \ell_n(t)=2\Pr\{\mathrm{Bin}(n,t)>n/2\}
+                +\Pr\{\mathrm{Bin}(n,t)=n/2\}.
+\]
+The equality event is absent for odd $n$.
+
+\begin{theorem}
+For every mixed $n$-qubit input,
+\[
+ \boxed{\delta_n(\rho)\ge\ell_n(t)S(\rho).}
+\]
+Consequently, if $\lambda\ell_n(t)\ge1$, the full physical maximum of
+$T_{n,\lambda}$ is exactly zero, as is its singlet maximum when $n$ is
+even.
+\end{theorem}
+
+\begin{proof}
+Use a coherent flagged dilation of
+$(1-t)\id+t\operatorname{Tr}(\cdot)\one/2$. On a replacement event
+the environment can hold the original input and a purification of the
+fixed receiver state. Measuring the environment flags obtains an
+input-independent random subset $S$ and its exact original systems
+$A_S$. Data processing gives
+\[
+ \delta_n\ge\sum_{S\subseteq[n]}
+ t^{|S|}(1-t)^{n-|S|}I(R:A_S).
+\]
+Purity gives $I(R:A_S)+I(R:A_{S^c})=2S(\rho)$. In each complementary
+pair, assign the total information to the smaller coefficient to obtain
+a lower bound. At $t<1/2$ that coefficient belongs to the larger
+subset. Summing the pairs gives exactly $\ell_n$, including the tied
+middle layer. Finally $T\le(1-\lambda\ell_n)S$, with pure inputs
+attaining zero.
+\end{proof}
+
+This retains the entire majority tail, rather than only the
+all-replacement event $2t^n$. If $n=2m$ and $u=t(1-t)$, exact identities
+and elementary bounds are
+\begin{align*}
+ \ell_{2m}&=\ell_{2m-1},\qquad\ell_2=2t,\\
+ \ell_{2m+2}&=\ell_{2m}-(1-2t)\binom{2m}{m}u^m,\\
+ \binom{2m}{m}u^m&\le\ell_{2m}
+ \le\frac{\binom{2m}{m}u^m}{1-2t}.
+\end{align*}
+The layer-ratio bound is a geometric series; the recurrence follows by
+adding two Bernoulli trials. Thus
+\[
+ \ell_n\asymp\frac{\gamma^n}{\sqrt n},\qquad
+ \gamma=2\sqrt{t(1-t)}=\frac{4\sqrt{11}}{15}.
+\]
+For example $\ell_2=8/15$, $\ell_4=1184/3375$, so
+$T_{4,3}\le-59S/1125$ even without the singlet restriction.
+
+The coefficient is optimal if one uses only nonnegativity, subset
+monotonicity, and complementary-pair purity: the abstract assignment
+$I_S=0,S(\rho),2S(\rho)$ below, at, and above the middle layer saturates
+it. This does not assert physical realizability of that assignment for
+all qubit block lengths. Stronger estimates must use additional
+physical or operator constraints.
+
+If a logarithmic fusion theorem with coefficient $C_\lambda$ held for
+the fixed channel, the zero region would imply
+\[
+ C_\lambda\ge\frac{Q(N)n}{\log_2(n+1)+1}
+ \quad\text{whenever }\lambda\ell_n\ge1.
+\]
+The activation length is asymptotic to
+$\log_2\lambda/\alpha$, where
+$\alpha=-\log_2\gamma=0.1771747863\ldots$. In particular such
+coefficients cannot stay bounded as $\lambda$ increases; they must grow
+at least as $\log\lambda/\log\log\lambda$.
+
+These finite-block leakage bounds tend to zero exponentially and do
+not improve the asymptotic capacity upper endpoint. Leakage is a mutual
+information, not an error probability. Taking $\lambda\to\infty$
+before block length still destroys the capacity-equivalent limit.
+
+\section{Exact fusion and controlled singlet normal forms}
+
+For an even half length $n$, the singlet fusion identity is
+\[
+ M_{2n,0}\cong\bigoplus_{j=0}^{n/2}M_{n,j}\otimes M_{n,j},
+ \qquad \sum_jm_{n,j}^2=\Cat_n,
+\]
+with the physical carrier singlet $\Omega_j$ attached in each summand.
+An arbitrary logical operator has off-diagonal $j,j'$ blocks. The exact
+receiver kernel has the form
+\[
+ [K_{2n}(\tau)]_k=\sum_{j,j'}\Tr_{E_k}
+ A_{k,j}\tau_{jj'}A_{k,j'}^\dagger.
+\]
+The matrices $A_{k,j}$ are obtained from the two half-block intertwiners
+by overlaps of normalized four-spin invariant tensors, equivalently
+Clebsch--Gordan/9j recoupling. The joint flagged isometry retains this
+coherence; only complementary marginal traces dephase the output flag.
+The full construction and phase convention are in the fusion note.
+
+\subsection*{A free balanced cut and a coherent truncation}
+Within the global singlet, the high-left-spin projector has rank
+$\sum_{j>J}m_{n,j}^2$. The permutation action is the irreducible
+$S_{2n}$ representation $[n,n]$. Schur's lemma gives
+\[
+ \frac1{(2n)!}\sum_\pi U_\pi^\dagger Q_{>J}U_\pi
+ =\beta_{n,J}\one,\qquad
+ \beta_{n,J}=\frac{\sum_{j>J}m_{n,j}^2}{\Cat_n}.
+\]
+For each input, one permutation therefore makes its high-spin mass at
+most $\beta_{n,J}$ while preserving $T$ exactly. The average selects a
+permutation; it is not applied as an entropy-increasing state mixture.
+Binomial concentration and a central-binomial lower bound imply
+\[
+ \beta_{n,J}\le2(n+1)^3e^{-4(J+1)^2/n},\qquad J<n/2.
+\]
+For $J=n/2$ the tail is zero. Keeping and normalizing the low-spin
+projection retains every $j,j'$ coherence. If
+$\epsilon=\sqrt{\beta_{n,J}}\le1/2$, its objective changes by at most
+\[
+ (8\lambda-2)n\epsilon+(3\lambda-1)h_2(\epsilon).
+\]
+Choosing $J=O(\sqrt{n\log n})$ with
+$\beta\le(n+1)^{-4}$ makes this an absolute $O_\lambda(1/n)$
+error. The retained logical dimension is still exponential.
+
+\subsection*{Selecting one fusion spin and completing both halves}
+A collective rotation twirl on one half removes the $j,j'$ coherence
+at loss at most $(2\lambda-1)\log\binom{n+3}{3}$.
+Its exact state is
+$\bigoplus_jp_j\pi_{V_j}\otimes\pi_{V_j}\otimes\tau_j$;
+$\tau_j$ still contains arbitrary inter-half multiplicity entanglement.
+The orthogonal-mixture penalty in the upper bound for $T$ is at most
+$H(p)$, independent of $\lambda$.
+
+For
+\[
+ J_n=\min\left\{n/2,\left\lceil
+ \sqrt{\frac n4\ln[2(n+1)^5]}\right\rceil\right\},
+\]
+there is a single $j\le J_n$ within $O_\lambda(\log n)$ of the global
+optimum. Adding $2j$ physical qubits to each half purifies each old spin
+carrier into a local singlet. With
+\[
+ \widetilde a_{m,\lambda}^{(2)}
+ =\max_{\tau\in\D(M_{m,0}^{\otimes2})}
+ T_\lambda(\tau,K_m\otimes K_m),
+\]
+the exact quantitative result is
+\begin{equation}\label{eq:fusion}
+ \boxed{a_{2n,\lambda}\le\widetilde a_{n+2J_n,\lambda}^{(2)}
+ +E_{n,J_n,\lambda}+4\lambda J_n,}
+\end{equation}
+where
+\[
+ E_{n,J,\lambda}=(2\lambda-1)\log\binom{n+3}{3}
+                  +\log(n/2+1)+2n\beta_{n,J}.
+\]
+The error and added half length are $O_\lambda(\sqrt{n\log n})$.
+Replacing $\widetilde a_m^{(2)}$ by $2a_m$ is not justified.
+
+\subsection*{Improved normal form for every physical input}
+The all-input reduction can also be strengthened. Let
+\[
+ r=\min\{n/2,\lceil\log_2(n+1)\rceil\},\quad
+ u=\max\{1,\lceil\log_4n\rceil\},\quad
+ J=\min\{n/2,\lceil\sqrt{nr}\rceil\}.
+\]
+A $2r$-wise Pauli mask uses $4ru$ seed bits. After collective twirling,
+$\langle J_z^{2r}\rangle$ is exactly its maximally mixed value and
+\[
+ \langle J_z^{2r}\rangle\le(2r-1)!!(n/4)^r.
+\]
+For integer spin $j\ge1$,
+\[
+ \frac1{2j+1}\sum_{m=-j}^jm^{2r}
+ \ge\frac{2j^{2r}}{3(2r+1)}.
+\]
+This bounds the high-spin mass by
+\[
+ w\le\min\left\{1,\frac{3(2r+1)}2
+ \frac{(2r-1)!!(n/4)^r}{(J+1)^{2r}}\right\},
+\]
+or $w=0$ when $J=n/2$. There is a singlet input at some $N'=n+2j$,
+$j\le J$, whose objective is at least the original objective minus
+\[
+ \boxed{(2\lambda-1)\left[4ru+\log\binom{n+3}{3}\right]
+ +\log(n/2+1)+nw+2\lambda J.}
+\]
+Here $nw=O(\log n)$, so both the objective loss and length overhead
+are $O_\lambda(\sqrt{n\log n}+\log^2 n)$.
+This improves the previous $n^{2/3}$ conversion, but it compares finite
+optimization problems; it does not estimate $nQ-a_{n,\lambda}$.
+
+\section{A solved comparison model rules out generic logarithmic M}
+
+Let $\mathcal E_p$ be the qubit erasure channel at $p=1/4$. Denote its
+full-input penalized maximum by
+$A_n=\max_\rho[2\Ic(\rho,\mathcal E_p^{\otimes n})-S(\rho)]$.
+For $K\sim\mathrm{Bin}(n,p)$ and any integer median $m$, put
+$M_n=\E|K-m|$. The following are results for this comparison channel,
+not for the original depolarizing channel.
+
+\begin{theorem}\label{thm:erasure}
+The full-input maximum satisfies the finite sandwich
+\[
+ \boxed{\frac n2-2M_n-2\le A_n
+ \le\frac n2-2M_n+2\E(2K-n)_+.}
+\]
+In particular,
+\[
+ A_n=\frac n2-\sqrt{\frac{3n}{2\pi}}+o(\sqrt n).
+\]
+For the singlet-restricted maximum, only the upper bound and first-order
+limit are asserted:
+\[
+ a_n^{\rm sing}\le\frac n2-\sqrt{\frac n8}
+                  +2n(\sqrt3/2)^n,\qquad
+ \frac{a_n^{\rm sing}}n\longrightarrow\frac12.
+\]
+Thus no logarithmic dyadic theorem with a finite constant can hold for
+all SU(2)-covariant qubit-input channels, even with singlet inputs.
+\end{theorem}
+
+\begin{proof}
+For arbitrary purified input $RA^n$, let $s=S(R)$ and let $g(k)$ be
+the average entropy of a $k$-subset. The averaged input-reference
+information is $I_k=s+g(k)-g(n-k)$, increases with $k$, and obeys
+$I_k+I_{n-k}=2s$. For $k\le n/2$, subadditivity on a random nested
+pair gives $g(n-k)-g(k)\le n-2k$, hence
+$I_k\ge(s-n+2k)_+$. For $k\ge n/2$, monotonicity and complementary
+purity give $I_k\ge s$. The erasure leakage is exactly $\E I_K$.
+Therefore
+\[
+ T_2\le\frac n2-\E|s-n+2K|+2\E(2K-n)_+.
+\]
+Minimizing the absolute deviation over its center yields the finite
+upper bound. For an independent $K'$, the triangle inequality and
+H\"older interpolation give
+\[
+ 2\E|K-c|\ge\E|K-K'|
+ \ge\frac{(3n/8)^{3/2}}{[(27n^2-3n)/64]^{1/2}}
+ \ge\sqrt{n/8}.
+\]
+Markov applied to $3^K$ gives
+$\Pr(K>n/2)\le(\sqrt3/2)^n$, establishing the elementary gap.
+
+For the lower bound take a Haar pure state on
+$R\otimes A^n$ with $\dim R=2^{s_0}$, $s_0=n-2m$. The Haar purity
+formula $(d+D)/(dD+1)$ implies that every reduced entropy is between
+$\log_2\min(d,D)-1$ and $\log_2\min(d,D)$ in expectation.
+In $2[S(B)-S(E)]-S(R)$ these estimates give
+\[
+ \E_{\rm Haar}T_2\ge s_0-2\E h_{s_0}(K)-2,\qquad
+ h_s(k)=\min\{2s,(s-n+2k)_+\}.
+\]
+Using $h_s(k)\le(s-n+2k)_+$ yields the stated lower bound for at least
+one input. The central limit theorem and bounded second moments give
+$M_n=\sqrt{3n/(8\pi)}+o(\sqrt n)$.
+
+The erasure channel shares Pauli and collective SU(2) covariance with
+the original model. The input-side singlet normal form and leakage
+preservation apply, so its singlet first-order limit is its known
+capacity $1/2$. A logarithmic dyadic inequality would imply
+$n/2-a_n^{\rm sing}=O(\log n)$, contradicting the square-root gap.
+\end{proof}
+
+The same full-input sandwich supplies a positive alternative:
+\[
+ A_{2n}-2A_n\le4M_n-2M_{2n}+4+2\E(2K_{2n}-2n)_+
+ \le\sqrt{3n}+4+4n(3/4)^n.
+\]
+The logarithmic modulus fails and a square-root modulus is proved in
+this worked model. The singlet sequence is not assigned this exact
+second-order coefficient or this full-input dyadic upper bound.
+
+The ordinary erasure coherent information is already additive:
+$\max\Ic=n/2$. The fixed leakage penalty has introduced the
+square-root finite-block cost. Capacity equivalence alone does not
+make its convergence easier. For $\lambda_n\downarrow1$, the elementary
+bound $\delta_n\le2n$ gives
+\[
+ 0\le\max\Ic-\max T_{\lambda_n}\le2n(\lambda_n-1)
+\]
+on either input class. Taking $\lambda_n=1+1/n$ changes a finite
+maximum by at most two bits, but returns to the original optimization
+problem rather than solving it.
+
+\section{One remaining operator inequality suffices for a window converse}
+\label{sec:window}
+
+Fix $\lambda$, suppress it in $a_n$, and set
+$\ph(x)=\sqrt{x\log_2(x+1)}$. The next hypothesis is explicitly
+unproved:
+\begin{equation}\tag{H}\label{eq:H}
+ \widetilde a_m^{(2)}-2a_m\le G\ph(m)
+ \quad\text{for every even }m,\quad G\ge0\text{ explicit}.
+\end{equation}
+
+\begin{proposition}[Conditional finite-window converse]
+If (H) holds, then for every even $N_0\ge16$, with
+\[
+ R_{N_0}=\max_{\substack{N_0\le r\le2N_0\\r\text{ even}}}\frac{a_r}{r},
+ \qquad K_0=70\lambda+95+10G,
+\]
+one has
+\[
+ \boxed{R_{N_0}\le Q(N)\le R_{N_0}
+       +K_0\sqrt{\frac{\log_2(N_0+1)}{N_0}}.}
+\]
+No adjacent-length Lipschitz hypothesis for $a_n$ is used.
+\end{proposition}
+
+\begin{proof}
+In \eqref{eq:fusion}, $J_n\le2\ph(n)$,
+$m_n=n+2J_n\le\min\{2n,n+4\ph(n)\}$, and
+$\ph(m_n)\le2\ph(n)$. The explicit structural error is at most
+$(14\lambda-1)\ph(n)$, using
+$\binom{n+3}{3}\le(n+1)^3$. Thus (H) implies
+\[
+ a_{2n}\le2a_{m_n}+b\ph(n),\qquad b=14\lambda-1+2G.
+\]
+For every even $L$, pad to $2n$, with $n=2\lceil L/4\rceil$. Its
+child $m=m_n$ satisfies
+\[
+ a_L\le2a_m+b\ph(L),\quad L/2\le m\le L/2+5\ph(L),
+ \quad2m-L\le10\ph(L).
+\]
+Put $R=R_{N_0}$, $K_0=5(20+b)$, and
+$\varepsilon=K_0\ph(N_0)/N_0$. If $\varepsilon\ge1$, the claim is
+trivial. Otherwise $\ph(x)/x$ decreases and $K_0>10$, so whenever
+$L>2N_0$, $N_0<m<L$. Strong induction proves
+\[
+ a_L\le(R+\varepsilon)L-K_0\ph(L),\qquad L\ge N_0.
+\]
+The base window follows from $a_L\le RL$. In the induction step,
+$R+\varepsilon\le2$ and
+$2\ph(m)\ge2\ph(L/2)\ge(6/5)\ph(L)$ for $L\ge16$. Hence the
+remaining coefficient is $20+b-6K_0/5=-K_0$. Dividing by $L$ and
+taking the known capacity-density limit completes the proof.
+\end{proof}
+
+For finite certificates $L_r\le a_r\le U_r$, replace $R_{N_0}$ in
+the upper bound by $\min\{1,\max_rU_r/r\}$, and use
+$\max_r L_r/r$ as a lower bound. Thus (H) would turn finite operator
+certificates into rigorous capacity intervals with a computable error.
+It would not make exponential-dimensional finite optimization
+efficient, or automatically produce a closed-form capacity value.
+
+\subsection*{The exact expression that must be bounded}
+For two logical inputs $A,C$, their receivers $B,D$ and actual
+complements $E,F$, the exact entropy defect is
+\[
+ D_\lambda(\tau)=
+ \lambda[I(E:F)-I(B:D)]+(\lambda-1)I(A:C).
+\]
+Define the nonnegative marginal suboptimalities
+$s_m(\tau_A)=a_m-T_\lambda(\tau_A,K_m)$ and similarly for $C$.
+Then (H) is exactly the all-input statement
+\[
+ \boxed{D_\lambda(\tau)-s_m(\tau_A)-s_m(\tau_C)
+         \le G\sqrt{m\log_2(m+1)}.}
+\]
+This is the remaining multiplicity operator/entropy inequality.
+Bounding only raw mutual information loses the cancellation of
+unproductive correlations against the marginal suboptimalities.
+
+Indeed a pure logical Bell state in two local singlet spaces has
+global $T=0$ but can have a raw defect linear in the half length.
+The proof package gives an exact example with $\Delta T_2>n$ for
+every even $n\ge64$. Positive-rate examples with both marginal
+objectives nonpositive also exist after pure Bell padding. None of
+these refutes optimized (H) or optimized M: their marginal
+suboptimalities must be retained.
+
+Finally a mere bound $a_{2n}-2a_n\le b(n)=o(n)$ would not suffice.
+The exact dyadic identity is
+\[
+ Q(N)-a_n/n=\sum_{j\ge0}
+ \frac{a_{2^{j+1}n}-2a_{2^jn}}{2^{j+1}n}.
+\]
+Using an upper bound requires a controlled sum and tail. For example
+$b(n)=n/\log(n+1)$ is sublinear but its corresponding upper series
+diverges. Powers $n^\alpha$, $\alpha<1$, and the proposed square-root
+logarithmic scale do have explicit summable tails.
+
+\section{Relation to the CV route and the next bottleneck}
+
+The September 30 paper~\cite{choir} proves a fixed-excitation-cutoff
+Gaussian-channel bridge for the symmetric-subspace construction and
+uses it to improve a positive-capacity threshold. A direct dimension
+check separates that achievement from an extensive tight-rate result:
+one symmetric $M$-qubit carrier has
+\[
+ \Ic\le S(\rho)\le\log_2(M+1),\qquad \Ic/M\longrightarrow0.
+\]
+For fixed excitation cutoff $K$, the numerator is at most
+$\log_2(K+1)$. A fixed large inner block can still give a positive
+rate through outer coding. The limit of a single carrier does not
+itself capture arbitrary extensive logical entropy.
+
+The exact balanced-cut rank measure
+$\mu_n(j)=m_{n,j}^2/\Cat_n$ offers another controlled Gaussian
+coordinate. Stirling's formula gives the radial Gaussian limit
+\[
+ \sqrt n\,\mu_n(j)\longrightarrow
+ \frac{32}{\sqrt\pi}x^2e^{-4x^2},\qquad j/\sqrt n\to x>0.
+\]
+Its exact moment
+$\sum_j\mu_n(j)j(j+1)=3n^2/[4(2n-1)]$ supplies tightness. This is
+a classical rank-distribution statement, not a uniform quantum-channel
+Gaussian approximation for arbitrary logical inputs.
+
+The function--representation--operator approach has now controlled
+the scalar spin coordinates, recoupling, complements, and discarded
+carrier costs. The conditional logical operators remain exponentially
+large. A successful CV converse must represent or bound the corrected
+quantity in (H), with a quantitative entropy error on those operators.
+A Gaussian limit of the spin label alone leaves the decisive term
+unbounded.
+
+The next concentrated experiment should therefore target (H) on the
+exact $K_6,K_8,\ldots$ kernels, including certified marginal maxima and
+their suboptimalities. The present $K_4$ proof shows one way to construct
+a legitimate entropy envelope without falsely restricting the input
+symmetry. Its radial simplification uses qubit input dimension and
+does not automatically extend to larger Catalan spaces.
+
+\clearpage
+\section{Verification and reading map}
+
+The bundle contains the full analytic notes and standard-library
+verifiers. The principal paths under \texttt{research\_round4/} are:
+
+\begin{center}\small
+\begin{tabular}{p{0.24\linewidth}p{0.67\linewidth}}
+\toprule
+Directory & Content\\
+\midrule
+\texttt{codes/} & Full-Bloch $K_4$ theorem, filtering lemma, physical
+integer dictionary, 990 exact interval certificates\\
+\texttt{fusion/} & Coherent CP fusion, rank tails, low-spin reduction,
+pointwise obstruction, independent window-converse review\\
+\texttt{entropy/} & Replacement-tail theorem, recurrence, finite-modulus
+quantifiers, padding obstruction, independent window review\\
+\texttt{root/} & Improved all-input normal form, moment certificate,
+conditional window theorem, CV/proof architecture\\
+\texttt{audit/} & Erasure square-root theorem and certificate, independent
+proof reviews and adversarial examples\\
+\texttt{reproducibility/} & Fresh main-process verification results,
+logs, input hashes, and regenerated certificates\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Run \texttt{python research\_round4/reproduce\_round4.py} for the eight
+new strict verifiers in fresh temporary copies. Their rational/integer
+checks supplement the analytic all-block proofs. Finite samples are
+not used to assert an all-block entropy theorem. The previous nine
+strict verifiers were also independently recomputed successfully.
+The recovered Round-3 main proof files are included as the baseline;
+the large nested Round-2 archive is excluded. Endpoint certificates
+remain inherited and are marked as such.
+
+The scope of the final conclusion is exact: a genuine small-block
+optimization is closed, the representation reductions have stronger
+errors, and a misleading generic convergence target is ruled out.
+For this fixed depolarizing channel, the tight rate and the remaining
+optimized correlation inequality are still open.
+
+\begin{thebibliography}{9}
+\bibitem{choir} R. G. Ahmed et al., \emph{A depolarizing choir sings in
+Gaussian harmony}, arXiv:2609.39747v2 (2026).
+\url{https://arxiv.org/html/2609.39747v2}.
+\bibitem{erasure} C. H. Bennett, D. P. DiVincenzo and J. A. Smolin,
+\emph{Capacities of Quantum Erasure Channels}, Phys. Rev. Lett.
+78, 3217 (1997). \url{https://arxiv.org/abs/quant-ph/9701015}.
+\bibitem{unbounded} T. Cubitt et al., \emph{Unbounded number of channel
+uses may be required to detect quantum capacity}, Nature Commun.
+6, 6739 (2015). \url{https://arxiv.org/abs/1408.5115}.
+This general-family result is not a counterexample for the fixed
+depolarizing channel or proof of its capacity's uncomputability.
+\end{thebibliography}
+\end{document}

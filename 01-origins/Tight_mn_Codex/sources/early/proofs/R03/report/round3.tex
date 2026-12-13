@@ -1,0 +1,572 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont[Path=../../research_round/fonts/,BoldFont=NotoSerifCJKsc-Regular.otf,BoldFeatures={FakeBold=2},ItalicFont=NotoSerifCJKsc-Regular.otf,ItalicFeatures={FakeSlant=.15}]{NotoSerifCJKsc-Regular.otf}
+\setmonofont{DejaVu Sans Mono}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage[margin=23mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{单向 noisy-EPR tight rate：第三轮研究记录}\fancyhead[R]{2026-10-16}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{定理}\newtheorem{proposition}{命题}\newtheorem{lemma}{引理}
+\newcommand{\Ic}{I_{\mathrm c}}\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\D}{\mathcal D}\newcommand{\N}{\mathcal N}
+\newcommand{\E}{\mathcal E}\newcommand{\K}{\mathcal K}
+\newcommand{\id}{\operatorname{id}}\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\bits}{\text{ bits}}
+\begin{document}
+\begin{center}
+{\Large\bfseries 从逐份归纳的障碍到容量等价的 singlet 算子锥}\par\vspace{5pt}
+{\large 固定参考、完整 multiplicity 与可检验证书}\par\vspace{4pt}
+2026 年 10 月 16 日\quad 第三轮集中推导与交叉审查
+\end{center}
+
+\textbf{结论状态。} 本轮没有证明 tight $\sup m/n$，也没有改善上一轮已经认证的容量数值端点。仍有
+\[
+\boxed{\frac{7}{187500000000}<D_\rightarrow(\rho_{1/5})
+ =Q(\D_{1/5})<0.09719.}
+\tag{0.1}
+\]
+本轮闭合的是原研究方案中的几个结构问题：逐块改变纯化参考的递推模板，其最佳常数精确等于平凡物理维数；另一方面，整个容量确实可以无速率损失地约化到\emph{总自旋零、保留完整 multiplicity 的输入空间}。在这一空间上，Bob 和环境的自旋熵精确抵消，得到一对真正互补的有限通道。它把函数、群表示和算子结构接到了原始容量目标上，但指数维的逻辑算子仍须保留。
+
+所有新的数学主链均有单独审核记录；有限算子结论另有整数／有理证书。文中的“已证”表示本轮推导及核验闭合，不表示已经完成完整的文献优先权调查。候选收缩不等式、数值扫描和最终容量结论分别标注。
+
+\section{冻结的模型和与前两轮的关系}
+约定总 Pauli 错误率为 $q$：
+\[
+\D_q(X)=(1-q)X+\frac q3\sum_{a=x,y,z}\sigma_aX\sigma_a,
+\qquad q=\frac15,\quad \eta=1-\frac{4q}3=\frac{11}{15}.
+\]
+令 $\N=\D_{1/5}$，$\rho_q=(\id\otimes\D_q)(\Phi_2)$。研究 Alice 向 Bob 发送经典消息的单向 LOCC，输出要求全局误差渐近趋零。退极化信道的 Choi 态模拟与量子容量编码定理给出本任务使用的 $D_\rightarrow(\rho_q)=Q(\D_q)$。这里没有改为双向 LOCC。
+
+写
+\[
+f_n(\omega)=\Ic(\omega,\N^{\otimes n}),\quad
+C_n=\max_\omega f_n(\omega),\quad Q(\N)=\lim_n C_n/n=\sup_n C_n/n.
+\]
+每个 $f_n$ 使用\emph{当前输入}的纯化参考。$C_1=0$ 与 $Q(\N)>0$ 完全相容；不能用单字母相干信息替代正则化。
+
+前两轮的基线是：上界由八维纯化环境的固定态近似降解证书给出，实际认证成本小于 $0.097184391141471$；下界由 $750$ 个物理 qubit 的明确 rank-two 输入给出，严格相干信息大于 $7/250000000$。这些旧证书本轮不修改。隐藏支路记号仍为
+\[
+a=\frac15,\qquad L_n=an-f_n\ge0,
+\]
+且已知对所有块长、所有输入 $L_n>0.10281n$。
+
+\begin{center}\small
+\begin{tabular}{p{.24\linewidth}p{.31\linewidth}p{.35\linewidth}}
+\toprule
+问题 & 本轮状态 & 对 tight 目标的意义\\\midrule
+一致次线性势的逐块递推 & 最优常数精确为 $1$ & 原模板不能产生非平凡 converse\\
+保留速率的表示约化 & 固定 singlet 空间等价于全容量 & 编码与上界可在同一算子锥比较\\
+自旋／环境标记 & 概率精确且与逻辑输入无关 & CV 自旋变量本身不承载广延逻辑信息\\
+四 qubit 基例 & 显式 instrument；非反降解证书 & 不能从简单可降解／反降解类别归纳\\
+全块长 sharp 熵不等式 & 尚未证明 & 仍是主要 converse 难点\\
+达到同一上界的编码 & 尚未构造 & 最终 tight 结论尚未闭合\\\bottomrule
+\end{tabular}
+\end{center}
+
+\section{每加一个噪声系统，真正变化的是什么}
+设旧输入为 $A$，新输入 $C$ 含 $b$ 个物理 qubit，$R$ 纯化整个 $AC$。旧信道等距映射为 $A\to BE$，新信道为 $C\to DF$。最终 $RBEDF$ 纯。
+
+\begin{proposition}[精确增量与双边界]
+对任意输入，均有
+\begin{align}
+\Delta f&=f_{n+b}(\omega_{AC})-f_n(\omega_A)
+ =S(D|B)-S(F|E)\notag\\
+ &=f_b(\omega_C)-I(B:D)+I(E:F),\tag{2.1}\\
+\Delta f&=S(C|RB)+I(R:D|B)\notag\\
+ &=S(C|B)-I(R:F|BD).\tag{2.2}
+\end{align}
+因此 $-S(C)\le\Delta f\le S(C)$，特别 $|\Delta f|\le b$。
+\end{proposition}
+
+证明的核心是旧前缀的参考为 $RC$，完整输入的参考为 $R$：
+\[
+\Delta f=S(RC|B)-S(R|BD)=S(C|RB)+I(R:D|B).
+\]
+再用 $I(R:C|B)=I(R:DF|B)$ 得另一形式。强次可加性与 $|S(C|X)|\le S(C)$ 给出双边界。
+
+这也回答了原始 reduction 的物理问题。新增系统可以传递新的逻辑纠缠，也可以只是补上旧输入的纯化。完整输入若为纯态，最终 $f=0$；但它的混态前缀可以有大量负相干信息。这个由负值回到零的增量，不能解释为新增信道使用的可靠通信速率。
+
+\subsection{一致次线性势模板的最优常数已经闭合}
+固定任意 $b\ge1$，考虑上一轮要证明的模板
+\[
+f_{n+b}(\omega)-f_n(\omega_{1:n})
+\le bR+\Phi_{n+b}(\omega)-\Phi_n(\omega_{1:n}),\qquad
+\sup_\omega|\Phi_n(\omega)|=o(n).
+\tag{2.3}
+\]
+量词是所有块长与所有输入；末端界必须对输入一致。
+
+\begin{theorem}[方法族的 sharp no-go]
+对 $\N=\D_{1/5}$，(2.3) 必须满足 $R\ge1$。$R=1,\Phi=0$ 由 (2.2) 确实成立。因此该方法族的最佳常数精确为 $1$。特别
+\[
+\sup_{n,\omega}\frac{f_{n+b}(\omega)-f_n(\omega_{1:n})}{b}=1.
+\tag{2.4}
+\]
+损失记号中的 $R=a-\ell$ 因而要求 $\ell\le-4/5$，不能恢复已知的正损失下界。
+\end{theorem}
+
+\textbf{与已经优化的 supremum 区分。} 本定理针对逐态的 $f_n$，不声称 $\sup_n(C_{n+b}-C_n)=b$。优化序列仍只知 $0\le C_{n+b}-C_n\le b$。令 $\varphi_n=C_n-nQ=o(n)$ 可形式上写成 $C_{n+b}-C_n=bQ+\varphi_{n+b}-\varphi_n$，但该未知势已编码容量，尚无独立 converse。只在真正优化器或有证明的更窄正规码类上成立的 reduction，并未被本定理一概排除。
+
+\textbf{构造。} 取
+\[
+\rho_{m,p}=(1-p)|0^m\rangle\langle0^m|+p|1^m\rangle\langle1^m|,
+\quad p=2^{-s}.
+\]
+纯分支的 Bob、环境熵相等，故 $f_m=\chi_B-\chi_E$。Bob 的条件输出均全秩，Donald 恒等式给出
+\[
+\chi_B\le pm\frac{11}{15}\log_2\frac{13}{2}<2mp.
+\]
+环境的两个单份支持投影重叠恰为
+\[
+r=\Tr(P_{E_0}E_1)=\frac{121}{195}.
+\]
+重复 $m$ 次，环境可无误报地以概率 $c_m=1-r^m$ 识别稀有分支。二元测量和熵凹性给
+\[
+\chi_E\ge h_2(pc_m)-p h_2(c_m)\ge c_mh_2(p)-p.
+\]
+于是完全有限的有理估计为
+\[
+-\frac{f_m(\rho_{m,2^{-s}})}{h_2(2^{-s})}
+>1-\left(\frac{121}{195}\right)^m-\frac{2m+1}{s}.
+\tag{2.5}
+\]
+其右端趋近 $1$；例如 $m=20,s=100000$ 时大于 $0.99951838$。
+
+\textbf{精确压缩纯化。} 固定 $m,p$，在 $t$ 个逻辑块中取恰好 $pt$ 个稀有分支的均匀混态 $\tau_t$。其 rank 为 $r_t=\binom t{pt}$，熵为 $th_2(p)+O(\log t)$，且
+\[
+D(\tau_t\Vert\rho_{m,p}^{\otimes t})\le\log_2(t+1).
+\]
+相对熵数据处理同时控制 Bob、环境的 total correlation，故
+\[
+f_{mt}(\tau_t)=t f_m(\rho_{m,p})+O(\log t).
+\]
+用 $k_t=b\lceil\log_2r_t/b\rceil$ 个\emph{同样通过 $N$} 的新物理 qubit 精确纯化它；最终完整输入纯，$f=0$。仅沿这段新纯化系统对 (2.3) 求和，得到
+\[
+-f_{mt}(\tau_t)\le Rk_t+o(t).
+\]
+先令 $t\to\infty$，再用 (2.5)，得 $R\ge1$。若模板只允许 $b$ 的整倍数前缀，令 $t$ 也为该整倍数即可。没有免费 noiseless purifier，也没有用近似纯化替代真实输入。
+
+\subsection{哪些小修补仍然不够}
+第一，仅把量词改成“可靠协议的前缀”仍不够。将上面的整个纯辅助态附在独立可靠码之后，decoder 忽略它；终端协议仍可靠，辅助态前缀的异常增量完全保留。须对冗余辅助系统计费，或证明更强的正规形。
+
+第二，取 $\Phi=-\kappa S(\omega)+\psi$，$\kappa\ge0$、$\sup|\psi_n|=o(n)$，仍太弱。纯化构造迫 $R+\kappa\ge1$，最大混合乘积输入迫 $R\ge\kappa-h$，其中
+\[
+h=H(4/5,1/15,1/15,1/15)-1=0.0389205950315936\ldots.
+\]
+可靠码上 $f\simeq S$，最终成本 $R/(1+\kappa)$ 必满足
+\[
+\frac{R}{1+\kappa}\ge\frac{1-h}{3+h}=0.3162568336\ldots.
+\tag{2.6}
+\]
+第三，另一种全输入单字母 tensorization
+$T_E-T_B\le\kappa T_A$ 也不能竞争：biased GHZ 迫 $\kappa\ge74/195$，相应容量成本至少 $0.24687912256\ldots$。这些都是\emph{方法成本下限}，不是容量下界。
+
+更一般，任意输入维数 $d_A\ge2$、Choi 矩阵严格正定的有限通道，也有
+\[
+\sup_{m,\rho:S(\rho)>0}\frac{-\Ic(\rho,M^{\otimes m})}{S(\rho)}=1.
+\]
+Bob 全秩使稀有信号的 Holevo 信息仅为 $O(p)$，环境不同支持给出 $p\log(1/p)$ 项；重复和压缩纯化完成同一证明。因此上述失效有一般的量子记账原因，并非 $q=1/5$ 的偶然数值。
+
+这个反例甚至可以令最终完整纯输入为 singlet，所有前缀均 $SU(2)$ 不变：用两个正交的四 qubit singlet 替代两条计算基分支，把压缩 purifier 编进其自身的 singlet multiplicity，只支付对数维数开销。故下一节的 singlet 正规形不能用来挽救 (2.3)。若要求\emph{每步的两个端点都严格 spin-zero}，那是另一个量词，不能与此混用。
+
+\section{正向主定理：整个容量可限制到固定 singlet 空间}
+本节所有新增物理 qubit 都通过原信道。约化保留任意混合态的 multiplicity 算子，不预设低秩、低激发、Gaussian 或 permutation-invariant 最优码。
+
+\subsection{两个成本仅为对数的预处理}
+首先可用 $2r$ 个随机比特使所有一位与两位输入边缘最大混合，$r=\lceil\log_2(n+1)\rceil$。取不同非零 $v_i\in\mathbb F_2^r$，均匀独立取 $a,b\in\mathbb F_2^r$，施加
+\[
+P_{a,b}=\bigotimes_{i=1}^n X^{a\cdot v_i}Z^{b\cdot v_i}.
+\tag{3.1}
+\]
+任意两个不同的非零二元向量线性独立，故两个位置的 Pauli 掩码完全独立均匀。局部 Pauli 协变使每个 ensemble 分支的 $\Ic$ 相等；混合后改变量是 $\chi_B-\chi_E$，绝对值不超过种子熵 $2r$。这只构造一个新的可行输入，不要求 Bob 收到随机种子。
+
+其次做集体 $SU(2)$ twirl。Schur 分解为
+\[
+(\mathbb C^2)^{\otimes n}=\bigoplus_j V_j\otimes M_{n,j},\quad
+d_j=2j+1,\quad
+m_{n,j}=\binom n{n/2-j}-\binom n{n/2-j-1}.
+\]
+twirl 保留每个 $M_{n,j}$ 的全部矩阵，只抹去不同自旋间的相干与 $V_j$ 方向：
+\[
+\overline\rho=\bigoplus_j p_j\frac{I_{V_j}}{d_j}\otimes\tau_j.
+\tag{3.2}
+\]
+该 twirl 的 Kraus rank 是
+\[
+K_A(n)=\sum_j d_j^2=\binom{n+3}{3}.
+\]
+输入 orbit ensemble 的 Holevo 信息至多 $\log K_A$，两个输出均由其数据处理得到。因此
+\[
+|\Ic(\overline\rho,\N^n)-\Ic(\rho,\N^n)|\le\log\binom{n+3}{3}.
+\tag{3.3}
+\]
+注意这不是 $\mathfrak S_n$ permutation twirl；后者会抹去所需的 multiplicity 算子。
+
+一般单 Schur 扇区已经满足精确有限块误差：若 $M_n=\max_{j,\tau_j}\Ic(I_{V_j}/d_j\otimes\tau_j,\N^n)$，$J_n=\lfloor n/2\rfloor+1$，则
+\[
+0\le C_n-M_n\le\log\!\left[\binom{n+3}{3}J_n\right].
+\tag{3.4}
+\]
+证明使用 (3.2) 的 ensemble 恒等式
+$\Ic(\overline\rho)=\sum_jp_j\Ic(\rho_j)+\chi(j:B)-\chi(j:E)$，仅对额外的 $\chi_B$ 支付 $H(p)$。
+
+\subsection{低自旋选取与 singlet completion}
+只取偶数 $n$。掩码和 twirl 后的态仍有所有两位边缘 $I/4$，故
+\[
+\sum_j p_j j(j+1)=\Tr(\overline\rho\,\mathbf J^2)=\frac{3n}{4}.
+\]
+因而 $j>J$ 的总权重 $w\le3n/[4J(J+1)]$。低自旋候选含 $j=0$ 的纯态，最大相干信息至少为零；高自旋候选的相干信息至多 $n$。从 (3.2) 的 ensemble 恒等式选出某个 $j\le J$，得
+\[
+\Ic(I_{V_j}/d_j\otimes\tau_j,\N^n)
+\ge C_n-2r-\log K_A-\log J_n-\frac{3n^2}{4J(J+1)}.
+\tag{3.5}
+\]
+这里不是同时要求单扇区仍具有最大混合两位边缘；该性质只用于选取前的平均态及尾重估计。
+
+给此扇区添加 $2j$ 个物理 qubit，取其全对称 spin-$j$ 表示，与旧 $V_j$ 组成标准 singlet
+\[
+|\Omega_j\rangle=\frac1{\sqrt{2j+1}}\sum_{m=-j}^j(-1)^{j-m}|j,m\rangle|j,-m\rangle.
+\]
+新输入为 $|\Omega_j\rangle\langle\Omega_j|\otimes\tau_j$，在整个 $n+2j$ 系统上总自旋严格为零，旧边缘恰为 $I_{V_j}/d_j\otimes\tau_j$。由 (2.2)，添加这些带噪物理系统使相干信息损失至多 $2j$。
+
+\begin{theorem}[固定 singlet 正规形]
+令偶数 $N=2m$ 的 singlet 空间为 $\mathcal H_{N,0}\simeq M_{N,0}$，维数
+\[
+d_{N,0}=\frac1{m+1}\binom{2m}{m}=\operatorname{Cat}_m,
+\]
+并令 $S_N=\max_{\rho:\supp\rho\subseteq\mathcal H_{N,0}}\Ic(\rho,\N^{\otimes N})$。则
+\[
+\boxed{Q(\N)=\lim_{\substack{N\to\infty\\N\ {\rm even}}}\frac{S_N}{N}
+ =\sup_{N\ {\rm even}}\frac{S_N}{N}.}
+\tag{3.6}
+\]
+对任意大的偶数 $n$，某个 $N\in[n,n+2J]$ 满足
+\[
+S_N\ge C_n-2r-\log K_A(n)-\log J_n
+ -\frac{3n^2}{4J(J+1)}-2J.
+\tag{3.7}
+\]
+取 $J=\lceil n^{2/3}\rceil$ 给出 $O(n^{2/3}+\log n)$ 的显式总损失和 $o(n)$ 的物理长度开销。
+\end{theorem}
+
+最后一步不是假定极限存在：两个 singlet 输入的张量积仍为 singlet，且乘积输入的相干信息相加。因此 $S_{2m}$ 超可加，Fekete 引理给出上确界等于极限；(3.7) 给它与 $Q$ 相等。
+
+此定理与无共享参考系通信中的 noiseless subsystem 思想相关 [3]，本轮没有证明它是文献首次。这里的具体用途是：在\emph{原来独立退极化噪声的速率归一化下}，给出明确成本和完整逻辑算子空间，供本项目的 tight 研究使用。
+
+\section{spin-zero 下真正互补的 multiplicity 通道}
+取 Pauli Stinespring 等距映射
+\[
+V|\psi\rangle=\sqrt{4/5}|\psi\rangle_B|0\rangle_E
+ +\sqrt{1/15}\sum_{a=x,y,z}\sigma_a|\psi\rangle_B|a\rangle_E.
+\]
+它精确 intertwine 输入 spin-$1/2$ 与输出 $B$ 的 spin-$1/2$、$E$ 的 $0\oplus1$ 表示。故在总自旋零的输入上
+\[
+V^{\otimes N}W_0=\bigoplus_{k=0}^{N/2}|\Omega_k\rangle_{V_k^BV_k^E}\otimes A_{N,k},
+\quad A_{N,k}:M_{N,0}\to M_{N,k}^B\otimes M_{N,k}^E,
+\quad\sum_kA_{N,k}^\dagger A_{N,k}=I.
+\tag{4.1}
+\]
+这是 $SU(2)$ 自对偶性与 singlet 耦合重数一的直接结果。环境自旋大于 $N/2$ 的质量严格为零。
+
+定义真正的 isometry
+\[
+W_{\rm mult}=\sum_k|k\rangle_{B'}|k\rangle_{E'}\otimes A_{N,k}.
+\tag{4.2}
+\]
+其两个边缘通道记为 $\K_N,\K_N^c$。求和必须保持相干，不能将联合 $B'E'$ 态擅自改成经典混合；任一边缘中的不同 $k$ 相干因另一端的正交标签自动消失。
+
+物理 Bob 的输出为
+$\bigoplus_k I_{V_k}/(2k+1)\otimes X_k$，环境为
+$\bigoplus_k I_{V_k}/(2k+1)\otimes Y_k$，其中
+\[
+X_k=\Tr_{M_k^E} A_k\tau A_k^\dagger,\quad
+Y_k=\Tr_{M_k^B} A_k\tau A_k^\dagger,\quad \Tr X_k=\Tr Y_k.
+\]
+因标签权重和表示维数逐项相同，其熵精确抵消：
+\[
+\boxed{\Ic(W_0\tau W_0^\dagger,\N^{\otimes N})
+ =S\!\left(\bigoplus_kX_k\right)-S\!\left(\bigoplus_kY_k\right)
+ =\Ic(\tau,\K_N).}
+\tag{4.3}
+\]
+Bob 可条件于 $k$ 丢弃或重新制备最大混合 spin 因子，因此物理受限通道与 $\K_N$ 双向 CPTP 后处理等价。环境也一样。由 (3.6) 与编码定理，
+\[
+\boxed{Q(\N)=\lim_{N\ {\rm even}}\frac{\max_\tau\Ic(\tau,\K_N)}{N}
+ =\sup_{N\ {\rm even}}\frac{Q(\K_N)}{N}.}
+\tag{4.4}
+\]
+一般固定 $j\ne0$ 的混合 spin embedding 没有这一精确互补性：其 spin purifier 须计入环境。限定 $j=0$ 后才消除了该边界系统。
+
+\subsection{自旋标签概率完全已知，且不含逻辑信息}
+$\N^{\otimes N}$ 的 permutation covariance 与输入 $M_{N,0}$ 作为 $\mathfrak S_N$ 不可约表示，迫使
+$A_{N,k}^\dagger A_{N,k}=p_{N,k}I$。还有直接生成函数公式：令 $N=2m$，
+\[
+[A+B(z+z^{-1})]^m=\sum_{r=-m}^m a_rz^r,\quad
+A=\frac{1+\eta^2}{2},\quad B=\frac{1-\eta^2}{4}.
+\]
+则
+\[
+\boxed{p_{N,k}=(2k+1)(a_k-a_{k+1}).}\tag{4.5}
+\]
+证明：对 $U=\operatorname{diag}(e^{i\theta},e^{-i\theta})$，singlet 支持上的每个计算基向量恰有 $m$ 个零与 $m$ 个一，因此
+\[
+\Tr\bigl[U^{\otimes N}\N^{\otimes N}(\rho)\bigr]
+ =(\cos^2\theta+\eta^2\sin^2\theta)^m
+ =\sum_k\frac{p_{N,k}}{2k+1}\sum_{r=-k}^k e^{2ir\theta}.
+\]
+比较 Laurent 系数即得。在本点 $A=173/225,B=26/225$，全部权重有理；例如 $N=2$ 时 $(p_0,p_1)=(49/75,26/75)$。
+
+设 $\mathcal L_{N,k}$ 的 isometry 为 $A_{N,k}/\sqrt{p_{N,k}}$，则
+\[
+\Ic(\tau,\K_N)=\sum_k p_{N,k}\Ic(\tau,\mathcal L_{N,k}).\tag{4.6}
+\]
+这里仍是同一个输入 $\tau$。不能据此交换各分支的最大化，也不能将正则化容量写成各分支容量的平均；跨分支与跨块超可加性仍须控制。
+
+\section{与函数、表示和 CV 的精确连接}
+\subsection{循环删除是精确物理核}
+$SU(2)$ 不变算子代数是 permutation operators $P_\pi$ 的线性张成空间；表示有线性依赖，不能把它们当成正交基。对 $S\subseteq[n]$，从 $\pi$ 每个循环删去 $S^c$ 上的点，记得 $\pi|_S$；全部被删掉的循环数记为 $c_{\rm dis}(\pi,S)$。精确局部噪声核为
+\[
+\N^{\otimes n}(P_\pi)=\sum_{S\subseteq[n]}
+\eta^{|S|}(1-\eta)^{n-|S|}
+2^{c_{\rm dis}(\pi,S)-(n-|S|)}P_{\pi|_S}\otimes I_{S^c}.
+\tag{5.1}
+\]
+它来自 $\Tr_{S^c}P_\pi=2^{c_{\rm dis}}P_{\pi|_S}$。在 $\eta=11/15$ 时，乘 $15^n$ 后所有系数为整数：$11^{|S|}2^{n-|S|+c_{\rm dis}}$。已用独立的逐位 Pauli 共轭实现，对 $193$ 个小块循环核做整数比对，全部通过。解析公式负责所有 $n$ 的证明；这些有限检查仅负责实现核验。
+
+singlet 空间还有非交叉 valence-bond 基，基数为 Catalan 数。采用一致的二分定向，Gram 元素为 $2^{\#\text{闭环}-N/2}$。若列向量矩阵为 $V_{\rm VB}$、Gram 为 $G$，可写
+\[
+\rho=V_{\rm VB}XV_{\rm VB}^\dagger,\qquad X\succeq0,\quad\Tr(GX)=1.
+\]
+这给出 Temperley--Lieb／闭环算子坐标；保留 Gram 与 PSD 锥至关重要。循环、函数系数或连续变量符号并不能替代该量子可行锥。
+
+\subsection{低阶矩相同，容量速率仍可能不同}
+一般 $k$-wise independent Pauli 掩码用 $O(k\log n)$ 比特种子即可令所有至多 $k$ 位边缘最大混合，同时相干信息损失至多该种子熵。于是当 $k_n\log n=o(n)$ 时，存在输入序列 $\rho_n$ 满足
+\[
+(\rho_n)_S=I/2^{|S|}\quad( |S|\le k_n),\qquad
+\Ic(\rho_n,\N^n)/n\longrightarrow Q(\N).
+\tag{5.2}
+\]
+可让 $k_n\to\infty$。同样局部数据的 $I/2^n$ 却有 $\Ic/n=-h$。因此任何固定阶集体矩，乃至上述增长阶局部边缘，都不能单独决定相干信息速率。这比前两轮“纯态与最大混合态低阶数据相同”的反例更强：这里保留的是\emph{最优容量速率}。
+
+CV 化仍可有效用来发现码或处理精确算子核。此结论限定的是：用局部矩、单个大自旋或 Gaussian 形状替代完整 multiplicity 后，不能宣称有统一 $o(n)$ 的容量误差。固定 singlet 约化恰好展示了 rate 藏在哪里：自旋标签是与输入无关的随机变量，而逻辑矩阵在指数维 multiplicity 内。
+
+\subsection{为什么不能取最大混合 multiplicity}
+对任意输入有精确恒等式
+\[
+\Ic(\rho,\N^n)=-hn+D(E\rho\Vert E\pi_n)-D(B\rho\Vert\pi_n),
+\quad \pi_n=I/2^n.
+\tag{5.3}
+\]
+环境的 Pauli 对角恒定，故第一个相对熵恒等式成立；数据处理给
+$D(E\rho\Vert E\pi_n)\le n-S(\rho)$。于是
+\[
+\Ic(\rho,\N^n)\le n(1-h)-S(\rho),\qquad \Ic(\rho,\N^n)\le S(\rho).
+\tag{5.4}
+\]
+singlet 最大混合态的 $S=\log\operatorname{Cat}_{n/2}=n-O(\log n)$，所以其相干信息率趋于 $-h<0$，并且
+\[
+|\Ic(\Pi_{n,0},\N^n)+hn|\le n-\log\operatorname{Cat}_{n/2}=O(\log n).
+\tag{5.5}
+\]
+所以“保留指数维空间”只是必要条件；具体算子仍须有广延熵亏与适当的纠错结构。四 qubit 的严格例子是
+\[
+\Ic(P_{4,0}/2,\N^4)=-0.0604897411089816\ldots<-0.0604897,
+\]
+但纯 singlet 输入均有 $\Ic=0$。$S_n$ twirl 会把某个纯 singlet 变成 $P_{4,0}/2$，确实降低相干信息；集体 $SU(2)$ twirl 则完全不改变该纯 singlet。
+
+\section{四 qubit 通道：可精确检查的真实基例}
+$\K_4$ 的输入维数为 $2$，Bob 的压缩输出维数为 $2+3+1=6$。在适当逻辑基和 Bob 基下，它是三个直和分支：
+\begin{align}
+\K_{4,0}(\rho)&=\frac{21029\rho+580X\rho X+96Y\rho Y+580Z\rho Z}{50625},\notag\\
+\K_{4,1}(\rho)&=\operatorname{diag}_{i=0,\pm}\Tr(E_i\rho),
+\qquad E_i=\frac{8320I+6292\,\mathbf n_i\cdot\boldsymbol\sigma}{50625},\tag{6.1}\\
+\K_{4,2}(\rho)&=\frac{3380}{50625}\Tr\rho,\notag
+\end{align}
+其中 $\mathbf n_0=(0,0,-1)$，$\mathbf n_\pm=(\pm\sqrt3/2,0,1/2)$。中间分支是噪声 trine 测量，条件锐度 $121/160$。概率为
+\[
+(p_0,p_1,p_2)=\frac1{50625}(22285,24960,3380).
+\]
+这些等式由原物理 Pauli 核逐矩阵元认证，而非拟合输出谱。
+
+\begin{proposition}[四 qubit 的反降解捷径不成立]
+$\K_4$ 在 $q=1/5$ 时既非 degradable，也非 antidegradable。
+\end{proposition}
+第一项可由上面的严格负相干信息及纯态相干信息为零推出：degradable 通道的相干信息对输入凹，不可能在混合纯态后变负。更一般，本点全部偶数 $n\ge4$ 的 $\K_n$ 都有 full Choi rank 且 pure-input Bob 全秩，从秩障碍也可排除 degradability。
+
+第二项有严格 SDP 对偶分离证书。反降解等价于 Choi 矩阵存在正的对称双 Bob 扩展。先对两个 Bob 的 spin 标签去相干不影响可行性，按六组 $j\le k$ 分块。冻结三个有理对偶矩阵 $Y_j$ 后，所有 lifted dual blocks 均由 fraction-free Sylvester 消元证明严格正定，而与真实 unnormalized Choi（trace 为 $2$）的配对严格满足
+\[
+\sum_j\Tr(Y_jJ_j)<-\frac{1023}{100000}=-0.01023.
+\tag{6.2}
+\]
+正扩展若存在，该配对必须非负，矛盾。证书实际区间约为 $-0.01023481079962795$；验证不信任浮点 SDP 或 eigensolver。
+
+数值全 Bloch 搜索没有发现 $C_1(\K_4)>0$ 的输入，最优只到纯态边界零。这\emph{不是} $C_1=0$ 的证明，更不能据非反降解推出正容量。可用基例已经是“近 identity Pauli 分支＋trine 测量分支＋erasure 分支”的 instrument，不能以简单反降解归纳代替真实算子分析。
+
+\section{两项重要的方法边界与前轮表述更正}
+\subsection{complete RE 比较仍受 private-information 下限约束}
+记 $H\succeq_{\mathrm{cRE}}\N$ 表示任意有限 reference 与任意 supported state pair 的相对熵在 $H$ 输出不小于在 $N$ 输出。除了 $Q(H)\ge Q(\N)$，还严格有
+\[
+\N^c\succeq_{\mathrm{cRE}}H^c,\qquad P(H)\ge P(\N).
+\tag{7.1}
+\]
+简证：对任意 mixed ensemble 取共同纯化并加 coherent classical flag。比较该态与 flag dephasing 的 pinching 相对熵，得到环境 Holevo 的反序；稀有二元 flag 极限恢复互补 complete RE 序。主输出的普通 RE 序给另一方向 Holevo 比较，两者合成 private information 单调性；再 tensorize 并正则化。
+
+因此即便 $H$ 不是 $N$ 的物理 receiver extension，只要用的是 complete RE 比较、且 $P(H)=Q(H)$，仍必有
+\[
+Q(H)\ge P(\N)>0.00884506.
+\tag{7.2}
+\]
+这更正了前一轮规划中“放弃物理后处理即可自动逃出 private floor”的乐观解释。已有数值容量上下界不受该更正影响。该 private 下限不是 $Q(\N)$ 的下限。
+
+\subsection{只测试真正可达的纯码记忆仍可能回到 complete RE}
+若背景通道 $K$ 与 $K^c$ 均有正量子容量，则由纯输入经过任意多次 $K$ 形成的 Bob 记忆，在添加独立 junk 和局部 isometry 的意义下可逼近任意有限混态 $\sigma_{RCA}$。构造分别用一个 Bob-correctable code 传 $C$，另一个 environment-correctable code 传其 purifier；后者在 Bob 端近似常量。使用 coherent decoder、保留全部 junk，即可在共同参考上以 diamond norm 控制。
+
+所以零收费的 local CMI 比较若对所有这类可达纯输入成立，就对所有混合量子记忆成立，稀有 flag 极限再次推出 complete RE。此处本点确有 $Q(\N)>0$，且
+\[
+Q(\N^c)\ge\Ic(I/2,\N^c)=h>0.
+\]
+这不等于同一个量子消息同时被两端解码；构造使用不同块。量词也须准确：定理覆盖所有可达纯输入，不自动覆盖只让某个特定 reference 被可靠传输的更窄定义。仅有“终端协议可靠”的限制仍会受到独立纯辅助态 padding 的反例。
+
+更进一步，private capacity 本身也可用同样的 singlet 正规形保留：
+\[
+P(\N)=\lim_{N\ {\rm even}}\frac{P^{(1)}(\K_N)}{N}
+ =\sup_{N\ {\rm even}}\frac{P(\K_N)}{N}.
+\tag{7.3}
+\]
+证明用 $\operatorname{Priv}=\Ic(\text{平均})-\sum_up_u\Ic(\text{信号})$，mask/twirl 至多支付两倍对数成本；按输入 spin 分扇区至多再付 $2\log J_n$；低自旋尾和 completion 仍仅次线性。中间混合 spin 的 private 信息始终用原物理环境，最终 spin-zero 纯 embedding 后才与 $\K_N$ 的真实 complement 相同。故 singlet 正规形本身也不会自动清除 (7.2)。
+
+\subsection{已有 amortization 定理不等于所需递推}
+Geometric optimization [1] 第 4.5 节的 Theorem 2 研究指定 channel-pair 的 unstabilized divergence amortization。其 Remark 4 明确区分另一种带既有 Bob quantum memory 的 entanglement-style amortization。不能用该定理从 $C_1=0$ 推得 $Q=0$，也不能据此删除 (2.1) 的记忆项。
+
+\section{下一项具体靶点及它自身的成本下限}
+令 $\Pi_N=I_{M_{N,0}}/d_{N,0}$，$B_0=\K_N(\Pi_N)$，$E_0=\K_N^c(\Pi_N)$，$f_{0,N}=\Ic(\Pi_N,\K_N)$。$\mathfrak S_N$ covariance 与输入不可约性给出固定参考的精确恒等式
+\[
+\Ic(\tau,\K_N)=f_{0,N}+G_N(\tau),\quad
+G_N(\tau)=D(\K_N^c\tau\Vert E_0)-D(\K_N\tau\Vert B_0).
+\tag{8.1}
+\]
+并且 $f_{0,N}=-hN+O(\log N)$。这只是对一个固定参考的整体信息差，不要求 all-pairs complete RE 比较，也不要求逐站点同号。
+
+\textbf{候选命题，尚未证明。} 如果能对所有 $N$、所有 singlet multiplicity 输入证明
+\[
+G_N(\tau)\le\kappa\,D(\tau\Vert\Pi_N)+o(N),
+\tag{8.2}
+\]
+余项对输入一致，则可靠码或相干信息编码正规化给出
+\[
+Q(\N)\le\frac{\kappa-h}{1+\kappa}.
+\tag{8.3}
+\]
+要改善实际已认证成本 $U=0.097184391141471$，须达到 $\kappa<(U+h)/(1-U)\simeq0.1507561288$；若只比较简写端点 $0.09719$，相应阈值是 $0.1507632780$。这里只是把一个可检验的全局不等式连接到最终速率；没有证明这个不等式，更没有证明该上界族能够 tight。
+
+\textbf{该族也有非零方法成本。} 取 Z-basis 的共同经典码，令 $C_Z=1-h_2(2/15)$。Bob 的 cq 容量为 $C_Z$，环境的 uniform Holevo 为 $C_Z+h>C_Z$，故任意 $c<C_Z$ 都存在同一码本让两端同时可靠解码。均匀正交码字输入的 $S/n\to c$，但 $\Ic/n\to0$。代入全 Pauli 版本的 (8.2) 迫
+\[
+\kappa\ge\frac{h}{1-C_Z},\qquad
+\frac{\kappa-h}{1+\kappa}\ge
+\frac{hC_Z}{1-C_Z+h}=0.0278673094\ldots.
+\tag{8.4}
+\]
+同一必要成本可经 $\Ic+\kappa S$ 的 rate-faithful singlet 转换得到。因此 (8.4) 也\emph{不是}量子容量下界；若真实 $Q$ 小于这个值，则这类全输入熵仿射证明无法 tight。不能因找到新坐标便假定该族是最终答案。
+
+\subsection{可计算的表示检验，与仍缺少的全局步骤}
+在 $N=2m$ 时，输入 $M_{N,0}$ 对应 $\mathfrak S_N$ 的 $[m,m]$ 表示。Manivel 定理 [4] 给出 $[m,m]\otimes[m,m]$ 的 multiplicity-free 分解：出现的 Young diagrams 为至多四行且各行均偶数，或恰有四行且各行均奇数。因而 $\Pi_N$ 附近任意 $\mathfrak S_N$-covariant 二次型，按仅多项式个 Young 扇区标量化。
+
+这允许把 $G_N$ 在 $\Pi_N$ 的 BKM Hessian 与输入相对熵 Hessian，逐扇区比较，而不将 $\tau$ permutation-twirl。Bergh--Parentin [5] 的 permutation-covariant channel 运算和一般矩阵代数框架提供了实现这类 kernel 计算的相关工具。
+
+但 Hessian 比较仅是局部检验。对零余项的有限块 (8.2)，它是必要而不充分条件；若允许任意 $o(N)$ 常数余项，甚至不能直接把有限块 Hessian 测试称作渐近必要条件。更不能将单参考目标加强为任意参考、任意态的逐点曲率支配而不重新检查方法下限。到全局非对易熵不等式，还缺少跨扇区、远离最大混合态及接近边界的积分控制。
+
+\section{保留零泄露密度的正规形与更合适的整体靶点}
+将 $\delta(\rho)=S(\rho)-\Ic(\rho)=I(R:E)$ 称为环境泄露。可靠码的最大混合逻辑输入满足 $\delta=o(n)$；这里是\emph{泄露密度}趋零，不能误写成 $\delta\to0$ 或单块全局 fidelity 自动趋一。
+
+上述 singlet 正规形还可以同时保留高相干信息率与 $\delta=o(n)$。mask 与 twirl 的输入熵增和相干信息损失都只有 $O(\log n)$。而对于 (3.2)，
+\[
+\delta(\overline\rho)=\sum_jp_j\delta(\rho_j)+H(p)-\chi(j:B)+\chi(j:E)
+\ge\sum_jp_j\delta(\rho_j).
+\tag{9.1}
+\]
+所以可剔除泄露密度过高的扇区，再剔除高自旋尾；剔除的总权重 $w=o(1)$。用 $-n\le f_j\le n$，剩余某个扇区的 $f_j\ge f(\overline\rho)-H(p)-2wn$，同时 $\delta_j=o(n)$。completion 后输入熵减少 $\log(2j+1)$，相干信息损失至多 $2j$，故泄露密度仍为零。这给出了一个\emph{静态终点}的量词正规化；并不要求每个前缀满足一个局部递推。
+
+据此，可改用任意固定有限 $\lambda\ge1$ 的全局函数
+\[
+T_{N,\lambda}(\tau)=S(\tau)-\lambda\delta_N(\tau)
+=\Ic(\tau,\K_N)-(\lambda-1)\delta_N(\tau).
+\tag{9.2}
+\]
+它满足 $T\le\Ic$，在可靠码的零泄露密度序列上与真实速率相同。singlet 乘积下完全相加，纯输入给零；Fekete 引理因此给出
+\[
+\boxed{Q(\mathcal N)=\lim_{N\ {\rm even}}\frac{\max_\tau T_{N,\lambda}(\tau)}{N}
+=\sup_{N\ {\rm even}}\frac{\max_\tau T_{N,\lambda}(\tau)}{N}.}
+\tag{9.3}
+\]
+这是\emph{容量等价的变分重写}，还不是新的 converse。其优点是精确处罚未保护的输入熵：第 8 节共同经典码族的 $T/n\to(1-\lambda)c\le0$，不会再强制那个 $0.0278673$ 的方法成本。不能将此句话推广成“任意单块经典输入都有 $T\le0$”，也不能默许 $\lambda$ 随块长增长。
+
+固定 $\lambda$ 的要求不可删去。原噪声含概率 $t=4/15$ 的 completely-replacing CP 分量，$n$ 份全进入该支路时环境完整保留输入。因此 $\delta_n\ge2t^n S(\rho)$；固定块长且 $\lambda\ge(2t^n)^{-1}$ 时，$\max T_{n,\lambda}=0$。不能交换先取大块与先取无限大惩罚系数的顺序，更不能由某个小块的零值推出全容量零。
+
+更具体的下一步是找一个全局算子证书，证明
+\[
+T_{N,\lambda}(\tau)\le NR_*+o(N)\quad\text{对所有 singlet multiplicity }\tau,
+\tag{9.4}
+\]
+再以同一族输入／编码逼近 $R_*$。证书须使用 (4.1) 的完整矩阵核，控制全局抵消；若又逐步要求一个统一同号 local CMI，不同记忆的 no-go 会返回。仅把 (9.4) 换名为“零泄露时的熵界”不会完成证明，仍需新的可验证矩阵不等式。
+
+\subsection{一个直接作用于逻辑码的低阶算子字典}
+在 singlet 空间上，单 Pauli 的压缩为零。对 $i\ne j$，$SU(2)$ 标量投影与 swap 恒等式给出
+\[
+P_0\sigma_i^aP_0=0,\qquad
+P_0\sigma_i^a\sigma_j^bP_0
+=\frac{\delta_{ab}}3\bigl(2R((ij))-I\bigr).
+\tag{9.5}
+\]
+因此 singlet 子码投影 $P$ 纠正所有 single-Pauli errors 的精确 Knill--Laflamme 条件，等价于
+$P R((ij))P=c_{ij}P$ 对所有 transpositions 成立。高阶误差对则对应更高阶收缩图。这提供了从表示核直接检验逻辑码的入口；本点独立随机噪声需要 noise-weighted approximate 条件，不能用仅纠正单错或 adversarial distance 代替容量结论。
+
+\section{最终 tight 证明的逻辑链与下一轮安排}
+本轮已经闭合：原模型 $\longleftrightarrow$ singlet 输入 $\longleftrightarrow$ 精确互补 multiplicity 核。循环删除、Gram／PSD 锥、spin 分支概率均有明确字典。最终还必须闭合两个实质节点：
+\begin{enumerate}
+\item \textbf{全块长 converse。} 在同一算子锥上证明 $\max_\tau\Ic(\tau,\K_N)\le NR_*+o(N)$。须控制任意跨块纠缠和指数维 multiplicity，保留正负贡献的全局抵消。固定参考仿射命题只是候选，已有 (8.4) 的方法下限。
+\item \textbf{匹配编码。} 构造 singlet multiplicity 输入／码族达到 $NR_*-o(N)$，并提供有限物理噪声认证。仅有自旋标签、单 Gaussian 模式、最大混合 multiplicity 或低阶矩不足以完成此项。
+\end{enumerate}
+当两项使用同一个 $R_*$ 并完成误差归一化时，(4.4) 才把结论送回 tight $\sup m/n$。本轮尚未识别这个 $R_*$。
+
+下一轮建议仍让四个 agent 围绕一个核心命题合作：以 (9.4) 的全局、泄露计费形式为主线，第 8 节固定参考比较只作为可计算的辅助检验。不要继续证明已排除的逐份模板。分工与交付如下。
+\begin{center}\small
+\begin{tabular}{p{.18\linewidth}p{.36\linewidth}p{.35\linewidth}}
+\toprule
+分工 & 具体任务 & 必须交付\\\midrule
+函数与表示 & 实现 $[m,m]^2$ Young 核与 BKM 系数；构造 $A_{N,k}$ 的 fusion 递归 & 精确核、规范与误差，禁止只列维数\\
+全局熵 & 研究 $T_{N,\lambda}$ 的全局算子界；以固定参考积分辅助，保留曲率抵消 & 全量词命题及边界项；若失败给定量方法下限\\
+编码与饱和 & 用显式 $\K_4$ instrument 和更大 singlet 家族搜索非均匀逻辑态 & 认证可达率或严格反例，测量各步松弛\\
+对抗审查 & 共同经典码、稀有先验、late purifier、跨块纠缠、近纯边界 & 独立证书与适用范围，检验是否仍能接近 tight\\\bottomrule
+\end{tabular}
+\end{center}
+主控的决策标准应是：新对象是否真实排除了本轮构造的松弛；若仍有固定正方法成本，是否足以匹配编码。不能把几个局部引理的完成量当作距离 tight 的百分比。
+
+\section{证书、复算与阅读入口}
+完整证明按熵、算子、编码和审查四部分编排。先读材料入口 \texttt{README.zh.md} 与本报告，再按以下顺序复算：
+\begin{enumerate}
+\item \texttt{codes/certify\_purifier\_obstruction.py}：环境支持重叠与有限有理下限。
+\item \texttt{entropy/certify\_pairwise\_pauli\_mask.py}：二元掩码的完全 pairwise uniformity。
+\item \texttt{operator/verify\_cycle\_kernel.py}：循环删除与物理 Pauli 核的独立整数实现。
+\item \texttt{operator/verify\_singlet\_structure.py}：自旋分支概率、归一化与维数公式。
+\item \texttt{codes/certify\_schur\_tests.py}：严格有理谱、熵与最大混合反例。
+\item \texttt{codes/certify\_k4\_nonantidegradable.py}：对称扩展对偶分离证书。
+\item \texttt{codes/certify\_k4\_instrument.py}、\texttt{operator/certify\_k4\_bkm.py}：精确小 instrument 与局部曲率。
+\item \texttt{entropy/certify\_entropy\_method\_floors.py}：区分两个 $U$ 端点，并认证各方法成本。
+\end{enumerate}
+新增核心检查均使用 Python 标准库；搜索和画图可另需 NumPy、SciPy、CVXPY。证书 JSON 是输出记录，正式依据为可重算的验证逻辑及解析证明。有限块检查不替代全块长定理。
+
+\textbf{本轮推进的准确含义：} 已经精确解决了原 reduction 模板的可行性问题，并给出了保留整个最优渐近速率的固定算子锥。真正容量的数值 gap 仍在；后续需要在这一锥上证明新的全局量子熵界，并找到匹配输入。
+
+\begin{thebibliography}{9}\small
+\bibitem{geometry} C. Zhu, H. Mao, K. Fang, X. Wang, \emph{Geometric optimization for quantum communication}, arXiv:2509.15106v2, \url{https://arxiv.org/html/2509.15106v2}.
+\bibitem{cq} I. Devetak, \emph{The private classical capacity and quantum capacity of a quantum channel}, arXiv:quant-ph/0304127. Quantum／private coding theorem；共同 cq 码只使用标准随机编码和二通道 union bound。
+\bibitem{frame} S. D. Bartlett, T. Rudolph, R. W. Spekkens, \emph{Classical and quantum communication without a shared reference frame}, Phys. Rev. Lett. 91, 027901 (2003), \url{https://arxiv.org/abs/quant-ph/0302111}.
+\bibitem{manivel} L. Manivel, \emph{A note on certain Kronecker coefficients}, arXiv:0809.3710v1, Theorem 1, \url{https://arxiv.org/html/0809.3710v1}.
+\bibitem{bergh} B. Bergh, M. Parentin, \emph{Permutation Invariant Optimization Problems in Quantum Information Theory: A Framework for Channel Fidelity and Beyond}, arXiv:2604.27040v1, \url{https://arxiv.org/html/2604.27040v1}.
+\bibitem{order} C. Hirche, C. Rouz\'e, D. Stilck Fran\c ca, \emph{On contraction coefficients, partial orders and approximation of capacities for quantum channels}, arXiv:2011.05949v4, \url{https://arxiv.org/html/2011.05949v4}.
+\bibitem{ksw} D. Kretschmann, D. Schlingemann, R. F. Werner, \emph{The Information-Disturbance Tradeoff and the Continuity of Stinespring's Representation}, arXiv:quant-ph/0605009；\emph{A Continuity Theorem for Stinespring's Dilation}, arXiv:0710.2495.
+\end{thebibliography}
+\end{document}

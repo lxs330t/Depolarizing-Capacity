@@ -23,6 +23,25 @@ $$
 
 **两端的证据不对称。** 左端随机环空间码的双侧估计给无辅助超额的下界。右端对称侧信道辅助容量的双侧估计给无辅助容量的上界。一般容量的双 BKT 猜想和全区间函数均未证明。
 
-**本版范围**　当前分支提供总报告、原稿定位、验证记录及独立数值复核。索引中的数字目录描述原稿包展开后的布局，完整原始档案尚未全部提交。已有资料第 24 轮独立原稿缺失。报告中的“项目证明”不代表已通过同行评审。
+## 证明与复算
+
+[247 个原稿与代码入口](CATALOG_CN.md) · [1301 项内容清单](SOURCES.sha256) · [研究历史与缺件说明](INDEX_CN.md)
+
+| 入口 | 阅读重点 |
+|---|---|
+| [原模型](01-origins/Tight_mn_Codex/notes/01_model.md) · [式 (4a)](01-origins/Tight_mn_Codex/continuation/cmi_next.md) | 原始最优比率、singlet 域和有符号尾 |
+| [低噪声主证明](02-hashing/main/Hashing_Exact_CN.md) · [试点](02-hashing/prev/p10.md) · [Rényi 放大](02-hashing/lit/renyi_lift_CN.md) | 先核全输入等号，再检验根处的逆命题 |
+| [端点初稿](03-endpoints/00_START_HERE_CN.md) · [双端点](04-double-bkt/00_START_HERE_CN.md) | 旧闭式反例、真实图码、辅助上界与纯态对判据 |
+| [函数界](05-bounds/00_START_HERE_CN.md) · [探索稿](06-notebooks/README.md) | 区间证书、历史合稿、参数搜索和早期试探 |
+
+~~~sh
+python3 -B verify.py --full
+node check_report.js
+node 02-hashing/prev/verify_p10.js
+~~~
+
+已有资料缺第 24 轮独立原稿，R03 有一份早期压缩档曾受损。已保留可用报告和来源记录。原始推导按原版本保存，结论状态以总报告为准。
 
 直接运行 `node check_report.js` 可核对四个关键根、试点换算、尾上界更新和指数常数平方比。
+
+[上下界计算器](envelope.py) 支持十进制或分数输入。运行 `python3 -B envelope.py 0.1 0.184 1/4`，推导和误差说明见总报告 §9.2。

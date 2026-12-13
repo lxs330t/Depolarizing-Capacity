@@ -1,0 +1,758 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont[Path=assets/,AutoFakeBold=2,ItalicFont=RoundSixSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]{RoundSixSerifSubset.otf}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable,enumitem}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\setcounter{tocdepth}{1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Ic}{I_c}
+\newcommand{\N}{\mathcal N}
+\newcommand{\R}{\mathcal R}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\proj}[1]{|#1\rangle\langle#1|}
+\title{单向 noisy-EPR 紧率问题：第六轮集中研究\\完整融合核、定量损失与有限块证书路线}
+\author{四路协作推导与独立交叉审查}
+\date{2026年10月17日}
+\begin{document}
+\maketitle
+\begin{abstract}
+本轮没有闭合原始 tight $\sup m/n$，也没有改善原始容量区间的数值端点。已闭合的工作是：完整14维 $K_8$ 的精确通道及全部分支 Choi 谱；任意偶数块长的最高非平凡 spin 分支的显式纠缠破坏分解；分支依赖的严格关联阶数、精确随机游走分布和 Maxwell 弱极限；带任意量子记忆的二元退相干损失的显式非线性下界；Singleton 型加权泄漏改进；严格的非反可降解反例及同输入的跨分支补偿证书。最后把完整 $K_8$ 的单、双用零增益归约为两个明确的反可降解分量半定规划，但尚未构造所需可行解。16个严格核验脚本均经隔离副本复跑；数值搜索不计作证明。本文给出主要推导、适用量词和剩余缺口，完整坐标、整数矩阵与证书代码随包附上。
+\end{abstract}
+\tableofcontents
+
+\section{冻结模型、符号与本轮结论的边界}
+
+物理信道固定为
+\begin{equation}\label{eq:physical}
+ \N(X)=\frac45X+\frac1{15}\sum_{a=x,y,z}\sigma_aX\sigma_a
+ =\eta X+(1-\eta)\Tr(X)I_2/2,\qquad \eta=\frac{11}{15}.
+\end{equation}
+非恒等 Pauli 总概率是 $q=1/5$，替换概率是 $1-\eta=4/15$，二者不可混用。令 $\rho_q=(\id\otimes\N)(\Phi_2)$。原始任务仅允许 Alice 向 Bob 发送经典消息，即单向 LOCC；输入 $n$ 对资源，输出 $m$ 对 EPR，全局误差趋于零。沿用前轮已经建立的操作等价与正规形：
+\begin{equation}\label{eq:normal}
+ R_*:=\sup m/n=D_{\to}(\rho_q)=Q(\N)
+ =\sup_{b\text{ even}}\frac{a_b}{b}
+ =\lim_{b\to\infty,\ b\ {\rm even}}\frac{a_b}{b}.
+\end{equation}
+式\eqref{eq:normal}是承接前轮的基础，不是本轮重新证明的容量定理。所有熵与互信息均以 bit 为单位。块长用 $b$，避免与输出 EPR 数 $m$ 冲突。
+
+\begin{center}
+\begin{tabular}{p{.21\linewidth}p{.72\linewidth}}
+\toprule
+符号 & 含义\\\midrule
+$M_{b,j}$ & $b$ 个 qubit 的 Schur--Weyl spin-$j$ 重数空间\\
+$V_b$ & 完整 singlet 空间 $M_{b,0}$ 的等距嵌入\\
+$K_b$ & $\N^{\otimes b}\circ V_b$ 去掉可逆的固定 spin 因子后的接收信道\\
+$\Ic(\tau,K)$ & $S(B)-S(E)=S(B)-S(RB)$，$R$ 纯化输入，$E$ 为真实互补环境\\
+$T_2(\tau,K)$ & $2\Ic(\tau,K)-S(\tau)$\\
+$a_b$ & $\max_{\tau\in\mathcal D(M_{b,0})}T_2(\tau,K_b)$\\
+$\widetilde a_b^{(2)}$ & $\max_\tau T_2(\tau,K_b\otimes K_b)$，两份输入可任意纠缠\\
+\bottomrule
+\end{tabular}
+\end{center}
+纯输入总满足 $\Ic=T_2=0$，故这些最大值非负。原容量的已知区间仍为
+\[
+ \frac7{187500000000}<R_*<0.09719.
+\]
+左端的750-qubit 旧构造本轮未重新核验；右端沿用前轮小于 $0.097184391141471$ 的成本上界。本文新增的有限块结果不能替换这两个原始端点。
+
+对两份输入 $AC$，记 Bob 输出 $BD$、真实环境输出 $EF$。熵恒等式直接给出
+\begin{align}
+ \Gamma_b(\tau)&=2[I(E:F)-I(B:D)]+I(A:C),\\
+ s_b(\rho)&=a_b-T_2(\rho,K_b)\ge0,\\
+ \widetilde a_b^{(2)}-2a_b
+ &=\max_\tau\{\Gamma_b(\tau)-s_b(\tau_A)-s_b(\tau_C)\}.\label{eq:net}
+\end{align}
+例如 $S(BD)=S(B)+S(D)-I(B:D)$，环境同理，再用 $S(AC)=S(A)+S(C)-I(A:C)$ 即得。应控制的是式\eqref{eq:net}的净增益，单独找到 $\Gamma_b>0$ 不足以证明超可加性。
+
+前轮提出的充分假设仍未解决：存在一个显式有限常数 $G$，对所有偶数 $b$ 同时成立
+\begin{equation}\label{eq:H}
+ \textbf{H:}\qquad\widetilde a_b^{(2)}-2a_b
+ \le G\sqrt{b\log_2(b+1)}.
+\end{equation}
+沿用前轮条件性推导，H 将给出有限窗口证书
+\[
+ R_L\le R_*\le R_L+(235+10G)\sqrt{\frac{\log_2(L+1)}L},
+ \quad R_L=\max_{L\le r\le2L,\ r\ {\rm even}}a_r/r.
+\]
+这是一条得到任意精度 tight 数值区间的充分路线，不自动提供闭式容量。单个 $a_8=0$ 也不蕴含 H；任意固定块的正净增益同样不能否定一个未指定大小的 $G$。否定 H 需要随 $b$ 增长的归一化净增益无界。
+
+\section{跨领域文献：可以借用什么，不能省略什么}
+
+本轮检索并核对原始论文，围绕熵导数、量子记忆、秘密共享、对称可延拓、置换表示与连续极限，而非只在原问题文献内寻找工具。表中“用途”是本轮实际推导的入口，不是把原论文的结论无条件搬到本模型。
+
+\begin{longtable}{p{.25\linewidth}p{.31\linewidth}p{.35\linewidth}}
+\toprule
+原始文献 & 可用结构 & 适用性检查\\\midrule
+\endhead
+9.30 Gaussian 构造\cite{sept} & 对称 qubit 子空间与 CV、高斯信道关联 & 有效构造可达率；其输入是 $\operatorname{Sym}^n(\mathbb C^2)$，不是完整 singlet 重数空间\\
+Frenkel\cite{frenkel} & $\Tr(A\ln A)$ 高阶导数的负谱积分 & 同时保留联合态与边缘态，再相减；不能分别下界后相减\\
+Bardet--Capel--Rouzé\cite{bardet} & 非交换条件期望的近似张量化 & 常数及条件依赖具体代数与状态；本轮证明一般量子条件化有额外边缘修正\\
+Grassl--Huber--Winter\cite{singleton} & 熵式 Singleton 论证 & 用不相交子集推得对任意输入成立的平均泄漏下界，无需预设纠错码\\
+Cleve--Gottesman--Lo\cite{secret} & 阈值量子秘密共享 & 提供可降解比较信道的 $T_2$ 非可加反例，检验有限块归纳是否可靠\\
+Myhr--Lütkenhaus\cite{myhr} & 反可降解与 Choi 输出对称延拓 & 给出本轮两个剩余 SDP 的精确约束；不能用负 $\Ic$ 替代延拓证书\\
+Smith--Yard\cite{smith} & 私有信息和50\% erasure 的辅助机制 & 显式构造检验潜在激活；外加 erasure 不属于原资源，不能冒充原率下界\\
+Winter--Yang、Cubitt 等\cite{potential,unbounded} & 潜在容量、无统一有限用量截断 & 普通 $\Ic$ 可加性、有限次零值都不能自动闭合熵惩罚目标\\
+Peccati--Pycke\cite{hoeffding} & 置换模块、Hoeffding 阶数 & 低阶算子空间的字典；完整重数空间与量子记忆必须保留\\
+Bacon--Chuang--Harrow\cite{schur} & Schur 与 Clebsch--Gordan 变换 & 提供完整融合坐标，不是对输入做合法最优化简化的依据\\
+Brannan 等\cite{tl} & 交织算子产生 CP 通道 & link basis 适合整数证书；其量子群渐近结论不直接覆盖本固定 SU(2) 重数问题\\
+Winter、Audenaert\cite{winter,audenaert} & 条件熵与普通熵连续性 & 分别用于非线性可观测性界、严格数值熵证书，维数依赖明确保留\\
+\bottomrule
+\end{longtable}
+
+以下定理的证明自足，采用的外部定理在相应步骤明确标出。此处“新增”均指本轮研究新增的推导与证书，不作公开文献首创声明。
+
+\section{完整融合通道：从4维限制到14维全输入}
+
+\subsection{对任意参考系统成立的算子压缩}
+Schur--Weyl 分解为
+\[
+ (\mathbb C^2)^{\otimes b}=\bigoplus_{j=0}^{b/2}V_j\otimes M_{b,j},
+ \quad \dim V_j=2j+1,\quad
+ d_{b,j}=\binom b{b/2-j}-\binom b{b/2-j-1}.
+\]
+$V_bXV_b^\dagger$ 对集体 SU(2) 不变，物理信道协变，所以对每个算子 $X$ 有
+\begin{equation}\label{eq:schur}
+ U_b\N^{\otimes b}(V_bXV_b^\dagger)U_b^\dagger
+ =\bigoplus_j\frac{I_{2j+1}}{2j+1}\otimes F_{b,j}(X).
+\end{equation}
+线性意味着此式也对任意参考的每个矩阵系数成立。选最高权等距映射 $W_{b,j}$，有
+\[
+ F_{b,j}(X)=(2j+1)W_{b,j}^\dagger\N^{\otimes b}(V_bXV_b^\dagger)W_{b,j}.
+\]
+若 $P$ 是 Pauli 串，$w_P=(4/5)^{b-|P|}(1/15)^{|P|}$，则
+\[
+ A_{j,P}=\sqrt{(2j+1)w_P}\,W_{b,j}^\dagger PV_b,
+ \quad F_{b,j}(X)=\sum_P A_{j,P}XA_{j,P}^\dagger.
+\]
+故每分支 CP，总和保迹。丢弃固定 spin 因子与按分支重新附加它均为 CPTP，且在完整通道像上互逆。因此对纯化 $\psi_{RA}$，
+\begin{equation}\label{eq:trueIc}
+ \Ic(\tau,K_b)=S\!\left(\bigoplus_j F_{b,j}(\tau)\right)
+ -S\!\left(\bigoplus_j(\id_R\otimes F_{b,j})(\psi)\right).
+\end{equation}
+spin 熵在两项中严格抵消；第二项确为 $S(E)=S(RB)$，没有人为替换环境。
+
+输出 spin 投影 $P_j$ 的拉回效应 $V_b^\dagger(\N^{\otimes b})^*(P_j)V_b$ 与 $S_b$ 对易。输入 $M_{b,0}$ 是不可约 $[b/2,b/2]$ 模块，故
+\begin{equation}\label{eq:flag}
+ F_{b,j}^*(I)=p_{b,j}I.
+\end{equation}
+分支 flag 对任意参考独立。注意这不表示给定 flag 后的重数输出与输入独立，也没有对最优输入做置换 twirl。
+
+\subsection{完整 $K_8$、精确谱与可复算证书}
+将两个4-qubit 半块 spin $j=0,1,2$ 耦合成总 singlet：
+\[
+ \ket{j;\alpha\beta}=\frac1{\sqrt{2j+1}}
+ \sum_{m=-j}^j(-1)^{j-m}\ket{j,m,\alpha}\ket{j,-m,\beta}.
+\]
+于是 $M_{8,0}\cong\mathbb C^4\oplus\mathbb C^9\oplus\mathbb C$，维数14。
+旧 $K_4\otimes K_4$ 只使用其中4维。现核保留所有 $14\times14$ 输入矩阵元，含跨融合扇区的相干项。Bob 重数维数为 $(14,28,20,7,1)$，总70；秩 $r$ 输入的最大 $RB$ 分块仅为 $28r\le392$。
+
+精确 flag 为
+\[
+ (p_0,p_1,p_2,p_3,p_4)=
+ \frac{(62922289,150583472,61698520,9104368,456976)}{284765625}.
+\]
+下表给出非归一化 Choi $J(F_{8,j})$ 的全部特征值分子，公共分母 $D=3\cdot15^8=7688671875$；$\Tr J(F_{8,j})=14p_j$。
+\begin{center}\small
+\begin{tabular}{c p{.58\linewidth} p{.22\linewidth}}
+\toprule
+$j$ & 特征值分子（升序） & 对应重数\\\midrule
+0 & 110592, 668160, 3382432, 5345536, 24225408, 217851544, 18276486138 & 14,56,56,14,35,20,1\\
+1 & 1168128, 1772160, 8416512, 9020544, 66158196, 74709024, 561086916, 5323803732 & 70,42,90,70,64,28,21,7\\
+2 & 1946880, 8490560, 11762400, 18306080, 84151860, 813608588 & 56,56,70,14,64,20\\
+3 & 9596496,98917728 & 70,28\\
+4 & 12338352 & 14\\\bottomrule
+\end{tabular}\end{center}
+
+证书不依赖浮点特征值。整数 link basis $B_j$ 由 ballot path 构造：每次下降与最近未配对上升形成未归一化 singlet $\ket{01}-\ket{10}$，剩余位置置于 spin-up。令 $G_j=B_j^TB_j$。精确核验 $J_+B_j=0$、基维数与 Gram 逆；$G_j^{-1}$ 公分母依次为 $60,20,42,8,1$。
+物理整数更新为
+\[
+ 15\N_i(Y)_{rs}=(12+z_i z_i')Y_{rs}
+ +(1+z_i z_i')Y_{r\oplus i,s\oplus i},\quad z_i,z_i'\in\{\pm1\}.
+\]
+定义双线性核
+\[
+ L_{j;\alpha\beta,ab}=(2j+1)
+ [B_j^T15^8\N^{\otimes8}(B_{0,a}B_{0,b}^T)B_j]_{\alpha\beta}.
+\]
+将指标重排为 $(\alpha,a;\beta,b)$ 后，坐标 Choi 为
+\[
+ C_j=15^{-8}(G_j^{-1}\otimes G_0^{-1})L_j.
+\]
+它在正 Gram 度量下自伴，与物理正交坐标 Choi 相似。整数放缩后，检验具有上述不同根的消去多项式、前若干迹矩以及 Gram 自伴性。模素数矩阵乘法的模数积大于整数残差绝对上界的两倍，因此所有模残差为零即推出整数残差为零。Vandermonde 线性系统唯一决定重数；各整数乘法还带无溢出界。这构成完整精确谱证明。
+
+对任意输入算子，Pauli 权重本征值为 $\eta^w$，从而
+\begin{equation}\label{eq:HS}
+ \eta^{2b}\|X\|_2^2\le\sum_j\frac{\|F_{b,j}(X)\|_2^2}{2j+1}
+ \le\|X\|_2^2.
+\end{equation}
+无迹 singlet 算子的权重0、1分量消失，右端可改为 $\eta^4\|X\|_2^2$。每个非零融合相干都在完整输出中存活；式\eqref{eq:HS}本身只是 Hilbert--Schmidt 范数界，不是熵不等式。
+
+$j=0,1,2$ 的 Choi 部分转置存在严格负的 $2\times2$ 主子式，行列式分别为
+\[
+ -12093493997791859208192,\quad-7436489762843301888,\quad-161553926851532800
+\]
+乘以公共正放缩。故三者均 NPT，不能是 EB；NPT 不排除反可降解。$j=3$ 的 EB 性在下一节给出解析公式，$j=4$ 为常值信道。
+
+\section{全块长的高 spin 结构与关联阶数}
+
+\subsection{最高非平凡分支的显式 EB 分解}
+令 $b=2k\ge4$，一般物理 $\eta\in[-1/3,1]$，记
+\[
+ w=(1-\eta^2)/4,\quad w_0=\eta^2+w.
+\]
+对 $j=k-1$ 分支，
+\begin{equation}\label{eq:edgeflag}
+ p_{k-1}=(2k-1)w^{k-1}[kw_0+(k-1)w].
+\end{equation}
+遍历无序平衡分割 $S|S^c$，$|S|=k$，共 $\binom{2k}k/2$ 个。$\phi_S$ 是两半对称 spin-$k/2$ 的唯一 singlet；对有 $k$ 个 down 的字符串 $x$，
+\[
+ \bra{x}\phi_S\rangle=\frac{(-1)^{|x\cap S|}}{\sqrt{k+1}\binom k{|x\cap S|}}.
+\]
+不可约置换轨道求和与迹给出
+\[
+ E_S=\frac2{k+1}\proj{\phi_S},\quad\sum_S E_S=I_{M_{2k,0}}.
+\]
+在标准表示 $\mathbf1^\perp\subset\mathbb C^{2k}$ 中，置
+\[
+ v_S=\frac1{\sqrt{2k}}(\mathbf1_S-\mathbf1_{S^c}),\qquad
+ \cE_{\rm bal}(\tau)=\sum_S\Tr(E_S\tau)\proj{v_S}.
+\]
+\begin{theorem}\label{thm:eb}
+只要式\eqref{eq:edgeflag}非零，完整归一化分支满足
+\[
+ \boxed{\Phi_{k-1}:=F_{2k,k-1}/p_{k-1}
+ =t_k\cE_{\rm bal}+(1-t_k)\R_{2k-1},\quad
+ t_k=\frac{k\eta^2}{k\eta^2+(2k-1)w}.}
+\]
+所以它为 EB，对任意输入和参考成立。$\eta=1$ 时该分支概率为零，不定义归一化映射。
+\end{theorem}
+\begin{proof}
+在磁量子数 $k-1$ 的 one-down 物理基记输出为 $Y$。矩阵元拉回与其余 $2k-2$ 位置的置换对易。singlet 限制到这一子群只出现 pair-spin 0、1 两个不等价表示，因此每个拉回矩阵元形如 $AI+B\,\mathrm{Swap}_{ij}$。以配对 singlet 输入确定两系数，得
+\[
+ Y_{ii}=\tfrac12(w_0+w)w^{k-1},\quad
+ Y_{ij}=\tfrac13\eta^2w^{k-1}
+ [\Tr(\mathrm{Swap}_{ij}\tau)-1/2]\quad(i\ne j).
+\]
+此磁量子数空间只含 spin $k,k-1$；减去 spin-$k$ 的 $w^k\proj{u}$，其中 $u=\mathbf1/\sqrt{2k}$，再取迹，得到式\eqref{eq:edgeflag}。
+
+对 $\cE_{\rm bal}$，对角元恒为 $1/(2k)$；非对角元也形如 $A_E+B_E\Tr(\mathrm{Swap}_{ij}\tau)$。令
+$h=\Tr(\mathrm{Swap}_{ij})/\dim M_{2k,0}=(k-2)/(2k-1)$。
+平衡 seed 的同半 swap 期望为1，跨半为 $-1/k$。轨道对称性给出两条迹方程
+\[
+ A_E+B_Eh=-\frac1{2k(2k-1)},\qquad
+ A_Eh+B_E=\frac1{2(2k-1)}.
+\]
+解得 $B_E=1/(3k)$。比较 $Y$ 的 swap 系数与迹归一化，所得混合系数正是 $t_k$；余项无输入依赖且置换不变，等于 $\R_{2k-1}$。两项皆测量制备，证毕。
+\end{proof}
+
+$k=4$ 时得到35-outcome 完整分支公式
+\[
+ \Phi_3=\frac{242}{333}\cE_{35}+\frac{91}{333}\R_7.
+\]
+全部9604个双线性矩阵元经整数核独立核对；$b=4,6,8,10$ 还检查了 POVM 归一化。一般块长结论由上面的解析证明给出，有限枚举只是独立检验。
+
+\subsection{完整关联阶数字典}
+\begin{theorem}\label{thm:order}
+对 $b=2k$，分支 $j=k-r$ 由输入不超过 $2r$ 个物理位置的约化算子完全决定，包含任意参考系统的矩阵系数。
+\end{theorem}
+\begin{proof}
+在磁量子数 $k-r$ 的 weight-$r$ 基中，矩阵元 $\ket I\bra J$ 在 $I\cup J$ 外各位置具有相同的 $\ket0\bra0$ 因子。令 $s=|I\cup J|\le2r$，该算子对其余 $b-s$ 位置的任意置换不变。信道局域且协变，拉回保持该对易性。singlet 对 $S_s\times S_{b-s}$ 的限制为
+\[
+ M_{b,0}\cong\bigoplus_t M_{s,t}\otimes M_{b-s,t}.
+\]
+每个 $t$ 出现一次、不同 $t$ 的外部 Specht 模块不等价；因此外部置换的对易代数恰为
+$\bigoplus_t\operatorname{End}(M_{s,t})\otimes I$，也恰为 $s$ 位置 SU(2) 不变算子在 singlet 上的压缩。故各拉回矩阵元都可由该 $s$ 体约化态求出。由这些 weight-$r$ 元素再投影到 spin $k-r$ 即恢复整个分支。所有步骤对输入线性，参考系统逐系数成立。
+\end{proof}
+固定 $r$ 时输出维数 $O(b^r)$、算子数据数目 $O(b^{2r})$。这不等于存在同时复制所有重叠约化态的 CPTP 映射；字典是线性算子信息的等价。$r$ 若随 $b$ 线性增长，维数仍指数增长。
+
+额外的精确局部几何可见随包证明：$\cE_{\rm bal}$ 的无迹可见空间仅为 $[b-2,2]$，维数 $b(b-3)/2$，由中心化 pair swaps 张成；恒等态处无参考的局部 BKM/SLD 收缩率为
+\[
+ \kappa_k=\frac{2(k^2-1)}{3k^2(2k-3)},\qquad
+ \kappa(\Phi_{k-1})=t_k^2\kappa_k.
+\]
+这是局部切向度量结论，不能替代全局或带量子记忆的强数据处理常数。
+
+\section{精确 flag 随机游走：CV 化适用于哪里}
+
+式\eqref{eq:flag}允许选取 $k$ 对 singlet 计算全部输入的 flag。每对 noisy singlet 是
+$w_0P_0+wP_1$，$P_1$ 的迹为3，$w$ 是每个 triplet 向量的权重。
+令
+\[
+ a=w=(1-\eta^2)/4,\quad b_0=1-2a=(1+\eta^2)/2,
+\]
+以 $S_k$ 表示 $k$ 个独立 $+1,0,-1$ 步之和，概率分别为 $a,b_0,a$，$c_{k,m}=\Pr(S_k=m)$。整数 spin 角色 $\chi_j(z)=\sum_{m=-j}^jz^m$ 给出
+\[
+ (w_0+w\chi_1)^k=(b_0+az+az^{-1})^k
+ =\sum_j\frac{p_j}{2j+1}\chi_j,
+\]
+逐 Fourier 系数相减得到精确公式
+\begin{equation}\label{eq:walk}
+ \boxed{p_j=(2j+1)(c_{k,j}-c_{k,j+1}).}
+\end{equation}
+$\eta=11/15$ 时 $a=26/225$。角色融合递推提供第二种独立计算；有理参数的所有 flag 都能精确求出。
+
+\subsection{低阶 edge 的总权重指数小}
+固定 $0\le r<k$，由正性和式\eqref{eq:walk}，
+\begin{align}
+ P_{k,r}:=\sum_{j\ge k-r}p_j
+ &\le(2k+1)\Pr(S_k\ge k-r)\\
+ &\le(2k+1)\sum_{s=0}^r\binom ks a^{k-s}(1-a)^s\\
+ &\le(2k+1)(r+1)k^r a^{k-r}.\label{eq:tail}
+\end{align}
+第二行是必要事件：从最大和 $k$ 出发，每个非正步至少降低1，因此至多 $r$ 步非正。固定 $r$ 时式\eqref{eq:tail}为多项式乘指数衰减。
+
+只将 $j\ge k-r$ 分支换为常值接收映射并保留 flag，得 $K_{\rm low}$。各条件信道的 $\Ic\in[-S,S]$，常值信道的 $\Ic=-S$，故
+\[
+ 0\le\Ic(\tau,K)-\Ic(\tau,K_{\rm low})\le2P_{k,r}S,
+ \qquad0\le T_2(\tau,K)-T_2(\tau,K_{\rm low})\le4P_{k,r}S\le4P_{k,r}(2k).
+\]
+另有半 diamond 距离不超过 $P_{k,r}$。因此仅解决固定阶数 edge 分支，对总体率的作用也至多指数小；真正的 bulk 仍需处理。
+
+\subsection{Maxwell 弱极限的直接证明}
+每 noisy pair 的 spin 二阶矩为 $6a$，均值 spin 为零，故
+\[
+ \mathbb E[j(j+1)]=6ka.
+\]
+实际上对固定 $0\le\eta<1$，
+\begin{equation}\label{eq:maxwell}
+ \frac j{\sqrt k}\Longrightarrow X,\qquad
+ f_X(x)=\frac{x^2e^{-x^2/(4a)}}{2\sqrt\pi\,a^{3/2}}\mathbf1_{x\ge0}.
+\end{equation}
+证明如下。对光滑紧支撑 $f$，对式\eqref{eq:walk}分部求和：
+\[
+ \sum_jp_jf(j/\sqrt k)=c_{k,0}f(0)
+ +\sum_{j\ge1}c_{k,j}\big[(2j+1)f(j/\sqrt k)-(2j-1)f((j-1)/\sqrt k)\big].
+\]
+方括号在缩放紧区间一致趋于 $2f(x)+2xf'(x)$。
+特征函数
+$\mathbb E e^{itS_k/\sqrt k}=(1-at^2/k+O(k^{-2}))^k\to e^{-at^2}$，故 $S_k/\sqrt k\Rightarrow N(0,2a)$。
+Fourier 积分 $c_{k,0}=(2\pi)^{-1}\int_{-\pi}^{\pi}(b_0+2a\cos\theta)^k d\theta=O(k^{-1/2})$：零附近用高斯上界，远离零处绝对值严格小于1。半轴测试在零的可能跳跃不影响无原子的高斯极限。令 $g(x)=e^{-x^2/(4a)}/\sqrt{4\pi a}$，极限为
+\[
+ \int_0^\infty g(x)[2f(x)+2xf'(x)]dx
+ =-\int_0^\infty2xg'(x)f(x)dx
+ =\int_0^\infty\frac{x^2}{a}g(x)f(x)dx.
+\]
+这就是式\eqref{eq:maxwell}，二阶矩保证紧性并扩展到一般有界连续测试函数。没有宣称一致 local-CLT 误差率。
+
+\textbf{对9.30与 CV 的含义。}该文的 $\operatorname{Sym}^n(\mathbb C^2)$ 是非平凡 SU(2) carrier、平凡 $S_n$ 重数，维数 $n+1$；本问题恰好把信息放在平凡 SU(2) carrier 对应的 $S_n$ 重数，其维数为 Catalan$(n/2)$，指数增长。式\eqref{eq:maxwell}只高斯化了对输入独立的经典 flag。典型 $j=O(\sqrt n)$ 对应 $r=n/2-O(\sqrt n)$，仍是高阶算子。尚无该逻辑量子通道的能量受限 CV 近似、参考一致误差或熵率误差。因此这次得到的是精确字典和一条明确限制，不是把 flag 高斯极限当成容量 converse。
+
+\section{任意量子记忆下的精确非线性退相干损失}
+
+令 $Z=Z^\dagger=Z^{-1}$，$\Delta_t=(1+t)\id/2+(1-t)\operatorname{Ad}_Z/2$。对任意有限维态 $\omega_{RMA}$，$M$ 是任意量子记忆，定义
+\[
+ F(t)=I(R:\Delta_t(A)\mid M),\quad C=F(1)-F(0),\quad
+ J_t=t^2F(1)+(1-t^2)F(0)-F(t).
+\]
+$C$ 是完全二元 pinching 所毁掉的条件信息，不自动等于输入熵。令 $A_t=t^2(1-t^2)$，$0<t<1$，$x=2^C-1$。
+
+\begin{theorem}\label{thm:frontier}
+$0\le C\le1$，且
+\begin{align}
+ J_t&\ge\Phi_t(C)\label{eq:phi}\\
+ &:=t^2C-\frac{1-t}{2}\log_2(1-tx)-\frac{1+t}{2}\log_2(1+tx)\notag\\
+ &\ge\frac{A_tx^3}{3\ln2(1+x)}
+ \ge\frac{(\ln2)^2}{3}A_t C^3.\label{eq:cubic}
+\end{align}
+$\Phi_t$ 递增且凸，$J_t=0$ 当且仅当 $C=0$；此时 $F$ 恒定，但未必为零。
+\end{theorem}
+
+\begin{proof}
+记 $A_0=(\id_{RM}\otimes\Delta_0)(\omega)$，$D=\omega-A_0$；其边缘 $B_0=\Tr_R A_0$、$D_M=\Tr_RD$。$A_0\pm D\ge0$ 蕴含 $\supp D\subseteq\supp A_0$，在此支撑上 $A_0+zD$ 对 $|z|<1$ 有正 Hermitian 部，主矩阵对数解析。$F(-t)=F(t)$ 由 $Z$ 共轭不变性给出。
+令 $\Tr H_-$ 表示负谱质量，定义
+\[
+ g(u)=\Tr(A_0+uD)_--\Tr(B_0+uD_M)_-.
+\]
+部分迹收缩负谱质量，故 $g\ge0$；$|u|\le1$ 时 $g=0$。对 $|u|>1$，用两个正端点态的线性组合得
+\begin{equation}\label{eq:capg}
+ 0\le g(u)\le\Tr(A_0+uD)_-\le(|u|-1)/2.
+\end{equation}
+Frenkel 的熵高阶导数积分式\cite[Theorem 7]{frenkel}对联合与边缘同时应用，转换 nats 至 bits 得
+\[
+ F(t)=F(0)+\sum_{k\ge1}c_kt^{2k},\qquad
+ c_k=\frac1{\ln2}\int_{|u|>1}\frac{g(u)}{|u|^{2k+1}}du\ge0.
+\]
+端点连续性与非负级数的单调收敛允许奇异端点。几何求和给出
+\begin{align}
+ C&=\frac1{\ln2}\int_{|u|>1}\frac{g(u)}{|u|(u^2-1)}du,\\
+ J_t&=\frac{A_t}{\ln2}\int_{|u|>1}
+ \frac{g(u)}{|u|(u^2-1)(u^2-t^2)}du.\label{eq:integral}
+\end{align}
+此处必须保留两态导数之差，不能相减两个独立下界。
+
+对 $v>1$ 令
+\[
+ h(v)=\frac{g(v)+g(-v)}{\ln2\,v(v^2-1)},\quad
+ q(v)=\frac1{\ln2\,v(v+1)}.
+\]
+式\eqref{eq:capg}给出 $0\le h\le q$，$\int h=C$、$\int q=1$，故 $C\le1$。
+式\eqref{eq:integral}变为 $J_t=A_t\int_1^\infty h(v)/(v^2-t^2)dv$。
+给定质量 $C>0$，置 $T=(2^C-1)^{-1}\ge1$，则 $\int_T^\infty q=C$。代价 $1/(v^2-t^2)$ 递减，故最优密度为 $h_*=q\mathbf1_{v\ge T}$：
+\[
+ \int_1^\infty\left[\frac1{v^2-t^2}-\frac1{T^2-t^2}\right](h-h_*)dv\ge0.
+\]
+区间两侧分别同号，且总质量差为零，这直接证明最优性。因此
+\[
+ J_t\ge\frac{A_t}{\ln2}\int_T^\infty\frac{dv}{v(v+1)(v^2-t^2)}
+ =\frac{A_t}{\ln2}\int_0^x\frac{u^2\,du}{(1+u)(1-t^2u^2)}=\Phi_t(C).
+\]
+最后的原函数可逐项求导核验且 $x=0$ 时为零。积分被积函数不小于 $u^2/(1+x)$，得到第一条简化下界。置 $y=C\ln2$，由
+$e^y-1=2e^{y/2}\sinh(y/2)\ge ye^{y/2}$，有 $(e^y-1)^3/e^y\ge y^3$，得到式\eqref{eq:cubic}。
+直接求导得
+\[
+ \Phi_t'(C)=\frac{A_tx^2}{1-t^2x^2},\qquad
+ \Phi_t''(C)=\frac{2A_t\ln2\,x(1+x)}{(1-t^2x^2)^2}\ge0.
+\]
+$C=0$ 时所有 $c_k=0$，反向由严格正的积分代价成立。
+\end{proof}
+
+Bell 输入且无 $M$ 时 $C=1$，$F(t)=2-h_2((1+t)/2)$，达到
+$\Phi_t(1)=t^2-1+h_2((1+t)/2)$。小 $C$ 时
+$\Phi_t(C)=A_t(\ln2)^2 C^3/3+O(C^4)$。
+该 frontier 对证明中放大的 capped-density 优化精确；没有证明每个 $0<C<1$ 的最优密度均可由物理态实现，因此不能称为物理状态全域 tight tradeoff。
+
+同一 $t$、权重 $w_i\ge0$、$W=\sum_iw_i>0$ 时，由凸性
+\begin{equation}\label{eq:aggregate}
+ \sum_iw_iJ_i\ge W\Phi_t\!\left(\frac{\sum_iw_iC_i}{W}\right)
+ \ge\frac{(\ln2)^2A_t}{3W^2}\left(\sum_iw_iC_i\right)^3.
+\end{equation}
+不同 $t_i$ 由 Hölder 得分母 $(\sum_iw_i/\sqrt{A_{t_i}})^2$，系数为 $(\ln2)^2/3$。若有 $h$ 个等权项，不能漏掉 $h^2$。本轮尚未证明实际 hybrid 中 $\sum w_iC_i$ 控制原输入熵或式\eqref{eq:net}的净增益；这正是从局部稳定性通向 H 的缺口。
+
+\section{为什么一般量子记忆下的补桥不自动成立}
+
+\subsection{不存在无条件线性稳定性}
+取满秩 cq 态
+\[
+ \omega_{RA}=\tfrac12\proj0_R\otimes(I+rX)/2
+ +\tfrac12\proj1_R\otimes(I-rX)/2,\quad0<r<1,
+\]
+以 $Z$ 退相干，$F_r(t)=1-h_2((1+rt)/2)$，所以
+\[
+ F_r(t)=\frac1{\ln2}\sum_{k\ge1}\frac{r^{2k}t^{2k}}{2k(2k-1)},
+ \quad C\sim\frac{r^2}{2\ln2},\quad J_t\sim\frac{A_tr^4}{12\ln2}.
+\]
+于是 $J_t/C\to0$；即使固定二维、满秩，也无统一 $J_t\ge cC$。并且把该族独立复制会放大总 $C$，所以总量的二次界也需保留项数依赖。此例不否定定理\ref{thm:frontier}的三次统一界。
+
+\subsection{条件张量化的精确边缘修正}
+设 trace-preserving 条件期望 $\mathsf E_1,\mathsf E_2$ 对易，$\mathsf E_1\mathsf E_2=\mathsf E_0$。定义
+\[
+ d_i^U=D(\omega_{UA}\Vert\mathsf E_i\omega_{UA})
+ =S(\mathsf E_i\omega_{UA})-S(\omega_{UA}),\quad
+ k_U=d_1^U+d_2^U-d_0^U\ge0.
+\]
+$k_U\ge0$ 来自对 $D(\omega\Vert\mathsf E_2\omega)$ 应用 $\mathsf E_1$ 的数据处理。若
+$L_i=I(R:A\mid M)_\omega-I(R:A\mid M)_{\mathsf E_i\omega}$，则准确恒等式是
+\begin{equation}\label{eq:marginal}
+ L_1+L_2-L_0=k_{RM}-k_M.
+\end{equation}
+不能因为两个 $k$ 均非负就删掉 $-k_M$。
+
+严格反例是
+\[
+ \ket\psi_{RMA}=\frac{\ket{00}_{RM}\ket{+_Y}_A+\ket{11}_{RM}\ket{-_Y}_A}{\sqrt2}.
+\]
+对 $A$ 做 $X$、$Z$ pinching，初始 $I(R:A\mid M)=1$，两项损失均为0，而完全 depolarize 的损失为1，故 $k_{RM}=0,k_M=1$。tensor 幂使修正线性增长，不能靠一般 $o(b)$ 余项修补。恢复映射不等式可控制各个 $k_U$，但其参照态及恢复映射依赖边缘态；不能默认为联合与边缘使用同一映射。
+
+\subsection{三个 Pauli 基仍有稀有先验障碍}
+取纯态
+\[
+ \ket\psi=\sqrt{1-p}\ket{00}_{RM}\ket u_A+
+ \sqrt p\ket{11}_{RM}\ket{-u}_A,
+ \qquad u=(2,3,6)/7
+\]
+表示 Bloch 方向。初始 $I_0=I(R:A\mid M)=h_2(p)$。三个 Pauli pinching 损失分别为相应二元测量关于稀有标签的信息，$C_j=I(R:X_j)$。若常见、稀有输入的分布为 $P_j,Q_j$，Donald 恒等式给出 $C_j\le pD(Q_j\Vert P_j)$。对该有理方向逐项估计得到
+\[
+ \frac{C_X+C_Y+C_Z}{I_0}<\frac{32}{7\log_2(1/p)}\longrightarrow0.
+\]
+信息完备不提供统一线性可观测性。
+
+纯 $RMA$、$A$ 为 qubit 的情况仍有可用非线性界。Pauli 展开与 Pinsker 给出
+\[
+ \varepsilon:=\tfrac12\|\omega_{RA}-\omega_R\otimes\omega_A\|_1
+ \le\sqrt{\tfrac{3\ln2}{2}\sum_jC_j}.
+\]
+在纯态条件下 $I_0=I(R:A)$，用只依赖 $d_A=2$ 的条件熵连续性\cite{winter}，
+\[
+ I_0\le f(\varepsilon):=2\varepsilon+(1+\varepsilon)h_2\!\left(\frac\varepsilon{1+\varepsilon}\right),
+ \qquad\sum_jC_j\ge\frac2{3\ln2}[f^{-1}(I_0)]^2.
+\]
+结合式\eqref{eq:aggregate}的三个等权项，
+\[
+ \sum_jJ_j\ge\frac{8A_t}{729\ln2}[f^{-1}(I_0)]^6.
+\]
+但实际 hybrid 在丢弃环境后通常为混态；额外加入纯化系统会改变被比较的条件信息。因此此界尚未覆盖所需的实际 hybrid。上述障碍都针对一般补桥命题，未构造物理 $K_b$ 对 H 的反例。
+
+\section{Singleton 加权泄漏：推进到第60次受限通道}
+
+本节比较信道每个 $d$ 维输入有三类、输入独立的 flag：概率 $a$ 的完整传输 Q，概率 $c$ 的细化 rank-one POVM 经典记录 C，概率 $e$ 的常值接收 E；$a\ge e$、$a+c+e=1$。
+给定 C 位置集，记其完整选择与结果为经典 $X$，其余 $J$ 有 $j$ 个位置。每个 $X=x$ 后 $RA_J$ 纯。令 $E\subset J$、$Q=J\setminus E$，
+\[
+ f_{C,Q}=S(A_Q\mid X)-S(A_E\mid X),\qquad
+ S(\tau)-f_{C,Q}=I(R:A_EX).
+\]
+对 $|E|=t<j/2$、$k=j-2t$，有
+\begin{equation}\label{eq:singleton}
+ \frac1{\binom jt}\sum_{|E|=t}I(R:A_EX)\ge[S(\tau)-k\log_2d]_+.
+\end{equation}
+证明：对不相交 $t$ 子集 $E,F$ 平均，余集 $K$ 大小 $k$。按条件纯度和次可加性，
+\begin{align*}
+ I(R:A_EX)+I(R:A_FX)
+ &=2I(R:X)+I(R:A_E\mid X)+I(R:A_F\mid X)\\
+ &\ge2I(R:X)+2S(R\mid X)-2S(A_K\mid X)\\
+ &\ge2[S(\tau)-k\log_2d].
+\end{align*}
+平均的两个边缘均为均匀 $t$ 子集，再用互信息非负即得。
+
+令随机步 $Z_i=1,0,-1$ 概率为 $a,c,e$，$w_{\ell,k}=\Pr(\sum Z_i=k)-\Pr(\sum Z_i=-k)\ge0$。逐 Q/E 模式配对，式\eqref{eq:singleton}保留了原来丢掉的泄漏，于是对 $d=2$，
+\begin{equation}\label{eq:singletonT}
+ \Ic(\tau,K_4^{\otimes\ell})\le\sum_{k>0}w_{\ell,k}\min(S,k),
+ \qquad T_2\le H_\ell(S):=2\sum_{k>0}w_{\ell,k}\min(S,k)-S.
+\end{equation}
+这里使用前轮对实际 $K_4$ 证明的比较概率
+\[
+ a=\frac{4826809}{13928125},\quad
+ c=\frac{3390140111}{9025425000},\quad e=\frac{562601}{2025000}.
+\]
+这一步的 C 必须是完整经典 rank-one 记录；仅有一般 self-complementary 量子 C 时不能直接使用条件纯度论证。
+
+精确有理递推在 $\ell=60$ 给出，$g_{60}=\sum_{k>0}w_{60,k}$，
+\begin{align*}
+ \delta&=2g_{60}-1=0.000019176985135745218\ldots,\\
+ w_{60,1}&=0.011321268954082675\ldots,\\
+ \kappa&=1-2(g_{60}-w_{60,1})=0.022623360923029606\ldots.
+\end{align*}
+$H_{60}$ 为分段线性凹函数，$[0,1]$ 上斜率 $\delta$，$S\ge1$ 后斜率不超过 $-\kappa$。故
+\begin{equation}\label{eq:60}
+ \boxed{0\le\max_\tau T_2(\tau,K_4^{\otimes60})\le\delta<\frac1{50000}\text{ bit}.}
+\end{equation}
+每个非负目标输入都满足
+\[
+ S(\tau)\le1+\delta/\kappa<1.000848\text{ bits}.
+\]
+前轮严格零值到 $\ell\le59$，本轮把第60次的整个剩余缺口压至约 $1.92\times10^{-5}$ bit，并把待处理输入定位在约1 bit 小熵区。没有证明第60次严格为零；该输入空间为60个局部4-qubit singlet 的乘积，不是完整 $K_{240}$。
+
+另一个稳定性结论：若配对损失 $D_\ell=0$，且 $c>0,a>e$，则 $\operatorname{rank}\tau\le d$。因为 C 测量除一个位置外的全部输入时，条件 $R$ 态秩至多 $d$，零互信息要求它恒等于原边缘。更定量地，若 $s_d(\tau)$ 为最大 $d$ 个本征值之和，支持投影测量的数据处理给出
+\[
+ D_\ell(\tau)\ge\ell(a-e)c^{\ell-1}[-\log_2s_d(\tau)].
+\]
+系数随 $\ell$ 指数小，不能仅凭该式获得 H 的统一常数。
+
+\section{完整融合的严格反例、近纯边界与真实补偿}
+
+\subsection{纯态边界附近的解析排除}
+本段先用与 $K_b$ 可逆等价的完整物理接收信道 $\widehat K_b=\N^{\otimes b}\circ\operatorname{Ad}_{V_b}$。展开物理替换信道，保留0或1个物理位置的项在 singlet 码上均为常值，因为每个单点边缘为 $I_2/2$。所以
+\[
+ \widehat K_b=\beta_b\R_{2^b}+(1-\beta_b)\mathcal M,
+ \quad\beta_b=(4/15)^b+b(11/15)(4/15)^{b-1}.
+\]
+因已证可逆等价，下文的 $I_c,T_2$ 可继续用 $K_b$ 表示。写输入谱纯态系综，$\varepsilon=1-\lambda_{\max}(\tau)$、$S=S(\tau)$。Bob 所有纯输入输出本征值均不小于 $\beta_b/2^b\ge2^{-k_b}$。Donald 恒等式给出 $\chi_B\le k_b\varepsilon$；真实补环境通过读取替换分支至少得到 $\chi_E\ge\beta_bS$。谱纯输入的 $\Ic=0$，故
+\[
+ \Ic\le k_b\varepsilon-\beta_bS,\qquad
+ T_2\le2k_b\varepsilon-(1+2\beta_b)S.
+\]
+$b=8$ 时 $\beta_8=1507328/2562890625$、可取 $k_8=19$。由 $S\ge\varepsilon\log_2(1/\varepsilon)$，在 $0<\varepsilon\le2^{-38}$ 时
+\[
+ T_2(\tau,K_8)\le-2\beta_8S<0.
+\]
+这是完整14维全方向的一个很小但严格的近纯邻域。$K_8^{\otimes2}$ 可取 $\beta_8^2,k=38$，半径 $2^{-76}$。
+
+取相干纯态 $\sqrt{1-p}\ket{j=0}+\sqrt p\ket{j=2}$，$p=2^{-39}$。其 $T_2=0$，而删除融合相干后成为上面邻域内的混态，$T_2<0$。因此输入融合 pinching 并不总使目标增大；它不能无损用于上界最优化。
+
+恒等混合输入也有严格区间证书：
+\[
+ \Ic(I_{14}/14,K_8)\in
+ (-.21324864779692740215043042742139760,
+ -.21324864779692740215043042742139759).
+\]
+负的单输入值不代表全局最优，也不表示通道反可降解。
+
+\subsection{spin-1 分支严格非反可降解}
+令 $\Phi_1=F_{8,1}/p_1$。随包的固定有理复数坐标矩阵 $C\in\mathbb Q(i)^{14\times2}$ 满足 $C^\dagger G_0C=I_2$，定义物理正交向量 $(u,v)=B_0C$；这给出完全可复算的精确输入，而不是一组未冻结的优化器。
+置 $\rho_p=(1-p)\proj u+p\proj v$，$p\in\{9/25,1/2,16/25\}$。严格熵区间得到
+\begin{equation}\label{eq:private}
+ \delta_1:=\Ic(\rho_{1/2},\Phi_1)-\tfrac12\Ic(\rho_{9/25},\Phi_1)
+ -\tfrac12\Ic(\rho_{16/25},\Phi_1)
+ \in[.002285161565472089,.002285389197120493].
+\end{equation}
+一般系综满足
+\[
+ \Ic(\bar\rho,\Phi)-\sum_xr_x\Ic(\rho_x,\Phi)=\chi(X:B)-\chi(X:E).
+\]
+若 $\Phi$ 反可降解，Bob 是真实环境的 CPTP 后处理，Holevo 数据处理要求右侧非正。式\eqref{eq:private}严格为正，故 $\Phi_1$ 不是反可降解信道。三个单独 $\Ic$ 都为负；该结果不证明 $Q(\Phi_1)>0$，也不证明完整 $K_8$ 非反可降解，因为整体映射可能混合不同 flag。
+
+严格区间的生成方式为：先以浮点对角化提出 $U_0,D$，再冻结为有理矩阵且强制 $D\ge0,\Tr D=1$。用有理 Frobenius 残差界
+\[
+ r\ge\|A-U_0DU_0^\dagger\|_F,\quad
+ \zeta\ge\|U_0^\dagger U_0-I\|_F<1/2.
+\]
+极分解酉因子 $U$ 满足 $\|U-U_0\|_F\le\zeta$，从而
+\[
+ \tfrac12\|A-UDU^\dagger\|_1\le\tfrac12\sqrt n(r+3\zeta)=:\epsilon.
+\]
+Audenaert 连续性界\cite{audenaert}给出
+$|S(A)-S(D)|\le\epsilon\log_2(n-1)+h_2(\epsilon)$。
+所有对数通过 $\ln z=2\sum_{r\ge0}y^{2r+1}/(2r+1)$、$y=(z-1)/(z+1)$ 的有理截断与几何尾界包围，并先以2的幂缩放。最终各符号完全由整数／有理运算和显式误差决定，浮点部分仅是候选生成器。
+
+\subsection{同一输入的跨分支补偿确实存在}
+使用完全相同的二元系综，各归一化分支的私有信息差记 $\delta_j$。由于 flag 输入独立，完整信道差严格等于 $\sum_jp_j\delta_j$。证书的外向区间如下。
+\begin{center}
+\begin{tabular}{c rr}
+\toprule
+$j$ & $p_j\delta_j$ 下界 & 上界\\\midrule
+0 & .006764527522670 & .006764595831585\\
+1 & .001208388697230 & .001208509068375\\
+2 & -.008268701919523 & -.008268683918885\\
+3 & -.001809024226959 & -.001809023781825\\
+4 & -.000091978822609 & -.000091978822608\\\midrule
+总和 & -.002196788749189 & -.002196581623360\\\bottomrule
+\end{tabular}
+\end{center}
+$j=0,1$ 的正私有差被 $j=2,3,4$ 的损失抵消。输入 Holevo 为
+$\chi_A=1-h_2(9/25)=.0573168107445\ldots$，故对应的 $T_2$ 凸性差为 $2\delta-\chi_A$。$j=0$ 单分支该差严格大于 $.0039$，完整信道的对应区间为
+\[[-.061710388242886,-.061709973991228].\]
+这排除了“每分支均凸”一类简化，却提供了实际加权补偿实例。\textbf{它仍只是固定系综的证书，不是全输入补偿定理。}
+
+为检验辅助激活机制，定义
+\[
+ \ket{\psi_0}=\tfrac45\ket u\ket{00}+\tfrac35\ket v\ket{01},\quad
+ \ket{\psi_1}=\tfrac35\ket u\ket{10}+\tfrac45\ket v\ket{11},\quad
+ \Omega=\tfrac12\proj{\psi_0}+\tfrac12\proj{\psi_1}.
+\]
+若外加4维50\% erasure $\cE_{1/2,4}$，其传输、擦除分支的 $\Ic$ 分别为 $1-\chi_E$、$\chi_B-1$，所以
+\[
+ \Ic(\Omega,\Phi_1\otimes\cE_{1/2,4})=\delta_1/2>.00114258.
+\]
+该辅助资源不在原模型内；并未证明 $Q(\Phi_1)=0$，所以不称为两零容量信道的 superactivation。$S(\Omega)=1$，其 $T_2=\delta_1-1<0$。
+
+将该4维辅助输入改嵌入第二份 $K_8$ 的局部 singlet 子空间，直接计算得到一个真实196维输入域中的数值探针：
+\[
+ S=1,\quad\Ic\simeq-.0621171080,\quad T_2\simeq-1.1242342160,\quad\Gamma_8\simeq2.2143262032.
+\]
+这是浮点探索，不是严格区间证书。即使其正 $\Gamma_8$ 成立，净增益仍为 $T_2(\Omega,K_8^{\otimes2})-2a_8\le T_2<0$。本轮未找到原物理通道的正净激活证据。
+
+\section{完整 $K_8$ 零增益：两个尚待解决的精确 SDP}
+
+前面的严格反例禁止直接把 $j=1$ 视为反可降解，但允许提取一个较小的量子剩余。假设存在真正的通道分解
+\begin{equation}\label{eq:ADdecomp}
+ \Phi_j=\theta_j\mathcal M_j+(1-\theta_j)\mathcal A_j,
+ \quad\mathcal A_j\text{ 反可降解},\quad j=1,2.
+\end{equation}
+\textbf{式\eqref{eq:ADdecomp}尚未构造；以下是条件性归约。}
+若 $\mathcal A=\mathcal D\circ\mathcal A^c$，则
+$\mathcal C=(\mathcal A\oplus\mathcal A^c)/2$ 为 self-complementary。
+Bob 对第一支用恒等、第二支用 $\mathcal D$，可恢复 $\mathcal A$。EB 分支也可细化为 rank-one 经典 self-complementary 测量再制备。因此 $K_8$ 是下列物理增强信道的接收后处理：
+\[
+ \text{Q 权重 }a=p_0+p_1\theta_1+p_2\theta_2,\qquad
+ \text{E 权重 }e=p_4,\qquad\text{C 权重 }c=1-a-e.
+\]
+Q 传完整14维输入，C 为一般 self-complementary 信道，E 为常值接收。
+
+对任意纠缠的 $\ell$ 份输入和固定 C 位置集，纯化后令
+$f_{C,Q}=S(A_QB_C)-S(A_EE_C)$。self-complementarity 对任意参考成立，交换 Q/E 使 $f$ 变为 $-f$；全局纯度与 Araki--Lieb 给出 $f\le S(\tau)$。逐模式配对遂得
+\[
+ \Ic(\tau,K_8^{\otimes\ell})\le g_\ell(a,c,e)S(\tau),\quad
+ g_\ell=\Pr(\textstyle\sum Z_i>0)-\Pr(\textstyle\sum Z_i<0).
+\]
+这里无需把 C 假定成经典，但也不能直接使用上一节的 Singleton 强化。
+特别地 $g_1=a-e$、$g_2=(a-e)(2-a-e)$。故
+\begin{equation}\label{eq:budget}
+ (a-e)(2-a-e)\le\tfrac12
+ \quad\Longrightarrow\quad a_8=\widetilde a_8^{(2)}=0.
+\end{equation}
+以下明确预算足够：$\theta_1\le1/10,\theta_2\le9/100$。代入精确 flag 后
+\[
+ a=\frac{27844501}{94921875},\quad
+ g_2=\frac{40337040971582317}{81091461181640625},\quad
+ 1-2g_2=\frac{417379238475991}{81091461181640625}>\frac1{200}.
+\]
+这是预算有余量的证明，不是分解已达到预算的证明。
+
+\subsection{确切的反可降解分量 SDP}
+以非归一化 Choi $\Tr_BJ(\Phi)=I_A$，对每个 $\Phi=\Phi_j$ 解
+\begin{equation}\label{eq:sdp}
+ \begin{array}{ll}
+ \text{maximize}& t\\
+ \text{subject to}& X_{ABB'}\succeq0,\quad S_{BB'}XS_{BB'}^\dagger=X,\\
+ &J(\Phi)-\Tr_{B'}X\succeq0,\qquad\Tr_{BB'}X=tI_A.
+ \end{array}
+\end{equation}
+若 $t>0$，$X/t$ 是有相同两输出边缘的广播通道 Choi。将其 B 边缘纯化，环境包括 $B'$ 与额外系统，丢弃额外系统即可模拟另一边缘，因此 $\Tr_{B'}X/t$ 对应反可降解信道。反之，任意反可降解映射可在环境应用 anti-degrader 构造广播通道，再对交换对称化。余下正 Choi 的部分迹为 $(1-t)I$，恰给出式\eqref{eq:ADdecomp}的 $\theta=1-t$。所以此 SDP 对这一分解类是精确的，非逐态松弛。
+
+原始 $X$ 维数分别为 $14\cdot28^2=10976$ 和 $14\cdot20^2=5600$。对共同 $S_8$ 表示进行映射层面的平均保持正性、边缘约束与 $t$；可合法缩减 SDP，而不限制容量最优输入。三重表示中的所有重数必须保留。尚未完成其 commutant 块化和有理可行证书。
+
+式\eqref{eq:private}还给出必要下界：任何该类物理增强均满足
+\[
+ \theta_1\chi_A\ge\delta_1,\qquad\theta_1>.0398.
+\]
+原因是 self-complementary 分支私有差为0，恒等支为 $\chi_A$，且接收后处理不能增加私有信息。因而 $\theta_1=0$ 已被严格排除，但 $.0398<.1$，尚未排除上述充分预算。若找到有理／区间 PSD 可行 $X$ 即能闭合完整 $K_8$ 的这一有限目标；若对偶证书表明预算不可行，只是否定这套增强方法，不等于否定 $a_8=0$ 或 H。
+
+\section{有限零值、可降解性与 tight 大命题之间的逻辑距离}
+
+一个完整、可手算的反例说明不能跳过全块分析。取 $d=3$ 的 erasure 信道 $\cE_p$，$p=3/10$；它可降解，因为 Bob 将未擦除输出再以 $p/(1-p)$ 保留即可模拟环境。对任意单、双输入，逐 flag 配对得到
+\[
+ \Ic(\tau,\cE_p)=\Ic(\tau,\cE_p^{\otimes2})=(1-2p)S(\tau)=\tfrac25S(\tau),
+\]
+这里两式的输入分别属于相应域。因此两者的最大 $T_2$ 均为0。
+
+取三 qutrit 秘密共享码
+\[
+ \ket{0_L}=\tfrac1{\sqrt3}(\ket{000}+\ket{111}+\ket{222}),\quad
+ \ket{1_L}=\tfrac1{\sqrt3}(\ket{012}+\ket{120}+\ket{201}),\quad
+ \ket{2_L}=\tfrac1{\sqrt3}(\ket{021}+\ket{102}+\ket{210}),
+\]
+令 $\tau=\sum_x\proj{x_L}/3$。直接部分迹核验：$S(\tau)=\log_23$，单点熵 $\log_23$，两点熵 $2\log_23$。零或一次擦除的 flag 贡献 $+\log_23$，两或三次贡献负号，故
+\[
+ \Ic(\tau,\cE_p^{\otimes3})=(1-6p^2+4p^3)\log_23
+ =\tfrac{71}{125}\log_23,
+ \quad T_2=\tfrac{17}{125}\log_23>0.
+\]
+加上一个纯输入可得对 $K=\cE_p^{\otimes2}$，$\max T_2(K)=0$ 而 $\max T_2(K^{\otimes2})>0$。所以普通可降解性和普通容量可加性，不推出 $2\Ic-S$ 可加性；有限若干次零值也不提供统一归纳。这不是物理 depolarizing singlet 的 H 反例。
+
+大命题的可执行逻辑链应分为以下四件事。
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{精确对象。}任意 $b$ 的完整重数输入、真实互补、参考一致算子核。此轮已完整闭合 $b=8$，并给出全块 edge、flag 与阶数字典。
+\item \textbf{实际损失。}把 hybrid 中丢掉的退相干损失与 Q/C/E 配对损失写成真实态上的正量。本轮闭合二元非线性 frontier 与经典 C 的 Singleton 细化；一般量子边缘修正必须显式保留。
+\item \textbf{统一补偿。}证明实际 $K_b$ 的跨分支加权负损失控制式\eqref{eq:net}，且误差对全部偶数 $b$ 有统一常数。此项是 H 的核心，仍开放；固定系综的补偿或 edge EB 均不足够。
+\item \textbf{有效 tight 化。}H 加有限窗口的严格全局上、下优化证书，形成可收敛夹逼；若另追闭式表达，还须识别最优结构与可达序列。本轮未完成这些后续步骤。
+\end{enumerate}
+
+下一次宜围绕一个主命题组织多 agent，而不是并行追许多弱相关小结论。最具体的有限主目标是式\eqref{eq:sdp}：一组负责 $S_8$ 三重表示 commutant 与可行候选，一组负责精确 PSD／部分迹证书，一组寻找私有差对偶见证并检验预算可达性，一组保持物理输入与全块 H 的独立审查。与此同时，主控只推进一个全块桥梁：如何将实际 hybrid 的边缘修正与跨分支损失合并，控制净增益而非原始 $\Gamma_b$。SDP 成功会增加一个完整有限块基例；不会自动把第三项变成已证。
+
+\section{复现与证据分级}
+
+本轮严格证书共16个，均在独立完整副本、单线程 BLAS 下通过；主控另行在全新副本复跑。包括5个融合结构证书、4个完整融合编码／熵证书、1个条件化修正证书、3个审查证书和3个主控证书。浮点候选、随机搜索和真实双块探针单列为探索，不能用“未发现正值”替代全域证明。
+
+随包顶层有复现脚本、固定输入坐标、所有推导 Markdown、精确 Choi 文件、JSON 证书、独立审查记录、前轮依赖材料与本报告 TeX。严格脚本仅需 Python、NumPy、SymPy；探索脚本另可能使用 SciPy。PDF 排版用 XeLaTeX。大字体运行库不随包携带，提供依赖列表与字体许可。SHA256 清单固定打包对象。
+
+推荐核查顺序：完整核的 CP/TP 与 Gram 度量；真实参考熵；固定有理 witness；每个严格区间的方向；条件性 SDP 的未解状态；最后检查 H 的全块量词。\textbf{最终状态：原 tight $R_*$、H、完整 $a_8=0$ 均未闭合；本轮闭合的是明确列出的结构定理、稳定性界、方法反例和有限归约。}
+
+\begin{thebibliography}{99}
+\bibitem{sept} R. G. Ahmed, S. Bhalerao, S. Lee, F. Leditzky, D. Leung, L. Schaeffer, G. Smith, A depolarizing choir sings in Gaussian harmony, \href{https://arxiv.org/html/2609.39747v2}{arXiv:2609.39747v2}, Theorems 1--2. 本轮按前轮指定文章核对其对称输入与高斯构造，不把其构造上升为容量最优性。
+\bibitem{frenkel} P. E. Frenkel, Integral formula for quantum relative entropy implies data processing inequality, Quantum 7,1102 (2023), \href{https://arxiv.org/abs/2208.12194}{arXiv:2208.12194}, Theorem 7.
+\bibitem{bardet} I. Bardet, A. Capel, C. Rouzé, Approximate tensorization of the relative entropy for noncommuting conditional expectations, \href{https://arxiv.org/abs/2001.07981}{arXiv:2001.07981}.
+\bibitem{singleton} M. Grassl, F. Huber, A. Winter, Entropic proofs of Singleton bounds for quantum error-correcting codes, IEEE TIT 68 (2022), \href{https://arxiv.org/abs/2010.07902}{arXiv:2010.07902}.
+\bibitem{secret} R. Cleve, D. Gottesman, H.-K. Lo, How to share a quantum secret, PRL 83,648 (1999), \href{https://arxiv.org/abs/quant-ph/9901025}{arXiv:quant-ph/9901025}.
+\bibitem{myhr} G. O. Myhr, N. Lütkenhaus, Spectrum conditions for symmetric extendible states, PRA 79,062307 (2009), \href{https://arxiv.org/abs/0812.3667}{arXiv:0812.3667}, Lemma 5.
+\bibitem{smith} G. Smith, J. Yard, Quantum Communication With Zero-Capacity Channels, Science 321,1812 (2008), \href{https://arxiv.org/abs/0807.4935}{arXiv:0807.4935}.
+\bibitem{potential} A. Winter, D. Yang, Potential capacities of quantum channels, IEEE TIT 62,1415 (2016), \href{https://arxiv.org/abs/1505.00907}{arXiv:1505.00907}.
+\bibitem{unbounded} T. Cubitt et al., Unbounded number of channel uses may be required to detect quantum capacity, Nature Communications 6,6739 (2015), \href{https://arxiv.org/abs/1408.5115}{arXiv:1408.5115}.
+\bibitem{hoeffding} G. Peccati, J.-R. Pycke, Hoeffding spaces and Specht modules, \href{https://arxiv.org/abs/0904.3086}{arXiv:0904.3086}.
+\bibitem{schur} D. Bacon, I. L. Chuang, A. W. Harrow, Efficient Quantum Circuits for Schur and Clebsch--Gordan Transforms, PRL 97,170502 (2006), \href{https://arxiv.org/abs/quant-ph/0407082}{arXiv:quant-ph/0407082}.
+\bibitem{tl} M. Brannan, B. Collins, H. H. Lee, S.-G. Youn, Temperley--Lieb quantum channels, CMP 376,795 (2020), \href{https://arxiv.org/abs/1810.08001}{arXiv:1810.08001}.
+\bibitem{winter} A. Winter, Tight uniform continuity bounds for quantum entropies: conditional entropy, relative entropy distance and energy constraints, CMP 347,291 (2016), \href{https://arxiv.org/abs/1507.07775}{arXiv:1507.07775}.
+\bibitem{audenaert} K. M. R. Audenaert, A sharp continuity estimate for the von Neumann entropy, J. Phys. A 40,8127 (2007), \href{https://arxiv.org/abs/quant-ph/0610146}{arXiv:quant-ph/0610146}.
+\end{thebibliography}
+\end{document}

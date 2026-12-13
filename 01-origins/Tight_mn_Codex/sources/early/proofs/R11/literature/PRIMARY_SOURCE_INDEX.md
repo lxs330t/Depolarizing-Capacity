@@ -1,0 +1,62 @@
+# Primary-source locator
+
+This index lists sources actually identified in the proof notes. Each branch states which passages were read in full and which records were screened only at abstract level. A URL here does not assert that an external theorem solves M.
+
+- https://arxiv.org/abs/0907.5391
+  - Notes: adversarial/PROOFS.md, leakage/PROOFS.md
+- https://arxiv.org/abs/1004.0458
+  - Notes: converse/PROOFS.md, local_codes/PROOFS.md
+- https://arxiv.org/abs/1802.07394
+  - Notes: adversarial/PROOFS.md
+- https://arxiv.org/abs/1907.07733
+  - Notes: local_codes/PROOFS.md
+- https://arxiv.org/abs/2108.04434
+  - Notes: adversarial/PROOFS.md
+- https://arxiv.org/abs/2203.02127
+  - Notes: converse/PROOFS.md
+- https://arxiv.org/abs/2203.04989
+  - Notes: converse/PROOFS.md
+- https://arxiv.org/abs/2607.22995
+  - Notes: leakage/PROOFS.md
+- https://arxiv.org/abs/2608.28962
+  - Notes: leakage/PROOFS.md
+- https://arxiv.org/abs/quant-ph/0405077
+  - Notes: local_codes/PROOFS.md
+- https://arxiv.org/abs/quant-ph/0604107
+  - Notes: adversarial/PROOFS.md
+- https://arxiv.org/abs/quant-ph/0607039
+  - Notes: converse/PROOFS.md
+- https://arxiv.org/abs/quant-ph/9602019
+  - Notes: converse/PROOFS.md
+- https://arxiv.org/abs/quant-ph/9701015
+  - Notes: leakage/PROOFS.md
+- https://arxiv.org/abs/quant-ph/9901025
+  - Notes: adversarial/PROOFS.md, leakage/PROOFS.md
+- https://arxiv.org/abs/quant-ph/9908066
+  - Notes: adversarial/PROOFS.md
+- https://arxiv.org/html/1412.0980v3
+  - Notes: leakage/PROOFS.md
+- https://arxiv.org/html/2105.00462v2
+  - Notes: leakage/PROOFS.md
+- https://arxiv.org/html/2410.17754v2
+  - Notes: local_codes/PROOFS.md
+- https://arxiv.org/html/2507.16920v2
+  - Notes: local_codes/PROOFS.md
+- https://arxiv.org/html/2601.22471v1
+  - Notes: converse/PROOFS.md
+- https://arxiv.org/html/2607.24693v3
+  - Notes: adversarial/SHADOW_AUDIT.md, converse/PROOFS.md, converse/SHADOW_CURVE.md
+- https://arxiv.org/html/2608.01308v1
+  - Notes: leakage/PROOFS.md
+- https://arxiv.org/pdf/0809.3019
+  - Notes: converse/PROOFS.md
+- https://arxiv.org/pdf/1004.1127
+  - Notes: leakage/PROOFS.md
+- https://arxiv.org/pdf/1409.1534
+  - Notes: converse/PROOFS.md
+- https://arxiv.org/pdf/1412.0980
+  - Notes: converse/PROOFS.md
+- https://arxiv.org/pdf/1510.01366
+  - Notes: leakage/PROOFS.md
+- https://arxiv.org/pdf/quant-ph/0409032
+  - Notes: local_codes/PROOFS.md

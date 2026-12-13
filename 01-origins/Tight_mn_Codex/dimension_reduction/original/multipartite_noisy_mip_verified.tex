@@ -1,0 +1,1559 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,mathrsfs}
+\usepackage{enumitem,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{pdftitle={Multipartite noisy resources: complete SDPI and finite-moment compression},pdfauthor={Research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Multipartite noisy resources}
+\fancyhead[R]{\small Research note}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Inf}{Inf}
+\DeclareMathOperator{\Ent}{Ent}
+\DeclareMathOperator{\Val}{Val}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\one}{I}
+\newcommand{\calN}{\mathcal N}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\tensor}{\otimes}
+\newcommand{\RE}{\mathsf{RE}}
+\newcommand{\NEXP}{\mathsf{NEXP}}
+\newcommand{\MIP}{\mathsf{MIP}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\dpsi}{D_{\Psi}}
+\newcommand{\Drel}{D_2}
+\newcommand{\tauj}{\tau}
+
+\title{Multipartite Noisy Resources:\\
+Complete SDPI, Finite-Moment Compression,\\
+and an NEXP Upper Bound}
+\author{Research note}
+\date{3 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We analyze a fixed multipartite resource state with maximally mixed
+one-party marginals, shared in arbitrarily many independent copies.
+The resource need not factor into bipartite sources and need not be
+full rank.  We prove an ancilla-independent strong data-processing
+inequality from one-party-versus-rest quantum maximal correlation,
+and obtain whole-POVM smoothing for arbitrary fixed local dimensions.
+For fixed local qubit registers, we then prove a finite-list moment
+compression statement by regularization, a moment-level invariance
+argument, common Gaussian projection, block multilinearization,
+and reverse replacement.  High even normalization moments make the
+resulting factors into sound certificates for genuine local POVMs.
+The resulting upper bound is
+\(\MIP_m^{\Psi}[\poly,\poly]\subseteq\NEXP\).
+The moment-compression statement and its covariance-polynomial proof
+are derived here, rather than quoted from a bipartite invariance
+principle.  The copy bound is quasipolynomial in the answer alphabet
+at fixed accuracy and may depend polynomially on the question count.
+No polynomial-copy bound independent of the question count, general
+qudit complexity theorem, or classification at maximal correlation
+one is asserted.
+\end{abstract}
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\endgroup
+\medskip
+
+\section{Model, scope, and the main statement}
+
+Fix a number of players \(m\ge2\) and finite-dimensional systems
+\(A_1,\ldots,A_m\).  Their only shared quantum resource is an arbitrary
+finite tensor power of a fixed state
+\begin{equation}\label{eq:model}
+ \Psi\in\mathcal D(A_1\tensor\cdots\tensor A_m),
+ \qquad \Psi_{A_i}=\one_{d_i}/d_i.
+\end{equation}
+The players do not communicate.  Their local operations may act
+jointly on all copies, and local ancillas are absorbed into POVMs.
+The number of players, local dimensions, and the state are fixed,
+not part of the varying game input.  The fixed resource parameters
+are available under the same known-parameter numerical-access
+convention as in the bipartite manuscript \cite{Dichotomy}.
+No learning of the state or computation of a canonical form is
+required by the certificate verifier.
+
+For a cut \(S:S^c\), use the usual bipartite maximal correlation
+\cite{Beigi}:
+\begin{equation}\label{eq:mu}
+ \mu_S(\Psi)=\sup_{X,Y}
+  \abs{\Tr\bigl[\Psi(X^\dagger\tensor Y)\bigr]},
+\end{equation}
+where
+\begin{align*}
+ \Tr(\Psi_SX)&=\Tr(\Psi_{S^c}Y)=0,\\
+ \Tr(\Psi_SX^\dagger X)&=
+ \Tr(\Psi_{S^c}Y^\dagger Y)=1.
+\end{align*}
+The optimization permits non-Hermitian operators.  Inverses and
+weighted norms are restricted to marginal supports when necessary.
+Set
+\begin{equation}\label{eq:rho}
+ \rho:=\max_{i\in[m]}\mu_{\{i\}}(\Psi)<1.
+\end{equation}
+The stronger assumption that every nontrivial cut has maximal
+correlation below one implies \eqref{eq:rho}.  Grouping players in
+\eqref{eq:mu} is an analytical operation, not permission for a
+coalition to communicate.  Maximal correlation tensorizes
+\cite[Theorem 2]{Beigi}, but we will also prove the complete
+one-copy contraction needed for smoothing.
+
+Questions and answers are classical.  A finite game is specified by question sets \(\mathcal X_i\), answer
+sets \(\mathcal A_i\), a joint question distribution \(\pi\), and
+\(0\le V(\mathbf a\mid\mathbf x)\le1\).  Write
+\begin{equation}\label{eq:qt}
+ t=\max\{2,\abs{\mathcal A_1},\ldots,\abs{\mathcal A_m}\},
+ \qquad
+ q=1+\abs{\supp\pi}+\sum_i\abs{\mathcal X_i}.
+\end{equation}
+Algorithmic statements concern rationally specified games or games generated by a uniform polynomial-time verifier.
+Zero-probability questions can be removed.  These are alphabet
+\emph{sizes}, not bit lengths.  The value \(\omega^\Psi(G)\) is the
+supremum over all finite copy numbers and local POVMs.  It need not
+be attained.  All entropies and relative entropies are in bits:
+\(\Drel(\rho\Vert\sigma)=\Tr\rho(\log_2\rho-\log_2\sigma)\).
+Natural logarithms are denoted by \(\ln\).
+
+\begin{theorem}\label{thm:main}
+Assume \eqref{eq:model}--\eqref{eq:rho}, and suppose
+\(d_i=2^{b_i}\), where every \(b_i\ge1\) is fixed.  There are constants
+\(C,\gamma>0\), depending only on the fixed resource and local
+register sizes, with the following property.  For every finite game
+and \(0<\varepsilon<1/10\), one may take
+\begin{align}
+ k&=\left\lceil
+ \left(\frac{C\log_2^2(2t)}{\varepsilon^{8m+2}}\right)^{1/\gamma}
+ \right\rceil,\label{eq:k-main}\\
+ D&\le (qt/\varepsilon)^{C}
+       \exp\bigl(Ck\log(k+2)\bigr),\label{eq:D-main}
+\end{align}
+such that every finite-copy strategy has a strategy on at most
+\(D\) copies whose value decreases by at most \(\varepsilon\).
+Moreover, near-optimal strategies admit low-copy-degree factor
+certificates verifiable using
+\begin{equation}\label{eq:time-main}
+ \poly_m(q,t)\,D^{O_m(k)}
+\end{equation}
+arithmetic operations, with polynomially many precision bits in
+the logarithm of this bound and the input description length.
+Consequently,
+\begin{equation}\label{eq:nexp}
+ \MIP_m^\Psi[\poly,\poly]\subseteq\NEXP.
+\end{equation}
+\end{theorem}
+
+The proof of the finite-copy and certificate assertions is in
+Sections~\ref{sec:assembly}--\ref{sec:certificate}.  The numerical
+powers in \eqref{eq:k-main}--\eqref{eq:D-main} are deliberately not
+optimized.  The statement is an upper bound, not a multipartite
+dichotomy.  For local dimensions that are not powers of two,
+Sections~\ref{sec:sdpi}--\ref{sec:smoothing} remain valid; the final
+complexity assertion is not extended to those dimensions here.
+
+\paragraph{Relation to existing inputs.}
+The basic maximal-correlation facts are from \cite{Beigi}.
+The spectral-to-entropic method is related to \cite{GaoRouze},
+but the rectangular-channel estimate below is proved explicitly.
+The fixed-Schatten-exponent approximation uses the heat-tail theorem
+of \cite[Theorem 5.1]{MendelNaor} and the transference argument in
+\cite{Dichotomy}.  Mixed low-degree moment estimates follow from
+qubit hypercontractivity \cite[Corollary 2]{King}.  The general
+invariance/dimension-reduction architecture is related to
+\cite{QinYao}; no multipartite theorem is taken from that paper.
+In particular, the finite-list Gaussian projection and the
+multipartite certificate construction below are part of this note.
+
+\section{A rectangular-channel complete SDPI}\label{sec:sdpi}
+
+This section permits arbitrary finite \(d\) and an arbitrary output
+dimension.  Let \(\Omega_{AB}\) be a state with
+\(\Omega_A=\tau_A:=\one_d/d\), put \(\sigma=\Omega_B\), and define
+its Choi channel by
+\begin{equation}\label{eq:choi}
+ \calN(X)=d\Tr_A[(X^{\mathsf T}\tensor\one)\Omega].
+\end{equation}
+Thus \(\calN\) is CPTP and \(\calN(\tau_A)=\sigma\).
+It is not assumed unital, self-adjoint, or square.
+All output operators lie on \(\supp\sigma\).
+
+\begin{lemma}\label{lem:rld}
+If \(\mu=\mu(A:B)_\Omega\), then for every traceless matrix \(X\),
+\begin{align}
+ \Tr[\calN(X)^\dagger\sigma^{-1}\calN(X)]
+ &\le d\mu^2\Tr(X^\dagger X),\label{eq:rld-left}\\
+ \Tr[\calN(X)^\dagger\calN(X)\sigma^{-1}]
+ &\le d\mu^2\Tr(X^\dagger X).\label{eq:rld-right}
+\end{align}
+\end{lemma}
+\begin{proof}
+By \eqref{eq:choi} and \eqref{eq:mu}, for centered \(Y\),
+\[
+ \abs{\Tr[\calN(X)Y]}
+ \le \sqrt d\,\mu\norm{X}_{\mathrm F}
+                 \bigl(\Tr\sigma Y^\dagger Y\bigr)^{1/2}.
+\]
+Centering may be dropped: \(\Tr\calN(X)=0\), and orthogonal
+projection away from the identity does not increase the weighted
+norm.  The dual norm of this linear functional is
+\(\norm{\sigma^{-1/2}\calN(X)}_{\mathrm F}\), which proves
+\eqref{eq:rld-left}.  Apply the same estimate to \(X^\dagger\)
+and use preservation of adjoints to get \eqref{eq:rld-right}.
+The transpose in \eqref{eq:choi} causes no loss because the input
+reference is maximally mixed.
+\end{proof}
+
+For a strictly positive state \(\omega\), define the natural-log
+BKM quadratic form
+\begin{equation}\label{eq:bkm}
+ \mathfrak q_\omega(H)
+ =\Tr H^\dagger\!\left[
+    \int_0^1((1-v)L_\omega+vR_\omega)^{-1}\,dv
+   \right](H),
+\end{equation}
+where \(L_\omega(H)=\omega H\) and
+\(R_\omega(H)=H\omega\).  This is also the resolvent form
+\(\int_0^\infty\Tr H^\dagger(\omega+sI)^{-1}H
+(\omega+sI)^{-1}ds\).
+For a trace-zero Hermitian \(H\),
+\begin{equation}\label{eq:hessian}
+ \Drel(\omega+H\Vert\omega)
+ =\frac1{\ln2}\int_0^1(1-u)
+      \mathfrak q_{\omega+uH}(H)\,du.
+\end{equation}
+Singular endpoints are interpreted by continuity.  Formula
+\eqref{eq:hessian} follows by differentiating twice along the affine
+path.  Differentiating data processing at a positive reference
+state also gives
+\begin{equation}\label{eq:bkm-dpi}
+ \mathfrak q_{\mathcal E(\omega)}(\mathcal E(H))
+ \le \mathfrak q_\omega(H)
+\end{equation}
+for every CPTP map \(\mathcal E\).
+
+\begin{lemma}\label{lem:complete-bkm}
+For every ancillary state \(r\), and every \(H\) with
+\(\Tr_A H=0\),
+\begin{equation}\label{eq:complete-bkm}
+ \mathfrak q_{r\tensor\sigma}
+    ((\id\tensor\calN)(H))
+ \le\mu^2\mathfrak q_{r\tensor\tau_A}(H).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Restrict to the support of \(r\), and diagonalize it as
+\(r=\sum_a r_a|a\rangle\langle a|\).
+Each block \(H_{ab}\) is traceless.  On this block the inverse in
+\eqref{eq:bkm} is
+\( ((1-v)r_aL_\sigma+vr_bR_\sigma)^{-1}\).
+Writing \(c=(1-v)r_a+vr_b\), convexity of inversion on positive
+operators gives
+\[
+ ((1-v)r_aL_\sigma+vr_bR_\sigma)^{-1}
+ \preceq\frac1c\left(
+   \frac{(1-v)r_a}{c}L_\sigma^{-1}
+   +\frac{vr_b}{c}R_\sigma^{-1}\right).
+\]
+Both terms are controlled by Lemma~\ref{lem:rld}.  The resulting
+bound on the output block is
+\[
+ d\mu^2\norm{H_{ab}}_{\mathrm F}^2
+   \int_0^1\frac{dv}{(1-v)r_a+vr_b}.
+\]
+The same expression without \(\mu^2\) is exactly the input BKM
+quadratic form, since \(\tau_A=I/d\).  Sum over \(a,b\).
+No ancillary dimension factor is introduced.
+\end{proof}
+
+\begin{theorem}\label{thm:csdpi}
+If \(\mu<1\), then for every ancillary system \(R\) and state
+\(\xi_{RA}\),
+\begin{equation}\label{eq:csdpi}
+ \Drel\bigl((\id_R\tensor\calN)(\xi)
+       \Vert\xi_R\tensor\sigma\bigr)
+ \le\alpha\Drel(\xi\Vert\xi_R\tensor\tau_A),
+ \qquad
+ \alpha=1-\frac{(1-\mu^2)^2}{8(d^2+1)}<1.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Put \(\omega=\xi_R\tensor\tau_A\), \(H=\xi-\omega\),
+\(\mathcal E=\id_R\tensor\calN\), and \(C=d^2\).
+The elementary dimension bound
+\begin{equation}\label{eq:index}
+ \xi\preceq d\,\xi_R\tensor I_A=C\omega
+\end{equation}
+holds without any joint full-rank assumption.  For example, pinch
+\(\xi\) in an orthonormal basis of \(A\), use the pinching bound
+\(\xi\preceq d\,\calP(\xi)\), and bound each diagonal block by
+\(\xi_R\).
+For \(\omega_u=\omega+uH\),
+\[
+ (1-u)\omega\preceq\omega_u
+ \preceq[1+u(C-1)]\omega.
+\]
+The inverse representation in \eqref{eq:bkm} is monotone in the
+reference state.  With \(Q_0=\mathfrak q_\omega(H)\) and
+\(\beta=\mu^2\), Lemma~\ref{lem:complete-bkm} therefore gives
+\begin{align*}
+ \mathfrak q_{\omega_u}(H)&\ge
+       \frac{Q_0}{1+u(C-1)},\\
+ \mathfrak q_{\mathcal E(\omega_u)}(\mathcal E(H))
+       &\le\frac{\beta Q_0}{1-u}.
+\end{align*}
+For \(0\le u\le u_0=(1-\beta)/(2(C+1))\), their difference is
+at least \((1-\beta)Q_0/2\), using
+\(1/(1+x)\ge1-x\) and \(1/(1-u)\le1+2u\).
+For all other \(u<1\), the difference is nonnegative by
+\eqref{eq:bkm-dpi}.  Integrating \eqref{eq:hessian} gives
+\[
+ \Drel(\xi\Vert\omega)
+ -\Drel(\mathcal E(\xi)\Vert\mathcal E(\omega))
+ \ge \frac{(1-\beta)^2}{8(C+1)\ln2}Q_0.
+\]
+On the other hand, \(\omega_u\succeq(1-u)\omega\) and
+\eqref{eq:hessian} imply
+\(\Drel(\xi\Vert\omega)\le Q_0/\ln2\).
+This proves the claimed coefficient.  Restricting to marginal
+supports and then taking limits justifies singular input or output
+states.
+\end{proof}
+
+\section{Whole-POVM smoothing for arbitrary local dimensions}
+\label{sec:smoothing}
+
+Fix a channel as above.  On the input define
+\(\calT_u(X)=e^{-u}X+(1-e^{-u})\Tr(X)\tau_A\),
+and on the output define
+\(\calR_u(Y)=e^{-u}Y+(1-e^{-u})\Tr(Y)\sigma\).
+The exact intertwining relation is
+\begin{equation}\label{eq:intertwine}
+ \calN\calT_u=\calR_u\calN.
+\end{equation}
+Let \(\Pi_j^\sigma\) reset the \(j\)-th output system to \(\sigma\).
+These replacement maps are CPTP and commute; they need not be
+unital on density matrices.
+
+\begin{lemma}\label{lem:telescope}
+For a state \(Z_{CA^n}\), put
+\(Y=(\id_C\tensor\calN^{\otimes n})(Z)\).  Then
+\begin{equation}\label{eq:reset-sum}
+ \sum_{j=1}^n\Drel(Y\Vert\Pi_j^\sigma Y)
+ \le\frac\alpha{1-\alpha}
+   \Drel(Z\Vert Z_C\tensor\tau_A^{\otimes n}).
+\end{equation}
+Furthermore,
+\begin{equation}\label{eq:reset-entropy}
+ \Drel(Y\Vert\calR_u^{\otimes n}Y)
+ \le (1-e^{-u})
+       \sum_{j=1}^n\Drel(Y\Vert\Pi_j^\sigma Y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply \(\calN\) successively to the input coordinates and call the
+intermediate states \(Z_j\).  The product reference for \(Z_j\) is
+\(\omega_j=Z_C\tensor\sigma^{\otimes j}
+\tensor\tau_A^{\otimes(n-j)}\).
+Let \(a_j\) be the relative entropy of \(Z_{j-1}\) to its state with
+the \(j\)-th input reset, and let \(b_j\) be the analogous output
+relative entropy for \(Z_j\).  The complete SDPI gives
+\(b_j\le\alpha a_j\).
+The product-reference chain rule gives the exact identity
+\[
+ \Drel(Z_{j-1}\Vert\omega_{j-1})
+ -\Drel(Z_j\Vert\omega_j)=a_j-b_j.
+\]
+Indeed, subtracting the two reset decompositions leaves the same
+relative entropy for the marginal outside coordinate \(j\).
+Consequently \(b_j\le\alpha(a_j-b_j)/(1-\alpha)\).
+Apply the remaining channels to both arguments, use data
+processing, and sum over \(j\).  The intermediate relative
+entropies telescope, proving \eqref{eq:reset-sum}.
+
+For a set \(S\), write \(\Pi_S^\sigma=\prod_{j\in S}\Pi_j^\sigma\).
+The identity
+\[
+ \Drel(Y\Vert\Pi_S^\sigma Y)
+ =\Drel(Y\Vert\Pi_i^\sigma Y)
+  +\Drel(\Pi_i^\sigma Y\Vert\Pi_S^\sigma Y),\quad i\in S,
+\]
+follows by writing logarithms of the tensor-product reset states.
+It is valid for arbitrary \(\sigma\).  Iteration and data processing
+show \(\Drel(Y\Vert\Pi_S^\sigma Y)
+\le\sum_{j\in S}\Drel(Y\Vert\Pi_j^\sigma Y)\).
+Now \(\calR_u^{\otimes n}\) is the average over the random set
+\(S\) in which each coordinate is selected independently with
+probability \(1-e^{-u}\).  Convexity in the second entropy argument
+proves \eqref{eq:reset-entropy}.
+\end{proof}
+
+\begin{theorem}\label{thm:smoothing}
+Under \eqref{eq:model}--\eqref{eq:rho}, smooth each player's POVM by
+the whole-local-register depolarizing semigroup on each copy.
+For arbitrary times \(u_i^{x_i}\in[s,2s]\), \(0<s\le1/4\),
+\begin{equation}\label{eq:smoothing}
+ \abs{\Val_G(\mathscr A)-\Val_G(\mathscr A^{(u)})}
+ \le C_{\Psi,m}\sqrt{s\log_2(2t)}.
+\end{equation}
+This holds in arbitrary fixed local dimensions and for an arbitrary
+joint question distribution.
+\end{theorem}
+\begin{proof}
+Fix a player, one question, and its POVM \((A_a)_a\) on \(A^n\).
+Use the Choi channel of the cut \(A:A_{-i}\), and form
+\[
+ Z=\frac1{d^n}\sum_a|a\rangle\langle a|\tensor A_a^{\mathsf T}.
+\]
+Its quantum marginal is \(\tau_A^{\otimes n}\), so
+\[
+ \Drel(Z\Vert Z_C\tensor\tau_A^{\otimes n})
+ =I(C:A^n)_Z\le H(C)_Z\le\log_2 t.
+\]
+The state \(Y=(\id\tensor\calN^{\otimes n})(Z)\) is exactly the
+cq state containing this player's answer and all other players'
+quantum systems.  Equation~\eqref{eq:intertwine} identifies the
+smoothed cq state with \(\calR_u^{\otimes n}Y\).
+Lemmas~\ref{lem:telescope} and quantum Pinsker imply
+\[
+ \frac12\norm{Y-\calR_u^{\otimes n}Y}_1
+ \le\sqrt{\frac{\ln2}{2}(1-e^{-u})
+              \frac\alpha{1-\alpha}\log_2t}.
+\]
+All opponents' local measurements and the acceptance predicate are
+postprocessing of this cq state.  Thus the same bound holds for
+any fixed joint question tuple, independently of opponents'
+measurements.  Average over questions and replace players one at a
+time.  Summing the \(m\) bounds proves \eqref{eq:smoothing}.
+\end{proof}
+
+\section{Higher Schatten exponents and genuine-POVM rounding}
+\label{sec:blocks}
+
+From this section onward assume \(d_i=2^{b_i}\) and put
+\(b_*:=\max_i b_i\).  Let
+\(\tau_{i,n}=d_i^{-n}\Tr\).
+For a rectangular row
+\(Q=\sum_a|a\rangle\tensor Q_a\), use the input-normalized norm
+\begin{equation}\label{eq:row-norm}
+ \norm{Q}_{p,\tau_{i,n}}
+ =\bigl[\tau_{i,n}((Q^\dagger Q)^{p/2})\bigr]^{1/p}.
+\end{equation}
+There is no extra normalization by the number of answers.
+An isometry has norm one for every such \(p\).
+
+\begin{lemma}\label{lem:multipartite-holder}
+For local operators \(X_i\) on \(A_i^{\otimes n}\),
+\begin{equation}\label{eq:holder-scalar}
+ \abs{\Tr[\Psi^{\otimes n}\tensor_i X_i]}
+ \le\prod_i\norm{X_i}_{2m,\tau_{i,n}}.
+\end{equation}
+For local rectangular rows \(U_i,V_i\) and any global effect
+\(0\preceq M\preceq I\) on their output spaces,
+\begin{equation}\label{eq:holder-row}
+ \abs{\Tr[M(\tensor_i U_i)\Psi^{\otimes n}
+                    (\tensor_i V_i)^\dagger]}
+ \le\prod_i\norm{U_i}_{2m}\norm{V_i}_{2m}.
+\end{equation}
+The same statements hold for hybrid classical--quantum systems,
+provided each local marginal is the specified normalized product
+measure/trace.
+\end{lemma}
+\begin{proof}
+State Cauchy--Schwarz bounds the square of the left side of
+\eqref{eq:holder-scalar} by
+\(\Tr[\Psi^{\otimes n}\tensor_i X_i^\dagger X_i]\).
+The positive operators at different players commute.  Restrict the
+state to their joint commutative algebra and apply ordinary
+H\"older with exponent \(m\).  Its marginal moments are
+\(\tau_{i,n}((X_i^\dagger X_i)^m)\), proving the bound.
+For rows, apply Hilbert--Schmidt Cauchy--Schwarz to
+\(M^{1/2}(\tensor_i U_i)(\Psi^{\otimes n})^{1/2}\) and the analogous
+expression for \(V_i\).  Apply the preceding positive-operator
+argument separately to each squared norm.  Integrating over a
+joint classical distribution gives the hybrid version.
+\end{proof}
+
+\begin{lemma}\label{lem:tail-approx}
+Fix \(2<p<\infty\).  There are \(c_p,\gamma_p>0\), independent of
+matrix sizes and the number of qubits, such that for every
+rectangular operator \(W\) and integer \(k\ge1\), there is an
+operator \(Q\) of qubit Pauli degree at most \(k\) satisfying
+\begin{equation}\label{eq:tail-approx}
+ \norm{W-Q}_{p}
+ \le2\norm{W-\mathcal T^{\rm qubit}_{c_pk^{-\gamma_p}}W}_{p}.
+\end{equation}
+The semigroup acts only on the physical input qubits, not on the
+row index.
+\end{lemma}
+\begin{proof}
+Here are the standard-input and transference details.  Set
+\(p'=p/(p-1)\).  Finite-dimensional Schatten \(p'\) spaces have
+uniformly bounded \(K\)-convexity constants depending only on
+\(p'\); see \cite{BCL,Pisier}.  Apply the heat-tail theorem of
+\cite[Theorem 5.1]{MendelNaor} to functions with values in these
+spaces.  The Pauli orbit map
+\[
+ J(A)(r)=(I_{\rm coeff}\tensor U_r)A
+                  (I_{\rm coeff}\tensor U_r)^\dagger
+\]
+is an isometry into the corresponding vector-valued \(L_{p'}\)
+space.  It identifies a nonidentity one-qubit Pauli label with a
+nonconstant character of \(\mathbb F_2^2\).
+On this group, the generator having eigenvalue one on all three
+nonconstant characters is half the two-bit Boolean generator plus
+a Markov generator with eigenvalues \((0,1/2,1/2,0)\).
+The latter semigroup is a contraction on all these vector-valued
+spaces and commutes with the Boolean heat semigroup.
+A Pauli tail above degree \(k\) is also a Boolean Fourier tail above
+\(k\).  Consequently
+\[
+ \norm{\mathcal T^{\rm qubit}_u B}_{p'}
+ \le C_p\exp[-a_pk\min\{u,u^{B_p}\}]\norm{B}_{p'},
+ \qquad B\text{ supported above degree }k,
+\]
+with constants independent of both matrix dimensions.
+These are the same transference steps as in \cite{Dichotomy},
+now at the fixed exponent \(p'\).
+
+Let \(E_{\le k}\) be the low-degree subspace.  Its annihilator under
+\(\tau(B^\dagger A)\) is the high-degree subspace.  Schatten duality
+therefore yields
+\[
+ \dist_p(\mathcal T^{\rm qubit}_u A,E_{\le k})
+ \le C_p e^{-a_pk\min\{u,u^{B_p}\}}
+             \dist_p(A,E_{\le k}).
+\]
+Choose \(u=c_pk^{-1/B_p}\) so that the multiplier is at most
+\(1/2\).  The triangle inequality gives
+\(\dist_p(A,E_{\le k})\le2\norm{A-\mathcal T_u^{\rm qubit}A}_p\).
+A minimizer exists in finite dimensions.
+For rectangular \(W\), use its Hermitian dilation, project the
+approximant to the off-diagonal blocks, and extract \(Q\).
+This projection is the average of two signed unitary
+conjugations and is Schatten-contracting.  The common factor
+\((2/(t+1))^{1/p}\) introduced by the square dilation cancels
+from both sides.  Thus no answer-dimension factor is lost.
+\end{proof}
+
+\begin{lemma}\label{lem:block-approx}
+Fix \(p>2\) and a local register of \(b\) qubits per resource copy.
+For every \(t\)-outcome POVM \((A_a)_a\), \(s>0\), and
+\(0<\eta<1\), there is \(u\in[s,2s]\) and a row \(Q\) of
+copy degree at most \(k\) such that
+\begin{equation}\label{eq:block-approx}
+ W_u=\sum_a|a\rangle\tensor\sqrt{\calT_u^{\otimes n}(A_a)},
+ \qquad \norm{Q-W_u}_{p}\le\eta,
+\end{equation}
+provided
+\begin{equation}\label{eq:block-k}
+ k^{\gamma_p}\ge
+   \frac{C_{p,b}\log_2(2t)}{s\eta^p}.
+\end{equation}
+Here \(\calT_u\) depolarizes the entire \(b\)-qubit register in one
+copy, whereas copy degree counts nonidentity registers.
+\end{lemma}
+\begin{proof}
+Put \(M_a(u)=\calT_u^{\otimes n}(A_a)\) and
+\(Z_u=t\sum_a|a\rangle\langle a|\tensor M_a(u)\).
+Relative to \(\tau_t\tensor\tau_{i,n}\),
+\(\tau(Z_u)=1\), \(0\preceq Z_u\preceq tI\), and
+\(\Ent_2(Z_u)\le\log_2t\).
+Write \(\mathcal L_{\rm copy}=\sum_j(\id-\Pi_j)\) for the local
+copy-depolarizing generator.  Entropy differentiation and the
+square-root Dirichlet inequality give
+\[
+ \sum_a\mathcal E_{2,\mathcal L_{\rm copy}}(\sqrt{M_a(u)})
+ \le -\frac{\ln2}{4}\frac{d}{du}\Ent_2(Z_u).
+\]
+For completeness, the Dirichlet inequality follows by expressing
+\(\Pi_j\) as an average of unitary conjugations and applying
+\((x-y)(\ln x-\ln y)\ge4(\sqrt x-\sqrt y)^2\)
+in the two spectral bases.  This proves the trace inequality for
+noncommuting positive matrices as well.  Nonzero effects become
+strictly positive for \(u>0\); identically zero effects contribute
+zero, or can be treated by regularization.
+Integrating over \([s,2s]\) supplies a time with
+\[
+ \mathcal E_{2,\mathcal L_{\rm copy}}(W_u)
+ \le\frac{\ln2\log_2t}{4s}.
+\]
+The individual-qubit number operator has Pauli eigenvalues at most
+\(b\) times the copy number operator.  Thus
+\(\mathcal E_{2,\mathcal L_{\rm qubit}}(W_u)
+\le b\mathcal E_{2,\mathcal L_{\rm copy}}(W_u)\).
+Since \(W_u^\dagger W_u=I\), both \(W_u\) and its unital-CP
+smoothing have operator norm at most one.  Parseval and
+\((1-e^{-x})^2\le x\) imply
+\begin{align*}
+ \norm{W_u-\mathcal T_\theta^{\rm qubit}W_u}_p^p
+ &\le2^{p-2}\norm{W_u-\mathcal T_\theta^{\rm qubit}W_u}_2^2\\
+ &\le C_{p,b}\theta\frac{\log_2t}{s}.
+\end{align*}
+Apply Lemma~\ref{lem:tail-approx}.  Qubit degree at most \(k\)
+implies copy degree at most \(k\), proving the statement.
+\end{proof}
+
+\begin{lemma}\label{lem:polar}
+Suppose that for every player and question, the factor row \(Q_i^x\)
+satisfies
+\begin{equation}\label{eq:normalization-test}
+ \tau_{i,D}\left[
+   ((Q_i^x)^\dagger Q_i^x-I)^{2m}\right]\le\nu^{4m},
+ \qquad 0<\nu<1.
+\end{equation}
+There are local POVMs on the same copies such that their game value
+differs from the factor value by at most
+\begin{equation}\label{eq:polar-loss}
+ (1+\nu)^{2m}-1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Extend the polar partial isometry to an isometry \(V_i^x\), using
+that the row output dimension is at least its input dimension.
+For each singular value \(s\ge0\),
+\(\abs{s-1}^{4m}\le\abs{s^2-1}^{2m}\).
+Hence \(\norm{Q_i^x-V_i^x}_{4m}\le\nu\), and also the
+\(2m\)-norm error is at most \(\nu\).
+Expand the accepting functional in the \(2m\) row slots after
+writing \(Q_i^x=V_i^x+(Q_i^x-V_i^x)\).
+Lemma~\ref{lem:multipartite-holder} bounds a term with \(j\)
+errors by \(\nu^j\), since isometries have norm one.
+Summing all nonempty error terms gives \eqref{eq:polar-loss}.
+This is pointwise in the question tuple, so arbitrary question
+correlations cause no difficulty.
+\end{proof}
+
+\begin{remark}\label{rem:need-higher}
+The test in \eqref{eq:normalization-test} is a \emph{higher} even
+normalization moment.  The bipartite averaged \(S_2\) defect alone
+is not used as a multipartite soundness condition.  In particular,
+no independence of players' questions is assumed.
+\end{remark}
+
+\section{Local words, covariance, and mixed hypercontractivity}
+\label{sec:moments}
+
+For player \(i\), choose the Hermitian Pauli basis
+\(P_{i,0}=I,P_{i,1},\ldots,P_{i,s_i}\) on its \(b_i\)-qubit
+register, where \(s_i=d_i^2-1\).  Every basis element is unitary and
+\(\tau_{i,1}(P_{i,s}P_{i,u})=\delta_{s,u}\).
+Use the \emph{physical} basis on every player: no partial transpose
+of a multipartite operator is used in this section.
+Let \(g_0=\sum_i s_i\).
+
+\begin{definition}\label{def:word}
+Let \(\mathcal F\) be a finite list of local operators, each assigned
+to one player.  A local-word test of length at most \(\ell\) is
+\begin{equation}\label{eq:word}
+ J=\Tr\left[\Psi^{\otimes n}
+      \bigotimes_{i=1}^m
+       (F_{i,1}^{\epsilon_{i,1}}\cdots
+        F_{i,r_i}^{\epsilon_{i,r_i}})\right],
+ \qquad \sum_i r_i\le\ell,
+\end{equation}
+where \(\epsilon\in\{1,\dagger\}\), repetitions are allowed, and
+an empty product is \(I\).  The order within one player's word is
+retained.  A test at a single player is its normalized trace,
+because the marginal of \(\Psi^{\otimes n}\) is maximally mixed.
+\end{definition}
+
+Define the real covariance matrix
+\begin{equation}\label{eq:cov-def}
+ C_{(i,s),(j,u)}=
+ \begin{cases}
+   \delta_{s,u},&i=j,\\
+   \Tr[\Psi P_{i,s}^{(i)}P_{j,u}^{(j)}],&i\ne j.
+ \end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:cov-gap}
+The matrix in \eqref{eq:cov-def} satisfies
+\begin{equation}\label{eq:cov-gap}
+ C\succeq aI,
+ \qquad a=(1-\rho^2)/m>0,
+ \qquad C_{ii}=I_{s_i}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For real coefficients \(v_{i,s}\), put
+\(H_i=\sum_s v_{i,s}P_{i,s}\) and
+\(a_i=\norm{H_i}_{2,\tau_{i,1}}\).
+Then \(v^{\mathsf T}Cv=\Tr\Psi(\sum_iH_i)^2\ge0\).
+Choose \(i\) with maximum \(a_i\), and let
+\(Y=\sum_{j\ne i}H_j\),
+\(b^2=\Tr\Psi_{-i}Y^2\).
+Both observables are centered.  The cut maximal-correlation bound
+implies
+\[
+ v^{\mathsf T}Cv\ge a_i^2+b^2-2\rho a_ib
+ \ge(1-\rho^2)a_i^2
+ \ge\frac{1-\rho^2}{m}\sum_j a_j^2.
+\]
+This is \eqref{eq:cov-gap}.
+\end{proof}
+
+A Gaussian copy is a vector
+\(g\sim\mathcal N(0,C)\), partitioned into species \(g_{i,s}\)
+held analytically by player \(i\).  Different copies are independent.
+Each local marginal has independent standard normal coordinates.
+The Gaussian object matches all ordered resource moments involving
+at most two nonidentity local basis factors in a single copy:
+same-player second moments are \(\delta_{s,u}\), and
+cross-player second moments are exactly \eqref{eq:cov-def}.
+It is \emph{not} asserted to match higher resource moments.
+
+A mixed polynomial acts on some retained quantum copies and
+depends on Gaussian variables for other copies.  Its \emph{joint
+degree} is the number of nonidentity retained local registers plus
+the total Hermite degree.  Gaussian degree alone is insufficient.
+The local norm is
+\[
+ \norm{F}_{p}
+ =\left(\E_{g_i\sim\gamma_i}
+       \tau_{i,h}(|F(g_i)|^p)\right)^{1/p},
+\]
+where \(\gamma_i\) is the product standard Gaussian marginal.
+
+\begin{lemma}\label{lem:mixed-hc}
+For every fixed even integer \(p\ge2\), a local mixed polynomial
+of joint degree at most \(k\) satisfies
+\begin{equation}\label{eq:mixed-hc}
+ \norm{F}_p\le H_p^k\norm{F}_2,
+\end{equation}
+where \(H_p\) depends only on \(p,b_*\), not on the number of
+retained quantum copies or Gaussian variables.
+\end{lemma}
+\begin{proof}
+For quantum Pauli polynomials, qubit depolarizing
+hypercontractivity \cite[Corollary 2]{King} and inversion of its
+multiplier on degrees at most \(b_*k\) give the estimate with
+\(H_p=(p-1)^{b_*/2}\).
+For the mixed version, replace each normalized Hermite chaos of
+order \(r\) by the normalized sum of all square-free Rademacher
+monomials of order \(r\) on an increasing block of Boolean
+variables.  These jointly converge in every fixed moment to the
+corresponding Hermite polynomials.  Represent the Boolean
+variables by commuting diagonal Pauli matrices on extra qubits.
+The total qubit degree is at most \(b_*k\), so the same
+hypercontractive bound applies before taking limits.
+Since \(p\) is even, the \(p\)-th power of the Schatten norm is a
+finite sum of polynomial moments, and moment convergence passes
+the bound to the Gaussian limit.  The resulting constants do not
+depend on the size of the retained coefficient matrices.
+\end{proof}
+
+By Lemma~\ref{lem:multipartite-holder} followed by tracial H\"older
+inside each player, a hybrid local word of fixed length \(\ell\)
+is bounded by the product of the local \(p\)-norms of its factors,
+where one may take the fixed even exponent \(p=2m\ell\).
+Thus Lemma~\ref{lem:mixed-hc} bounds such moments by
+\(C_{m,\ell}^{\,k}\) whenever all factor \(2\)-norms are bounded
+by a fixed constant.  This observation also applies to two
+replicas, with \(m\) and \(\ell\) doubled.
+
+\section{A finite-moment invariance estimate}
+\label{sec:ip}
+
+For a local copy-multilinear Pauli polynomial \(F\), define
+\begin{equation}\label{eq:inf}
+ \Inf_j(F)=\sum_{\alpha:\alpha_j\ne0}|\widehat F(\alpha)|^2.
+\end{equation}
+With retained operator coefficients, use their normalized
+Hilbert--Schmidt norms in this sum.  Parseval gives
+\begin{equation}\label{eq:total-inf}
+ \sum_j\Inf_j(F)\le k\norm{F}_2^2
+\end{equation}
+for degree at most \(k\).
+
+\begin{lemma}\label{lem:moment-ip}
+Fix a local word of length at most \(\ell\), and local factors of
+joint degree at most \(k\), each with \(2\)-norm at most three.
+Suppose that on a set of resource copies to be replaced, every
+factor has influence at most \(0<\theta\le1\) per copy.
+Replacing these copies by independent Gaussian vectors with
+covariance \(C\) changes the word expectation by at most
+\begin{equation}\label{eq:ip-error}
+ C_{m,\ell,b_*}^{\,k+1}\,k\sqrt\theta.
+\end{equation}
+The same bound holds in the reverse direction.  Other retained
+copies are untouched and may be numerous.
+\end{lemma}
+\begin{proof}
+Use a copy-by-copy Lindeberg telescope.  At the current coordinate
+\(j\), write each participating factor as
+\[
+ F=F_0+\sum_{s=1}^{s_i}P_{i,s}^{(j)}F_s
+ \quad\hbox{or}\quad
+ F=F_0+\sum_{s=1}^{s_i}g_{i,s}^{(j)}F_s.
+\]
+The coefficients act on other copies, have joint degree at most
+\(k\), and satisfy
+\(\sum_s\norm{F_s}_2^2=\Inf_j(F)\).
+Expand the word without changing the order within a player.
+Terms using the current coordinate zero, one, or two times cancel
+exactly between the two ensembles, by their matching first and
+second moments.  This includes two factors on the same player:
+\(\tau(P_sP_u)=\delta_{s,u}\), regardless of their noncommutativity.
+
+For a term using the coordinate at a set \(S\) of at least three
+word positions, its local coordinate moment is bounded by a
+constant depending only on the fixed word length and local
+register sizes.  Its remaining coefficient word is bounded by
+hybrid H\"older and Lemma~\ref{lem:mixed-hc}.  Summing the fixed
+number of species choices yields a bound of the form
+\[
+ C^{k+1}\prod_{a\in S}\sqrt{\Inf_j(F_a)}.
+\]
+All unselected factors have bounded \(2\)-norm and are absorbed
+into the constant.  Choose two positions in \(S\).  The other
+positions supply at least \(\sqrt\theta\).  By
+\eqref{eq:total-inf},
+\[
+ \sum_j\sqrt{\Inf_j(F_a)\Inf_j(F_b)}
+ \le k\norm{F_a}_2\norm{F_b}_2\le9k.
+\]
+The finitely many subsets \(S\) can be absorbed into \(C\), proving
+\eqref{eq:ip-error}.
+During the telescope, all local marginal \(2\)-norms and
+influences are unchanged: both local ensembles have orthonormal
+identity-plus-linear coordinates.  The same argument works in
+reverse and uses no independence between players within a copy.
+\end{proof}
+
+\begin{remark}
+There is no assertion that an arbitrary Gaussian polynomial can
+be replaced directly by one resource copy per vector variable.
+The hypothesis is multilinearity in \emph{vector blocks}, with at
+most one local nonidentity basis label in a block.  Section~
+\ref{sec:multilinearization} enforces precisely this property.
+\end{remark}
+
+\section{Common Gaussian projection via covariance polynomials}
+\label{sec:gaussian}
+
+This section proves the compression step for an arbitrary finite
+list of local-word tests.  It is important that the projection has
+the fixed denominator \(\sqrt r\); no spherical normalization is
+used, and the polynomial degree is unchanged.
+
+There are \(h\) retained quantum copies and \(\ell_0\) Gaussian
+copies.  Each local mixed polynomial is multilinear in Gaussian
+\emph{copy blocks}: in a monomial, a Gaussian copy contributes
+at most one species for that player.  Its joint degree is at most
+\(k\), and its local \(2\)-norm is at most three.
+For a word test \(J\), let \(J(V)\) denote its expectation when
+the \(\ell_0\) Gaussian vectors are independent with covariance
+\(V\), retaining the same quantum coefficient matrices and state
+\(\Psi^{\otimes h}\).
+
+\begin{lemma}\label{lem:cov-polynomial}
+For words of a fixed maximum length \(\ell\), \(J(V)\) is a complex
+polynomial in the independent entries of the real symmetric
+matrix \(V\), of total degree at most \(\ell k/2\).
+There is a fixed positive radius \(r_0\), depending only on \(C\),
+such that the entrywise cube
+\[
+ \mathcal U=\{V=V^{\mathsf T}:
+       \max_{a,b}|V_{ab}-C_{ab}|\le r_0\}
+\]
+is positive definite and
+\begin{equation}\label{eq:cov-uniform}
+ \sup_{V\in\mathcal U}|J(V)|\le B_k,
+ \qquad B_k=\exp(O_{\Psi,m,\ell,b_*}(k)).
+\end{equation}
+Neither \(h\) nor \(\ell_0\) occurs in this bound.
+\end{lemma}
+\begin{proof}
+Wick's formula expresses each Gaussian monomial moment as a sum
+of products of covariance entries, proving the polynomial-degree
+statement.  The coefficients may be noncommutative matrix-word
+traces on the retained registers; Wick's formula affects only the
+commuting scalar variables.
+
+Take \(r_0\le\min\{a,1\}/(4g_0)\), with \(a\) from
+\eqref{eq:cov-gap}.  Every \(V\in\mathcal U\) is positive definite,
+and each one-player covariance block satisfies \(V_{ii}\preceq2I\).
+For a copy-multilinear local polynomial, orthogonality of different
+active-copy subsets and of retained Pauli strings implies
+\[
+ \norm{F}_{2,V_{ii}}\le2^{k/2}\norm{F}_{2,I}.
+\]
+Indeed, on a term supported on a particular set of \(r\le k\)
+Gaussian copies, its coefficient quadratic form is multiplied by
+\(V_{ii}^{\otimes r}\), whose norm is at most \(2^r\).
+Whitening the local Gaussian variables is a linear transformation
+that does not increase joint degree.  Lemma~\ref{lem:mixed-hc}
+therefore bounds every needed local \(p\)-norm by \(C^k\).
+Hybrid multipartite H\"older followed by local tracial H\"older
+bounds the entire word, giving \eqref{eq:cov-uniform}.
+The retained quantum degree is included in this invocation of
+hypercontractivity; treating the coefficients as arbitrary large
+matrices would not justify the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:wishart}
+Write \(\gamma_V=\mathcal N(0,V)\).  Fix a positive covariance matrix \(C_0\) of fixed dimension.
+For independent \(z_1,\ldots,z_r\sim\mathcal N(0,C_0)\), let
+\(\widehat C_r=r^{-1}\sum_{j=1}^r z_jz_j^{\mathsf T}\).
+For every integer \(v\ge1\),
+\begin{equation}\label{eq:wishart-moment}
+ \left(\E_{\mathbf z\sim\gamma_{C_0}^{\otimes r}}
+    \norm{\widehat C_r-C_0}_{\max}^{v}\right)^{1/v}
+ \le C_{C_0}\left(\sqrt{\frac vr}+\frac vr\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a standard scalar Gaussian \(g\),
+\(\E_{g\sim\mathcal N(0,1)} e^{s(g^2-1)}=e^{-s}(1-2s)^{-1/2}\le e^{Cs^2}\)
+for \(|s|\le1/4\).  Independence then gives a two-sided tail
+\(2\exp[-cr\min\{u^2,u\}]\) for the average of centered squares.
+Integrating this tail against \(v u^{v-1}du\) gives
+\(C(\sqrt{v/r}+v/r)\).
+Polarization
+\(xy=((x+y)^2-(x-y)^2)/4\) handles off-diagonal entries,
+and a maximum over the fixed number of entries changes only the
+constant.  This proves \eqref{eq:wishart-moment}.
+\end{proof}
+
+\begin{lemma}\label{lem:poly-wishart}
+Let \(P\) be a complex polynomial of total degree at most \(K\ge1\)
+in symmetric-matrix entries.  Suppose \(|P|\le B\) on a fixed
+entrywise cube about a positive definite \(C_0\).  There are
+constants depending only on that cube and its dimension such
+that, for \(r\ge C K^6\),
+\begin{equation}\label{eq:poly-wishart}
+ \E_{\mathbf z\sim\gamma_{C_0}^{\otimes r}}
+       |P(\widehat C_r)-P(C_0)|
+ \le\frac{C B K^3}{\sqrt r}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use independent coordinates for the symmetric matrix, and expand
+the polynomial exactly at \(C_0\).  Repeated one-variable Markov
+inequalities on the fixed cube give
+\[
+ |\partial^\beta P(C_0)|\le B(CK^2)^{|\beta|}.
+\]
+The complex case follows by rotating the phase of the derivative
+and applying the real inequality.  The number of coordinates is
+fixed.  For \(1\le v\le K\) and \(r\ge K\),
+Lemma~\ref{lem:wishart} bounds every degree-\(v\) contribution in
+expected absolute value by
+\[
+ B\left(\frac{C K^{5/2}}{\sqrt r}\right)^v.
+\]
+The number of multi-indices of order \(v\) in a fixed number of
+coordinates is at most \(C_{\rm dim}^{v}\).  This factor and
+\(1/\beta!\le1\) are absorbed into the displayed bound.  Summing this geometric series
+proves \eqref{eq:poly-wishart}, after enlarging the constant.
+The Taylor expansion is an exact polynomial identity outside the
+cube as well.  Thus no unproved boundedness assertion on an
+exceptional Wishart event is needed.
+\end{proof}
+
+Take one shared matrix \(M\in\R^{\ell_0\times r}\) with independent
+standard normal entries, and denote its law by \(\mathsf M\).  For all players and species, define
+\begin{equation}\label{eq:projection}
+ (F_i)^M(z)=F_i\left(
+   \left(\frac1{\sqrt r}\sum_{j=1}^rM_{a j}z_{i,s,j}
+   \right)_{a\in[\ell_0],s\in[s_i]}
+   \right),
+ \qquad z_j\stackrel{\rm iid}{\sim}\mathcal N(0,C).
+\end{equation}
+The quantum coefficient matrices are unchanged.  Write \(J_M\)
+for the word expectation of these projected polynomials.
+
+\begin{theorem}\label{thm:gaussian-project}
+For all fixed-length tests under the preceding assumptions, there
+is
+\(A_k=\exp(C_{\Psi,m,\ell,b_*}k\log(k+2))\)
+such that, for \(r\ge Ck^6\),
+\begin{align}
+ |\E_{M\sim\mathsf M}J_M-J(C)|&\le A_k/\sqrt r,
+       \label{eq:proj-mean}\\
+ \E_{M\sim\mathsf M}|J_M-J(C)|^2&\le A_k/\sqrt r.
+       \label{eq:proj-var}
+\end{align}
+For \(s\) prescribed tests and \(0<\zeta<1\), a single
+\(r\le\poly(s,\zeta^{-1},k)A_k^2\) and a single deterministic
+matrix \(M\) preserve all tests to additive error \(\zeta\).
+\end{theorem}
+\begin{proof}
+Condition on \(z_1,\ldots,z_r\).  The source-coordinate vectors
+produced by distinct rows of \(M\) are independent Gaussians with
+common covariance
+\(\widehat C_r=r^{-1}\sum_j z_jz_j^{\mathsf T}\).
+Fubini therefore gives the exact identity
+\begin{equation}\label{eq:conditional-projection}
+ \E_{M\sim\mathsf M} J_M=\E_{\mathbf z\sim\gamma_C^{\otimes r}}J(\widehat C_r).
+\end{equation}
+Use Lemmas~\ref{lem:cov-polynomial} and \ref{lem:poly-wishart} to
+obtain \eqref{eq:proj-mean}, with room in \(A_k\).
+
+For the second moment, use two independent Gaussian input arrays
+\(z,z'\), but the same \(M\).  Conditional on these arrays, each
+source row has the empirical covariance of the concatenated
+vector \((z_j,z'_j)\).  Its population covariance is
+\(C\oplus C\).  Represent the complex conjugate word using
+adjoints in reverse local order on a second retained quantum
+register.  The product of the two word traces is then a word
+functional on \(\Psi^{\otimes h}\tensor\Psi^{\otimes h}\).
+It has fixed length at most \(2\ell\), and its covariance
+polynomial satisfies Lemma~\ref{lem:cov-polynomial} about
+\(C\oplus C\).  At that center its value is \(|J(C)|^2\).
+Consequently
+\[
+ \left|\E_{M\sim\mathsf M}|J_M|^2-|J(C)|^2\right|\le A_k/\sqrt r.
+\]
+Together with \eqref{eq:proj-mean} and
+\(|J(C)|\le\exp(O(k))\), this proves \eqref{eq:proj-var} after
+increasing \(C_{\Psi,m,\ell,b_*}\).
+
+Finally,
+\[
+ \Pr_{M\sim\mathsf M}\!\left[\max_{J\text{ in the list}}
+                    |J_M-J(C)|>\zeta\right]
+ \le\frac{s A_k}{\zeta^2\sqrt r}.
+\]
+Choose \(r\ge16s^2A_k^2\zeta^{-4}\), and also \(r\ge Ck^6\).
+The failure probability is at most \(1/4\); hence at least one
+common projection works.  All randomness in this theorem is a
+proof device, not an additional physical shared resource.
+\end{proof}
+
+\begin{remark}
+The second-moment argument must use two independent input arrays
+\(z,z'\) and the \emph{same} projection matrix \(M\).
+Using independent projection matrices would estimate
+\(|\E_{M\sim\mathsf M}J_M|^2\) instead of \(\E_{M\sim\mathsf M}|J_M|^2\), and would not prove
+common-seed existence.  Likewise, matching only the pair covariance
+of the resource is justified only after the low-influence step.
+\end{remark}
+
+\section{Vector-block multilinearization and reverse replacement}
+\label{sec:multilinearization}
+
+Projected polynomials have joint degree at most \(k\), but may use
+several species or powers within a new Gaussian copy.  This must
+be corrected before reversing the invariance step.
+
+\begin{lemma}\label{lem:multilinear}
+Let \(F\) be a local mixed polynomial of joint degree at most
+\(k\), on \(r\) Gaussian vector blocks and retained quantum
+registers.  Replace each vector by an average of \(R\) independent
+vectors,
+\begin{equation}\label{eq:split}
+ z_{i,s,j}=R^{-1/2}\sum_{v=1}^R z_{i,s,j,v}.
+\end{equation}
+At each clone block \((j,v)\), project its local Hermite expansion
+onto \(\operatorname{span}\{1,z_{i,1,j,v},\ldots,z_{i,s_i,j,v}\}\).
+Call the result \(F^{\rm ml}\).  Then
+\begin{align}
+ \norm{F(z_{\rm avg})-F^{\rm ml}}_2^2
+ &\le\frac{k(k-1)}{2R}\norm{F}_2^2,
+       \label{eq:ml-error}\\
+ \max_{j,v}\Inf_{j,v}(F^{\rm ml})
+ &\le\frac{k}{R}\norm{F}_2^2.\label{eq:ml-inf}
+\end{align}
+Joint degree does not increase, and this orthogonal projection
+cannot increase the local \(2\)-norm.
+\end{lemma}
+\begin{proof}
+In normalized Hermite coordinates, averaging \(R\) clones is an
+isometry on every Gaussian chaos.  A degree-\(u\) chaos in one
+original vector distributes its \(u\) labeled slots among \(R\)
+clones.  The squared mass removed by the projection is the
+probability that two slots land in the same clone, irrespective of
+species.  It is at most \(\binom u2/R\).
+For several original vectors, a union bound gives at most
+\(k(k-1)/(2R)\).  Different original Hermite multi-indices and
+retained Pauli labels remain orthogonal under this calculation,
+so summing their coefficient energies proves \eqref{eq:ml-error}.
+
+The projected polynomial is invariant under permutations of the
+\(R\) clones belonging to one original vector.  Their influences
+are equal, and the sum of those influences is at most
+\(k\norm{F^{\rm ml}}_2^2\).  This proves \eqref{eq:ml-inf}.
+The construction never increases the total Hermite degree or the
+retained quantum degree.
+\end{proof}
+
+Use \eqref{eq:split} simultaneously for all players with each clone
+vector distributed according to \(\mathcal N(0,C)\).  The averages
+have exactly the original joint law, so this averaging step changes
+no test at all.  By hybrid H\"older and Lemma~\ref{lem:mixed-hc},
+for bounded local \(2\)-norms, the projection to \(F^{\rm ml}\)
+changes each fixed-length test by at most
+\begin{equation}\label{eq:ml-test}
+ C^{k+1}k/\sqrt R.
+\end{equation}
+Now replace clone block \((j,v)\) by a fresh copy of \(\Psi\),
+substituting \(P_{i,s}\) for \(z_{i,s,j,v}\) at each player.
+Lemma~\ref{lem:moment-ip} and \eqref{eq:ml-inf} bound the additional
+test error by
+\begin{equation}\label{eq:reverse-error}
+ C^{k+1}k\sqrt{k/R}.
+\end{equation}
+All outputs are genuine local matrices on the retained copies and
+these fresh copies.  The construction is real-linear in Pauli/Hermite
+coordinates and preserves adjoints, so every starred occurrence in
+a test is the adjoint of the same transformed factor.
+
+\section{Finite-list moment compression}\label{sec:compression}
+
+\begin{theorem}\label{thm:moment-compression}
+Assume the local-register and resource conditions of
+Theorem~\ref{thm:main}.  Let \(\mathcal F\) consist of \(M\) local
+operators of copy degree at most \(k\), each of normalized
+\(2\)-norm at most two.  Specify \(J\) local-word tests of length
+at most a fixed \(\ell\).  For every \(0<\zeta<1\), there are
+local matrices \(\widetilde F\), consistently assigned to the
+same players, on at most
+\begin{equation}\label{eq:moment-D}
+ D\le\poly_{\Psi,m,\ell,b_*}(M,J,\zeta^{-1},k)
+       \exp(C_{\Psi,m,\ell,b_*}k\log(k+2))
+\end{equation}
+copies of the \emph{same} resource \(\Psi\), with copy degree at
+most \(k\), such that every specified test changes by at most
+\(\zeta\).  The bound is independent of the original copy number.
+\end{theorem}
+\begin{proof}
+Include the \(M\) local tests \(\tau(F^\dagger F)\) in the list.
+Fix an intermediate tolerance \(\zeta_0=\zeta/4\), and let
+\(A_k=\exp(C k\log(k+2))\) dominate the constants in all preceding
+fixed-length estimates.
+
+Choose \(\theta=(\zeta_0/A_k)^2\), decreasing it if necessary.
+Retain every copy on which any factor has influence exceeding
+\(\theta\).  By \eqref{eq:total-inf}, the common retained set has
+size
+\begin{equation}\label{eq:h}
+ h\le4Mk/\theta.
+\end{equation}
+Reorder the resource copies by the same permutation at all
+players, which leaves \(\Psi^{\otimes n}\) unchanged.
+If no other copies remain, the desired bound already holds.
+Otherwise replace all remaining copies by Gaussian copies.
+Lemma~\ref{lem:moment-ip} makes the error of each test at most
+\(\zeta_0\).  Local \(2\)-norms are in fact preserved exactly.
+
+Apply Theorem~\ref{thm:gaussian-project} to all tests, including the
+norm tests, and choose one common projection with
+\[
+ r\le\poly(M+J,\zeta_0^{-1},k)A_k^2.
+\]
+Every test changes by at most \(\zeta_0\).  Because the norm tests
+are included, every projected local \(2\)-norm is at most
+\(\sqrt5<3\).  Its retained quantum degree plus Gaussian degree
+is still at most \(k\).
+
+Apply Lemma~\ref{lem:multilinear} and reverse replacement, taking
+\[
+ R=\left\lceil C A_k^2(k+1)^3\zeta_0^{-2}\right\rceil.
+\]
+Equations~\eqref{eq:ml-test}--\eqref{eq:reverse-error} then make
+each of the two remaining errors at most \(\zeta_0\).
+The output acts on exactly \(h+rR\) copies.  In each clone block
+there is at most one nonidentity local Pauli label per monomial;
+thus copy degree remains at most \(k\).
+The retained state is \(\Psi^{\otimes h}\), and the reversed
+blocks are \(\Psi^{\otimes rR}\), so their joint resource is
+\(\Psi^{\otimes(h+rR)}\), not a substituted resource.
+Summing the four errors proves the test guarantee.
+Substitution of \(\theta,r,R\) into \(h+rR\) proves
+\eqref{eq:moment-D}.
+\end{proof}
+
+\begin{remark}
+The maps used in this proof are not claimed to be physical
+channels or universal embeddings of local operator algebras.
+They are existence constructions for a finite family of actual
+matrices and their specified moments.  Positivity of eventual
+effects will come from factorization, and measurement normalization
+will be certified by an even moment.  No external shared Gaussian
+randomness survives in the final strategy.
+\end{remark}
+
+\section{Assembly of the finite-copy approximation}
+\label{sec:assembly}
+
+We now prove the first part of Theorem~\ref{thm:main} and track the
+parameters that matter for complexity.
+
+\begin{proof}[Proof of the finite-copy assertion in Theorem~\ref{thm:main}]
+Start with any finite-copy POVM strategy.  Choose a fixed small
+constant \(c_m>0\) and set
+\[
+ \nu=c_m\varepsilon,
+ \qquad \eta=\nu^2/32,
+ \qquad
+ s=c_{\Psi,m}\varepsilon^2/\log_2(2t),
+\]
+where \(c_{\Psi,m}\) is small enough that smoothing costs at most
+\(\varepsilon/5\) and \(s\le1/4\).
+Apply Theorem~\ref{thm:smoothing} and Lemma~\ref{lem:block-approx}
+with \(p=4m\), choosing a possibly different time in \([s,2s]\)
+for every player and question.  The simultaneous use is legitimate
+because the smoothing bound holds for arbitrary such time choices.
+The resulting rows \(Q_i^x\) satisfy
+\[
+ \norm{Q_i^x-W_i^x}_{4m}\le\eta,
+ \qquad
+ \norm{(Q_i^x)^\dagger Q_i^x-I}_{2m}
+ \le(2+\eta)\eta.
+\]
+Their factor value differs from the smoothed value by at most
+\((1+\eta)^{2m}-1\), using the row bound
+\eqref{eq:holder-row} and expanding around the isometries \(W_i^x\).
+Each scalar row component has \(2\)-norm at most two.  Their copy
+degree is at most \(k\) provided
+\[
+ k^{\gamma_{4m}}
+ \ge\frac{C\log_2(2t)}{s\eta^{4m}}
+ \le\frac{C'\log_2^2(2t)}{\varepsilon^{8m+2}}.
+\]
+This is \eqref{eq:k-main}, after adjusting constants.
+
+The operators to be compressed are all scalar row components;
+there are \(M\le qt\).  Specify the following scalar local-word
+tests.  For every question and player, expand
+\begin{equation}\label{eq:expand-normal}
+ \tau\left[\left(\sum_aQ_a^\dagger Q_a-I\right)^{2m}\right]
+ =\sum_{j=0}^{2m}\binom{2m}{j}(-1)^{2m-j}
+   \sum_{a_1,\ldots,a_j}
+   \tau(Q_{a_1}^\dagger Q_{a_1}\cdots
+        Q_{a_j}^\dagger Q_{a_j}).
+\end{equation}
+Also include every word
+\begin{equation}\label{eq:expand-game}
+ \Tr\left[\Psi^{\otimes n}
+       \bigotimes_i (Q_{i,a_i}^{x_i})^\dagger Q_{i,a_i}^{x_i}
+      \right]
+\end{equation}
+occurring in the game value.  All words have length at most
+\(4m\).  The total number of words and the sum of absolute
+coefficients in any tested expression are bounded by
+\[
+ B_{q,t}\le C_m q t^{2m}.
+\]
+No commutation of the factors within a player is used in
+\eqref{eq:expand-normal}.
+
+Apply Theorem~\ref{thm:moment-compression} with
+\[
+ \zeta=\frac{\min\{\varepsilon/10,\nu^{4m}/4\}}{B_{q,t}}.
+\]
+For sufficiently small \(c_m\), the uncompressed normalization
+moment is at most \(\nu^{4m}/4\).  Thus the compressed rows have
+normalization moments at most \(\nu^{4m}/2\), and their game value
+changes by at most \(\varepsilon/10\).
+The copy count obeys \eqref{eq:D-main}, because \(M,J,\zeta^{-1}\)
+are polynomial in \(q,t,\varepsilon^{-1}\) with fixed exponents,
+and all polynomial factors in \(k\) are absorbed by
+\(\exp(Ck\log(k+2))\).
+
+Finally apply Lemma~\ref{lem:polar} to the compressed rows.
+With \(c_m\) small enough, this costs at most \(\varepsilon/5\)
+and supplies genuine local POVMs on the same \(D\) copies.
+The sum of all losses is at most \(\varepsilon\), after enlarging
+the constants in the parameter definitions.
+The proof works for every finite starting strategy; a near-optimal
+one suffices when taking the supremum defining \(\omega^\Psi(G)\).
+\end{proof}
+
+\begin{remark}
+The final polar POVMs need not have low degree.  The certificate
+retains the factors \emph{before} polar rounding.  Rounding is used
+only in the existence and soundness arguments.  This distinction
+is essential to the running-time analysis.
+\end{remark}
+
+\section{Certificate verification and finite precision}
+\label{sec:certificate}
+
+For each local question and answer, the witness gives complex
+rational coefficients of
+\begin{equation}\label{eq:certificate}
+ Q_{i,a}^x=\sum_{|\alpha|\le k}q_{i,a,\alpha}^x P_{i,\alpha}
+ \quad\hbox{on }D\hbox{ resource copies}.
+\end{equation}
+The number of possible labels per component is at most
+\begin{equation}\label{eq:label-count}
+ M_i(D,k)=\sum_{j=0}^{\min\{k,D\}}
+       \binom Dj(d_i^2-1)^j
+ \le(C_iD)^k.
+\end{equation}
+No matrix of dimension \(d_i^D\) is written or diagonalized.
+
+\subsection{Normalization and value tests}
+
+For each question and player, compute
+\[
+ S_i^x=\sum_a(Q_{i,a}^x)^\dagger Q_{i,a}^x
+\]
+by Pauli coefficient convolution, and check
+\eqref{eq:normalization-test}.  The effect operators are positive
+by factorization, and the even normalization moment is nonnegative
+because \(S_i^x-I\) is Hermitian.  Its degree is at most \(4mk\).
+
+For the game-value computation, the known single-copy correlation
+table is
+\begin{equation}\label{eq:table}
+ T(s_1,\ldots,s_m)
+ =\Tr\left[\Psi\bigotimes_i P_{i,s_i}\right].
+\end{equation}
+The exact tensor-power rule is
+\begin{equation}\label{eq:table-product}
+ \Tr\left[\Psi^{\otimes D}\bigotimes_iP_{i,\alpha_i}\right]
+ =\prod_{j=1}^D T(\alpha_{1,j},\ldots,\alpha_{m,j}).
+\end{equation}
+This is valid for a general multipartite state, not just a diagonal
+or network resource.  The tuple of local degrees in a game term
+has total support at most \(2mk\), so at most \(2mk\) factors in
+\eqref{eq:table-product} differ from the identity entry.
+All normalization and value calculations use
+\[
+ \poly_m(q,t)D^{O_m(k)}
+\]
+arithmetic operations.  The fixed order \(m\) is important for
+this assertion.
+
+\subsection{Rational certificates exist with sufficient slack}
+
+For a row passing \eqref{eq:normalization-test},
+\begin{equation}\label{eq:row-bounded}
+ \norm{Q_i^x}_{4m}^2=\norm{S_i^x}_{2m}
+ \le1+\nu^2.
+\end{equation}
+Consequently every Pauli coefficient in
+\eqref{eq:certificate} is bounded by a fixed constant, using
+Parseval and normalized Schatten monotonicity.
+Let \(L_0\) be the total number of stored coefficients.  Round each
+real and imaginary part to a dyadic mesh of width \(\Delta\).
+For the perturbation \(E\) of a row,
+\begin{equation}\label{eq:round-coeff}
+ \norm{E}_{4m}\le\norm{E}_\infty\le C L_0\Delta=:e.
+\end{equation}
+For bounded rows,
+\[
+ \norm{(Q+E)^\dagger(Q+E)-Q^\dagger Q}_{2m}\le C_m e.
+\]
+The telescoping identity for \(A^{2m}-B^{2m}\), followed by
+Schatten H\"older, shows that each normalization moment changes
+by at most \(C_m e\).  The multilinear row bound
+\eqref{eq:holder-row} gives the same type of change in game value,
+without summing a separate norm error over all answer tuples.
+Thus any prescribed additive slack \(\delta\) can be achieved with
+\begin{equation}\label{eq:bits}
+ O_m\bigl(\log L_0+\log(1/\delta)\bigr)
+\end{equation}
+bits per coefficient.  Completeness uses the strict slack left
+in the proof of Section~\ref{sec:assembly}.
+
+The resource table also needs only finite precision.  Its entries
+are real and lie in \([-1,1]\).  If each is approximated within
+\(\xi\), clipped to that interval, a product with at most \(2mk\)
+nonidentity entries changes by at most \(2mk\xi\).
+The number of expanded coefficient terms and their magnitudes
+have logarithms polynomial in the certificate bit length and
+\(\log q,\log t,k\log D\).  Choosing \(\xi\) with that many bits
+controls the total numerical error below the reserved gap.
+This uses the stipulated numerical access to the fixed resource;
+it is not a state-identification algorithm.
+
+\subsection{Soundness and the NEXP bound}
+
+Take a uniform classical verifier for a language in
+\(\MIP_m^\Psi[\poly,\poly]\), with completeness--soundness gap
+\(\Delta_0>0\), and input length \(N\).
+Choose fixed \(\nu\) and the approximation budgets small enough
+that polar rounding, coefficient rounding, and numerical errors
+are each less than a fixed small fraction of \(\Delta_0\).
+The certificate verifier checks every per-question normalization
+moment and accepts a sufficiently high factor value.
+
+Completeness follows from the construction above.  For soundness,
+any passing factor family yields genuine local POVMs on
+\(\Psi^{\otimes D}\) by Lemma~\ref{lem:polar}; their value differs
+by at most the preallocated rounding loss.  Hence a certificate
+above the midpoint of the promised gap cannot occur on a NO
+instance.  There is no moment-realization assumption: the
+certificate gives actual local matrices through their Pauli
+coefficients.  No physical implementation of Gaussian replacement
+or projection is required.
+
+A polynomial-time verifier uses polynomially many random bits and
+polynomial-length questions and answers.  Enumerating its random
+strings recovers the explicit game in \(2^{\poly(N)}\) time, and
+\[
+ \log q,\log t\le\poly(N),\qquad
+ k\le\poly(N),\qquad \log D\le\poly(N).
+\]
+Equations~\eqref{eq:label-count}--\eqref{eq:bits} therefore give
+\[
+ \log\left(\poly_m(q,t)D^{O_m(k)}\right)\le\poly(N),
+\]
+with \(\poly(N)\) bits per coefficient and sufficient resource
+parameter precision.  This proves the certificate and complexity
+parts of Theorem~\ref{thm:main}.
+
+\section{What was verified, and what is not claimed}
+\label{sec:scope}
+
+The derivation has four interfaces that must not be silently
+replaced by bipartite statements.
+
+\paragraph{Complete SDPI.}
+The channel of a one-player-versus-rest cut is rectangular and
+need not be self-adjoint.  The proof in Section~\ref{sec:sdpi}
+uses both left- and right-weighted Hilbert--Schmidt contractions,
+then controls the amplified BKM metric block by block.
+Only marginal supports are inverted.  Neither a maximally mixed
+coalition marginal nor a full-rank joint resource is assumed.
+
+\paragraph{Higher moments.}
+The multipartite factor value is controlled by local
+\(S_{2m}\)-norms.  The proof constructs \(S_{4m}\) approximants and
+checks \(2m\)-th powers of normalization defects.
+This avoids applying a two-party averaged rounding estimate to
+correlated questions of several players.
+
+\paragraph{Gaussian projection.}
+The finite-list compression uses a shared projection on every
+player and species.  Its proof controls covariance polynomials on
+a full-dimensional positive cube, made possible by
+\eqref{eq:cov-gap}.  The two-replica argument provides the actual
+second moment needed to choose one projection for all tests.
+The fixed denominator \(\sqrt r\) preserves degree.  No second
+Gaussian smoothing is inserted.
+
+\paragraph{Joint degree and realization.}
+Hypercontractivity always counts retained quantum degree together
+with Gaussian degree.  The number \(h\) of retained copies may be
+large, but no \(2^h\) factor enters an estimate.
+Multilinearization is by vector blocks, not separately by scalar
+species.  Reverse replacement returns to the original resource,
+and positivity is enforced by the factor representation.
+
+The resulting upper bound covers the setting in which all cuts
+have maximal correlation below one, for fixed local qubit
+registers.  In fact, only the one-player cuts are used.
+The following stronger conclusions are \emph{not} established:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+ \item a copy bound polynomial in \(t\) and independent of \(q\);
+ \item an NP upper bound for arbitrary explicitly listed games;
+ \item a complexity theorem for every non-power-of-two local
+       dimension without a corresponding approximation lemma;
+ \item a classification of states with some cut maximal
+       correlation equal to one, or of growing-player models.
+\end{itemize}
+The complete-SDPI and smoothing theorems do hold in arbitrary
+fixed local dimensions.  Extending the remaining steps to all
+fixed qudit dimensions requires a dimension-uniform, fixed-local-
+dimension tail approximation and matching mixed hypercontractivity;
+that interface is not assumed away in Theorem~\ref{thm:main}.
+
+\paragraph{Status of the argument.}
+All new inequalities used by Theorem~\ref{thm:main} are supplied
+with proofs in this note.  The only analytic black boxes are the
+stated standard Schatten/heat-tail and qubit hypercontractive
+inputs.  This is a new derived research argument, not a theorem
+already established in the cited multipartite literature or a
+claim of independent peer review.  In particular, its finite-moment
+compression proof should be checked as a new proof rather than
+attributed wholesale to a prior two-player invariance principle.
+
+\begin{thebibliography}{9}
+
+\bibitem{Dichotomy}
+Yangjing Dong, Zhenyu Jiang, Minglong Qin, Penghui Yao, and Haigang Zhou.
+\newblock \emph{A Dichotomy for $\mathsf{MIP}^{*}$ in the Presence
+of Unital Noise}.
+\newblock arXiv:2609.39318v1, 2026.
+\newblock \href{https://arxiv.org/abs/2609.39318}{arXiv:2609.39318}.
+
+\bibitem{Beigi}
+Salman Beigi.
+\newblock \emph{A New Quantum Data Processing Inequality}.
+\newblock arXiv:1210.1689, revised version v5, 2023.
+\newblock \href{https://arxiv.org/abs/1210.1689}{arXiv:1210.1689}.
+
+\bibitem{GaoRouze}
+Li Gao and Cambyse Rouz\'e.
+\newblock \emph{Complete entropic inequalities for Quantum
+Markov chains}.
+\newblock arXiv:2102.04146v3, 2021.
+\newblock \href{https://arxiv.org/abs/2102.04146}{arXiv:2102.04146}.
+
+\bibitem{MendelNaor}
+Manor Mendel and Assaf Naor.
+\newblock \emph{Nonlinear spectral calculus and super-expanders}.
+\newblock arXiv:1207.4705v3, 2013.  Theorem 5.1.
+\newblock \href{https://arxiv.org/abs/1207.4705}{arXiv:1207.4705}.
+
+\bibitem{King}
+Christopher King.
+\newblock \emph{Hypercontractivity for semigroups of unital
+qubit channels}.
+\newblock arXiv:1210.8412, 2012.  Corollary 2.
+\newblock \href{https://arxiv.org/abs/1210.8412}{arXiv:1210.8412}.
+
+\bibitem{BCL}
+Keith Ball, Eric A. Carlen, and Elliott H. Lieb.
+\newblock \emph{Sharp uniform convexity and smoothness inequalities
+for trace norms}.
+\newblock Inventiones Mathematicae 115, 463--482, 1994.
+
+\bibitem{Pisier}
+Gilles Pisier.
+\newblock \emph{Finite rank projections on Banach spaces and a
+conjecture of Grothendieck}.
+\newblock Proceedings of the International Congress of Mathematicians
+(Warszawa, 1983), Vol. 2, 1027--1039, 1984.
+
+\bibitem{QinYao}
+Minglong Qin and Penghui Yao.
+\newblock \emph{Decidability of fully quantum nonlocal games with
+noisy maximally entangled states}.
+\newblock arXiv:2211.10613v5, 2023.
+\newblock \href{https://arxiv.org/abs/2211.10613}{arXiv:2211.10613}.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,658 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Quartic Degree Bound for Pauli Folding},
+ pdfsubject={A self-contained improvement of Lemma 4.22 of arXiv:2609.39318v2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small A quartic degree bound for Pauli folding}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Part}{Part}
+\DeclareMathOperator{\Fib}{Fib}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\al}{\boldsymbol\alpha}
+\newcommand{\ph}{\boldsymbol\varphi}
+\newcommand{\ts}{\boldsymbol t}
+\newcommand{\one}{\mathbf 1}
+\numberwithin{equation}{section}
+\title{\textbf{A Quartic Degree Bound for Pauli Folding}\\[4pt]
+\large A self-contained improvement of Lemma 4.22\\
+of arXiv:2609.39318v2}
+\author{}
+\date{November 10, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For the randomized Pauli folding map of Dong, Jiang, Qin, Yao and Zhou,
+we prove an approximate multiplicativity estimate with degree dependence
+$k^4/D$, under the condition $D\ge C_0k^4$. This replaces the exponent
+$16$ in Lemma 4.22 of their paper by $4$. The proof uses only Pauli
+orthogonality, a trace inequality, elementary polynomial interpolation,
+and a recursive expansion over hash collisions. A polynomial on a
+simplex selects distinct coordinates directly, while higher endpoint
+derivatives and polarization improve the degree dependence. All
+auxiliary estimates are proved below. A pair of Pauli strings gives a
+lower bound of order $k^2/D$, so an exponent below $2$ is impossible.
+We do not assert that the exponent $4$ is optimal.
+\end{abstract}
+
+\section{Statement and conventions}
+
+For matrices on $m$ qubits let
+\[
+ \tau_m(X)=2^{-m}\Tr X,\qquad
+ \norm{X}_p=(\tau_m(|X|^p))^{1/p}.
+\]
+All matrix norms in this note are normalized Schatten norms, on the number of
+qubits appropriate to the operand. Let $G=\F_2^2$ and
+\[
+ X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad
+ P_{(a,b)}=i^{ab}X^aZ^b .
+\]
+Thus $P_0=I$, $P_{(1,0)}=X$, $P_{(0,1)}=Z$, and
+$P_{(1,1)}=Y=iXZ$. For $\alpha\in G^n$, put
+\[
+ P_\alpha=\bigotimes_{i=1}^nP_{\alpha_i},\qquad
+ |\alpha|=|\{i:\alpha_i\ne0\}|.
+\]
+The Pauli strings are Hermitian unitaries and satisfy
+$\tau_n(P_\alpha^\dagger P_\beta)=\one_{\alpha=\beta}$. They form an
+orthonormal basis, so each operator has the unique expansion
+\[
+ A=\sum_{\alpha\in G^n}\widehat A(\alpha)P_\alpha,\qquad
+ \widehat A(\alpha)=\tau_n(P_\alpha A).
+\]
+It has \emph{Pauli degree at most $k$} if
+$\widehat A(\alpha)=0$ for $|\alpha|>k$.
+
+Choose $h:[n]\to[D]$ uniformly from all maps and $r\in G^n$ uniformly,
+independently. Define
+\begin{equation}\label{eq:fold}
+ (H\alpha)_b=\sum_{i:h(i)=b}\alpha_i,\qquad
+ \chi_r(\alpha)=(-1)^{\sum_i r_i\cdot\alpha_i},\qquad
+ \Phi_{h,r}(P_\alpha)=\chi_r(\alpha)P_{H\alpha},
+\end{equation}
+and extend $\Phi_{h,r}$ complex-linearly. The sums in $G$ are modulo $2$.
+
+\begin{theorem}[Quartic degree bound]\label{thm:main}
+There are absolute constants $C_0,C_1>0$ such that, for all integers
+$n,k,D\ge1$ and all degree-at-most-$k$ operators $A,B$ on $n$ qubits,
+if $D\ge C_0k^4$, then
+\begin{equation}\label{eq:main}
+ \E_{h,r}\norm{\Phi_{h,r}(AB)-\Phi_{h,r}(A)\Phi_{h,r}(B)}_2^2
+ \le \frac{C_1k^4}{D}\norm A_4^2\norm B_4^2 .
+\end{equation}
+In particular, for every degree-at-most-$k$ operator $Q$,
+\begin{equation}\label{eq:positive}
+ \E_{h,r}\norm{\Phi_{h,r}(Q^\dagger Q)
+ -\Phi_{h,r}(Q)^\dagger\Phi_{h,r}(Q)}_2^2
+ \le \frac{C_1k^4}{D}\norm Q_4^4.
+\end{equation}
+No Hermitianity assumption is imposed. For example,
+$C_0=2^{22}$ and $C_1=3\cdot2^{22}$ are valid; these constants are
+deliberately not optimized.
+\end{theorem}
+
+The map in \eqref{eq:fold} is exactly the unweighted Pauli folding map
+in \cite{paper}. Lemma 4.22 there has $k^{16}$ in both the hypothesis
+on $D$ and the error estimate. Theorem \ref{thm:main} improves both
+occurrences to $k^4$.
+
+We will repeatedly use the elementary trace estimate
+\begin{equation}\label{eq:holder}
+ |\tau_m(A_1A_2(A_3A_4)^\dagger)|
+ \le\prod_{j=1}^4\norm{A_j}_4.
+\end{equation}
+Indeed, Hilbert--Schmidt Cauchy--Schwarz bounds the left side by
+$\norm{A_1A_2}_2\norm{A_3A_4}_2$, while
+\[
+ \norm{UV}_2^2
+ =\tau_m((U^\dagger U)(VV^\dagger))
+ \le\norm{U^\dagger U}_2\norm{VV^\dagger}_2
+ =\norm U_4^2\norm V_4^2 .
+\]
+
+\section{An elementary polynomial coefficient bound}
+
+The improvement in the exponent comes from using a higher derivative
+estimate once, followed by polarization, instead of applying a
+first-derivative estimate successively in many variables.
+
+\begin{lemma}[Endpoint derivatives]\label{lem:endpoint}
+Let $p$ be a complex polynomial of degree at most $d$, and let
+$1\le v\le d$. Then
+\begin{equation}\label{eq:endpoint}
+ |p^{(v)}(0)|
+ \le \frac{2^v d^{2v}}{(2v-1)!!}
+       \sup_{0\le t\le1}|p(t)|,
+ \qquad (2v-1)!!=\prod_{j=1}^v(2j-1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+First work on $[-1,1]$. Interpolate at the $d+1$ points
+$x_j=\cos(j\pi/d)$, $0\le j\le d$, with Lagrange basis $\ell_j$.
+For $j\ge1$,
+\[
+ \ell_j(1+y)=
+ \frac{y\prod_{m\ne0,j}(1-x_m+y)}
+      {\prod_{m\ne j}(x_j-x_m)} .
+\]
+All coefficients of positive powers $y^v$, $1\le v\le d$, in the
+numerator are positive. The denominator has sign $(-1)^j$.
+For $j=0$ all coefficients are positive. Therefore
+$\operatorname{sign}\ell_j^{(v)}(1)=(-1)^j$.
+
+The Chebyshev polynomial $T_d$, defined by
+$T_d(\cos\theta)=\cos(d\theta)$, satisfies $T_d(x_j)=(-1)^j$. Hence
+\[
+ \sum_{j=0}^d|\ell_j^{(v)}(1)|
+ =\sum_{j=0}^d(-1)^j\ell_j^{(v)}(1)=T_d^{(v)}(1).
+\]
+Interpolation and the triangle inequality consequently give
+$|p^{(v)}(1)|\le T_d^{(v)}(1)\sup_{[-1,1]}|p|$, including for
+complex-valued $p$.
+
+The identity defining $T_d$ gives its differential equation
+\[
+ (1-x^2)T_d''(x)-xT_d'(x)+d^2T_d(x)=0.
+\]
+Differentiating $s$ times and evaluating at $1$ yields
+\[
+ (2s+1)T_d^{(s+1)}(1)=(d^2-s^2)T_d^{(s)}(1).
+\]
+Since $T_d(1)=1$,
+\[
+ T_d^{(v)}(1)
+ =\frac{\prod_{s=0}^{v-1}(d^2-s^2)}{(2v-1)!!}
+ \le\frac{d^{2v}}{(2v-1)!!}.
+\]
+Reflection gives the same estimate at $-1$, and the affine change of
+variables from $[-1,1]$ to $[0,1]$ supplies the factor $2^v$.
+\end{proof}
+
+\begin{lemma}[Squarefree coefficient on a simplex]\label{lem:simplex}
+Let $F(z_1,\ldots,z_v)$ be a complex polynomial of total degree at most
+$d$, bounded in modulus by $M$ on
+\[
+ \Delta_v=\{z\in\mathbb R^v:z_a\ge0,\ \sum_a z_a\le1\}.
+\]
+If $1\le v\le d$, then
+\begin{equation}\label{eq:simplex}
+ |[z_1\cdots z_v]F|
+ \le\frac{8^v v^v d^{2v}}{(2v)!}M
+ \le\left(\frac{2e^2d^2}{v}\right)^vM.
+\end{equation}
+If $v>d$, the coefficient is zero. Here $[z_1\cdots z_v]$ means
+coefficient extraction, equivalently $\partial_1\cdots\partial_vF(0)$.
+\end{lemma}
+\begin{proof}
+Let $Q_v$ be the homogeneous component of total degree $v$ in $F$.
+For $x\in\Delta_v$, the polynomial $t\mapsto F(tx)$ is bounded by $M$
+on $[0,1]$, and its coefficient of $t^v$ equals $Q_v(x)$. Lemma
+\ref{lem:endpoint} and
+$v!(2v-1)!!=(2v)!/2^v$ give
+\[
+ |Q_v(x)|\le\frac{4^v d^{2v}}{(2v)!}M .
+\]
+For $S\subseteq[v]$, let $\one_S$ be its indicator vector.
+Inclusion--exclusion on monomials shows that
+\[
+ [z_1\cdots z_v]F
+ =\sum_{S\subseteq[v]}(-1)^{v-|S|}Q_v(\one_S).
+\]
+Indeed, only monomials involving every variable survive, and a
+degree-$v$ monomial involving all $v$ variables is $z_1\cdots z_v$.
+For nonempty $S$, homogeneity gives
+\[
+ |Q_v(\one_S)|=|S|^v|Q_v(\one_S/|S|)|
+ \le v^v\frac{4^v d^{2v}}{(2v)!}M.
+\]
+There are at most $2^v$ summands, proving the first bound.
+Finally $(2v)!\ge(2v/e)^{2v}$ gives the second. The factorial estimate
+itself follows by comparing $\sum_{j=1}^{2v}\log j$ with
+$\int_1^{2v}\log x\,dx$.
+\end{proof}
+
+\section{Fourier sums and distinct coordinate placements}
+
+Define the Pauli phases by
+\[
+ P_sP_t=\kappa(s,t)P_{s+t},\qquad
+ \kappa_m(\alpha,\beta)=\prod_{i=1}^m\kappa(\alpha_i,\beta_i).
+\]
+Thus $|\kappa|=1$ and $\kappa(0,s)=\kappa(s,0)=1$.
+Fix four degree-at-most-$k$ operators $A_1,\ldots,A_4$, and write
+\[
+ M=\prod_{j=1}^4\norm{A_j}_4,\qquad
+ \sum_*=\sum_{\alpha_1+\alpha_2+\alpha_3+\alpha_4=0}.
+\]
+For such a tuple $\al=(\alpha_1,\ldots,\alpha_4)$ put
+\begin{equation}\label{eq:c}
+ c(\al)=\widehat A_1(\alpha_1)\widehat A_2(\alpha_2)
+ \overline{\widehat A_3(\alpha_3)\widehat A_4(\alpha_4)}
+ \kappa_n(\alpha_1,\alpha_2)
+ \overline{\kappa_n(\alpha_3,\alpha_4)}.
+\end{equation}
+Expanding the Pauli products gives
+\begin{equation}\label{eq:tracebase}
+ \sum_*c(\al)=\tau_n(A_1A_2(A_3A_4)^\dagger).
+\end{equation}
+For each source coordinate let
+\[
+ t_i=(\alpha_{1,i},\ldots,\alpha_{4,i})\in
+ \HH:=\{(s_1,s_2,s_3,s_4)\in G^4:s_1+s_2+s_3+s_4=0\}.
+\]
+The group $\HH$ has $64$ elements. If $t_i\ne0$, at least two of its
+four components are nonzero. Consequently, whenever $c(\al)\ne0$,
+\begin{equation}\label{eq:active}
+ |\{i:t_i\ne0\}|\le\tfrac12\sum_{j=1}^4|\alpha_j|\le2k .
+\end{equation}
+
+For a function $W:\HH^v\to\C$, define
+\begin{equation}\label{eq:TW}
+ T(W)=\sum_*c(\al)
+ \sum_{\iota:[v]\hookrightarrow[n]}
+ W(t_{\iota(1)},\ldots,t_{\iota(v)}),
+\end{equation}
+where the arrow means that $\iota$ is injective.
+
+\begin{lemma}[Distinct-coordinate estimate]\label{lem:distinct}
+Suppose $W(t_1,\ldots,t_v)=0$ whenever any one argument is zero.
+Then
+\begin{equation}\label{eq:distinct}
+ |T(W)|\le
+ \left(\frac{512k^2}{v}\right)^v\norm W_\infty M .
+\end{equation}
+For $v>2k$, the left side is zero.
+\end{lemma}
+\begin{proof}
+All characters of $\HH$ are real-valued, with values in $\{1,-1\}$.
+Fourier inversion on $\HH^v$ gives
+\[
+ W(\ts)=\sum_{\ph}\widehat W(\ph)\prod_{a=1}^v\varphi_a(t_a),
+ \qquad
+ \widehat W(\ph)=64^{-v}\sum_{\ts\in\HH^v}
+     W(\ts)\prod_a\varphi_a(t_a).
+\]
+The character orthogonality relations imply Parseval's identity, so
+Cauchy--Schwarz gives
+\begin{equation}\label{eq:fourierl1}
+ \sum_{\ph}|\widehat W(\ph)|
+ \le (64^v)^{1/2}
+       \left(64^{-v}\sum_{\ts}|W(\ts)|^2\right)^{1/2}
+ \le8^v\norm W_\infty .
+\end{equation}
+These elementary orthogonality relations follow by pairing each
+summand with its translate by an element where a nontrivial character
+equals $-1$.
+
+Subtract evaluation at zero in each coordinate of the Fourier
+expansion. This operation fixes $W$ by hypothesis and gives
+\begin{equation}\label{eq:centered}
+ W(\ts)=\sum_{\ph}\widehat W(\ph)
+                \prod_{a=1}^v(\varphi_a(t_a)-1).
+\end{equation}
+
+Fix $\ph$ and consider the categorical polynomial
+\begin{equation}\label{eq:F}
+ F(z)=\sum_*c(\al)\prod_{i=1}^n
+ \left[1+\sum_{a=1}^vz_a(\varphi_a(t_i)-1)\right].
+\end{equation}
+By \eqref{eq:active}, its total degree is at most $2k$.
+Since each coordinate factor is affine in all the variables together,
+\begin{equation}\label{eq:injectivecoefficient}
+ [z_1\cdots z_v]F
+ =\sum_*c(\al)\sum_{\iota:[v]\hookrightarrow[n]}
+          \prod_{a=1}^v(\varphi_a(t_{\iota(a)})-1).
+\end{equation}
+In particular no correction for repeated coordinates is needed.
+
+For $z\in\Delta_v$, independently at each source coordinate choose a
+category $a$ with probability $z_a$, or the identity category with
+probability $1-\sum_a z_a$. The corresponding multiplier is
+$\varphi_a(t_i)$, or $1$, respectively. Its expectation is the factor
+in brackets in \eqref{eq:F}.
+
+Every character of $\HH$ has a representation
+\[
+ \varphi(s_1,s_2,s_3,s_4)
+ =\prod_{j=1}^4(-1)^{\nu_j\cdot s_j}
+\]
+for suitable $\nu_j\in G$ (take $\nu_4=0$ and use
+$\HH\cong G^3$). If $\nu=(a,b)$, direct multiplication of Pauli matrices
+gives
+\[
+ P_{(b,a)}P_sP_{(b,a)}^\dagger=(-1)^{\nu\cdot s}P_s.
+\]
+Thus, for each realization of the categories, the Fourier multiplier
+in \eqref{eq:F} conjugates each $A_j$ by a tensor product of Pauli
+unitaries. The four conjugations may be correlated; this is harmless.
+By \eqref{eq:tracebase} and \eqref{eq:holder}, their trace expression
+has modulus at most $M$. Averaging proves
+$\sup_{\Delta_v}|F|\le M$.
+
+Apply Lemma \ref{lem:simplex} with $d=2k$. Since $e^2<8$,
+\[
+ |[z_1\cdots z_v]F|
+ \le\left(\frac{8e^2k^2}{v}\right)^vM
+ \le\left(\frac{64k^2}{v}\right)^vM .
+\]
+Equations \eqref{eq:fourierl1}--\eqref{eq:injectivecoefficient} give
+\eqref{eq:distinct}. If $v>2k$, every injection in \eqref{eq:TW}
+has a zero argument for every contributing Fourier tuple, so $T(W)=0$.
+\end{proof}
+
+\section{A recursive expansion of collision phases}
+
+For fixed $h$, define two source-indexed product coefficient vectors:
+\begin{align}
+ m_0(A,B)_\gamma
+ &=\sum_{\alpha+\beta=\gamma}
+    \widehat A(\alpha)\widehat B(\beta)\kappa_n(\alpha,\beta),\label{eq:m0}\\
+ m_1(A,B)_\gamma
+ &=\sum_{\alpha+\beta=\gamma}
+    \widehat A(\alpha)\widehat B(\beta)\kappa_D(H\alpha,H\beta).\label{eq:m1}
+\end{align}
+The subscript $1$ retains an implicit dependence on $h$.
+For $\epsilon,\eta\in\{0,1\}$ put
+\begin{equation}\label{eq:Lambda}
+ \Lambda_{\epsilon\eta}(h)
+ =\sum_{\gamma\in G^n}
+     m_\epsilon(A_1,A_2)_\gamma
+       \overline{m_\eta(A_3,A_4)_\gamma}.
+\end{equation}
+In particular $\Lambda_{00}=\sum_*c(\al)$ is independent of $h$.
+
+Fix $\epsilon,\eta$. For a finite coordinate set $B$, define
+\begin{align}
+ \theta_B(\alpha,\beta)
+ &=\frac{\kappa(\sum_{i\in B}\alpha_i,\sum_{i\in B}\beta_i)}
+          {\prod_{i\in B}\kappa(\alpha_i,\beta_i)},\label{eq:theta}\\
+ \Theta_B((t_i)_{i\in B})
+ &=\theta_B(\alpha_1,\alpha_2)^\epsilon
+          \overline{\theta_B(\alpha_3,\alpha_4)}^{\,\eta}.\label{eq:Theta}
+\end{align}
+Empty products have value $1$. Tensorization of $\kappa$ shows that
+\begin{equation}\label{eq:fibers}
+ \Lambda_{\epsilon\eta}(h)
+ =\sum_*c(\al)\prod_{B\in\Fib(h)}\Theta_B((t_i)_{i\in B}),
+\end{equation}
+where $\Fib(h)$ denotes the nonempty fibers of $h$. Directly from the
+definitions,
+\begin{equation}\label{eq:theta-properties}
+ |\Theta_B|=1,\qquad
+ \Theta_\varnothing=\Theta_{\{i\}}=1,\qquad
+ t_i=0\Longrightarrow\Theta_B=\Theta_{B\setminus\{i\}}.
+\end{equation}
+The functions depend only on the listed local tuples, not on the names
+of the source coordinates.
+
+Define $K_B$ for nonempty $B$ recursively by
+\begin{equation}\label{eq:recursion}
+ \Theta_B=\sum_{\pi\in\Part(B)}\prod_{C\in\pi}K_C .
+\end{equation}
+The one-block term is $K_B$, and all other terms involve proper subsets,
+so this identity uniquely defines $K_B$. No partition inversion
+formula is needed.
+
+\begin{lemma}[Bounds for the recursive coefficients]\label{lem:K}
+One has $K_{\{i\}}=1$. For $|B|\ge2$, $K_B$ vanishes if any input
+$t_i$ is zero. Moreover, for every nonempty $B$,
+\begin{equation}\label{eq:Kbound}
+ \norm{K_B}_\infty\le4^{|B|-1}(|B|-1)!.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The singleton statement follows from \eqref{eq:theta-properties}.
+For zero-input vanishing, induct on $|B|$ and suppose $t_x=0$.
+In the proper-partition terms in \eqref{eq:recursion}, those where $x$
+is a singleton sum to $\Theta_{B\setminus\{x\}}=\Theta_B$.
+Every other proper partition has a smaller nonsingleton block
+containing $x$ and vanishes by induction. Subtraction gives $K_B=0$.
+
+To bound $K_B$, distinguish $x\in B$ and group the partitions in
+\eqref{eq:recursion} by their block containing $x$. This gives
+\begin{equation}\label{eq:distinguished}
+ K_B=\Theta_B-
+       \sum_{\substack{x\in C\subsetneq B}}K_C\Theta_{B\setminus C}.
+\end{equation}
+Assume \eqref{eq:Kbound} for smaller sets, and put $m=|B|\ge2$. Then
+\[
+ \norm{K_B}_\infty
+ \le1+\sum_{s=1}^{m-1}
+       \binom{m-1}{s-1}4^{s-1}(s-1)!.
+\]
+After division by $4^{m-1}(m-1)!$, the right side is
+\[
+ \frac1{4^{m-1}(m-1)!}
+ +\sum_{t=1}^{m-1}\frac1{4^t t!}
+ \le\frac14+\sum_{t=1}^\infty4^{-t}
+ =\frac7{12}<1.
+\]
+Together with the singleton case, this proves the induction.
+\end{proof}
+
+\section{Averaging collisions and summing their ranks}
+
+\begin{proposition}[Four-linear estimate]\label{prop:four}
+For degree-at-most-$k$ operators $A_1,\ldots,A_4$ and every
+$\epsilon,\eta\in\{0,1\}$, if $D\ge2^{22}k^4$, then
+\begin{equation}\label{eq:four}
+ |\E_h\Lambda_{\epsilon\eta}(h)-\Lambda_{00}|
+ \le\frac{2^{22}k^4}{D}\prod_{j=1}^4\norm{A_j}_4.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Fix a contributing Fourier tuple and let $S=\{i:t_i\ne0\}$. By
+\eqref{eq:active}, $|S|\le2k$. Zero inputs can be removed from each
+factor $\Theta_B$, so expand the fibers of $h|_S$ using
+\eqref{eq:recursion}. For a fixed partition $\pi$ of $S$, its coefficient
+$\prod_{B\in\pi}K_B$ occurs precisely when $h$ is constant on each
+block of $\pi$. Independent uniform hashing gives probability
+\[
+ D^{-q(\pi)},\qquad q(\pi)=\sum_{B\in\pi}(|B|-1)=|S|-|\pi|.
+\]
+Different blocks are allowed to have the same hash value. Thus
+\begin{equation}\label{eq:averageidentity}
+ \E_h\prod_{B\in\Fib(h|_S)}\Theta_B
+ =\sum_{\pi\in\Part(S)}D^{-q(\pi)}\prod_{B\in\pi}K_B.
+\end{equation}
+This is an expansion over partitions refining the actual fibers,
+not over events prescribing the exact fibers.
+
+The all-singleton partition contributes $1$. For any other partition
+discard the singleton blocks, let $v$ be the number of vertices in
+the remaining blocks, and let $q$ be its rank. The remaining
+$v-q$ blocks all have size at least two. Therefore
+\begin{equation}\label{eq:rankrange}
+ q+1\le v\le2q,\qquad v\le2k.
+\end{equation}
+Let $\mathcal P_{v,q}$ be the partitions $\pi$ of $[v]$ with no
+singleton blocks and with exactly $v-q$ blocks, and define
+\[
+ W_\pi(t_1,\ldots,t_v)=\prod_{B\in\pi}K_B((t_a)_{a\in B}).
+\]
+Relabeling the $v$ source coordinates by $[v]$ counts each collection
+exactly $v!$ times. The zero-input vanishing from Lemma \ref{lem:K}
+allows us to sum over all injective placements in $[n]$: a placement
+outside $S$ contributes zero. Consequently \eqref{eq:fibers} and
+\eqref{eq:averageidentity} give the exact expansion
+\begin{align}
+ \E_h\Lambda_{\epsilon\eta}-\Lambda_{00}
+ &=\sum_{q\ge1}D^{-q}R_q,\label{eq:rankexpansion}\\
+ R_q
+ &=\sum_{v=q+1}^{\min(2q,2k)}
+       \frac1{v!}\sum_{\pi\in\mathcal P_{v,q}}T(W_\pi).
+       \label{eq:Rq}
+\end{align}
+All sums are finite; an empty range contributes zero.
+
+By Lemma \ref{lem:K},
+\[
+ \norm{W_\pi}_\infty
+ \le4^q\prod_{B\in\pi}(|B|-1)!.
+\]
+The sum of these factorial weights is particularly simple:
+\begin{equation}\label{eq:cycles}
+ \sum_{\pi\in\mathcal P_{v,q}}
+       \prod_{B\in\pi}(|B|-1)!\le v!.
+\end{equation}
+To see this, a block of size $s$ has $(s-1)!$ possible cyclic orders.
+Thus each summand counts the permutations whose cycle supports are
+exactly the blocks of $\pi$. Different support partitions are disjoint,
+and there are $v!$ permutations in total.
+
+Apply Lemma \ref{lem:distinct} and \eqref{eq:cycles} to \eqref{eq:Rq}:
+\begin{align}
+ |R_q|
+ &\le4^qM\sum_{v=q+1}^{\min(2q,2k)}
+              \left(\frac{512k^2}{v}\right)^v\notag\\
+ &\le4^q q(512k^2)^{2q}M
+ \le(2^{21}k^4)^qM .\label{eq:rankbound}
+\end{align}
+For the second inequality there are at most $q$ values of $v$,
+$v\le2q$, and $512k^2\ge1$; the last uses $q\le2^q$.
+
+If $D\ge2^{22}k^4$, the geometric series in
+\eqref{eq:rankexpansion} is bounded by
+\[
+ M\sum_{q\ge1}\left(\frac{2^{21}k^4}{D}\right)^q
+ \le \frac{2^{22}k^4}{D}M.
+\]
+This proves the proposition.
+\end{proof}
+
+\section{Completion of approximate multiplicativity}
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+The character property and linearity of $H$ give
+\begin{align*}
+ \Phi_{h,r}(AB)&=\sum_{\gamma\in G^n}
+       \chi_r(\gamma)m_0(A,B)_\gamma P_{H\gamma},\\
+ \Phi_{h,r}(A)\Phi_{h,r}(B)&=\sum_{\gamma\in G^n}
+       \chi_r(\gamma)m_1(A,B)_\gamma P_{H\gamma}.
+\end{align*}
+For fixed $h$, character orthogonality yields
+$\E_r[\chi_r(\gamma)\chi_r(\gamma')]=\one_{\gamma=\gamma'}$.
+Since every $P_{H\gamma}$ has normalized squared norm $1$, we get
+\begin{equation}\label{eq:signaverage}
+ \E_r\norm{\Phi_{h,r}(AB)-\Phi_{h,r}(A)\Phi_{h,r}(B)}_2^2
+ =\sum_\gamma|m_0(A,B)_\gamma-m_1(A,B)_\gamma|^2.
+\end{equation}
+Distinct source labels are orthogonal after averaging over $r$ even
+if their folded Pauli labels coincide.
+
+Set $(A_1,A_2,A_3,A_4)=(A,B,A,B)$ in \eqref{eq:Lambda}. The right side
+of \eqref{eq:signaverage} is
+$\Lambda_{00}-\Lambda_{01}-\Lambda_{10}+\Lambda_{11}$.
+After averaging over $h$ this becomes
+\[
+ (\E_h\Lambda_{11}-\Lambda_{00})
+ -(\E_h\Lambda_{01}-\Lambda_{00})
+ -(\E_h\Lambda_{10}-\Lambda_{00}).
+\]
+Apply Proposition \ref{prop:four} to the three terms. Since
+$M=\norm A_4^2\norm B_4^2$, we obtain \eqref{eq:main} with
+$C_1=3\cdot2^{22}$.
+
+Finally $\Phi_{h,r}$ preserves adjoints: its basis elements are
+Hermitian and its multipliers $\chi_r(\alpha)$ are real. Therefore
+taking $A=Q^\dagger$ and $B=Q$, and using
+$\norm{Q^\dagger}_4=\norm Q_4$, proves \eqref{eq:positive}.
+\end{proof}
+
+\section{A quadratic obstruction and the remaining gap}
+
+\begin{proposition}[An exponent below two is impossible]\label{prop:lower}
+For every $k\ge1$ and $D\ge4k^2$, there are degree-$k$ Pauli strings
+$A,B$ on $2k$ qubits such that $\norm A_4=\norm B_4=1$ and
+\begin{equation}\label{eq:lower}
+ \E_{h,r}\norm{\Phi_{h,r}(AB)-\Phi_{h,r}(A)\Phi_{h,r}(B)}_2^2
+ \ge \frac{k^2}{D}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $S,T$ be disjoint coordinate sets of size $k$, and choose $A$ to
+have label $X$ on $S$ and identity elsewhere, while $B$ has label $Z$
+on $T$ and identity elsewhere. Both are Hermitian unitaries, so their
+normalized Schatten norms are $1$.
+
+For a fixed pair $(i,j)\in S\times T$, consider the event that
+$h(i)=h(j)$ and every other coordinate has a distinct hash value,
+different also from this common value. It has probability
+\[
+ \frac{(D)_{2k-1}}{D^{2k}},\qquad
+ (D)_m=D(D-1)\cdots(D-m+1).
+\]
+The events for the $k^2$ cross pairs are disjoint. On any such event,
+the original product has phase $1$, whereas the folded product has
+phase $\kappa(X,Z)=-i$. Their output Pauli labels and random signs
+agree, so the squared normalized defect is $|1-(-i)|^2=2$.
+All other hashes have nonnegative squared defect. Hence the
+expectation is at least
+\begin{equation}\label{eq:lower-exact}
+ \frac{2k^2(D)_{2k-1}}{D^{2k}}
+ =\frac{2k^2}{D}
+       \prod_{j=0}^{2k-2}\left(1-\frac jD\right).
+\end{equation}
+For $D\ge4k^2$, the product is at least
+\[
+ 1-\sum_{j=0}^{2k-2}\frac jD
+ =1-\frac{(2k-2)(2k-1)}{2D}\ge\frac12.
+\]
+Here $\prod_j(1-u_j)\ge1-\sum_j u_j$ for $0\le u_j\le1$ follows by
+induction. This proves \eqref{eq:lower}.
+\end{proof}
+
+Thus a uniform bound of the form $Ck^a/D$ cannot hold for any $a<2$,
+even if it is only asserted for sufficiently large $D$.
+The rigorous upper exponent proved in this note is $4$; the lower
+example leaves the interval from $2$ to $4$ unresolved.
+
+The scalar-polynomial step explains a limitation of this proof.
+The polynomial
+\[
+ F(z_1,z_2)=T_d(1-2z_1-2z_2)
+\]
+is bounded by $1$ on $\Delta_2$, but
+\[
+ [z_1z_2]F=4T_d''(1)=\frac43d^2(d^2-1).
+\]
+Therefore simplex boundedness and degree alone permit a second mixed
+coefficient of order $d^4$. Improving beyond the quartic exponent
+requires additional structure of the Pauli trace expressions or
+additional cancellation in the full multiplication defect. This
+example is a limitation of the polynomial estimate, not a lower
+bound of order $k^4/D$ for Pauli folding.
+
+\begin{thebibliography}{1}
+\bibitem{paper}
+Yangjing Dong, Zhenyu Jiang, Minglong Qin, Penghui Yao, and Haigang Zhou.
+\emph{A Dichotomy for $\mathrm{MIP}^*$ in the Presence of Unital Noise}.
+arXiv:2609.39318v2, November 5, 2026.
+\url{https://arxiv.org/abs/2609.39318v2}.
+See Lemma 4.22, Section 4.3, and Appendix D.
+\end{thebibliography}
+\end{document}

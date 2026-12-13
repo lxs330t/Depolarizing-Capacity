@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundTwentyThreeSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundTwentyThreeSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundTwentyThreeSerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\setkeys{Gin}{keepaspectratio}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第二十三轮：逻辑价格、正算子历史账本与曲率缺口},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第二十三轮完整研究记录}
+\fancyhead[R]{2026-10-22}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}逻辑价格、正算子历史账本与曲率缺口\\单向 tight \(\sup m/n\) 第二十三轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 22 日（Asia/Shanghai）}
+\allowdisplaybreaks[2]
+\begin{document}
+\maketitle
+\begin{abstract}
+固定正噪声的实际联合增益有效尾界与最终 tight rate 仍开放。本轮证明低信息 Pauli 记录能同时支付外部局部重优化和完整逻辑价格；任意真实匹配切割的价格非负且凹，其正算子梯度在真实历史树上具有无深度因子的根预算。进一步以全 singlet 的完整 Kronecker 模式证明平均共轭类 diamond 随机化及显式全群混合，允许任意量子边界。实际四自旋模块给出全正噪声区间的量子旗标信息成本障碍，二值全局切割检验则暴露低熵记录与量子几何的区别。剩余核心是联合价格曲率的有效近似张量化，而不是端点表示或梯度正性。报告保留全块长证明、明确适用范围、独立审查与可复跑证书。
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

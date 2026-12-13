@@ -1,0 +1,1174 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=21mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundSevenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundSevenSerifSubset.otf,ItalicFeatures={FakeSlant=0.16}]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathrsfs}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,pdftitle={完整Kn与tight rate：第七轮研究报告}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{完整 $K_n$ 与 tight rate：第七轮}
+\fancyhead[R]{2026-10-19}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=2em}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{证明}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\TC}{\operatorname{TC}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\K}{K}
+\newcommand{\G}{\mathcal G}
+\newcommand{\F}{\mathcal F}
+\newcommand{\M}{\mathfrak M}
+\newcommand{\Z}{\mathfrak Z}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\bits}{\text{ bits}}
+\newcommand{\status}[1]{\textbf{状态：#1。}}
+\begin{document}
+\begin{center}
+{\LARGE 完整 $K_n$ 的实际结构如何约束真正的泄漏}\\[6pt]
+{\Large 单向 noisy-EPR tight rate：第七轮集中研究}\\[8pt]
+2026年10月19日
+\end{center}
+
+\noindent\textbf{本轮结论。}
+尚未证明目标不等式 (H)，没有得到 tight 数值，也没有改善此前数值上下界。
+已完成的主要推进是：以至多 $O(\log n)$ 的显式代价，
+把任意混态优化归约到\emph{任意码子空间的均匀态}；
+证明实际 singlet 码的泄漏只能由多位置环境联合显现；
+构造指数秩、线性长度的局部完全隐藏码，以及指数秩、块间泄漏修正线性为负的实际通道例；
+给出带真实长度偏移的可求和余项闭合定理。
+这些结论缩小了未知命题并排除了错误捷径，尚未提供所缺的全码熵几何上界。
+
+本文区分三种状态：新推导且已核验的定理；继承自前轮的归约；以及尚未证明的桥梁。
+每个本轮主要结论均给出推导；完整补充证明、独立审查和严格算术证书在随附材料中。
+经典分层熵、好量子码存在性及 AQEC 相对熵等已有技术明确归属，本文不据应用推导主张公开文献优先权。
+
+\tableofcontents
+\newpage
+
+\section{模型、符号与最终目标}
+
+所有熵和相对熵均用 $\log_2$；$\ln$ 表示自然对数。
+物理噪声固定为
+\begin{equation}
+\N(X)=\frac45X+\frac1{15}\sum_{a=x,y,z}\sigma_aX\sigma_a
+=\eta X+\beta\Tr(X)\frac{I_2}{2},
+\quad \eta=\frac{11}{15},\quad\beta=\frac4{15}.
+\label{eq:noise}
+\end{equation}
+总非单位 Pauli 概率为 $1/5$，不能与 replacement 概率 $\beta$ 混淆。
+研究 Alice 向 Bob 通信的单向 LOCC，要求全局误差趋零。
+
+对偶数 $n$，$A_n=M_{n,0}$ 是完整 singlet multiplicity 空间，
+\[
+d_n=\dim A_n=\frac1{n/2+1}\binom n{n/2}.
+\]
+令 $V_n:A_n\to(\mathbb C^2)^{\otimes n}$ 为等距嵌入，
+$K_n=\N^{\otimes n}\circ\operatorname{Ad}_{V_n}$。
+全文可用未压缩物理输出计算；去掉固定 spin 因子的版本必须可逆地保留参考信息。
+互补 $K_n^c$ 始终是真实 Stinespring 环境。
+
+输入 $\tau$ 的纯化记作 $R$，输出为 $B,E$。定义
+\begin{align}
+I_c(\tau,K_n)&=S(B)-S(E),&
+\delta(\tau)&=I(R:E)=S(\tau)-I_c(\tau,K_n),\label{eq:delta}\\
+T_2(\tau,K_n)&=2I_c(\tau,K_n)-S(\tau)=S(\tau)-2\delta(\tau),&
+a_n&=\max_\tau T_2(\tau,K_n).
+\label{eq:score}
+\end{align}
+记双块最大值为 $\widetilde a_n^{(2)}=\max_\tau T_2(\tau,K_n^{\otimes2})$，
+净增益为 $\G_n=\widetilde a_n^{(2)}-2a_n$。
+前轮已建立的容量保真归约是
+\begin{equation}
+R_*=\sup m/n=D_\to(\rho)=Q(\N)
+=\sup_{n\text{ even}}\frac{a_n}{n}
+=\lim_{n\to\infty,\;2\mid n}\frac{a_n}{n}.
+\label{eq:inherited}
+\end{equation}
+式 \eqref{eq:inherited} 作为继承定理使用，证明见随附前轮材料；本轮不重新认证昂贵的旧容量下界。
+
+当前充分目标为找到不依赖 $n$ 或未知容量的显式 $G<\infty$，使
+\begin{equation}
+\tag{H}
+\G_n\le G\phi(n),\qquad
+\phi(n)=\sqrt{n\log_2(n+1)}
+\quad\text{对所有偶数 }n.
+\label{eq:H}
+\end{equation}
+对每个联合输入，等价的泄漏形式是
+\begin{equation}
+I(R:EF)\ge\frac{S(\tau)-2a_n-e_n}{2},\qquad e_n=G\phi(n).
+\label{eq:bridgeold}
+\end{equation}
+这里只要求上界中的 $2a_n$ 真正允许局部重优化。
+若 $\tau$ 的两个逻辑块记作 $A,C$，两个输出记作 $B,D$，则
+\begin{align}
+\Gamma_n(\tau)&=T_2(\tau,K_n^{\otimes2})
+-T_2(\tau_A,K_n)-T_2(\tau_C,K_n)\notag\\
+&=I(A:C)+2[I(E:F)-I(B:D)],\label{eq:Gamma}\\
+\G_n&=\max_\tau\{\Gamma_n(\tau)-s_n(\tau_A)-s_n(\tau_C)\},
+\quad s_n(\rho)=a_n-T_2(\rho,K_n).
+\label{eq:slack}
+\end{align}
+证明 \eqref{eq:Gamma} 只需展开三个输出熵的差；
+\eqref{eq:slack} 随即由定义得到。
+单独让 $\Gamma_n$ 很大或找到局部次优输入，均不足以反驳 (H)。
+由 $2a_n\le\widetilde a_n^{(2)}\le a_{2n}$ 和 \eqref{eq:inherited}，
+定性 $\G_n=o(n)$ 已知；未知的是显式有效速度。
+
+\section{文献检索带来的可用工具与适用边界}
+
+本轮检索扩展到经典编码、非交换分析、纠错几何、近似恢复、
+代数优化与 CV 几何。下表列出真正进入证明链的工具；
+不是把不同噪声模型的结论直接移植到 \eqref{eq:noise}。
+
+\begin{longtable}{p{.22\textwidth}p{.34\textwidth}p{.35\textwidth}}
+\toprule
+原始文献方向 & 本轮使用 & 必须保留的边界\\
+\midrule
+\endhead
+Li 分层熵 \cite{Li} &
+嵌套均匀分解，精确控制谱混合代价 &
+经典对象已有；不直接给出量子全码 converse\\
+King 超收缩 \cite{King} &
+实际退极化通道、全维 Schatten 范数界 &
+未附加量子参考，不能直接替代相对熵泄漏\\
+Ouyang--Lai \cite{OL} &
+广义权重枚举量、KL 平方缺陷 &
+Kraus 单项与成对乘积须区分；小 Frobenius 不等于小互信息\\
+Zhao--Liu \cite{ZL} &
+完整误差 Gram 的相对熵恰是 $\log D-I_c$ &
+码维数增长时，归一化泄漏与绝对泄漏不同\\
+Petz 近优恢复 \cite{Petz} &
+完整 QEC 矩阵可给恢复保真度证书 &
+近优 decoder 不自动给目标所需的泄漏下界\\
+量子 BL 对偶 \cite{BL} &
+帮助识别相对熵与算子变分接口 &
+当前泛函有负系数，不能直接套正系数定理\\
+一般码 SDP 与有理证书 \cite{SDP,Rational} &
+保留非稳定子码；浮点候选转严格证书 &
+固定长度/距离的完备性不等于容量收敛速度\\
+CV MacWilliams \cite{CVW} &
+全阶函数、正性与几何约束的技术来源 &
+位移噪声的距离界不是固定 Pauli 噪声的熵界\\
+Winter 连续性 \cite{Winter} &
+仅用有限参考维数控制 DV/CV 的泄漏误差 &
+需要带参考、全输入一致的近似\\
+\bottomrule
+\end{longtable}
+
+另外，渐近好量子码及 DFS 级联技术 \cite{CS,DFS} 用于构造真实高秩障碍；
+表示论优化的阈值工作 \cite{Symmetry} 说明简并可改善编码，
+但阈值下界不能充当最优率 converse。
+前轮已分析 9.30 文献的固定激发 cutoff Gaussian 桥梁；
+其贡献和局限在本轮仍按前轮记录使用，不声称重新完成了不存在于当前材料中的全码 CV 逼近。
+
+\section{已完成：任意混态以 $O(\log n)$ 代价归约到任意平坦码}
+
+\status{全块长已证，适用任意有限维信道}
+本节的 $K:A\to B$ 可任意，输入维数为 $d$。
+定义
+\[
+a(K)=\max_\rho T_2(\rho,K),\qquad
+b(K)=\max_{P=P^2=P^\dagger\ne0}T_2(P/\Tr P,K).
+\]
+这里允许所有子空间，未假设稳定子、置换不变、乘积结构或低秩。
+
+\begin{theorem}[精确分层正规形]\label{thm:flat}
+令
+\[
+z_1=1,\quad z_k=\frac{(k-1)^{k-1}}{k^k}\ (k\ge2),\quad
+Z_d=\sum_{k=1}^d z_k,\quad c_d=\log_2 Z_d.
+\]
+则
+\begin{equation}
+\boxed{0\le a(K)-b(K)\le c_d\le\log_2(1+\ln d).}
+\label{eq:flat}
+\end{equation}
+归约无需 cutoff、近似纯化或最小本征值下界。
+\end{theorem}
+
+\begin{proof}
+设 $\rho=\sum_{i=1}^d\lambda_i|i\rangle\langle i|$，
+$\lambda_1\ge\cdots\ge\lambda_d\ge0$，$\lambda_{d+1}=0$。
+取
+\[
+q_k=k(\lambda_k-\lambda_{k+1}),\quad
+P_k=\sum_{i\le k}|i\rangle\langle i|,\quad\pi_k=P_k/k.
+\]
+逐项相消得 $\sum_kq_k=1$，并且
+$\sum_{k\ge i}q_k/k=\lambda_i$，故
+\begin{equation}
+\rho=\sum_kq_k\pi_k\quad\text{精确成立}.
+\label{eq:layers}
+\end{equation}
+零本征值或简并产生 $q_k=0$，均无边界问题。
+
+对同一 ensemble 的输入、Bob 和真实环境 Holevo 量，记作
+$\chi_A,\chi_B,\chi_E$。直接展开熵：
+\begin{equation}
+T_2(\rho)-\sum_kq_kT_2(\pi_k)
+=2\chi_B-2\chi_E-\chi_A\le\chi_A.
+\label{eq:holevo}
+\end{equation}
+不等式用 $\chi_B\le\chi_A$ 的数据处理和 $\chi_E\ge0$；
+没有在物理上测量输入谱标签，也未丢弃参考。
+
+定义 Li 的分层熵 \cite{Li}
+\[
+u_k=k\log_2 k-(k-1)\log_2(k-1),\qquad
+\Lambda(\rho)=\sum_k\lambda_k u_k.
+\]
+分部求和给出
+$\sum_kq_k\log_2 k=\Lambda(\rho)$，所以
+$\chi_A=S(\rho)-\Lambda(\rho)$。
+令 $\nu_k=z_k/Z_d$，则
+\begin{equation}
+D(\lambda\Vert\nu)
+=-H(\lambda)+\Lambda(\lambda)+\log_2 Z_d,
+\quad
+\chi_A=c_d-D(\lambda\Vert\nu)\le c_d.
+\label{eq:Gibbs}
+\end{equation}
+函数 $x\ln x$ 凸，故 $u_k$ 递增、$\nu_k$ 递减；
+因此 $\lambda=\nu$ 是合法谱，并达到输入 Holevo 代价的等号。
+由 $z_k\le1/k$，
+$Z_d\le H_d\le1+\ln d$。
+代回 \eqref{eq:holevo} 后取最大值，得 \eqref{eq:flat}。
+\end{proof}
+
+\begin{proposition}[这个谱代价在平坦分解方法中不可普适改成常数]
+即使允许非对易的平坦投影 ensemble，
+\[
+\min_{\rho=\sum_xp_x\pi_{P_x}}
+\left[S(\rho)-\sum_xp_x\log_2\rank P_x\right]
+=S(\rho)-\Lambda(\rho).
+\]
+\end{proposition}
+\begin{proof}
+Ky Fan 最大 $k$ 个本征值之和是凸函数，而
+\[
+\Lambda(\rho)=u_d\Tr\rho-
+\sum_{k<d}(u_{k+1}-u_k)\sum_{i\le k}\lambda_i(\rho)
+\]
+为凹函数。故任意上述 ensemble 都满足
+$\sum_xp_x\log\rank P_x\le\Lambda(\rho)$；
+嵌套分解 \eqref{eq:layers} 达到等号。
+另外 $\ln(1-x)\ge-x/(1-x)$ 给出 $z_k\ge1/(ek)$，
+所以 $Z_d\to\infty$。
+这只说明输入 Holevo 方法的普适代价无界；
+没有否定实际 $K_n$ 利用通道补偿可能进一步加强。
+\end{proof}
+
+同一 ensemble 还有
+\begin{equation}
+\delta(\rho)-\sum_xp_x\delta(\rho_x)
+=\chi_A-\chi_B+\chi_E\ge0.
+\label{eq:deltaConcave}
+\end{equation}
+嵌套层使 $\Lambda$ 精确线性，故
+\begin{equation}
+\boxed{\max_\rho[\Lambda(\rho)-2\delta(\rho)]=b(K).}
+\label{eq:modified}
+\end{equation}
+这不是声称该修改目标凸或凹；证明是先用 \eqref{eq:deltaConcave}，
+再在最优平坦输入取反向等号。
+
+\subsection{对 H 的严格传递}
+令
+\[
+b_n=\max_{P\subseteq A_n}T_2(\pi_P,K_n),\quad
+\widetilde b_n^{(2)}=\max_{P\subseteq A_n\otimes A_n}
+T_2(\pi_P,K_n^{\otimes2}),\quad
+\F_n=\widetilde b_n^{(2)}-2b_n.
+\]
+定理 \ref{thm:flat} 分别用于维数 $d_n,d_n^2$，直接相减得
+\begin{equation}
+\boxed{\F_n-2c_{d_n}\le\G_n\le\F_n+c_{d_n^2}.}
+\label{eq:FG}
+\end{equation}
+由于 $d_n\le2^n$，
+$c_{d_n}\le\log_2(n+1)$，
+$c_{d_n^2}\le2\log_2(n+1)$。
+因此平方根尺度的 (H) 与平坦码版本等价，显式常数两向至多增加 2。
+特别地 $b_n/n\to R_*$。
+
+本轮把原目标精确缩为：对所有非零联合码投影 $P\subseteq A_n\otimes A_n$，
+\begin{equation}
+\boxed{
+I(R:EF)_{\pi_P}\ge
+\frac{\log_2\rank P-2b_n-h_0(n)}2.
+}
+\label{eq:flatbridge}
+\end{equation}
+这仍未证明。平坦不等于全 singlet 最大混合；未知的是任意高维子空间的几何。
+
+\section{实际误差 Gram 与二次替代量的全局失效}
+
+\subsection{完整算子对象}
+物理长度记作 $L$，码等距 $U:\mathbb C^D\to(\mathbb C^2)^{\otimes L}$，
+$\Pi=UU^\dagger$，$\pi_C=\Pi/D$。真实 Pauli dilation 为
+\[
+W=\sum_P\sqrt{w_P}\,PU\otimes|P\rangle_E,\quad
+w_P=(4/5)^{L-|P|}(1/15)^{|P|}.
+\]
+令 $M_{PQ}=U^\dagger Q^\dagger PU$，则对最大纠缠码纯化
+\begin{equation}
+\Omega_{RE}=\frac1D\sum_{P,Q}\sqrt{w_Pw_Q}
+M_{PQ}^{\mathsf T}\otimes|P\rangle\langle Q|,
+\qquad
+\delta_C=D\!\left(\Omega_{RE}\middle\Vert
+\frac{I_R}{D}\otimes\Omega_E\right).
+\label{eq:Gram}
+\end{equation}
+式中 $D(\cdot\Vert\cdot)$ 是 Umegaki 相对熵，$D$ 单独出现时是码维数。
+这是已有 AQEC 相对熵的具体化 \cite{ZL}，不是新定义的纠错指标。
+所有矩阵块来自同一个 $\Pi$，不能独立优化或仅保留各自范数。
+
+\subsection{精确平方缺陷与自动指数小}
+对 Hermitian Pauli 代表 $R$，定义
+\[
+A_R=\frac{|\Tr(\Pi R)|^2}{D^2},\qquad
+B_R=\frac{\Tr(\Pi R\Pi R^\dagger)}D.
+\]
+压缩后减去标量部分，给出
+\[
+B_R-A_R=\frac1D
+\left\|U^\dagger RU-\frac{\Tr(\Pi R)}D I_D\right\|_2^2\ge0.
+\]
+实际 Pauli 权重的自卷积 $v=w*w$ 在单位置为
+\[
+v_I=\frac{49}{75},\qquad v_X=v_Y=v_Z=\frac{26}{225}.
+\]
+定义全体误差成对乘积的 KL 平方缺陷
+\begin{equation}
+\varepsilon_C=\sum_Rv_R(B_R-A_R).
+\label{eq:eps}
+\end{equation}
+展开 \eqref{eq:Gram} 并用 Pauli 正交性，得到
+\begin{gather}
+\Tr\Omega_E^2=\sum_Rv_RA_R,\qquad
+\Tr\Omega_{RE}^2=\frac1D\sum_Rv_RB_R=\Tr\N^{\otimes L}(\pi_C)^2,\notag\\
+\boxed{\varepsilon_C
+=D\Tr\N^{\otimes L}(\pi_C)^2-\Tr\Omega_E^2,}\notag\\
+\boxed{\left\|\Omega_{RE}-I_R/D\otimes\Omega_E\right\|_2^2
+=\varepsilon_C/D.}
+\label{eq:purities}
+\end{gather}
+后一式的交叉项为 $\Tr\Omega_E^2/D$，因此正规化不可省略。
+这与广义权重枚举量有关 \cite{OL}，
+但本处是原信道 KL \emph{成对乘积}，不是误把原 Kraus 单项当成同一枚举量。
+
+\begin{theorem}[所有码的未白化平方缺陷都自动变小]
+对实际噪声和任意码，
+\begin{equation}
+\boxed{
+0\le\varepsilon_C
+\le\left(\frac{D}{2^L}\right)^{52/173}.}
+\label{eq:hyper}
+\end{equation}
+\end{theorem}
+\begin{proof}
+King 的退极化超收缩 \cite{King} 在正规化 Schatten 范数下给出
+$\|\N^{\otimes L}(X)\|_{2,\mathrm{norm}}
+\le\|X\|_{p,\mathrm{norm}}$，
+其中 $p=1+\eta^2=346/225$。
+这里仅作用于物理算子，未擅自加入量子参考。
+设 $d=2^L$，且 $\Tr\pi_C^p=D^{1-p}$，则
+\[
+d^{-1/2}\|\N^{\otimes L}(\pi_C)\|_2
+\le d^{-1/p}D^{1/p-1}.
+\]
+平方后乘以 $D$：
+\[
+D\Tr\N^{\otimes L}(\pi_C)^2
+\le(D/d)^{2/p-1}=(D/d)^{52/173}.
+\]
+再用 \eqref{eq:purities} 及 $\Tr\Omega_E^2\ge0$。
+\end{proof}
+
+这个上界\emph{不能}转成小 $\delta_C$。
+一个实际高秩反例族是
+$C=(M_{4,0})^{\otimes\ell}$，$D=2^\ell$，$L=4\ell$。
+将 \eqref{eq:noise} 展开为 identity/replacement 混合；
+四位置内块至多留下一个未 replacement 位置时，singlet 的单位置隐私使 Bob 信道常值。
+该独立分支概率为
+\begin{equation}
+\gamma=(1-\eta)^4+4\eta(1-\eta)^3=\frac{1024}{16875}.
+\label{eq:gamma}
+\end{equation}
+常值分支的环境可完整保留逻辑输入，所以 $\delta_C\ge2\gamma\ell$；
+另一方面 \eqref{eq:hyper} 给出
+$\varepsilon_C\le2^{-156\ell/173}$。
+故 $\varepsilon_C$ 指数小，而真正泄漏线性大。
+这一构造只用于证明全局范数转熵的缺口，未重新研究 $K_4$ 张量平台。
+
+\subsection{整个相关优化区域内，平方缺陷都已指数小}
+令
+$h_P=H(4/5,1/15,1/15,1/15)$。
+物理最大混合输入及其真实环境输出为
+$I/2^L$ 和 $\operatorname{diag}(w_P)$。
+任意输入的环境对角仍为 $w_P$，所以设
+\[
+D_A=L-S(\rho),\quad D_B=L-S(B),\quad D_E=Lh_P-S(E),
+\]
+三者正是对对应固定参考的相对熵。
+数据处理给出 $D_E\le D_A$，而 $D_B\ge0$，于是
+\begin{equation}
+\begin{split}
+T_2&=L(1-2h_P)+D_A-2D_B+2D_E\\
+&\le L(4-2h_P)-3S(\rho).
+\end{split}
+\label{eq:entropyedge}
+\end{equation}
+这对全物理输入、完整 singlet 输入和双块均成立。
+又有精确式
+$h_P-1=\frac15\log_2(9375/8192)>0$。
+因此任何 $T_2(\pi_C)\ge0$ 的平坦候选必有
+$\log_2D<2L/3$，代入 \eqref{eq:hyper} 得
+\begin{equation}
+\boxed{\varepsilon_C<2^{-52L/519}.}
+\label{eq:allcandidates}
+\end{equation}
+平方缺陷在整片相关优化区域中都已经自动很小，无法据此分辨最优码。
+式 \eqref{eq:entropyedge} 还把可能违例输入限制为
+\[
+2a_n+e_n<S(\tau)<
+\frac{2n(4-2h_P)-2a_n-e_n}{3}.
+\]
+这是严格但宽的搜索窗口，不是 tight converse。
+
+\section{实际 singlet 结构：泄漏来自多位置环境联合信息}
+
+\begin{theorem}[单位置完全隐私与全局总相关恒等式]
+对任意完整 singlet 码、任意参考系统，
+\begin{equation}
+\rho_{Ri}=\rho_R\otimes I_i/2,\qquad
+\Omega_{RE_i}=\rho_R\otimes
+\operatorname{diag}(4/5,1/15,1/15,1/15).
+\label{eq:singleprivacy}
+\end{equation}
+因此 $I(R:E_i)=0$，但
+\begin{equation}
+\boxed{
+\delta=I(R:E_1\cdots E_L)=\TC(E_1:\cdots:E_L|R)-\TC(E_1:\cdots:E_L).
+}
+\label{eq:TC}
+\end{equation}
+\end{theorem}
+\begin{proof}
+集体 $SU(2)$ 在 singlet 上恒等。$U^\dagger\sigma_i^aU$ 作为三维旋转向量
+须在所有旋转下不变，Haar 平均后为零。
+因此任意单位置算子的码压缩是其迹的一半乘逻辑单位，
+即单位置边缘信道为常值 $I/2$。
+这个线性映射等式可张量任意参考，得 \eqref{eq:singleprivacy}。
+
+定义
+$\TC(E)=\sum_iS(E_i)-S(E)$，
+$\TC(E|R)=\sum_iS(E_i|R)-S(E|R)$。
+单位置隐私使 $S(E_i|R)=S(E_i)=h_P$，
+两式相减就是 $S(E)-S(E|R)=I(R:E)$。
+更精确地，每一步有
+\begin{equation}
+I(R:E_i|E_{<i})
+=I(E_i:E_{<i}|R)-I(E_i:E_{<i})\ge0.
+\label{eq:TCchain}
+\end{equation}
+恒等式由链式展开和 $I(R:E_i)=0$ 得到，
+非负性来自强次可加性。
+\end{proof}
+
+对双块局部 singlet，甚至有
+$\Omega_{RE_iF}=\Omega_{RF}\otimes\Omega_{E_i}$。
+证明是在第一个块使用单位置常值映射时，把 $R$ 和整个第二逻辑块一起保留为参考，
+随后再作用第二块互补信道。
+这不意味着两个\emph{大环境块}之间不存在重要修正。
+
+还有一个与函数表示直接相接的精确字典。令 $\Delta_E$ 在 Pauli 错误基中去相干，则
+\[
+(\id_R\otimes\Delta_E)(\Omega_{RE})
+=\rho_R\otimes\operatorname{diag}(w).
+\]
+定义仅对 $E$ 去相干的相对熵相干量 $C_E$，直接计算得
+\[
+C_E(\Omega_{RE})=S(\tau)+Lh_P-S(B),\quad
+C_E(\Omega_E)=Lh_P-S(E).
+\]
+所以
+\begin{equation}
+\boxed{\delta=C_E(\Omega_{RE})-C_E(\Omega_E).}
+\label{eq:coherence}
+\end{equation}
+这是同一互信息的基依赖表示，不能把经典错误标签当成真实量子环境。
+对 flat code，$S(B)\le L$ 还给出
+$C_E(\Omega_E)\ge L(h_P-1)+\log_2D-\delta$。
+好的正率码必须保留大量错误路径的简并相干；仅按典型错误数计数会丢掉这一机制。
+
+\section{实际高秩障碍一：线性数量的局部环境可以严格零泄漏}
+
+\status{所有 $m\ge100$ 的存在定理；不评价完整噪声下码率}
+
+\begin{theorem}[高熵、线性隐藏长度的 singlet 码]\label{thm:deferred}
+对每个整数 $m\ge100$，存在 $C\subseteq M_{4m,0}$，满足
+\[
+L=4m,\quad \log_2\dim C=\lfloor m/2\rfloor,\quad
+d_{\mathrm{phys}}\ge2(\lfloor m/100\rfloor+1),
+\]
+并且对所有位置子集
+\begin{equation}
+\boxed{|S|\le\lfloor L/200\rfloor\quad\Longrightarrow\quad I(R:E_S)=0.}
+\label{eq:hidden}
+\end{equation}
+这里 $E_S$ 是完整噪声的真实环境边缘，参考保留完整逻辑码。
+\end{theorem}
+
+\begin{proof}
+先构造外层稳定子码，长 $m$，$k=\lfloor m/2\rfloor$，距离至少
+$d=t+1$，$t=\lfloor m/100\rfloor$。
+在二元辛空间 $\mathbb F_2^{2m}$ 均匀选一个维数 $m-k$ 的全迷向子空间 $S_0$。
+辛群对非零向量传递，故任意非零 $v$ 满足
+\[
+\Pr[v\in S_0^\perp]
+=\frac{2^{m+k}-1}{2^{2m}-1}<2^{k-m+1}.
+\]
+重量 $1,\ldots,t$ 的非零 Pauli 有
+$N_{m,t}=\sum_{j=1}^t3^j\binom mj$ 个。
+令 $\theta=1/100$，$x=\theta/[3(1-\theta)]<1$，则
+\[
+1+N_{m,t}\le x^{-t}(1+3x)^m
+\le2^{m[h_2(\theta)+\theta\log_2 3]}.
+\]
+由 $-(1-\theta)\ln(1-\theta)\le\theta$，
+\[
+h_2(\theta)+\theta\log_2 3
+\le\frac1{100}\log_2(300e)<\frac1{10};
+\]
+最后仅需 $e<3$ 和 $900<1024$。
+union bound 因而小于
+$2^{1-m/2+m/10}=2^{1-2m/5}<1$。
+存在外层码使 $S_0^\perp$ 不含重量 $\le t$ 的非零向量，故距离至少 $d$。
+这是好量子码存在性 \cite{CS} 的一个明确参数版本。
+
+把每个外层物理 qubit 等距编码到 $M_{4,0}$，得到 $C\subseteq M_{4m,0}$，
+维数仍为 $2^k$。
+任意物理 Pauli 重量 $w<2d$：
+若某个内块恰有一个非单位 Pauli，该内块压缩为零；
+否则非平凡内块数至多 $\lfloor w/2\rfloor<d$，
+展开其外层 Pauli 后每项都在外层码上为标量。
+故物理距离至少 $2d$。
+此处 DFS 级联本身是既有技术 \cite{DFS}。
+
+若噪声只作用已知集合 $S$，任意两个 Kraus 之积仍只支撑 $S$，
+重量至多 $|S|$，不是 $2|S|$。
+当 $|S|<2d$ 时，所有 KL 乘积码压缩均为标量，
+真实互补信道在整个码上为常值，所以 $I(R:E_S)=0$。
+写 $m=100q+r$，$0\le r<100$，得
+$\lfloor m/50\rfloor\le2q+1<2q+2=2d$，
+证明 \eqref{eq:hidden}。
+\end{proof}
+
+距离条件在这里用于\emph{已知子集}噪声；
+未知位置任意错误的一般纠错半径仍是
+$\lfloor(d_{\mathrm{phys}}-1)/2\rfloor$。
+把四位置内块与双块边界对齐，可以取 $m$ 偶数，
+使该码属于 $M_{n,0}\otimes M_{n,0}$，$2n=L$。
+
+式 \eqref{eq:hidden} 表明真实环境链
+$\sum_iI(R:E_i|E_{<i})$ 的前 $\lfloor L/200\rfloor$ 项，
+在任意排序下都严格为零。
+若改用经典错误标签 $X_i$，定义其 cq 状态，则
+\[
+I(X^L:R|B)=2S(\tau)-I(R:B)=I(R:E^L).
+\]
+已知过去 Pauli 可在 Bob 端逆转；
+设 $f(S)=I(R:E_S)$，$S_i=\{i,\ldots,L\}$，链的单项精确为
+\[
+I(X_i:R|BX_{<i})=f(S_i)-f(S_{i+1}).
+\]
+所以标签链的\emph{后} $\lfloor L/200\rfloor$ 项为零。
+两种链不能混淆。
+高秩和独立物理噪声均不足以保证逐位置正泄漏；
+仍需允许延迟显现的全链补偿。
+
+\section{实际高秩障碍二：块级修正可以线性为负}
+
+定义两个大环境块的修正
+\begin{equation}
+\kappa=I(E:F|R)-I(E:F),\quad
+I(R:EF)=I(R:E)+I(R:F)+\kappa.
+\label{eq:kappa}
+\end{equation}
+下面的实际通道反例不仅否定 $\kappa\ge0$，
+还经张量放大否定对所有高秩码成立的 $\kappa\ge-o(n)$。
+
+\subsection{一个严格有限例}
+取四位置正交 singlet
+$u=s_{12}s_{34}$ 和
+\[
+v=\frac{t_+t_--t_0t_0+t_-t_+}{\sqrt3},
+\quad s=(01-10)/\sqrt2,\quad
+t_+=00,\ t_0=(01+10)/\sqrt2,\ t_-=11.
+\]
+测量 $Q=|s\rangle\langle s|_{12}\otimes I_{34}$，
+输入期望分别为 1、0。
+因为
+$\N^{\otimes2,*}(|s\rangle\langle s|)
+=\eta^2|s\rangle\langle s|+(1-\eta^2)I_4/4$，
+两个 Bob 输出的 trace distance 至少 $\eta^2$。
+用 root fidelity $F(\rho,\sigma)=\|\sqrt\rho\sqrt\sigma\|_1$，
+Fuchs--van de Graaf 不等式给出
+\begin{equation}
+F(K_4(u),K_4(v))\le\sqrt{1-\eta^4}.
+\label{eq:fidelity}
+\end{equation}
+
+令 $U=u^{\otimes\ell}$，$V=v^{\otimes\ell}$，每半物理长度 $n=4\ell$。
+考虑 flat rank-2 输入及其纯化
+\[
+\tau_0=\frac{|UU\rangle\langle UU|+|VV\rangle\langle VV|}{2},
+\quad |\Psi\rangle=\frac{|0\rangle_R|UU\rangle+|1\rangle_R|VV\rangle}{\sqrt2}.
+\]
+每个内块的常值分支概率为 \eqref{eq:gamma} 的 $\gamma$，
+其环境能读出 $u/v$ 标签。
+任一半块 $\ell$ 次尝试均未读出的概率是 $(1-\gamma)^\ell$，所以
+\begin{equation}
+I(R:E),I(R:F)\ge1-(1-\gamma)^\ell.
+\label{eq:marginalbits}
+\end{equation}
+此处 $RE,RF$ 为 cq 状态：迹掉另一逻辑半块会消去非对角项，
+因为 $\langle U|V\rangle=0$。
+
+令内块真实 Stinespring 输出为 $\phi_u,\phi_v$，
+$X_E=\Tr_B|\phi_u\rangle\langle\phi_v|$。
+Uhlmann/trace-norm 变分公式给出
+$\|X_E\|_1=F(K_4(u),K_4(v))$。
+把 $R$ 去相干得到 $\bar\Omega$，其与真实 $\Omega_{REF}$ 的距离为
+\[
+t=\tfrac12\|\Omega-\bar\Omega\|_1
+=\tfrac12\|X_E\|_1^{2\ell}
+\le\tfrac12(1-\eta^4)^\ell.
+\]
+等号用 Hermitian 非对角 $2\times2$ 块矩阵的奇异值及 trace norm 张量乘性。
+两态参考都为 $I_2/2$；
+Winter 的条件熵界 \cite{Winter} 只需参考维数 2，因此
+\[
+I(R:EF)_\Omega\le1+f_1(t),\quad
+f_1(t)=2t+(1+t)h_2(t/(1+t)).
+\]
+结合 \eqref{eq:kappa}--\eqref{eq:marginalbits} 得
+\[
+\kappa\le-1+2(1-\gamma)^\ell
++f_1\!\left(\tfrac12(1-\eta^4)^\ell\right).
+\]
+取 $\ell=64$，纯有理运算验证
+$(1-\gamma)^{64}<1/16$、
+$\frac12(1-\eta^4)^{64}<1/1024$。
+对 $t\le1/1024$，
+$h_2(t/(1+t))\le h_2(1/1024)<12/1024$，
+其中用 $-\ln(1-x)\le x/(1-x)$ 和 $\ln2>1/2$。
+故 $f_1(t)<1/8$，最终
+\begin{equation}
+\boxed{n=256,\qquad \kappa<-1+2/16+1/8=-3/4\bits.}
+\label{eq:negative}
+\end{equation}
+
+\subsection{张量放大成为实际高秩、线性违例}
+取 $r$ 份独立的 $\tau_0$，把各第一半归到 $A$、各第二半归到 $C$。
+得到合法完整 singlet 输入
+\[
+n=256r,\quad \rank\tau_r=2^r,\quad S(\tau_r)=r.
+\]
+整个 $R,E,F$ 状态为乘积，互信息相加，所以
+\begin{equation}
+\boxed{\kappa_r=r\kappa_1<-3r/4=-3n/1024.}
+\label{eq:kappaext}
+\end{equation}
+该指数秩实际码族排除了块级近似超模性的普适次线性下界。
+但由 $\delta_r\ge I(R:E)>15r/16$，
+\[
+T_2(\tau_r)=r-2\delta_r<-7r/8<0.
+\]
+因此它不是 (H) 反例，更不是新容量码。
+其用途是说明大块冗余信息及不同局部参考的修正必须保留，
+不能用一种错误的块间符号假设替代 \eqref{eq:slack}。
+
+\section{新的精确机制：量子前缀记忆与真实相干余量的竞争}
+
+\status{精确恒等式已证；所需 tradeoff 尚未证明}
+本节给出真实噪声强度进入全局目标的具体方式。
+取一个五维、可能非最小的环境 dilation：
+\[
+W|\psi\rangle
+=\sqrt\eta\,|\psi\rangle_B|0\rangle_E
++\sqrt\beta\,|\Phi_2\rangle_{BE_1}|\psi\rangle_{E_2},
+\]
+两项占据 $1\oplus4$ 个正交环境扇区。
+它与四维 Pauli dilation 在像空间上等距等价。
+测量扇区、在第二扇区丢弃 $E_1$，得到一个固定 CPTP 后处理 $\mathcal M$，
+\[
+Y=\mathcal M(E),\qquad
+(\mathcal M\circ\N^c)(X)=
+\eta\Tr(X)|\perp\rangle\langle\perp|\oplus\beta X.
+\]
+因此对任意量子记忆 $M$，
+$I(R:Y|M)=\beta I(R:A|M)$。
+把 $\mathcal M$ 的 Stinespring 丢失系统记作 $L_{\rm env}$，
+链式法则给出精确等式
+\begin{equation}
+I(R:E|M)=\beta I(R:A|M)+I(R:L_{\rm env}|MY).
+\label{eq:localmemory}
+\end{equation}
+最后一项非负。它是把真实环境压成 erasure-copy 环境时丢失的信息，
+不能在需要 tight converse 时假定可忽略。
+
+沿同一个初始纯化 $RA_1\cdots A_L$ 逐位置施加噪声，定义
+\[
+u_i=I(R:A_i|A_{<i})_{\rm initial},\quad
+v_i=I(R:A_i|E_{<i})_{\rm hybrid},\quad
+\zeta_i=I(R:L_i|E_{<i}Y_i)\ge0.
+\]
+hybrid 态只对前 $i-1$ 个物理位置施加噪声；
+没有复制已经消耗的物理前缀。
+因初态纯，$\sum_i u_i=2S$。
+将 \eqref{eq:localmemory} 用于每一步，设
+$\M=\sum_i(u_i-v_i)$、$\Z=\sum_i\zeta_i\ge0$，即得
+\begin{equation}
+\boxed{
+\delta=\beta(2S-\M)+\Z,\qquad
+T_2=-\frac1{15}S+\frac8{15}\M-2\Z.
+}
+\label{eq:MZ}
+\end{equation}
+没有假设 $\M$ 的符号；在条件系统上作用信道不使 CMI 普遍单调。
+若 $T_2\ge0$，则
+$\M\ge(15T_2+S)/8\ge2T_2$。
+正率最优码的前缀记忆修正必是广延的，
+所以把它一律当成 $o(L)$ 的 entropy-accumulation 损失，会误证容量为零。
+
+双块输入 $\tau_{AC}$ 的全局量用纯化 $R$；
+局部 $A$ 的量用纯化 $RC$，局部 $C$ 的量用纯化 $RA$。
+令 $\Delta\M=\M_{AC}-\M_A-\M_C$，$\Delta\Z=\Z_{AC}-\Z_A-\Z_C$。
+将 \eqref{eq:MZ} 用于三项后相减，得到
+\begin{equation}
+\boxed{\Gamma_n(\tau)=
+\frac1{15}I(A:C)+\frac8{15}\Delta\M-2\Delta\Z.}
+\label{eq:newGamma}
+\end{equation}
+于是 (H) 恰等价于
+\begin{equation}
+\frac1{15}I(A:C)+\frac8{15}\Delta\M-2\Delta\Z
+\le s_n(\tau_A)+s_n(\tau_C)+e_n.
+\label{eq:tradeoff}
+\end{equation}
+各个 $\Z$ 非负，不代表 $\Delta\Z$ 非负。
+这个字典定位了真正缺少的补偿关系；
+它本身是精确改写，不能作为新上界计入进展。
+
+这个余量还可写成 Bob 端的真实混合亏损。
+令 $M_i=B_{<i}A_{>i}$ 是 hybrid 态中的其余物理系统。
+纯态 CMI 对偶给出 $v_i=I(R:A_i|M_i)$，
+且 $I(R:E_i|E_{<i})=v_i-I(R:B_i|M_i)$。
+因此
+\[
+\zeta_i=\eta v_i-I(R:B_i|M_i)
+=I(R:X_i|M_iB_i),
+\]
+其中 $X_i$ 标记 identity/replacement 的独立混合分支。
+最后一步由
+$I(R:B_iX_i|M_i)=\eta I(R:A_i|M_i)$
+和链式法则得到。
+这给通道稳定性方法一个具体接口，但量子记忆 $M_i$ 必须保留。
+
+\subsection{单独 erasure 后处理的严格率屏障}
+若只用后处理环境 $Y^L$ 而丢弃其余真实信息，可得到的 converse 有明确方法间隙。
+$Y$ 的互补接收者是擦除率 $\beta$ 的物理 erasure 信道。
+四位置 singlet 能纠正任一已知位置擦除；
+若内块出现两次以上擦除，主动整块丢弃，
+得到精确逻辑 erasure 概率
+\[
+p=1-\eta^4-4\beta\eta^3=\frac{544}{1875}<\frac12.
+\]
+擦除信道容量定理 \cite{Erasure} 的外层编码表明：
+对每个 $0<r< (1-2p)/4=787/7500$，
+存在合法完整 singlet 平坦码使 $S/L\to r$ 且 $I(R:Y^L)=o(L)$。
+后一结论的维数控制如下：
+若解码后的 entanglement 输出离理想态的 half trace distance 为 $\epsilon_L\to0$，
+参考维数为 $2^k$，则由 \eqref{eq:CVerror} 和数据处理
+\[
+I(R:Y^L)=2k-I(R:B_{\rm receiver})
+\le2\epsilon_L k+f_0(\epsilon_L)=o(L).
+\]
+因此对任意 $r_0<787/7500$，
+仅用 $I(R:Y^L)$ 证明
+$I(R:Y^L)\ge[S-r_0L-o(L)]/2$ 的全码 converse 不可能成立。
+这是 erasure 副模型的严格屏障，绝非实际退极化可达率。
+全局后处理的信息损失也不能无证明地等同于前缀定义的 $\Z$。
+
+\subsection{表示论固定参考，却不会自动给出张量化}
+取 $\pi_n=I_{A_n}/d_n$，$\sigma_B=K_n\pi_n$，$\sigma_E=K_n^c\pi_n$。
+由 $\rho\le d_n\pi_n$，所有输出支持包含在固定参考支持内。
+$S_n$ 在 $A_n$ 上的 Specht 表示 $[n/2,n/2]$ 不可约，
+物理信道及真实互补置换协变。
+参考输出及其支持上的对数不变，Schur 引理给出
+\[
+K_n^*(\log_2\sigma_B)=-S(\sigma_B)I,\quad
+(K_n^c)^*(\log_2\sigma_E)=-S(\sigma_E)I.
+\]
+常数由在 $\pi_n$ 中取期望固定。
+交叉熵因此与输入无关，得到
+\begin{equation}
+T_2(\rho)-T_2(\pi_n)
+=D(\rho\Vert\pi_n)+2D(K_n^c\rho\Vert\sigma_E)
+-2D(K_n\rho\Vert\sigma_B).
+\label{eq:BL}
+\end{equation}
+双块的 $S_n\times S_n$ 输入表示也不可约。
+所以 (H) 等价于这个特定混合符号相对熵泛函的近似张量化。
+式 \eqref{eq:BL} 解释了函数--表示--算子框架的精确入口；
+它没有把未知的熵不等式消掉，标准正系数量子 BL 对偶 \cite{BL} 不能直接替代它。
+
+\subsection{保留所有阶数的函数--算子字典}
+每位置引入三个变量，局部函数空间只允许
+$\operatorname{span}\{1,z_{i,x},z_{i,y},z_{i,z}\}$，
+每个 monomial 在同一位置至多出现一个变量。
+令 $\mathscr Q(z^P)=P$，对码投影定义
+\[
+F_\Pi(z)=2^{-L}\sum_P\Tr(\Pi P)z^P,\qquad
+\mathscr Q(F_\Pi)=\Pi,\qquad
+\mathsf E_i=\sum_a z_{i,a}\partial_{i,a}.
+\]
+在四个局部基向量上检验 Pauli 乘法，
+左、右乘 $\sigma_i^a$ 精确对应
+\[
+\mathsf L_{i,a},\mathsf R_{i,a}
+=\partial_{i,a}+z_{i,a}(1-\mathsf E_i)
+\ \pm i\sum_{b,c}\epsilon_{abc}z_{i,c}\partial_{i,b}.
+\]
+因此 $J_a\Pi=\Pi J_a=0$ 等价于全阶方程
+\[
+\sum_i[\partial_{i,a}+z_{i,a}(1-\mathsf E_i)]F_\Pi=0,\qquad
+\sum_{i,b,c}\epsilon_{abc}z_{i,c}\partial_{i,b}F_\Pi=0.
+\]
+传递矩阵乘法定义 $f\star g=\mathscr Q^{-1}(\mathscr Q(f)\mathscr Q(g))$，
+还必须保留 $F_\Pi\star F_\Pi=F_\Pi$。
+局部公式是
+\[
+(f_0+\mathbf u\cdot\mathbf z)\star(g_0+\mathbf v\cdot\mathbf z)
+=f_0g_0+\mathbf u\cdot\mathbf v
++(f_0\mathbf v+g_0\mathbf u+i\mathbf u\times\mathbf v)\cdot\mathbf z.
+\]
+实际成对噪声加权
+$F_v(z)=v_I^{L/2}F_\Pi(\lambda z)$，
+$\lambda^2=v_X/v_I=26/147$，
+把第一方程精确变成
+\[
+\sum_i[\partial_{i,a}+(26/147)z_{i,a}(1-\mathsf E_i)]F_v=0.
+\]
+证明仅用链式微分；旋转方程不变。
+这完整保留 $4^L$ 个系数，尚未带来高效压缩。
+若把 $1-\mathsf E_i$ 换成 1，会离开真实 Pauli 代数；
+若丢掉幂等性或高阶系数，会丢掉共同码几何。
+该精确字典给出下一轮可检验的结构约束，
+但仍需将它接到 \eqref{eq:Gram} 的完整相对谱熵，才算推进 converse。
+
+\section{已完成的条件闭合：不必执着于平方根余项}
+
+\status{条件定理已证；实际通道余项仍待证明}
+继承的 singlet fusion 定理（前轮完整证明随附）给出：
+若 $\G_m\le e(m)$，则对每个偶数 $L$ 可选偶数 child $m$，满足
+\begin{equation}
+\begin{split}
+a_L&\le2a_m+27\phi(L)+e(m),\\
+L/2&\le m\le L/2+5\phi(L),\qquad
+0\le2m-L\le10\phi(L).
+\end{split}
+\label{eq:fusion}
+\end{equation}
+不能擅自把 $m$ 换成 $L/2$，也没有假设 $a_{m+s}-a_m\le s$。
+
+\begin{theorem}[保留长度偏移的可求和闭合]\label{thm:Dini}
+设偶数 $N\ge4096$，$e(x)\ge0$ 在 $[N,\infty)$ 上非减，
+\[
+f(x)=37\phi(x)/x+e(x)/x
+\]
+在 $[2N,\infty)$ 上非增，且下列级数可有效求和。
+令
+\[
+R_N=\max_{N\le r\le2N,\;2\mid r}a_r/r,\qquad
+E_N=\sum_{j\ge0}f\!\left(2N(4/3)^j\right).
+\]
+则
+\begin{equation}
+\boxed{R_N\le R_*\le R_N+E_N.}
+\label{eq:Dini}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+$\phi(x)/x$ 递减，因为
+$\ln(x+1)-x/(x+1)>0$。
+当 $L\ge8192$，
+$\phi(L)/L\le\sqrt{\log_2(8193)/8192}<1/20$，
+所以 $m<3L/4$。
+用 $a_m/m\le1$ 和 $e(m)\le e(L)$，归一化 \eqref{eq:fusion} 得
+\[
+\frac{a_L}{L}
+\le\frac{a_m}{m}
++\frac{2m-L}{L}\frac{a_m}{m}
++\frac{27\phi(L)+e(m)}L
+\le\frac{a_m}{m}+f(L).
+\]
+从任意 $L>2N$ 下降，直到首次进入 $[N,2N]$。
+长度每次至少缩为原来的 $3/4$；child 又至少是 parent 的一半，
+故不会跨过整个终止窗口。
+将路径反向读取，非终止 parent 的长度依次至少按 $4/3$ 增长。
+由 $f$ 递减，所有归一化误差之和不超过 $E_N$。
+取 $L\to\infty$ 并用继承极限，得上界；下界由 $a_r/r\le R_*$。
+\end{proof}
+
+对递减 $f$，积分检验给出
+$E_N\le f(x)+[\ln(4/3)]^{-1}\int_x^\infty f(t)\dd t/t$，$x=2N$。
+若 (H) 成立，$e=G\phi$，令 $A=\log_2(x+1)$，可显式取
+\begin{equation}
+E_N\le(37+G)\sqrt{\frac Ax}
+\left[1+\frac2{\ln(4/3)}
+\left(1+\frac1{\ln(x+1)}\right)\right].
+\label{eq:Hmodulus}
+\end{equation}
+推导使用 $t=xe^u$、$\log_2(t+1)\le A+u/\ln2$，
+以及平方根凹性，得到
+\[
+\int_x^\infty\frac{\sqrt{\log_2(t+1)}}{t^{3/2}}\dd t
+\le x^{-1/2}\left(2\sqrt A+\frac2{\ln2\sqrt A}\right).
+\]
+
+更宽的可用余项包括
+\[
+e(t)=Ct^\alpha,\ 0\le\alpha<1:
+\quad E_e\le\frac{C(2N)^{\alpha-1}}{1-(3/4)^{1-\alpha}},
+\]
+以及 $p>1$ 时
+\[
+e(t)=\frac{Ct}{[\log_2(t+1)]^p}:
+\quad E_e\le C\left[
+\frac1{[\log_2(2N+1)]^p}
++\frac{\ln2}{(p-1)\ln(4/3)[\log_2(2N)]^{p-1}}\right].
+\]
+第二种情形还可取 $N\ge\lceil e^p\rceil$ 确保余项非减。
+二者分别由几何级数和 $\int_x^\infty\dd t/[t(\log_2t)^p]$ 得到。
+若只证明平坦版本 $\F_n\le h_0(n)$，
+用 \eqref{eq:FG} 加上 $2\log_2(n+1)$ 即可输入定理。
+这项额外成本的累计上界为
+\[
+\frac2{2N}\left[4\log_2(2N+1)+12\log_2(4/3)\right].
+\]
+因此谱正规形已不是有效闭合的瓶颈。
+对 $p\le1$，这个充分级数发散；这不证明任何其他收敛方法不可能。
+
+\section{CV 化若要推进主命题，必须交付什么}
+
+\subsection{以参考维数控制真实目标误差}
+设真实状态 $\Omega_{RE}$ 和 CV 模型状态 $\Sigma_{RE'}$
+经环境等距嵌入后位于共同空间，参考边缘相同，$\dim R=D<\infty$，
+且 $\tfrac12\|\Omega-\Sigma\|_1\le\epsilon\le1$。
+用 Winter 的条件熵连续性 \cite{Winter}，参考熵抵消，得
+\begin{equation}
+|I(R:E)_\Omega-I(R:E)_\Sigma|
+\le2\epsilon\log_2D+f_0(\epsilon),\quad
+f_0(\epsilon)=(1+\epsilon)h_2(\epsilon/(1+\epsilon)).
+\label{eq:CVerror}
+\end{equation}
+这个界不需要环境有限维；有限参考维数就是正确方向。
+双块时 $D\le2^{2n}$，同一输入的分数误差至多
+$8n\epsilon+2f_0(\epsilon)$。
+若有定义在同一逻辑输入上的一致 CV 信道及其张量平方，
+并对\emph{所有}合法输入给出统一误差 $\epsilon$，
+则比较联合最大值和两次局部最大值，得到
+\begin{equation}
+|\G_n^{\rm DV}-\G_n^{\rm CV}|
+\le16n\epsilon+6f_0(\epsilon).
+\label{eq:CVnet}
+\end{equation}
+因此 $\epsilon_n=O(\sqrt{\log(n+1)/n})$
+是本连续性方案转移平方根界的充分精度。
+选定低秩族的逐点收敛、只近似 Bob、或只近似 spin 标签，
+均不满足 \eqref{eq:CVnet} 的假设。
+
+\subsection{固定少量低能模式不能承载广延逻辑熵}
+若将 rank-$D$ 平坦码等距编码进 $k$ 个振子，总平均光子数为 $E$，
+则热态最大熵原理给出
+\[
+\log_2D\le k\,g(E/k),\quad
+g(x)=(x+1)\log_2(x+1)-x\log_2x.
+\]
+证明只需对每模式均值 $E/k$ 的乘积热态应用相对熵非负性：
+其对数对总光子数为仿射函数，交叉熵恰为 $kg(E/k)$。
+$E=0$ 时只能是真空，$D=1$。
+又因 $x\ln(1+1/x)\le1$，
+$g(x)\le\log_2(e(x+1))$，所以
+\begin{equation}
+\boxed{E\ge k\left(D^{1/k}/e-1\right).}
+\label{eq:CVenergy}
+\end{equation}
+固定 $k$、多项式能量只能保留 $O(\log L)$ 熵，
+不能完整保留本轮高秩对象的 $\log D=\Omega(L)$。
+可行的方向包括增长的模式数/能量，或保持指数 multiplicity 代数离散、
+仅将受控 carrier CV 化的混合表示。
+这并非否定 CV 方法，而是把其交付标准写成真正能进入主目标的量化条件。
+
+\section{现在还缺什么，以及下一轮的集中任务}
+
+本轮闭合了\emph{谱形状问题}，未闭合\emph{任意码投影的熵几何}。
+最简洁的剩余命题仍是 \eqref{eq:flatbridge}：
+利用实际乘积权重 $w_P$、共同投影约束 $\Pi^2=\Pi$、
+全体 singlet 关系和完整误差相干，给出相对熵下界。
+可以等价地研究 \eqref{eq:tradeoff} 的记忆/真实余量补偿，
+或 \eqref{eq:BL} 的混合符号张量化；
+换一种精确表达本身不算新上界。
+
+一个足够的构造型桥梁是：对任意联合投影 $P$，
+找到两个合法局部比较态 $\sigma_1(P),\sigma_2(P)$，使
+\begin{equation}
+T_2(\pi_P,K_n^{\otimes2})
+\le T_2(\sigma_1(P),K_n)+T_2(\sigma_2(P),K_n)+h_0(n).
+\label{eq:comparison}
+\end{equation}
+比较态无需等于边缘态或具有相同秩；
+若要求它们必须从某个特定测量构造出来，
+就得到一个更强、可能失败的充分路线。
+随附材料给出了 steering 接口及严格 erasure 模型障碍，
+不将这些其他信道的反例冒充实际 (H) 反例。
+
+\begin{center}
+\begin{tabular}{p{.20\textwidth}p{.36\textwidth}p{.35\textwidth}}
+\toprule
+逻辑节点 & 本轮状态 & 对 tight 目标的含义\\
+\midrule
+容量保真 singlet 归约 & 继承已证 & 可在完整 $K_n$ 内研究原始率\\
+任意谱到平坦码 & 本轮全块长已证 & 只付 $O(\log n)$，保留所有码几何\\
+实际全码泄漏/重优化界 & 未证 & 当前唯一核心分析桥梁\\
+余项经 fusion 累积 & 本轮条件定理已证 & 一旦有可求和余项，即有有限窗口误差条\\
+有限块严格上界 & 小规模算术证书已有；一般全局优化仍昂贵 & 数值下界不能替代对最大值的上界\\
+与最优编码匹配 & 未闭合 & 尚不能宣布具体 tight 数值或闭式\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+下一轮应\textbf{单一命题集中、多个 agent 分工}，不再平行扩展无关低阶量。
+A 负责把同一码投影的全阶约束化为可用的正性/算子证书；
+B 负责直接控制完整参考 Gram 的相对熵或 \eqref{eq:MZ} 的 tradeoff；
+C 负责局部比较态重优化及可求和余项，
+可接受 $n/\log^p n$、$p>1$ 而不强求平方根；
+D 持续以本轮三类实际障碍及一般码攻击候选引理。
+主控只在产出真正改进 \eqref{eq:flatbridge}、
+\eqref{eq:comparison} 或直接 converse 的上界时计入主线推进。
+
+若平方根 (H) 失败，可以放宽到定理 \ref{thm:Dini} 的可求和尺度；
+若局部比较机制保留不可消去的线性方法间隙，
+则改攻直接平坦码 converse
+$I(R:E)\ge[\log D-Lr-o(L)]/2$，
+并寻找匹配编码。
+即使证明 (H)，它首先给的是\emph{可认证任意精度的有限窗口近似路线}；
+仍不自动给一个解析闭式或现成 tight 数值。
+
+\appendix
+\section{证书、独立核验与可复现范围}
+
+本轮主要证书使用 Python 标准库的整数和 \texttt{Fraction}；
+真实互补等距及其条件信息障碍的证书另用 SymPy 精确代数。
+没有将浮点熵优化当成上界证书。根目录统一复跑记录每个退出状态与日志；
+主要核验包括：
+\begin{itemize}
+\item 精确嵌套谱分解、严格对数区间和有限维常数；
+\item 外层辛码 union bound 的 306 个长度实例；
+\item 四位置 singlet 投影的 256 个 Pauli 项及全码平方缺陷参数；
+\item $n=256$ 负 $\kappa$ 的纯有理严格界；
+\item 真实互补的 $5\times4$ 环境等距和 erasure 后处理的精确矩阵单位等式；
+\item shifted fusion 路径、几何余项和 erasure 机制障碍的精确参数检查。
+\end{itemize}
+全块长结论由正文和补充材料的解析证明承担；
+有限实例脚本只是核验，不能代替全维数定理。
+本轮不重跑前轮昂贵的 750-qubit 下界，
+不把未重新核验的旧端点作为新成果。
+报告中的新结果经过独立 agent 逐式审查；
+这属于内部交叉核验，不表示公开同行评审。
+
+对有限维最大值，可用覆盖全部密度矩阵的 trace-distance 网给出原理上的上界：
+若 $\frac12\|\rho-\sigma\|_1\le\epsilon$，
+输入、Bob、环境维数分别不超过 $2^n,2^n,4^n$，
+熵连续性和信道收缩给出
+$|T_2(\rho)-T_2(\sigma)|\le7n\epsilon+5h_2(\epsilon)$。
+因此有严格全局证书的有限网原则上可计算 $a_n$；
+这不意味着其复杂度可接受，也没有用数值局部极值替代它。
+
+\begin{thebibliography}{99}
+\bibitem{Li} Cheuk Ting Li,
+\emph{Discrete Layered Entropy, Conditional Compression and a Tighter Strong Functional Representation Lemma},
+arXiv:2501.13736v3, 2026. Definition 1, Propositions 2, 3, 5.
+\url{https://arxiv.org/html/2501.13736v3}
+\bibitem{King} Christopher King,
+\emph{Hypercontractivity for semigroups of unital qubit channels},
+arXiv:1210.8412, Corollary 2, Eq. (17).
+\url{https://arxiv.org/pdf/1210.8412}
+\bibitem{OL} Yingkai Ouyang and Ching-Yi Lai,
+\emph{Linear programming bounds for quantum channels acting on quantum error-correcting codes},
+arXiv:2108.04434, Definition 2, Lemma 1.
+\url{https://arxiv.org/pdf/2108.04434}
+\bibitem{ZL} Yuanchen Zhao and Dong E. Liu,
+\emph{Extracting error thresholds through the framework of approximate quantum error correction condition},
+Phys. Rev. Research 6, 043258 (2024), arXiv:2312.16991v2.
+Lemma 1 and Theorem 1.
+\url{https://arxiv.org/pdf/2312.16991}
+\bibitem{Petz} Guo Zheng, Wenhao He, Gideon Lee, Liang Jiang,
+\emph{Near-optimal performance of quantum error correction codes},
+arXiv:2401.02022, Theorem 1.
+\url{https://arxiv.org/pdf/2401.02022}
+\bibitem{BL} Mario Berta, David Sutter, Michael Walter,
+\emph{Quantum Brascamp--Lieb Dualities},
+Commun. Math. Phys. 401 (2023), arXiv:1909.02383.
+\url{https://arxiv.org/pdf/1909.02383}
+\bibitem{SDP} Gerard Anglès Munné, Andrew Nemec, Felix Huber,
+\emph{SDP bounds on quantum codes}, arXiv:2408.10323v2.
+\url{https://arxiv.org/pdf/2408.10323}
+\bibitem{Rational} Gerard Anglès Munné and Felix Huber,
+\emph{SDP bounds on quantum codes: rational certificates}, arXiv:2603.19901.
+\url{https://arxiv.org/pdf/2603.19901}
+\bibitem{CVW} Ansgar G. Burchards,
+\emph{Continuous-Variable Quantum MacWilliams Identities}, arXiv:2502.09514v2.
+\url{https://arxiv.org/pdf/2502.09514}
+\bibitem{Winter} Andreas Winter,
+\emph{Tight uniform continuity bounds for quantum entropies: conditional entropy, relative entropy distance and energy constraints},
+arXiv:1507.07775v6, Lemma 2.
+\url{https://arxiv.org/pdf/1507.07775}
+\bibitem{CS} A. R. Calderbank and P. W. Shor,
+\emph{Good quantum error-correcting codes exist},
+Phys. Rev. A 54, 1098 (1996), quant-ph/9512032.
+\url{https://arxiv.org/pdf/quant-ph/9512032}
+\bibitem{DFS} Daniel A. Lidar, Dave Bacon, K. Birgitta Whaley,
+\emph{Concatenating Decoherence Free Subspaces with Quantum Error Correcting Codes},
+quant-ph/9809081.
+\url{https://arxiv.org/abs/quant-ph/9809081}
+\bibitem{Symmetry} Avantika Agarwal et al.,
+\emph{Enhanced quantum capacity thresholds from symmetry}, arXiv:2605.09138v2.
+\url{https://arxiv.org/pdf/2605.09138}
+\bibitem{Erasure} Charles H. Bennett, David P. DiVincenzo, John A. Smolin,
+\emph{Capacities of Quantum Erasure Channels}, quant-ph/9701015, Eq. (2).
+\url{https://arxiv.org/pdf/quant-ph/9701015}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,19 @@
+# D primary-source reading and applicability
+
+This branch uses primary sources only for imported factual claims. The exact finite certificates, random-walk character identity and padding family have explicit independent proofs in PROOFS.md. No novelty or priority is claimed. Abstract-only reading is distinguished below from a detailed theorem import.
+
+1. Ibinson, Linden, Winter, *Robustness of quantum Markov chains*, quant-ph/0611057, CMP277(2008)289–304. Primary PDF https://arxiv.org/pdf/quant-ph/0611057, toolref turn755view0; theorem4 and proof retrieved via turn756view0. Read introduction and theorem4 neighborhood; not all14pages. Theorem4 bounds the relative-entropy distance to exact Markov states from below by CMI; the abstract and introduction discuss dimensional separation. This is a warning about exact-Markov approximation, not a replacement for recoverability. No detailed dimensional counterexample is imported into the present theorem: D3 supplies its own actual-input proof instead.
+
+2. Fawzi, Renner, *Quantum conditional mutual information and approximate Markov chains*, arXiv1410.0664v3, CMP340(2015)575–611. Primary PDF https://arxiv.org/pdf/1410.0664, toolref turn755view1. Main-result equation(3) read on pages1–2: root fidelity >=2^[-I(A:C|B)/2]. This concerns recovery of a state and differs from proximity to an exact Markov state. Sublinear-but-diverging CMI gives no small global recovery error by this inequality. No theorem extending recoverability to the optimization is imported.
+
+3. Smith, Smolin, *Degenerate Quantum Codes for Pauli Channels*, quant-ph/0604107v2, PRL98(2007)030501. Primary PDF https://arxiv.org/pdf/quant-ph/0604107, toolref turn755view3, repetition-code and complementary-correlation argument retrieved at turn756view2. Read introductory regularized-capacity discussion, repetition formulas(5),(6), and the mutual-information explanation of degradable coherent-information subadditivity. It motivates testing real cross-block correlation and retaining syndrome degeneracy. Its ordinary physical repetition constructions are not automatically singlet constructions; no claimed numerical capacity record is imported.
+
+4. Watanabe, *Private and Quantum Capacities of More Capable and Less Noisy Quantum Channels*, arXiv1110.5746v3, PRA85(2012)012326. Primary PDF https://arxiv.org/pdf/1110.5746, turn755view2; proposition4 and theorem2 proof retrieved at turn756view1. Read the all-block quantifiers, relative-entropy/ensemble equivalence proposition4, and the correlation proof of tensorization. A fixed-reference test at one maximizing state does not establish this uniform all-state/all-block order. This is the exact scope reason root's finite optimality condition cannot invoke the capacity theorem directly.
+
+5. Ding, Hayden, Walter, *Conditional Mutual Information of Bipartite Unitaries and Scrambling*, arXiv1608.04750v3. Primary abstract https://arxiv.org/abs/1608.04750, turn740view3. ABSTRACT ONLY. It advertises nonrobustness of a zero-CMI channel normal form and gaps with Renyi2 quantities; used as a research lead, not imported as a quantitative theorem.
+
+6. Shirokov, *On lower semicontinuity of the quantum conditional mutual information and its corollaries*, arXiv2001.08691. Primary abstract search result turn738academia34. ABSTRACT ONLY; no theorem imported.
+
+7. Hirche, Rouze, Stilck Franca, arXiv2011.05949. The root integration identifies the ordinary/complete/fully quantum less-noisy distinction and tensorization scope. This branch has not independently reread the full paper; it audits root's mathematical quantifier distinction directly and does not claim a separate detailed theorem import.
+
+Searches also considered data hiding, secret sharing, noise interpolation and second-moment diagnostics. No secondary summary is used as mathematical evidence. The broad source check did not supply an effective physical joint-gain bound.

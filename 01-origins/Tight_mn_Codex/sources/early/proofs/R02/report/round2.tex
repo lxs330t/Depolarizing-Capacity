@@ -1,0 +1,315 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont[Path=../../research_round/fonts/,BoldFont=NotoSerifCJKsc-Regular.otf,BoldFeatures={FakeBold=2},ItalicFont=NotoSerifCJKsc-Regular.otf,ItalicFeatures={FakeSlant=.15}]{NotoSerifCJKsc-Regular.otf}
+\setmonofont{DejaVu Sans Mono}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage[margin=23mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,hyperref,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{单向 noisy-EPR tight rate：第二轮研究记录}\fancyhead[R]{2026-10-16}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{定理}\newtheorem{proposition}{命题}\newtheorem{lemma}{引理}
+\newcommand{\D}{\mathcal D}\newcommand{\Ic}{I_{\mathrm c}}\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\UpperBound}{0.09719}
+\newcommand{\LowerBound}{\frac{7}{187500000000}}
+\newcommand{\LossBound}{0.10281}
+\newcommand{\CertifiedLower}{$\Ic(\omega_{750},\D_{1/5}^{\otimes750})>7/250000000$，故 $Q(\D_{1/5})>7/187500000000\approx3.7333333\times10^{-11}$。主运行与独立无 cache 重算均已完成，全部 $135$ 个扇区通过，精确有理端点完全一致}
+\begin{document}
+\begin{center}
+{\Large\bfseries 从 joint tradeoff 到可认证的容量界}\par\vspace{5pt}
+{\large 四路集中推导、有限块刚性与方法边界}\par\vspace{4pt}
+2026 年 10 月 16 日\quad 第二轮完整研究记录
+\end{center}
+
+\textbf{结论状态。} 本轮继续研究 Alice 向 Bob 发送经典信息的单向 LOCC，输入为独立同分布的 noisy EPR 对，输出全局误差渐近趋零。总 Pauli 错误率固定为 $q=1/5$。本轮没有证明 tight rate，得到的严格区间为
+\[
+\boxed{\LowerBound<Q(\D_{1/5})=D_\rightarrow(\rho_{1/5})<\UpperBound.}
+\]
+上下界由彼此独立的整数／向外舍入区间证书支持，优化器只负责发现候选。另一项主要结果是纠正了上一轮对 joint tradeoff 的目标设定：其渐近零泄露边界的位置恰好编码未知容量；单纯重新表述这条边界不会产生新的 converse。本轮分别闭合了有限块严格性、精确 degradable parent 路线的 private-information 下限，以及 CV 极限保留正速率所必需的维数条件。
+
+\section{模型、基线与证明状态}
+约定
+\[
+\D_q(X)=(1-q)X+\frac q3\sum_{a=x,y,z}\sigma_aX\sigma_a,
+\quad\eta=1-\frac{4q}{3},\quad
+\rho_q=(\operatorname{id}\otimes\D_q)(\Phi_2).
+\]
+$q$ 是三个 Pauli 错误的总概率。本文的 $q=1/5$ 对应 Bloch 收缩系数 $\eta=11/15$，不要与白噪声混合概率 $4q/3$ 混用。
+
+令 $\omega$ 是任意 $n$-qubit 输入，$R$ 为其纯化参考系统，定义
+\[
+C_n(q)=\max_\omega\Ic(\omega,\D_q^{\otimes n}),\qquad
+Q(\D_q)=\sup_{n\ge1}\frac{C_n(q)}n.
+\]
+退极化信道可由其 Choi 态单向 teleportation 模拟；反向由信道生成 Choi 态。结合单向辅助不提高量子容量的标准结果，这给出本任务使用的 $D_\rightarrow(\rho_q)=Q(\D_q)$。本文不研究双向 LOCC。
+
+上一轮冻结的比较基线是
+\[
+2\times10^{-12}<Q(\D_{1/5})<0.10698,\qquad C_1(1/5)=0.
+\]
+本轮上界使用相同的信息论定理，扩大纯化环境的可行空间，重新生成并独立验证具体物理见证。下界使用相同的精确有限自旋字典，优化输入振幅及每个物理 qubit 的可达率。本文不声称解决了全部文献中的最优上界排序，也不将正容量阈值和固定噪声点的速率改善混为一谈。
+
+\section{扩大纯化环境后的全块长上界}
+取 $\rho_{1/5}$ 的四维 Bell-label 规范纯化 $|\psi\rangle_{ABE_0}$。本轮通过等距映射
+\[
+V:E_0\longrightarrow F\widehat E,\quad
+|E_0|=4,\ |F|=4,\ |\widehat E|=8
+\]
+构造 $\sigma_{ABF}=\Tr_{\widehat E}V|\psi\rangle\langle\psi|V^\dagger$。因此 $\Tr_F\sigma=\rho_{1/5}$ 精确成立。再取 CPTP 映射 $\mathcal M:BF\to E'$，$|E'|=8$，令 $\sigma_{AE'}=(\operatorname{id}_A\otimes\mathcal M)(\sigma_{ABF})$，定义
+\[
+\varepsilon=\tfrac12\|\sigma_{AE'}-\sigma_{A\widehat E}\|_1,
+\quad U=S(BF)_\sigma-S(E')_{\mathcal M(\sigma)}.
+\]
+Zhu--Mao--Fang--Wang [1] 的固定态近似降解定理给出
+\[
+\boxed{Q(\D_{1/5})\le U+\varepsilon\log_2(8^2-1)+h_2(\varepsilon).}
+\tag{2.1}
+\]
+其量词包含任意块长和 Alice 的跨全部输入 instrument。误差是固定态的 trace distance，定理的混合序列与同条件边缘连续性步骤已经单独审查。这里的连续性维数来自新的环境 $\widehat E,E'$，所以必须使用 $\log_2 63$，不能保留旧四维环境的 $\log_2 15$。
+
+\textbf{物理性和谱认证。} 数值搜索给出 $32\times4$ 的 $V_0$ 与 $512\times8$ 的 $W_0$，每个实部与虚部冻结为分母 $10^{12}$ 的有理数。正式见证定义为
+\[
+V=V_0(V_0^\dagger V_0)^{-1/2},\qquad
+W=W_0(W_0^\dagger W_0)^{-1/2}.
+\]
+$W$ 是 $\mathcal M$ 的 Stinespring 等距映射，最终见证的额外 Kraus 环境维数为 $64$；前一阶段为 $32$。这些正极归一化精确保证 CPTP 性与原态边缘。验证器先包住 Gram 残差与正极扰动，再用独立的谱残差和 Weyl 不等式包住熵与 trace distance。近似本征向量是未经信任的提示。
+
+对固定 $\sigma$，$32$ 个 Kraus 算子也不限制本目标的全局可达成本。固定目标态 $Y=(\operatorname{id}_A\otimes\mathcal M)(\sigma)$ 的 Choi 可行集为紧的 PSD 仿射切片，TP 与 $Y$ 的实约束最多 $8^2+(2\cdot8)^2=320$ 条。取极点，其 rank $r$ 必满足 $r^2\le320$，所以 $r\le17$。因此任何目标 $Y$ 都有至多 $17$ 个 Kraus 算子的实现，已包含在 $32$-Kraus 参数化中。此结论不保证非凸搜索找到最优解。
+
+\textbf{最终已经独立复算的八维环境证书。} 冻结见证严格给出
+\[
+\varepsilon<2.02\times10^{-7},\quad U<0.0971784,
+\]
+\[
+U+\varepsilon\log_2 63+h_2(\varepsilon)
+<0.097184391141471<\UpperBound.
+\tag{2.2}
+\]
+主上界比上一轮 $0.10698$ 降低约 $9.15\%$。主运行和独立审查均从有理矩阵重新完整执行区间验证。$64$-Kraus 续跑改善了数值搜索路径；根据上述极点引理，它并未扩大固定态目标的全局成本集合。实质的可行空间扩张来自纯化环境 rank 四到八。单个见证不需要证明搜索的全局最优性；它也不能证明该上界族的极限等于真正容量。
+
+\textbf{它为何有用。} 旧搜索固定 $|\widehat E|=4$，限制了扩展态的 rank 和噪声纯化如何分配到 Bob 的辅助系统与环境。原始 Bell label 只有四维，并不要求新纯化环境仍是四维。扩大环境可在维持可近似降解性的同时，提高环境熵相对于 Bob 熵的比例，从而降低 $U$；新增连续性代价已在 (2.1) 中完整计入。此机制是扩大算子嵌入空间，不能解释为原信道突然变成单字母可解。
+
+\textbf{回到原始 reduction。} 写 $a=1-4q$，有
+$\D_q=a\,\mathrm{id}+(1-a)\D_{1/4}$。令 $T$ 记录每份选择的支路，$\mathcal N_T$ 为相应乘积信道。上一轮的精确恒等式是
+\[
+\Ic(\omega,\D_q^{\otimes n})=na-\mathcal L_n(\omega;q),
+\]
+\[
+\mathcal L_n=\sum_Tp_T[|T|-\Ic(\omega,\mathcal N_T)]
++I(R:T\mid B^n)\ge0.
+\]
+于是本轮主上界直接给出所有 $n$、所有输入上的严格损失下界
+\[
+\boxed{\mathcal L_n(\omega;1/5)>\LossBound\,n.}\tag{2.3}
+\]
+这回答了“每加一份噪声 EPR”应跟踪什么：不是只比较两个已经优化的标量 supremum，而是保留加入新份时产生的条件信息与跨份相关损失。把 (2.3) 的系数做到最优，仍须匹配编码的可达率。
+
+\section{CV 发现、真实有限 qubit 认证的可达编码}
+冻结输入由非负整数 $a_{r,k}$ 定义，$r=0,1$，$0\le k\le90$：
+\[
+|\Psi_M\rangle=\frac1{\sqrt Z}\sum_{r,k}a_{r,k}|r\rangle_R|D_k^M\rangle,
+\quad Z=\sum_{r,k}a_{r,k}^2,\quad
+\omega_M=\Tr_R|\Psi_M\rangle\langle\Psi_M|.
+\tag{3.1}
+\]
+第一行只占 $k=0\pmod3$，第二行只占 $k=1\pmod3$，故输入 rank 为二。$|D_k^M\rangle$ 是 $M$ 物理 qubit 的 Dicke 态。与旧的少参数高斯包络相比，本轮独立优化了 $61$ 个正振幅，再选择 $M=750$。这只是明确输入的发现过程。
+
+真实退极化输出在 $SU(2)$ 不可约算子基中精确展开；扇区权重、有限自旋 multipole 系数和尾项全部直接认证。使用 $2^{-500}$ 的内部固定点算术、$k\le350$ 的算子阶数、$135$ 个扇区，以及带 erasure flag 的 CPTP 高光子数后处理。余扇区和余阶数分别用精确质量与算子范数界处理，不借助未量化的 Gaussian 极限误差。
+
+\textbf{当前严格结果：}\CertifiedLower。
+最终 JSON 必须同时含有 \texttt{status=complete} 与 \texttt{verified=true}，并有独立无 cache 重算；未完成的 checkpoint 和浮点候选不计入结论。认证区间的上端仅约束后处理信道的相干信息，不能当作原信道相干信息的上界。
+
+本轮严格有理下端为
+\[
+\frac{36919749912123740968715049}{1298074214633706907132624082305024}
+\approx2.8441940758018852\times10^{-8}\ \mathrm{bits}.
+\]
+除以 $750$ 为约 $3.7922587677\times10^{-11}$；主文选用更简洁的已通过目标 $7/187500000000$。按前后公布的简洁保证比较，提高约 $18.7$ 倍；按两个证书的实际有理下端除以物理块长比较，提高约 $14.15$ 倍。后者是更公平的证书端点比较。
+
+相干信息编码定理把一个固定有限块输入的严格正相干信息转为渐近可达率 $\Ic/M$。这里没有提供高效 decoder，也没有提高 9.30 论文 [2] 的正容量阈值。我们改善的是同一 $q=1/5$ 点、同一物理 qubit 归一化下的已认证下界。
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.88\linewidth]{../codes/code_rate_comparison.pdf}
+\caption{固定输入在不同物理块长上的每 qubit 相干信息。曲线为数值探索，星号为对外公布的严格可达保证。速率最优块长与相干信息正值阈值优化是不同问题；图中未认证的曲线点不计入主区间。}
+\end{figure}
+
+\section{joint tradeoff 的零点包含未知容量}
+固定上一轮已解析证明 degradable 的两维 flag parent $H:A\to BF$，$\Tr_FH=\D_{1/5}$，记
+\[
+u=Q(H)\in(0.1199640844556393,0.1199640871980330).
+\]
+对任意输入定义
+\[
+A_n=nu-\Ic(\omega,H^{\otimes n}),\quad
+Z_n=I(R:F^n\mid B^n)=\Ic(\omega,H^{\otimes n})-\Ic(\omega,\D_{1/5}^{\otimes n}).
+\]
+由 degradability 与数据处理，$A_n,Z_n\ge0$，且有精确恒等式
+\[
+\boxed{A_n+Z_n=nu-\Ic(\omega,\D_{1/5}^{\otimes n}).}\tag{4.1}
+\]
+$A_n$ 还分解为各 marginal 的最优化损失与 total correlation 的降解损失；这些结构保持任意量子参考系统。
+
+若 $E$ 为 parent 环境，还恒有 $Z(\omega)=S(F|B)+S(F|E)$，因此 $Z$ 对输入凹。任意 ensemble 的凹性缺口满足
+\[
+Z(\bar\omega)-\sum_up_uZ(\omega_u)
+=I(U:F|B)+I(U:F|E)=P_H(U)-P_N(U)\ge0.
+\]
+这把辅助系统泄露与 private information 的损失放在同一恒等式中，但没有单独产生新的容量 converse。
+
+\begin{theorem}[渐近零泄露轴]
+令 $\mathcal R$ 为所有有限块点 $(A_n/n,Z_n/n)$ 的渐近闭包。则
+\[
+\boxed{\mathcal R\cap\{z=0\}
+=\{(\alpha,0):u-Q(\D_{1/5})\le\alpha\le u\}.}\tag{4.2}
+\]
+\end{theorem}
+\begin{proof}
+任何可达速率 $r$ 都有可靠的等距编码，其最大混合 code input 满足
+$S(\omega_n)=nr+o(n)$、$\Ic(\omega_n,\D^{\otimes n})=nr-o(n)$。
+由于 $H$ 的接收者可丢弃 $F$ 后执行相同 decoder，且相干信息至多为输入熵，
+\[
+\Ic(\omega_n,\D^{\otimes n})\le\Ic(\omega_n,H^{\otimes n})\le S(\omega_n).
+\]
+故 $Z_n=o(n)$、$A_n/n\to u-r$。取容量逼近编码并与纯输入时间共享，可达整段区间。反之，若 $Z_n/n\to0$、$A_n/n\to\alpha$，由 (4.1) 得 $\Ic(\omega_n,\D^{\otimes n})/n\to u-\alpha\le Q$。因此不能有更左的零点。
+\end{proof}
+
+这使上一轮的计划必须收紧。任意已知 $Q>0$ 都排除全局固定比例的 $Z_n\ge c\Ic(\omega,H^{\otimes n})$，$c>0$。此外，
+\[
+\frac{Z_n}{n}\ge\left(u-R-\frac{A_n}{n}\right)_+
+\quad\text{对所有 }n,\omega
+\]
+与 $Q\le R$ 完全等价，而不是比容量 converse 更小、已经独立解决的问题。一个 uniform $o(n)$ 余项也不能自动化解困难：把任意固定有限块输入重复，除以总块长后即可去掉该余项。因此下一步必须提供\emph{独立可检查的算子或熵证书}，不能仅把未知容量换成 tradeoff 的零点。
+
+\section{有限块 Markov 严格性：闭合，但不产生线性间隙}
+\begin{theorem}
+设 $0<q\le1/4$、$n<\infty$，$M:A^n\to B^nF$ 是任意 exact degradable receiver extension，$\Tr_FM=\D_q^{\otimes n}$。对任意输入 $\omega$，
+\[
+\boxed{I(R:F\mid B^n)=0\quad\Longleftrightarrow\quad\omega\text{ 为纯态}.}\tag{5.1}
+\]
+\end{theorem}
+\begin{proof}
+纯输入的参考系统可取为平凡系统，结论显然。反之，令 $C=\operatorname{supp}\omega$、$k=\dim C$，将信道限制到 $C$。零条件互信息给出精确 CPTP recovery $\mathcal R_B$。因 $\omega|_C$ 满秩，加权 Choi 态的等式逐项推出 $M_C=\mathcal R_BN_C$，其中 $N_C=\D_q^{\otimes n}|_C$。
+
+复合 $\mathcal R_BN_C$ 的 Stinespring 环境包含 $N_C^c$ 作为 marginal；$M_C$ 的 degradability 可模拟该复合环境。因此
+$N_C^c=\Tr_G\mathcal D_M\mathcal R_BN_C$，即 $N_C$ 自身 degradable。这一步使用了精确 recovery；没有假设一般 receiver 后处理都保持 degradability。
+
+令 $d=2^n$。$N_C$ 的 Choi 算子严格正，rank 为 $kd$，故最小环境维数为 $kd$。又有
+$\D_q=(1-t)\operatorname{id}+t\operatorname{Dep}$，$t=4q/3$，故任意纯输入的 Bob 输出至少为 $t^n I_d/d$，满秩。
+
+若一个 degradable 信道有满秩纯输入输出，其最小环境维数至多为 Bob 维数：该输入的环境态支持 $P$ 的维数为 $d$；degrader 将一个满秩 Bob 态映到 $P$，正性迫使它将每个 Bob 态都映到 $P$。所以 $kd\le d$，即 $k=1$。
+\end{proof}
+
+还可得到一个保守有限块定量式。若 $k\ge2$，$\lambda$ 为 $\omega$ 最小非零本征值，令
+\[
+L=\frac{t^{2n}(1-1/k)}{2^n+t^n}.
+\]
+由 Fawzi--Renner recovery 与 Stinespring 连续性 [3,4]，
+\[
+I(R:F\mid B^n)\ge\frac{\lambda^2L^4}{(1+\sqrt2)^4\ln2}>0.
+\tag{5.2}
+\]
+其完整推导在配套 \nolinkurl{finite_markov_strictness.md}。该界随 $n$ 指数衰减；它不推出 $Z_n/n$ 正下界，与 (4.2) 的渐近零轴相容。这是本轮“有限块严格不等式”与“渐近 tight converse”之间最清楚的距离。
+
+\section{精确 degradable parent 路线存在 private-information 下限}
+令 $N=\D_{1/5}$。等概率发送 $\rho_\pm=(I\pm rZ)/2$，其 private information 为
+\[
+\chi(U:B)-\chi(U:E_0)=\Ic(I/2,N)-\Ic(\rho_+,N).
+\]
+取 $r=825/1196$，有 $\sqrt{121+48r^2}=3586/299$；相关谱全部为有理数。精确有理对数证书给出
+\[
+\boxed{P^{(1)}(N)>0.00884506506593768>0.00884506.}\tag{6.1}
+\]
+此外，上一轮的径向相干信息 $f(r)=G(r^2)$ 的严格凸性，可以闭合单份 private information 优化。$G'(0)<0$ 且 $f$ 有唯一极小点 $r_*$；其 Bloch 球凸包在 $r\le r_*$ 为常数 $f(r_*)$，外侧为 $f(r)$。因此
+\[
+P^{(1)}(N)=f(0)-\min_{0\le r\le1}f(r),
+\]
+数值约 $0.00884506647$。严格主张只需要有理参数证书 (6.1)，不依赖数值最小点。
+
+\begin{proposition}
+若 $M_k$ 是任意有限维 exact degradable channel，且某个 receiver CPTP 后处理满足 $\mathcal R_kM_k=N^{\otimes k}$，则
+\[
+\boxed{\frac{Q(M_k)}k\ge P(N)>0.00884506.}\tag{6.2}
+\]
+\end{proposition}
+\begin{proof}
+接收者后处理不能增加 private capacity；degradable channel 满足 $Q=P$；按 $k$ 份分组不改变每份 private capacity。因此
+$Q(M_k)=P(M_k)\ge P(N^{\otimes k})=kP(N)\ge kP^{(1)}(N)$。
+\end{proof}
+所以即使允许所有环境维数和所有 block parents，这一\emph{精确信道扩展成本}也不能降到 (6.2) 以下。这是已有 private-capacity 原理 [5,6] 在当前问题的可认证应用。它既不是 $Q(N)>0.00884506$ 的证明，也没有证明 $P(N)>Q(N)$；当前严格容量上界仍在此下限之上。它更不自动限制所有近似降解固定态上界或所有非物理 channel-order 证书。
+
+\textbf{简单 flag thinning 也有严格障碍。} 对两维 flag parent，以概率 $\lambda$ 丢弃辅助系统、另带经典支路标记，会得到输出维数六、Choi rank 八，且存在满秩纯输入输出。由上述 rank 引理，这对每个 $0<\lambda<1$ 都不 degradable。进一步放宽到 informational degradability，稀有经典输入的 $\epsilon\log(1/\epsilon)$ 项给出必要条件 $\lambda<0.000855197$，相应成本仍大于 $0.11982$，不能超过本轮已有上界。六个四维 flag 的 phase-flip 方向只产生未改善的数值候选，不能据 SDP 失败宣告一般不可行。
+
+\section{函数、群表示与 CV：需要保住什么}
+一个单独的大对称块只保留维数 $n+1$ 的最大自旋表示，因此
+\[
+\frac{\Ic(\omega_n,\D^{\otimes n})}{n}
+\le\frac{S(\omega_n)}n\le\frac{\log_2(n+1)}n\longrightarrow0.
+\tag{7.1}
+\]
+对 rank-$r$ 输入，两维 flag parent 的 tradeoff 还满足
+\[
+u-\frac{\log_2r}{n}\le\frac{A_n}{n}\le u,\qquad
+0\le\frac{Z_n}{n}\le\frac{2\log_2r}{n}.
+\tag{7.2}
+\]
+当原信道相干信息为正时，后一上界可改为 $\log_2r/n$。所以本轮 rank-two、$n=750$ 的编码位于 $\alpha\in[u-1/750,u]$；增大这种单块的长度，不会逼近正速率的内部 tradeoff 点。固定好块重复并施加外层编码仍然可以给出正可达率，两者并不冲突。
+
+更一般地，$m_n$ 个 bosonic modes、总平均光子数 $E_n$ 满足
+\[
+\Ic\le S(\omega)\le m_n g(E_n/m_n).
+\tag{7.3}
+\]
+其中 $g(x)=(x+1)\log_2(x+1)-x\log_2x$。
+若 $E_n=O(n)$、$m_n=o(n)$，右侧为 $o(n)$，不能保留正的每 qubit 速率。若只允许多项式能量，$m_n=o(n/\log n)$ 也必然速率为零。
+
+因此后续 CV 化需要保留指数多的逻辑维数。Schur--Weyl 分解
+\[
+(\mathbb C^2)^{\otimes n}=\bigoplus_j V_j\otimes\mathbb C^{m_{n,j}}
+\]
+提示了两种具体方向：保留 multiplicity 系统，或使用随 $n$ 成正比增长的多个有限块／modes。连续变量函数的简洁性本身不等于 rate-preserving reduction。所有 kernel、相空间近似与群表示截断，都应报告对带参考条件熵的误差；若 trace error $\epsilon_n\to0$ 且 $\log\dim R_n=O(n)$，标准连续性给出每份相干信息误差 $o(1)$。
+
+必要条件还能写得更具体：令 $p_j$ 是输入在各 $j$ 扇区的权重，$\omega_{M_j}$ 为对应 multiplicity 边缘。扇区 pinching 与次可加性给出
+\[
+\Ic\ge nR\quad\Longrightarrow\quad
+\sum_jp_jS(\omega_{M_j})\ge nR-2\log_2(n+1).
+\]
+所以正率需要广延的 multiplicity 熵，不能只保住 spin 表示中的少数低激发模式。
+
+\section{下一条可独立检验的 converse 链条}
+本轮已把 complete channel order 写成小 SDP 原型，而不是继续只比较一份最优相干信息。对比较信道 $H$ 和原信道 $N$，若能证明对\emph{任意混合量子参考}的 complete relative-entropy order，并证明其 tensorization，就有所有 $n$ 上的 $\Ic(\omega,N^{\otimes n})\le\Ic(\omega,H^{\otimes n})$。若 $Q(H)$ 可求，即给出 converse。
+
+近期工作的 BKM／CP-defect 条件 [7,8] 把这种 order 转为一个 adjoint-preserving signed lift 与有限维 CP 矩阵证书。lift 本身不要求是物理 CPTP recovery，可行空间因此大于 receiver extensions。本轮已实现并检验一个 erasure 比较的解析原型，但所得上界弱于主证书；对若干更低成本的两维 flag 比较信道，扫描尚未取得可严格接受的改善。当前不把该路线计为新的数值上界。
+
+\textbf{为何 mixed reference 不能省略。} 令 $H$ 为完全 $Z$ 去相位信道，则 $\Ic(\omega,H)=0$ 对所有输入成立。因为 $C_1(N)=0$，所有纯 $RA$ 输入都满足 $I(R:H(A))\ge I(R:N(A))$。但是 $Q(H)=0<Q(N)$，所以这种单份纯参考比较不张量化。混合 cq reference 编码 $|+\rangle,|-\rangle$ 已直接违反 complete order：$H$ 的互信息为零，$N$ 的互信息为 $1-h_2(2/15)>0$。
+
+\textbf{继续推进的判据。} 后续工作应围绕一个明确数值目标 $R$，并行闭合以下接口：
+\begin{enumerate}
+\item 一个可独立认证的全参考算子条件，推出所有块长的上界 $Q\le R$，且不把未知容量藏在常数中；
+\item 一个明确输入族或 code family，满足逻辑维数指数增长，并认证相干信息密度趋于 $R$；
+\item 对所用上界族是否含有不可消除的方法间隙进行审查，特别区分 exact channel parent、近似固定态扩展和非物理 channel order；
+\item 只有当以上两边在同一噪声参数、同一通信方向、同一物理 qubit 归一化下相遇，才称为 tight。
+\end{enumerate}
+当前最值得继续集中计算的明确任务是扩大环境 rank 的上界证书，以及能保留 multiplicity 的多模编码。只反复优化 rank-two 单个 CV 块，或只证明有限块 $Z>0$，都不足以闭合最终目标。
+
+\section{复核入口与结论边界}
+配套 ZIP 包含正式输入、参数、完整证明、区间验证器与交叉审核记录。第三方全文、优化 cache 和不完整证书不作为正式证据交付。核心命令为：
+\begin{quote}\ttfamily\footnotesize
+python research\_round2/upper/verify\_variable\_rank\_interval.py \textbackslash{}\\
+\hspace*{1em}research\_round2/upper/rank8\_final\_witness.json
+\end{quote}
+下界 fresh 命令、依赖及精确目标见配套 README；独立复算不允许复用 \texttt{--resume} cache。
+
+四个研究角色分别交付了：全块长零轴与 tensorization 审查；有限块明确编码及整数认证；算子／CV 字典与方法下限；独立验证、反例与有限 Markov 刚性。本轮的实质进展是收紧可认证区间并排除了几条看似直接但不能抵达 tight 的证明路径；它没有确定 $\sup m/n$ 的精确值。
+
+\begin{thebibliography}{9}\small
+\bibitem{geo} C. Zhu, H. Mao, K. Fang, X. Wang, \emph{Geometric optimization for quantum communication}, arXiv:2509.15106v2, Theorem 1.\par\url{https://arxiv.org/html/2509.15106v2}
+\bibitem{cv} R. G. Ahmed et al., \emph{A depolarizing choir sings in Gaussian harmony}, arXiv:2609.39747v2.\par\url{https://arxiv.org/abs/2609.39747v2}
+\bibitem{fr} O. Fawzi, R. Renner, \emph{Quantum conditional mutual information and approximate Markov chains}, arXiv:1410.0664v3.\par\url{https://arxiv.org/html/1410.0664v3}
+\bibitem{ksw} D. Kretschmann, D. Schlingemann, R. F. Werner, \emph{The Information-Disturbance Tradeoff and the Continuity of Stinespring's Representation}, arXiv:quant-ph/0605009.\par\url{https://arxiv.org/html/quant-ph/0605009v1}
+\bibitem{ext} G. Smith, J. A. Smolin, \emph{Additive Extensions of a Quantum Channel}, arXiv:0712.2471.\par\url{https://arxiv.org/abs/0712.2471}
+\bibitem{priv} G. Smith, \emph{The private classical capacity with a symmetric side channel and its application to quantum cryptography}, arXiv:0705.3838.\par\url{https://arxiv.org/abs/0705.3838}
+\bibitem{cp} C. Zhu, X. Wang, \emph{Quantum Incapacity beyond No-Cloning and PPT Mechanisms}, arXiv:2607.24693v1.\par\url{https://arxiv.org/html/2607.24693v1}
+\bibitem{order} \emph{Quantum estimation, channel orders, and private capacity}, arXiv:2610.03706v1.\par\url{https://arxiv.org/html/2610.03706v1}
+\end{thebibliography}
+\end{document}

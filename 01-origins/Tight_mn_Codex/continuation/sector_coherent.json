@@ -1,0 +1,11 @@
+{
+  "p": "1/10",
+  "rectangular_cells": 1697,
+  "natural_unit_single_margin_lower": "0.0259150006",
+  "natural_unit_uniform_gap_per_squared_Pauli_norm_lower": "0.0020116334",
+  "maximizing_states": [
+    "I_2/2",
+    "I_4/4"
+  ],
+  "all_mixed_inputs": true
+}

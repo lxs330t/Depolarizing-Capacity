@@ -1,0 +1,813 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{2em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Val}{Val}
+\DeclareMathOperator{\Corr}{Corr}
+\DeclareMathOperator{\Ent}{Ent}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\NEXP}{\mathrm{NEXP}}
+\newcommand{\RE}{\mathrm{RE}}
+\newcommand{\QMIP}{\mathrm{QMIP}}
+\newcommand{\MIP}{\mathrm{MIP}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\I}{I}
+\newcommand{\norm}[2]{\left\lVert #1\right\rVert_{#2}}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ttr}{\mathfrak t}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\PT}{\mathsf T}
+\newcommand{\src}{\textup{[D]}}
+\title{A Dichotomy for Two-Prover One-Round QMIP\\with Unital Noise}
+\author{}
+\date{November 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the resource-state dichotomy of Dong, Jiang, Qin, Yao, and Zhou to two-prover, one-round interactive proofs with quantum questions and quantum answers. For a fixed effectively specified two-qubit resource $\psi$ with maximally mixed marginals, the resulting class equals $\NEXP$ when $\psi$ is separable or has quantum maximal correlation less than one, and equals $\RE$ otherwise. The new upper bound uses quarter-power weighted Stinespring operators. These allow low-degree approximation, Pauli folding, and exact channel rounding with errors independent of the question dimensions. We prove the new channel lemmas, the simultaneous seed-selection argument, and the finite-precision certificate bound. Results already established in the supplied manuscript are invoked by their original numbers rather than reproved.
+\end{abstract}
+\tableofcontents
+
+\section{Statement, model, and dependencies}
+\label{sec:model}
+
+The reference \src\ is the supplied 106-page manuscript \emph{A Dichotomy for $\MIP^*$ in the Presence of Unital Noise}, by Yangjing Dong, Zhenyu Jiang, Minglong Qin, Penghui Yao, and Haigang Zhou, supplied as \texttt{noisy\_MIP\_dichotomy (3).pdf}. All numbered citations to \src\ refer to that version. The present proof is self-contained relative to the explicitly listed results of \src\ and standard finite-dimensional linear algebra and complex interpolation. In particular, none of the new channel approximation or rounding statements is taken as an additional assumption.
+
+\begin{definition}[Effective fixed resource]
+A fixed state is effectively specified for the present complexity statement if its entries can be approximated to absolute error $2^{-b}$ in time $2^{\poly(b)}$. Fixed algebraic states and fixed polynomial-time computable states satisfy this condition. The state is fixed independently of the protocol input.
+\end{definition}
+
+This is an explicit computational interpretation of the ``known parameters'' assumption in \src. Merely specifying an arbitrary real matrix is not an effective description. The recursive-enumerability argument below only needs computability; the stronger bound above is used in the $\NEXP$ certificate verification.
+
+\begin{definition}[The proof class]
+For a fixed bipartite resource $\psi$, let $\QMIP_\psi(2,1)$ denote the languages with a uniform polynomial-time quantum verifier, two noncommunicating provers, one simultaneous question--answer round, polynomially many question and answer qubits, and a fixed positive completeness--soundness gap. On each input, the provers may use any finite number $n$ of copies of $\psi$, and arbitrary local channels and local ancillas. The initial resource is independent of the verifier's question state; no additional shared quantum resource is permitted. The verifier may prepare entangled questions and retain an arbitrary polynomial-size reference register. Values are suprema over all finite $n$ and all local channels.
+\end{definition}
+
+\begin{theorem}[QMIP dichotomy]\label{thm:main}
+Let $\psi\in M_2\otimes M_2$ be a fixed effectively specified state with
+\[
+\psi_A=\psi_B=I_2/2.
+\]
+Then
+\[
+\QMIP_\psi(2,1)=
+\begin{cases}
+\NEXP,&\text{if $\psi$ is separable or $\rho_{\max}(\psi)<1$,}\\[2pt]
+\RE,&\text{if $\psi$ is entangled and $\rho_{\max}(\psi)=1$.}
+\end{cases}
+\]
+\end{theorem}
+
+We use the following results of \src, without reproving them:
+\begin{enumerate}[label=(D\arabic*)]
+\item Proposition 2.46: local-unitary canonicalization of a two-qubit resource with maximally mixed marginals.
+\item Lemmas 4.1, 4.6, and 4.7: complete strong data processing for the correlation channel and the associated entropy and smoothing estimates.
+\item Theorem 2.56 and Proposition 2.57: the tracial Stroock--Varopoulos inequality and entropy dissipation. These are stated for a reversible tracial quantum Markov semigroup on a finite matrix algebra, so they apply with arbitrary spectator registers.
+\item Theorem 4.11: the matrix-valued Schatten-$4$ low-degree approximation theorem, with constants independent of the auxiliary dimension.
+\item Proposition 4.20 and Lemmas 4.21 and 4.23: Pauli-folding isometry, approximate multiplicativity, and preservation of canonical resource correlations.
+\item Corollary 3.7: the $\NEXP$ lower bound for classical-message protocols when $\rho_{\max}<1$; Proposition 3.9 for the separable classical-message case; and Theorem 3.10 for the $\RE$ lower bound in the entangled boundary case.
+\end{enumerate}
+The only new substantive upper bound is
+\begin{equation}\label{eq:target}
+\rho_{\max}(\psi)<1\quad\Longrightarrow\quad
+\QMIP_\psi(2,1)\subseteq\NEXP.
+\end{equation}
+
+\subsection{A fixed verifier and trace conventions}
+Fix an input. Its fully quantum game is specified by a density matrix
+\[
+\omega\in M_{Q_A\otimes Q_B\otimes V}
+\]
+and an accepting effect $0\le M\le I$ on $A\otimes B\otimes V$. Write
+\begin{gather*}
+q_A=\dim Q_A,\qquad q_B=\dim Q_B,\qquad
+a=\dim A,\quad b=\dim B,\quad v=\dim V,\\
+m=\max\{2,q_A,q_B,a,b,v\}.
+\end{gather*}
+For input length $N$, $\log m=\poly(N)$. An $n$-copy strategy is a pair of channels
+\[
+\cA:Q_AE_A\longrightarrow A,
+\qquad \cB:Q_BE_B\longrightarrow B,
+\qquad \dim E_A=\dim E_B=2^n,
+\]
+with acceptance probability
+\begin{equation}\label{eq:physicalvalue}
+\Val_G(\cA,\cB)=
+\Tr\!\left[M(\cA\otimes\cB\otimes\id_V)
+ (\omega\otimes\psi^{\otimes n})\right].
+\end{equation}
+
+For operators with an auxiliary coefficient space and an $n$-qubit resource factor, use
+\begin{equation}\label{eq:trace}
+\ttr_n=\Tr_{\mathrm{aux}}\otimes\tau_{2^n},
+\qquad \tau_d(X)=d^{-1}\Tr X.
+\end{equation}
+Auxiliary traces are unnormalized. For a rectangular operator $R$, set
+\[
+\norm{R}{p}=\ttr_n((R^\dagger R)^{p/2})^{1/p};
+\]
+the trace is on its input coefficient space. We indicate ordinary-trace norms explicitly when needed. Identity resource factors are often suppressed. All degrees refer solely to the resource Pauli expansion; coefficient matrices carry degree zero.
+
+Let $T_t(P_\alpha)=e^{-t|\alpha|}P_\alpha$ be the depolarizing semigroup from \src, and let $L(P_\alpha)=|\alpha|P_\alpha$. Both act trivially on coefficient spaces. We may assume that $\psi$ is in canonical form: the fixed local unitaries from \src, Proposition 2.46, are absorbed into the strategies.
+
+\section{Weighted correlations and channel rounding}
+\label{sec:weights}
+
+\begin{lemma}[Sandwiched correlation inequality]\label{lem:corr}
+Let $\xi_{LR}$ be a bipartite state, with marginals $\rho$ and $\zeta$. For arbitrary operators $H$ and $K$,
+\begin{equation}\label{eq:corr}
+\abs{\Tr\xi(H\otimes K)}
+\le \norm{\rho^{1/4}H\rho^{1/4}}{2}
+     \norm{\zeta^{1/4}K\zeta^{1/4}}{2},
+\end{equation}
+where the norms use ordinary trace.
+\end{lemma}
+\begin{proof}
+First restrict to the supports of the marginals, and choose a basis in which $\rho$ is diagonal. The map
+\[
+\Gamma(X)=\Tr_L[(X^T\otimes I)\xi]
+\]
+is completely positive, $\Tr\Gamma(X)=\Tr\rho X$, and $\Gamma(I)=\zeta$. Thus
+\[
+\mathcal T(X)=\Gamma(\rho^{-1/2}X\rho^{-1/2})
+\]
+is completely positive and trace preserving, and $\mathcal T(\rho)=\zeta$. On the strip $0\le\Re z\le1$, consider
+\[
+\mathcal T_z(X)=\zeta^{-z/2}
+ \mathcal T(\rho^{z/2}X\rho^{z/2})\zeta^{-z/2}.
+\]
+On the boundary $\Re z=0$, the map is a Schatten-$1$ contraction: multiplication on either side by the imaginary powers preserves Schatten norms, and a completely positive trace-preserving map contracts the trace norm. On $\Re z=1$, the same argument reduces to operator-norm contractivity of the unital completely positive map
+\[
+X\longmapsto\zeta^{-1/2}\mathcal T(\rho^{1/2}X\rho^{1/2})\zeta^{-1/2}.
+\]
+The finite-dimensional Schatten interpolation theorem, equivalently the three-lines theorem applied to the trace dual pairing, gives
+\[
+\norm{\mathcal T_{1/2}(X)}{2}\le\norm{X}{2}.
+\]
+Take $X=\rho^{1/4}H^T\rho^{1/4}$. Then
+\[
+\mathcal T_{1/2}(X)=\zeta^{-1/4}\Gamma(H^T)\zeta^{-1/4}.
+\]
+Pairing with $\zeta^{1/4}K\zeta^{1/4}$ and applying Hilbert--Schmidt Cauchy--Schwarz proves \eqref{eq:corr}. Transposition preserves the relevant norm because $\rho$ is diagonal. A bipartite positive operator is supported on the tensor product of its marginal supports, so the initial support restriction loses nothing.
+\end{proof}
+
+Let $\rho_A$ and $\rho_B$ be the verifier's question marginals. Define the full-rank reference states
+\begin{equation}\label{eq:sigma}
+\sigma_i=\frac12\left(\rho_i+\frac{I}{q_i}\right),
+\qquad i\in\{A,B\}.
+\end{equation}
+They satisfy
+\begin{equation}\label{eq:regular}
+\rho_i\le2\sigma_i,\qquad
+\sigma_i\ge\frac{I}{2q_i},\qquad
+\norm{\sigma_i^{-1/4}}{\infty}\le(2q_i)^{1/4}.
+\end{equation}
+This is a choice of reference weights, not a modification of the verifier's question state.
+
+For a local Stinespring matrix $U_i$ define its weighted matrix
+\begin{equation}\label{eq:Rdef}
+R_i=U_i(\sigma_i^{1/4}\otimes I).
+\end{equation}
+If $U_i$ is an isometry, then
+\begin{equation}\label{eq:Rexact}
+R_i^\dagger R_i=\sigma_i^{1/2}\otimes I,
+\qquad \norm{R_i}{4}=1.
+\end{equation}
+Conversely, any rectangular $R_i$ defines a completely positive, possibly non-trace-preserving map through the physical Stinespring matrix
+\begin{equation}\label{eq:UfromR}
+U_i=R_i(\sigma_i^{-1/4}\otimes I),
+\end{equation}
+followed by discarding its environment. We call the resulting nonnegative acceptance expression $F_n(R_A,R_B)$ its \emph{pseudo-value}. It is a genuine acceptance probability when both physical matrices are isometries.
+
+\begin{lemma}[Four-linear value estimate]\label{lem:value}
+Let $\cF_n(R_1,R_2;S_1,S_2)$ be the polarized acceptance expression, obtained by using $R_1,S_1$ on the ket side and $R_2,S_2$ on the bra side, with the inverse weights in \eqref{eq:UfromR}. Then
+\begin{equation}\label{eq:fourlinear}
+\abs{\cF_n(R_1,R_2;S_1,S_2)}
+\le2\norm{R_1}{4}\norm{R_2}{4}\norm{S_1}{4}\norm{S_2}{4}.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:psupper}
+0\le F_n(R_A,R_B)\le2\norm{R_A}{4}^2\norm{R_B}{4}^2.
+\end{equation}
+For matrices of $4$-norm at most $B$, changing each prover's weighted matrix by at most $h$ in $4$-norm changes the pseudo-value by at most $8B^3h$.
+\end{lemma}
+\begin{proof}
+The input state on the provers' registers is
+\[
+\Omega=\omega_{Q_AQ_B}\otimes\psi^{\otimes n}.
+\]
+Set
+\[
+\widehat\Omega=\frac12\Omega+
+\frac12\left(\frac{I}{q_A}\otimes\frac{I}{q_B}\otimes\psi^{\otimes n}\right).
+\]
+Then $\Omega\le2\widehat\Omega$, and the marginals of $\widehat\Omega$ are $\sigma_i\otimes I/2^n$. For positive local operators $H,K$, Lemma~\ref{lem:corr} gives
+\[
+\Tr\Omega(H\otimes K)
+\le2\norm{\sigma_A^{1/4}H\sigma_A^{1/4}}{2}
+       \norm{\sigma_B^{1/4}K\sigma_B^{1/4}}{2},
+\]
+where the displayed norms now use \eqref{eq:trace}; the $2^{-n/4}$ factors in the ordinary marginal fourth roots are precisely the resource-trace normalizations.
+
+Purify the entire input, including $V$ and the resource. Apply $M^{1/2}$ on the answer and verifier registers. Cauchy--Schwarz bounds the absolute polarized acceptance by the geometric mean of the two corresponding diagonal expressions. Bound each diagonal expression by replacing $M$ with $I$ and applying the preceding inequality with $H=U_A^\dagger U_A$ and $K=U_B^\dagger U_B$. The local norm becomes
+\[
+\norm{\sigma_i^{1/4}U_i^\dagger U_i\sigma_i^{1/4}}{2}
+=\norm{R_i^\dagger R_i}{2}=\norm{R_i}{4}^2.
+\]
+This proves \eqref{eq:fourlinear} and \eqref{eq:psupper}. Finally, telescope the four arguments of the polarized expression. Each of the four differences is bounded by $2B^3h$.
+\end{proof}
+
+\begin{lemma}[Square-root inequality]\label{lem:sqrt}
+For positive matrices $A,B$, with either ordinary trace or a positive scalar multiple of it,
+\begin{equation}\label{eq:sqrt}
+\norm{\sqrt A-\sqrt B}{4}^2\le\norm{A-B}{2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $X=\sqrt A$, $Y=\sqrt B$, and diagonalize the Hermitian matrix $H=X-Y$, writing its eigenvalues as $h_j$. Since
+\[
+A-B=XH+HY,
+\]
+its diagonal entries in this basis are $h_j(X_{jj}+Y_{jj})$. Positivity of $X,Y$ and $X_{jj}-Y_{jj}=h_j$ imply $X_{jj}+Y_{jj}\ge|h_j|$. Therefore
+\[
+\Tr(A-B)^2\ge\sum_j|(A-B)_{jj}|^2
+\ge\sum_jh_j^4=\Tr H^4.
+\]
+Taking square roots proves the claim. Scaling the trace preserves the inequality.
+\end{proof}
+
+\begin{lemma}[Weighted polar rounding]\label{lem:round}
+Suppose the output dimension of a rectangular matrix $R$ is at least its input dimension and
+\[
+\delta=\norm{R^\dagger R-\sigma^{1/2}\otimes I}{2}.
+\]
+There is an isometry $U$ such that
+\begin{equation}\label{eq:round}
+\norm{R-U(\sigma^{1/4}\otimes I)}{4}\le\sqrt\delta.
+\end{equation}
+For two provers with $\delta_A,\delta_B\le1$, rounding them in this way changes their pseudo-value by at most
+\[
+C(\sqrt{\delta_A}+\sqrt{\delta_B})
+\]
+for an absolute constant $C$.
+\end{lemma}
+\begin{proof}
+Take $R=U\sqrt S$, where $S=R^\dagger R$, and extend the polar partial isometry over $\ker S$ to a full isometry. The dimension hypothesis permits this extension, and $R=U\sqrt S$ remains true. Lemma~\ref{lem:sqrt} gives
+\[
+\norm{R-U\sigma^{1/4}}{4}^2
+=\norm{\sqrt S-\sigma^{1/4}}{4}^2
+\le\norm{S-\sigma^{1/2}}{2}.
+\]
+The physical map of $U\sigma^{1/4}$ is exactly the isometry $U$. Also
+\[
+\norm{R}{4}^2=\norm{S}{2}\le\norm{\sigma^{1/2}\otimes I}{2}+\delta=1+\delta.
+\]
+Thus all relevant $4$-norms are bounded by $\sqrt2$. Apply Lemma~\ref{lem:value}, telescoping separately in the two provers.
+\end{proof}
+
+\section{Smoothing and positive low-degree channel approximation}
+\label{sec:lowdegree}
+
+Assume throughout this section that $\rho_{\max}(\psi)<1$. Let $K$ be its canonical correlation channel. By \src, Lemma 4.1, its complete SDPI constant satisfies $\alpha_\psi<1$. Write $\kappa_\psi=\alpha_\psi/(1-\alpha_\psi)$.
+
+\begin{lemma}[Smoothing a fully quantum game]\label{lem:smooth}
+For $0<s\le1/4$, precompose Alice's and Bob's channels with resource depolarization at arbitrary times $u_A,u_B\in[s,2s]$. The change in acceptance is at most
+\begin{equation}\label{eq:smooth}
+C_\psi\sqrt{s\log m}.
+\end{equation}
+The bound is uniform over the number of resource copies and over all choices of times in this interval.
+\end{lemma}
+\begin{proof}
+To smooth Alice, replace the resource temporarily by $n$ perfect EPR pairs and apply Alice's original channel, leaving Bob's question, the verifier reference, and Bob's resource untouched. Let the resulting normalized state be $Z_{A Q_B V E_B}$. Trace preservation implies $Z_{E_B}=I/2^n$. The actual intermediate state is
+\[
+Y=(\id\otimes K^{\otimes n})(Z).
+\]
+Moving depolarization across the EPR pairs replaces $Y$ by $T_{u_A}Y$: depolarization commutes with transpose and with the canonical correlation channel. The ordinary-trace form of \src, Lemmas 4.6 and 4.7, gives
+\[
+\norm{Y-T_{u_A}Y}{1}^2
+\le2u_A\kappa_\psi D(Z\Vert\Pi_{E_B}Z).
+\]
+The normalized-trace and ordinary-state forms agree by rescaling. Since the resource marginal is uniform,
+\[
+D(Z\Vert\Pi_{E_B}Z)=I(E_B:AQ_BV)_Z
+\le2\log(aq_Bv).
+\]
+The last bound follows from $I(X:Y)\le2S(Y)\le2\log\dim Y$. Bob's subsequent channel and the verifier measurement cannot increase trace distance. This bounds Alice's change by $C\sqrt{u_A\kappa_\psi\log(aq_Bv)}$.
+
+Apply the same reasoning with the roles reversed, keeping Alice's smoothed channel fixed. That channel is still trace preserving. The second bound uses $\log(bq_Av)$. Add the two estimates and use $u_i\le2s$. If $\kappa_\psi=0$, these changes are zero and the asserted bound remains valid.
+\end{proof}
+
+\begin{lemma}[Rectangular low-degree consequence of \src]\label{lem:rect}
+There are absolute constants $c_0,\gamma>0$ such that, for every rectangular coefficient matrix $Y$ over $n$ resource qubits and every integer $k\ge1$, there is a matrix $R$ of the same shape and resource degree at most $k$ with
+\begin{equation}\label{eq:rect}
+\norm{Y-R}{4}\le2\norm{Y-T_{c_0k^{-\gamma}}Y}{4}.
+\end{equation}
+The constants are independent of both coefficient dimensions and $n$.
+\end{lemma}
+\begin{proof}
+Apply \src, Theorem 4.11, to the Hermitian dilation
+\[
+H(Y)=\begin{pmatrix}0&Y^\dagger\\Y&0\end{pmatrix}.
+\]
+Its degree equals that of $Y$, and $H(T_tY)=T_tH(Y)$. If $Y$ has $r$ coefficient rows and $q$ coefficient columns, then
+\[
+\norm{H(Y)}{4,\mathrm{normalized}}^4
+=\frac{2}{r+q}\norm{Y}{4}^4.
+\]
+Project the approximant onto the off-diagonal blocks by $Z\mapsto(Z-JZJ)/2$, with $J=\operatorname{diag}(I_q,-I_r)$. This projection contracts every Schatten norm, fixes $H(Y)$, and does not increase resource degree. The resulting Hermitian matrix is $H(R)$. The factor $(2/(r+q))^{1/4}$ cancels. This is the Hermitian-dilation argument of \src, Lemma 4.19, allowing a general finite input coefficient dimension.
+\end{proof}
+
+\begin{lemma}[Weighted positive low-degree channel approximation]\label{lem:channel}
+Let $\cA:QE\to A$ be a channel, $\dim Q=q$, $\dim A=a$, and $\dim E=2^n$. Let $\sigma$ be any full-rank state on $Q$. For $s>0$ and $0<\eta<1$, there exist $u\in[s,2s]$, a Stinespring isometry $W$ for $\cA\circ(\id_Q\otimes T_u)$, and a rectangular matrix $R$ such that
+\begin{align}
+Y&=W(\sigma^{1/4}\otimes I),&\norm{R-Y}{4}&\le\eta,\label{eq:approxY}\\
+\norm{R^\dagger R-\sigma^{1/2}\otimes I}{2}&\le(2+\eta)\eta.\label{eq:approxnorm}
+\end{align}
+The coefficient shape is $(a^2q)\times q$, and every resource block of $R$ has degree at most
+\begin{equation}\label{eq:kchoice}
+k=\left\lceil\left(\frac{C\log(2aq)}{s\eta^4}\right)^{1/\gamma}\right\rceil,
+\end{equation}
+where $C,\gamma$ are absolute. In particular, $k$ does not depend on $n$ or on the smallest eigenvalue of $\sigma$.
+\end{lemma}
+\begin{proof}
+Work in the fixed computational basis. Let $d=2^n$, let $|\sqrt\sigma\rangle=\sum_{ij}(\sqrt\sigma)_{ij}|i\rangle|j\rangle$ be its canonical normalized purification on $QQ'$, and let $\Phi_{EE'}$ be the normalized maximally entangled state. Define
+\begin{align}
+Z_u&=(\cA\circ(\id_Q\otimes T_u)\otimes\id_{Q'E'})
+ (|\sqrt\sigma\rangle\langle\sqrt\sigma|\otimes\Phi_{EE'}),\\
+C_u&=dZ_u.
+\end{align}
+Thus $C_u$ is a positive operator on $AQ'E'$ and
+\begin{equation}\label{eq:choimarginal}
+\ttr_n(C_u)=1,\qquad\Tr_A C_u=\sigma^T\otimes I_{E'},\qquad C_u=T_uC_0.
+\end{equation}
+The last equality moves depolarization to the resource reference. Since $Z_{0,E'}=I/d$,
+\begin{equation}\label{eq:entropybudget}
+D(Z_0\Vert\Pi_{E'}Z_0)=I(E':AQ')_{Z_0}\le2\log(aq).
+\end{equation}
+
+Let $h(u)=\ttr_n(C_u\log C_u)$. The conditional expectation $\Pi_{E'}C_u$ is independent of $u$, and
+\[
+h(u)-\ttr_n((\Pi_{E'}C_0)\log(\Pi_{E'}C_0))
+=D(Z_u\Vert\Pi_{E'}Z_u).
+\]
+It is nonnegative and nonincreasing, and at $u=0$ it is at most $2\log(aq)$. Therefore $h(s)-h(2s)\le2\log(aq)$. Apply \src, Theorem 2.56 and Proposition 2.57, to the reversible tracial semigroup $\id_{AQ'}\otimes T_u$. Rescaling its normalized trace to $\ttr_n$ multiplies both sides of the differential inequalities by the same constant. We obtain
+\[
+4\int_s^{2s}\cE_2(\sqrt{C_u})\,du\le h(s)-h(2s)\le2\log(aq),
+\]
+where $\cE_2(S)=\ttr_n(S^\dagger LS)$. Thus some $u\in[s,2s]$ obeys
+\begin{equation}\label{eq:energy}
+\cE_2(\sqrt{C_u})\le\frac{\log(aq)}{2s}.
+\end{equation}
+For completeness, entropy differentiation is legitimate even if the auxiliary marginal is singular. Restrict to $\supp(\Pi_{E'}C_0)$, which is an auxiliary support tensored with the full resource space. The semigroup preserves this support, and, for $u>0$, its full-depolarization term gives $C_u\ge(1-e^{-u})^n\Pi_{E'}C_0$. Thus $C_u$ is positive definite on this support throughout $[s,2s]$.
+
+Index the coefficient registers of $C_u$ by $(x,i)$, with $x\in[a]$ and $i\in[q]$, and its resource index by $e\in[d]$. Reshape its square root as
+\begin{equation}\label{eq:reshape}
+V_{(x,x',i',f),(i,e)}
+=(\sqrt{C_u})_{(x,i,e),(x',i',f)}.
+\end{equation}
+The output is $A$ together with an environment of coefficient dimension $aq$ and a $d$-dimensional resource factor. Hence the coefficient shape of $V$ is $(a^2q)\times q$. Summing its squared entries using \eqref{eq:choimarginal} gives
+\[
+V^\dagger V=\sigma\otimes I.
+\]
+Indeed, the reshaping transposes the marginal in \eqref{eq:choimarginal}, so that $(\sigma^T\otimes I)^T=\sigma\otimes I$. Factoring $C_u$ as $\sqrt{C_u}\sqrt{C_u}$ shows that
+\[
+W=V(\sigma^{-1/2}\otimes I)
+\]
+is a Stinespring isometry for the smoothed channel. Indeed, its Kraus vectorizations have Gram sum equal to the ordinary unweighted Choi matrix.
+
+For each coefficient block, \eqref{eq:reshape} transposes the resource matrix and rearranges the finite coefficient indices. Resource transpose multiplies Pauli strings only by signs. Consequently the reshaping preserves resource degree, the $2$-norm, and the resource Dirichlet energy, and commutes with $T_\theta$.
+
+Set $Y=W\sigma^{1/4}$. Then $Y^\dagger Y=\sigma^{1/2}\otimes I$ and $\norm{Y}{4}=1$. For $X=W-T_\theta W$ put $B=X^\dagger X$. The map $\id\otimes T_\theta$ contracts the operator norm of rectangular matrices: embed the matrix in a larger square matrix and use complete operator-norm contractivity of a unital completely positive map. Thus $\norm{X}{\infty}\le2$ and $B^2\le4B$. The trace identity
+\[
+\ttr_n(\sigma B^2)-\ttr_n(\sigma^{1/2}B\sigma^{1/2}B)
+=\tfrac12\norm{[\sigma^{1/2},B]}{2}^2
+\]
+then gives
+\begin{align}
+\norm{Y-T_\theta Y}{4}^4
+&=\ttr_n(\sigma^{1/2}B\sigma^{1/2}B)\nonumber\\
+&\le4\ttr_n(\sigma B)
+=4\norm{V-T_\theta V}{2}^2.\label{eq:keyweighted}
+\end{align}
+Pauli Parseval, $(1-e^{-x})^2\le x$, reshaping, and \eqref{eq:energy} imply
+\[
+\norm{V-T_\theta V}{2}^2
+\le\theta\cE_2(\sqrt{C_u})
+\le\frac{\theta\log(aq)}{2s}.
+\]
+Use Lemma~\ref{lem:rect} with $\theta=c_0k^{-\gamma}$. For $C$ sufficiently large in \eqref{eq:kchoice}, this proves \eqref{eq:approxY}. Finally, Schatten H\"older yields
+\[
+\norm{R^\dagger R-Y^\dagger Y}{2}
+\le\norm{R-Y}{4}(\norm{R}{4}+\norm{Y}{4})
+\le(2+\eta)\eta.
+\]
+This proves \eqref{eq:approxnorm}.
+\end{proof}
+
+\begin{corollary}[Approximate strategies before folding]\label{cor:beforefold}
+For any $n$-copy strategy and $0<s\le1/4$, $0<\eta<1$, there are weighted matrices $R_A,R_B$ of degree
+\[
+k\le\poly(\log m,s^{-1},\eta^{-1})
+\]
+and coefficient shapes $(a^2q_A)\times q_A$, $(b^2q_B)\times q_B$, such that
+\begin{align}
+\norm{R_i}{4}&\le1+\eta,&
+\norm{R_i^\dagger R_i-\sigma_i^{1/2}\otimes I}{2}&\le3\eta,\\
+F_n(R_A,R_B)&\ge\Val_G(\cA,\cB)-C_\psi\sqrt{s\log m}-C\eta.
+\end{align}
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:channel} independently to each prover using \eqref{eq:sigma}, choosing a common degree large enough for both. Its selected smoothing times lie in the interval for which Lemma~\ref{lem:smooth} is uniform. Compare the smoothed exact weighted isometries with $R_A,R_B$ using Lemma~\ref{lem:value}.
+\end{proof}
+
+\section{Folding matrix coefficients and the verifier's score}
+\label{sec:fold}
+
+For canonical $\psi$, use the paper's convention
+\[
+\Corr_{\psi,n}(X,Y)=\Tr[(X\otimes Y^T)\psi^{\otimes n}].
+\]
+Let $\Phi$ be the Pauli folding map of \src, Section 4.3, for a common random hash $h:[n]\to[D]$ and common random Pauli signs. For physical Bob operators, use
+\begin{equation}\label{eq:opfold}
+\Gamma=\PT\circ\Phi\circ\PT,
+\end{equation}
+where $\PT$ is the transpose of a scalar resource matrix. Thus
+\[
+\Tr[(\Phi X\otimes\Gamma Y)\psi^{\otimes D}]
+=\Corr_{\psi,D}(\Phi X,\Phi(Y^T)).
+\]
+The maps are applied entrywise on coefficient matrices; no auxiliary partial transpose is invoked in a norm bound.
+
+\begin{lemma}[Scalar folding consequences]\label{lem:scalarfold}
+Let $X,Y$ have degree at most $k$. For either $\Lambda=\Phi$ or $\Lambda=\Gamma$,
+\begin{align}
+\E\norm{\Lambda X}{2}^2&=\norm{X}{2}^2,\label{eq:foldiso}\\
+\E\norm{\Lambda(XY)-\Lambda(X)\Lambda(Y)}{2}^2
+&\le e_D^2\norm{X}{4}^2\norm{Y}{4}^2,
+\qquad e_D^2=\frac{C_{\rm mul}k^{64}}D,\label{eq:foldprod}
+\end{align}
+provided $D\ge C_0k^{64}$. For degree-at-most-$2k$ operators $A,B$,
+\begin{equation}\label{eq:foldcorr}
+\left|\E\Tr[(\Phi A\otimes\Gamma B)\psi^{\otimes D}]
+-\Tr[(A\otimes B)\psi^{\otimes n}]\right|
+\le\frac{4k^2}D\norm{A}{2}\norm{B}{2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $\Phi$, these are exactly \src, Proposition 4.20 and Lemmas 4.21 and 4.23, with $Y$ replaced by $B^T$ in the correlation estimate. For $\Gamma$, scalar transpose preserves Schatten norms and degree. Also
+\[
+\Gamma(XY)-\Gamma(X)\Gamma(Y)
+=\bigl(\Phi(Y^TX^T)-\Phi(Y^T)\Phi(X^T)\bigr)^T.
+\]
+Applying the cited product estimate to $Y^T,X^T$ proves the claim. Both maps preserve adjoints and fix the identity.
+\end{proof}
+
+\begin{lemma}[Matrix normalization under folding]\label{lem:foldnorm}
+Let $R$ have $r$ coefficient rows and $q$ coefficient columns, with scalar resource blocks of degree at most $k$. Let $R'=\Lambda R$, where $\Lambda$ is either folding map, and let $C$ be any fixed $q\times q$ coefficient matrix. Then
+\begin{equation}\label{eq:foldnorm}
+\E\norm{R'^\dagger R'-C\otimes I}{2}^2
+\le2\norm{R^\dagger R-C\otimes I}{2}^2
++2q^2r^2e_D^2\norm{R}{4}^4.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $R=(R_{\mu i})$. Each block is a compression by coefficient-space projections, so $\norm{R_{\mu i}}{4}\le\norm R4$. The $(i,j)$ entry of
+\[
+R'^\dagger R'-\Lambda(R^\dagger R)
+\]
+is the sum over $\mu\in[r]$ of the scalar product defects. By Cauchy--Schwarz for this finite sum and \eqref{eq:foldprod}, its expected squared $2$-norm is at most $r^2e_D^2\norm R4^4$. The squared $2$-norm of the entire coefficient matrix is the sum over its $q^2$ entries. This gives the second term in \eqref{eq:foldnorm}. The remaining part is $\Lambda(R^\dagger R-C\otimes I)$, whose expected squared $2$-norm is exactly its original squared $2$-norm by entrywise \eqref{eq:foldiso}. Apply $\norm{X+Y}{2}^2\le2\norm X2^2+2\norm Y2^2$.
+\end{proof}
+
+\subsection{An explicit score expansion}
+We record the indices to ensure that no unbounded resource dimension enters the finite summation. Let $R_A$ and $R_B$ have the shapes in Corollary~\ref{cor:beforefold}, and put
+\[
+U_A=R_A\sigma_A^{-1/4},\qquad U_B=R_B\sigma_B^{-1/4}.
+\]
+Index Alice's coefficient output by $(\alpha,\xi)$ with $\alpha\in[a]$ and $\xi\in[aq_A]$, and Bob's by $(\beta,\zeta)$ with $\beta\in[b]$ and $\zeta\in[bq_B]$. Their scalar resource blocks are $U^A_{\alpha\xi i}$ and $U^B_{\beta\zeta j}$. All remaining output resource indices are part of these matrices and are traced through matrix multiplication.
+
+Expanding \eqref{eq:physicalvalue} gives
+\begin{align}
+F_n(R_A,R_B)
+={}&\sum_{\substack{i,i',j,j',r,r'\\
+ \alpha,\alpha',\beta,\beta',\xi,\zeta}}
+\omega_{ijr;i'j'r'}\,
+M_{\alpha'\beta'r';\alpha\beta r}\nonumber\\[-2pt]
+&\quad\cdot\Tr\!\left[\psi^{\otimes n}
+ \left((U^A_{\alpha'\xi i'})^\dagger U^A_{\alpha\xi i}
+ \otimes (U^B_{\beta'\zeta j'})^\dagger U^B_{\beta\zeta j}\right)\right].
+\label{eq:scoreexp}
+\end{align}
+Here $i,i'\in[q_A]$, $j,j'\in[q_B]$, and $r,r'\in[v]$. The number of summands is
+\begin{equation}\label{eq:scorecount}
+a^3b^3q_A^3q_B^3v^2\le m^{14}.
+\end{equation}
+Every displayed coefficient has absolute value at most one. Multiplication by the inverse weights does not affect resource degree and commutes with folding. Also every scalar physical block satisfies
+\begin{equation}\label{eq:physicalblock}
+\norm{U^i_{\cdot\cdot\cdot}}4
+\le\norm{U_i}4
+\le(2q_i)^{1/4}\norm{R_i}4.
+\end{equation}
+
+\begin{lemma}[Expected score under folding]\label{lem:foldscore}
+Let $R_A,R_B$ have resource degree at most $k$, and set
+\[
+R_A'=\Phi R_A,\qquad R_B'=\Gamma R_B,
+\qquad B_i=\norm{R_i}4.
+\]
+For $D\ge C_0k^{64}$,
+\begin{equation}\label{eq:foldscore}
+\left|\E F_D(R_A',R_B')-F_n(R_A,R_B)\right|
+\le C m^{15}B_A^2B_B^2
+\left(\frac{k^{32}}{\sqrt D}+\frac{k^{64}}D\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Consider a term in \eqref{eq:scoreexp}, and write its two products as $A=X^\dagger Y$, $B=Z^\dagger W$. Let
+\[
+\widetilde A=\Phi(A),\quad
+\Delta_A=\Phi(X)^\dagger\Phi(Y)-\widetilde A,
+\]
+and define $\widetilde B=\Gamma(B)$ and $\Delta_B$ analogously. Put $L_A=\norm X4\norm Y4$ and $L_B=\norm Z4\norm W4$. Lemma~\ref{lem:scalarfold} and H\"older give
+\begin{align*}
+\E\norm{\Delta_A}2^2&\le e_D^2L_A^2,&
+\E\norm{\widetilde A}2^2&=\norm A2^2\le L_A^2,\\
+\E\norm{\Delta_B}2^2&\le e_D^2L_B^2,&
+\E\norm{\widetilde B}2^2&\le L_B^2.
+\end{align*}
+For any scalar resource operators $G,H$, maximal mixedness of the marginals and Cauchy--Schwarz imply
+\[
+\abs{\Tr[\psi^{\otimes D}(G\otimes H)]}\le\norm G2\norm H2.
+\]
+Expand the two products as $\widetilde A+\Delta_A$ and $\widetilde B+\Delta_B$. Cauchy--Schwarz in the seed expectation bounds the three terms containing a defect by
+\[
+(2e_D+e_D^2)L_AL_B.
+\]
+No independence of the two sides' seeds is used. Equation~\eqref{eq:foldcorr} bounds the remaining term's deviation from the original correlation by $4k^2L_AL_B/D$.
+
+By \eqref{eq:physicalblock}, $L_AL_B\le2\sqrt{q_Aq_B}B_A^2B_B^2\le2mB_A^2B_B^2$. Multiply by the number of terms in \eqref{eq:scorecount}, use that all score coefficients have modulus at most one, and absorb constants and $k^2\le k^{64}$. This proves \eqref{eq:foldscore}.
+\end{proof}
+
+\section{A single good seed and finite-copy compression}
+\label{sec:compression}
+
+\begin{theorem}[Succinct channel compression]\label{thm:compression}
+Fix $\psi$ with maximally mixed marginals and $\rho_{\max}(\psi)<1$. There are constants $C_\psi>0$, $\varepsilon_0>0$, and an absolute $\gamma>0$ with the following property. For every fully quantum game of size parameter $m$, every $n$-copy strategy, and $0<\varepsilon\le\varepsilon_0$, there exist weighted matrices $R_A,R_B$ on $D$ resource qubits with coefficient shapes $(a^2q_A)\times q_A$ and $(b^2q_B)\times q_B$, and resource degree at most $k$, such that
+\begin{align}
+\norm{R_i^\dagger R_i-\sigma_i^{1/2}\otimes I}{2}&\le\varepsilon^2,
+\label{eq:compressednorm}\\
+F_D(R_A,R_B)&\ge\Val_G(\cA,\cB)-C_\psi\varepsilon.
+\label{eq:compressedscore}
+\end{align}
+One may choose
+\begin{align}
+k&\le C_\psi\left(\frac{(\log m)^2}{\varepsilon^{18}}\right)^{1/\gamma}+1,
+\label{eq:kexplicit}\\
+D&=\left\lceil C m^{32}k^{64}\varepsilon^{-16}\right\rceil.
+\label{eq:Dexplicit}
+\end{align}
+Furthermore, every pair satisfying \eqref{eq:compressednorm}, whether obtained by compression or not, rounds to genuine local channels on $D$ copies of $\psi$ with value differing from its pseudo-value by at most $C\varepsilon$.
+\end{theorem}
+\begin{proof}
+Choose
+\[
+s=\frac{c\varepsilon^2}{(1+\kappa_\psi)\log m},\qquad\eta=\varepsilon^4,
+\]
+with $c>0$ small enough that $s\le1/4$. Corollary~\ref{cor:beforefold} gives matrices $Q_A,Q_B$ whose norm is at most $1+\eta\le2$, whose normalization residual is at most $3\eta$, and whose pseudo-value is at least the original value minus $C_\psi\varepsilon$. Its degree bound gives \eqref{eq:kexplicit} after enlarging constants.
+
+Fold these matrices using $D$ from \eqref{eq:Dexplicit}. For each seed write
+\[
+\delta_i=\norm{R_i^\dagger R_i-\sigma_i^{1/2}\otimes I}{2},
+\qquad F=F_D(R_A,R_B).
+\]
+Because $q_i\le m$ and $r_i\le m^3$, Lemma~\ref{lem:foldnorm} implies
+\begin{equation}\label{eq:meanres}
+\E\delta_i^2\le C_1\varepsilon^8.
+\end{equation}
+Indeed, its original-error term is at most $18\varepsilon^8$ and its folding term is $O(m^8k^{64}/D)$. Lemma~\ref{lem:foldscore} similarly gives
+\begin{equation}\label{eq:meanscore}
+\E F\ge F_n(Q_A,Q_B)-C_2\varepsilon^8.
+\end{equation}
+Here $m^{15}k^{32}/\sqrt D=O(m^{-1}\varepsilon^8)$, and the second term is smaller. The constants $C_1,C_2$ are absolute after choosing $C$ large enough.
+
+For every seed, Lemma~\ref{lem:value} and the triangle inequality give
+\begin{equation}\label{eq:pointwiseseed}
+0\le F\le2(1+\delta_A)(1+\delta_B).
+\end{equation}
+Let $\mathcal B=\{\delta_A>\varepsilon^2\text{ or }\delta_B>\varepsilon^2\}$. Markov's inequality and \eqref{eq:meanres} yield $p:=\Pr(\mathcal B)\le2C_1\varepsilon^4$. Also, using \eqref{eq:pointwiseseed},
+\begin{align}
+\E[F1_{\mathcal B}]
+&\le2\bigl[p+\sqrt p\bigl((\E\delta_A^2)^{1/2}+(\E\delta_B^2)^{1/2}\bigr)
+ +(\E\delta_A^2\E\delta_B^2)^{1/2}\bigr]\nonumber\\
+&\le C_3\varepsilon^4.
+\label{eq:badmass}
+\end{align}
+The first two mixed terms use Cauchy--Schwarz with $1_{\mathcal B}$; the last uses Cauchy--Schwarz without the indicator. Choose $\varepsilon_0$ so that $p<1$.
+
+Equations~\eqref{eq:meanscore}--\eqref{eq:badmass} show that a good seed has value at least $F_n(Q_A,Q_B)-C_2\varepsilon^8-C_3\varepsilon^4$. If this lower bound is positive, divide the good-event expectation by its probability, which is at most one. If it is nonpositive, any good seed works because $F\ge0$. This proves \eqref{eq:compressednorm} and \eqref{eq:compressedscore}.
+
+Finally, apply Lemma~\ref{lem:round} to any pair satisfying \eqref{eq:compressednorm}. It gives exact local isometries using the same $D$ resource copies and changes the value by at most $C\varepsilon$. This last argument is independent of the construction of the pair.
+\end{proof}
+
+\begin{remark}[Why a copy bound alone is insufficient]
+The number $D$ can be exponential in the input length. Writing full $2^D$-dimensional channel matrices would therefore take doubly exponential space. The low-degree representation retained in Theorem~\ref{thm:compression}, together with sound rounding of arbitrary accepted certificates, is what yields $\NEXP$.
+\end{remark}
+
+\section{Finite-precision certificates and the \texorpdfstring{$\NEXP$}{NEXP} upper bound}
+\label{sec:nexp}
+
+\begin{theorem}\label{thm:nexp}
+If $\psi$ is fixed and effectively specified, has maximally mixed marginals, and satisfies $\rho_{\max}(\psi)<1$, then $\QMIP_\psi(2,1)\subseteq\NEXP$.
+\end{theorem}
+\begin{proof}
+Fix a protocol with completeness $c$ and soundness $s_0$, and constant gap $\Delta=c-s_0>0$. The argument also works for efficiently computable thresholds with a fixed positive lower bound on the gap. Choose a constant $\varepsilon>0$ small enough that all compression and rounding losses below are at most $\Delta/16$ each. The constants may depend on the fixed protocol and fixed resource, but not on its input length $N$.
+
+\paragraph{Certificate format.}
+Compute $m$ from the verifier's register sizes, and choose $k,D$ as in Theorem~\ref{thm:compression}. For implementation, replace its analytic bounds by larger integer-polynomial bounds: use a fixed integer exponent at least $1/\gamma$ and hardcode sufficiently large constants for the fixed resource and protocol. These constants are not computational inputs. The resulting bounds satisfy
+\[
+m\le2^{\poly(N)},\qquad k\le\poly(N),\qquad D\le2^{\poly(N)}.
+\]
+The witness contains rational complex coefficient matrices in the expansions
+\begin{equation}\label{eq:witness}
+R_i=\sum_{|\alpha|\le k}R_{i,\alpha}\otimes P_\alpha,
+\qquad i\in\{A,B\}.
+\end{equation}
+The number of scalar entries in the two coefficient shapes is at most $2m^4$. The number of resource Pauli strings is
+\begin{equation}\label{eq:paulicount}
+M(D,k)=\sum_{j=0}^{\min(k,D)}3^j\binom Dj
+\le(3eD)^k.
+\end{equation}
+Thus the scalar coefficient count $L$ satisfies
+\[
+L\le2m^4(3eD)^k=2^{\poly(N)}.
+\]
+
+\paragraph{Normalization and score computations.}
+For a coefficient matrix $C$, let $\norm C{\mathrm{HS}}$ denote its ordinary Hilbert--Schmidt norm. Form $S_i=R_i^\dagger R_i$ by Pauli convolution. It has degree at most $2k$, and Parseval gives
+\begin{equation}\label{eq:normcheck}
+\norm{S_i-\sigma_i^{1/2}\otimes I}{2}^2
+=\sum_\gamma\norm{\widehat S_i(\gamma)-1_{\gamma=0}\sigma_i^{1/2}}{\mathrm{HS}}^2.
+\end{equation}
+Evaluate the pseudo-value by \eqref{eq:scoreexp}. Multiplication by the finite matrices $\sigma_i^{-1/4}$ does not change resource degree. If
+\[
+\psi=\tfrac14\sum_{s\in\mathbb F_2^2}\lambda_s P_s\otimes P_s^T,
+\qquad \lambda_0=1,
+\]
+write $w_\lambda(\gamma)=\prod_j\lambda_{\gamma_j}$ and
+$P_\gamma^T=\epsilon_\gamma P_\gamma$, with $\epsilon_\gamma\in\{1,-1\}$. For scalar resource blocks,
+\begin{equation}\label{eq:evalcorr}
+\Tr[(A\otimes B)\psi^{\otimes D}]
+=\sum_\gamma w_\lambda(\gamma)\epsilon_\gamma
+ \widehat A(\gamma)\widehat B(\gamma).
+\end{equation}
+Only degree-at-most-$2k$ strings occur. Consequently all tests use at most
+\begin{equation}\label{eq:runtime}
+\poly(m)D^{O(k)}=2^{\poly(N)}
+\end{equation}
+arithmetic operations. At no point is a matrix of dimension $2^D$ constructed or diagonalized. Positivity of each pseudo-map is automatic from its Stinespring representation.
+
+\paragraph{Finite precision of witnesses.}
+If a weighted matrix has normalization residual at most one, then
+\[
+\norm R4^2=\norm{R^\dagger R}2\le2.
+\]
+For a matrix with $q$ coefficient input columns, scalar Schatten H\"older yields
+\begin{equation}\label{eq:coeffbound}
+\norm R2\le q^{1/4}\norm R4.
+\end{equation}
+Each scalar Pauli coefficient has absolute value at most $\norm R2$, by blockwise Parseval. Thus $O(\log q)$ bits bound its integer part.
+
+Round each real and imaginary coefficient to a mesh of width $h$. For the resulting perturbation $E$, the triangle inequality gives
+\begin{equation}\label{eq:mesh}
+\norm E4\le C Lh,
+\end{equation}
+because each matrix-unit tensor Pauli string has $4$-norm one under \eqref{eq:trace}. On a bounded-$4$-norm set,
+\[
+\norm{(R+E)^\dagger(R+E)-R^\dagger R}2
+\le(2\norm R4+\norm E4)\norm E4.
+\]
+It follows by expanding the squared residual that the change in \eqref{eq:normcheck} is at most $CLh$ when $CLh\le1$ and the original residual is bounded. Lemma~\ref{lem:value} gives the same bound, with an absolute constant, for the score change. Taking
+\[
+h\le\frac{c_*\varepsilon^4}{L}
+\]
+therefore preserves normalization and score within prescribed slack. Each real and imaginary coefficient requires only
+\[
+O(\log L+\log q+\log\varepsilon^{-1})=\poly(N)
+\]
+bits. The witness format may impose this bit bound on every guessed coefficient.
+
+\paragraph{Finite precision of the verifier's data.}
+Use a standard fixed algebraic universal gate set, such as Clifford+$T$, for the verifier. The verifier's dense state $\omega$ and effect $M$ have exponential dimension and can be computed to $2^{-\poly(N)}$ entrywise error in exponential time. Partial traces give the question marginals and hence the reference states \eqref{eq:sigma}. Since $\sigma_i\ge I/(2q_i)$, their square roots and inverse fourth roots can be computed to this precision by finite-dimensional matrix algorithms in exponential time. No choice of eigenvectors is needed, and small eigenvalue gaps cause no precision problem; the positive spectral lower bound controls the matrix functions.
+
+The canonical resource parameters are fixed computable singular-value data of a $3\times3$ real correlation matrix. Under the effective-resource hypothesis, their required approximations take $2^{\poly(N)}$ time. Fixed canonicalizing local unitaries are absorbed into strategies and do not have to be recorded. Each weight in \eqref{eq:evalcorr} is a product of at most $2k$ nonidentity parameters of modulus at most one.
+
+For clarity, the bit-precision requirement does not rely on cancellation in these computations. The tests have at most $2^{\poly(N)}$ arithmetic terms, of bounded algebraic degree in the witness coefficients, verifier entries, and finite weight matrices. All these entries have magnitude at most $2^{\poly(N)}$, by the witness bit cap and \eqref{eq:regular}. Approximating the finite data to sufficiently many polynomially many bits therefore bounds the total arithmetic error by any fixed desired constant, or by a fixed multiple of $\varepsilon^4$. Standard interval arithmetic can enforce these bounds.
+
+\paragraph{Completeness and soundness.}
+Let $\theta=(c+s_0)/2$. Choose numerical error at most $\varepsilon^4/4$ for each squared normalization residual and at most $\Delta/16$ for the score, and choose witness rounding at least as accurate. The certificate machine accepts only if the computed squared residuals are at most $2\varepsilon^4$ and its computed score is at least $\theta$.
+
+On a yes-instance, take a finite-copy strategy whose acceptance is sufficiently close to the supremum. Theorem~\ref{thm:compression} gives exact real coefficients with squared residuals at most $\varepsilon^4$ and score at least $c-C_\psi\varepsilon$ up to an arbitrarily small additional loss. Rational rounding and numerical evaluation leave the normalization tests below their thresholds and the score above $\theta$, for the stated sufficiently small choice of $\varepsilon$. Thus an accepting witness exists.
+
+On a no-instance, an accepted witness has actual squared residuals at most $3\varepsilon^4$ and actual pseudo-value at least $\theta-\Delta/16$. Lemma~\ref{lem:round} produces genuine channels on $D$ copies with acceptance at least
+\[
+\theta-\Delta/16-C\varepsilon>s_0,
+\]
+contradicting soundness. Rounding is used only in this mathematical argument; the certificate verifier never performs the polar decomposition of a $2^D$-dimensional matrix.
+
+The witness length, arithmetic cost \eqref{eq:runtime}, and bit complexity are all $2^{\poly(N)}$. This proves the $\NEXP$ upper bound.
+\end{proof}
+
+\section{The other branches and completion of the dichotomy}
+\label{sec:branches}
+
+\begin{proposition}[Classical protocols embed without changing their value]\label{prop:embed}
+Any classical-question, classical-answer two-prover one-round protocol using the fixed resource $\psi$ can be implemented as a QMIP protocol with the same resource-restricted value.
+\end{proposition}
+\begin{proof}
+Prepare the classical question pair as a diagonal mixture of computational-basis states, and measure both answer registers in that basis before applying the original acceptance predicate. Every classical POVM strategy is a special case of a channel strategy. Conversely, fix the classical question $x$ and a prover's channel $\cA$. If the returned answer is measured with effect $|a\rangle\langle a|$, its induced resource effect is
+\[
+A_a^x=\langle x|\cA^*(|a\rangle\langle a|)|x\rangle.
+\]
+These operators are positive and sum to identity because $\cA^*$ is unital. They are a legal POVM strategy in the original model, with precisely the same answer distribution and acceptance. The argument applies to both provers and every finite resource copy count; taking suprema preserves equality.
+\end{proof}
+
+\begin{proposition}[Separable resources]\label{prop:separable}
+For every fixed finite-dimensional separable resource $\psi$,
+\[
+\QMIP_\psi(2,1)=\NEXP.
+\]
+This assertion does not need an effective description of $\psi$.
+\end{proposition}
+\begin{proof}
+For any finite $n$, write a finite separable decomposition
+\[
+\psi^{\otimes n}=\sum_jp_j\alpha_j\otimes\beta_j.
+\]
+Given local channels $\cA,\cB$, define channels on the question registers alone by
+\[
+\cA_j(X)=\cA(X\otimes\alpha_j),\qquad
+\cB_j(Y)=\cB(Y\otimes\beta_j).
+\]
+The induced joint map on the verifier's possibly entangled questions is $\sum_jp_j(\cA_j\otimes\cB_j)$. Acceptance is affine in this mixture, so it is no larger than the value of one product-channel pair. Conversely, the provers can ignore $\psi$ and implement any product-channel pair. Hence optimization over all resource strategies equals optimization over channels $Q_A\to A$ and $Q_B\to B$ with no initial shared resource.
+
+Such a channel has a Stinespring isometry with at most $aq_A$ environment dimensions on Alice's side, and at most $bq_B$ on Bob's side. The corresponding matrices have exponential size in the protocol input length. An $\NEXP$ machine guesses rational approximations of the two matrices and computes their score and normalization residuals with exponentially many arithmetic operations. One may use the weighted representation and Lemmas~\ref{lem:value} and \ref{lem:round}, now with no resource qubits, to obtain completeness and soundness with constant slack exactly as in Theorem~\ref{thm:nexp}. This proves the upper bound without examining $\psi$'s entries or its separable decomposition.
+
+For the lower bound, invoke the classical-message separable-resource result \src, Proposition 3.9, and Proposition~\ref{prop:embed}. Equivalently, embed a classical two-prover one-round $\NEXP$ protocol; separable resources produce only shared-randomness strategies on its classical questions and answers.
+\end{proof}
+
+\begin{proposition}[Recursive enumerability]\label{prop:re}
+For every fixed computable finite-dimensional resource $\psi$,
+\[
+\QMIP_\psi(2,1)\subseteq\RE.
+\]
+\end{proposition}
+\begin{proof}
+Fix a protocol with thresholds $s_0<c$ and choose a rational $\theta$ strictly between them. Enumerate finite resource copy counts $n$, finite local quantum circuits over a fixed computable universal gate set, and finite numbers of local ancillas. These circuits, with discarded output ancillas, are dense in the local channels on each fixed finite input and output space: take a finite Stinespring dilation, extend its isometry to a unitary, and approximate that unitary by universal-gate circuits.
+
+Dovetail the candidates with increasing precision. For each candidate, compute certified intervals for its acceptance probability from the verifier and the computable entries of $\psi^{\otimes n}$. Accept if an interval's lower endpoint exceeds $\theta$. No time bound is required. On a yes-instance, some finite-copy strategy has value greater than $\theta$, and a close circuit approximation retains a strict margin, so one candidate is eventually certified. On a no-instance, every candidate has value at most $s_0$, so the procedure never accepts. This semidecides exactly the language.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $\psi$ is separable, use Proposition~\ref{prop:separable}. If $\rho_{\max}(\psi)<1$, Theorem~\ref{thm:nexp} gives the upper bound, while \src, Corollary 3.7, and Proposition~\ref{prop:embed} give
+\[
+\NEXP\subseteq\MIP_\psi[\poly,O(1)]\subseteq\QMIP_\psi(2,1).
+\]
+Thus equality with $\NEXP$ holds in either part of the first branch.
+
+If $\psi$ is entangled and $\rho_{\max}(\psi)=1$, invoke \src, Proposition 3.8 and Theorem 3.10, which provide the resource-preserving classical-message lower bound
+\[
+\RE\subseteq\MIP_\psi[\poly,O(1)].
+\]
+Proposition~\ref{prop:embed} gives the same lower bound for QMIP, and Proposition~\ref{prop:re} gives the reverse inclusion. These cases exhaust the two-qubit states with maximally mixed marginals.
+\end{proof}
+
+\begin{thebibliography}{D}
+\bibitem[D]{D}
+Yangjing Dong, Zhenyu Jiang, Minglong Qin, Penghui Yao, and Haigang Zhou.
+\emph{A Dichotomy for $\MIP^*$ in the Presence of Unital Noise}.
+Supplied 106-page manuscript, file \texttt{noisy\_MIP\_dichotomy (3).pdf}.
+All source proposition, lemma, corollary, and theorem numbers in this document refer to this supplied version.
+\end{thebibliography}
+\end{document}

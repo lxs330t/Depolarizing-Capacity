@@ -1,0 +1,113 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=22mm,bottom=22mm,headheight=16pt,headsep=7mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,booktabs,array,tabularx,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif CJK SC}\setsansfont{Noto Sans CJK SC}
+\XeTeXlinebreaklocale "zh"\XeTeXlinebreakskip=0pt plus 1pt
+\definecolor{ink}{HTML}{17394B}\definecolor{teal}{HTML}{21655C}\definecolor{light}{HTML}{EEF5F3}
+\hypersetup{colorlinks=true,urlcolor=teal,pdftitle={从单向蒸馏到实际环境的分块证书}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}单向纠缠蒸馏 \(\cdot\) 研究接续}\fancyhead[R]{\small\sffamily 2026-11-19}\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\renewcommand{\arraystretch}{1.28}
+\newcommand{\titleline}[1]{{\LARGE\bfseries\sffamily\color{ink}#1}\par\medskip}
+\newcommand{\subt}[1]{\par\smallskip{\large\bfseries\sffamily\color{teal}#1}\par}
+\newcommand{\tr}{\operatorname{Tr}}\newcommand{\G}{\Gamma}
+\begin{document}
+\titleline{从双块高分码找到足够好的单块码}
+单向 LOCC 的最优渐近 \(m/n\) 是每份 noisy EPR 可蒸馏的 Bell 对数，误差要求整个输出的半迹距趋零。设 \(p\) 是非恒等 Pauli 总概率，单比特噪声为 \(\mathcal N_p=(1-p)\mathrm{id}+\frac p3\sum_{a=X,Y,Z}\mathrm{Ad}_a\)。Choi 资源的单向传态模拟和正向经典辅助的容量等价给出 \(\mathsf R_\to(p)=Q(\mathcal N_p)\)。这里研究 \(0<p<1/4\) 的有效估计。以下对数以 2 为底。
+\subt{原任务留下的一个数}
+在偶数 \(n\) 个物理 qubit 的完整 singlet 空间 \(A_n\) 上取编码信道 \(K_n\)。\(R,B,E\) 分别为输入的完整参考、接收端和完整环境。对任意原输入 \(\xi\) 记
+\[
+\ell(\xi)=I(R:E),\qquad t(\xi)=S(\xi)-2\ell(\xi)=2I_c(\xi)-S(\xi).
+\]
+令 \(a_n,b_n\) 为一个、两个 \(K_n\) 上的全部输入最大得分，\(G_n=b_n-2a_n\ge0\)， \(\lambda_n=a_{2n}-b_n\ge0\)。旧路线已证
+\[
+\mathsf R_\to(p)-a_n/n=T_G(n)+T_\lambda(n),\qquad
+ T_f(n)=\sum_{j\ge0}\frac{f(2^jn)}{2^{j+1}n}.
+\]
+\(T_\lambda\) 有显式趋零界。记 \(\tau=P/s\) 是双块的最优平坦根，\(\ell_\tau\) 为其完整泄漏，\(d_n=\dim A_n\)。由调和平坦化，
+\(b_n=\log s-2\ell_\tau+\epsilon_b\)，\(0\le\epsilon_b\le\omega_{d_n^2}\)，其中 \(\omega_d=\log\sum_{j=1}^d1/j\)。所以需要从同一个 \(\tau\) 找到单块可行分数 \(L(\tau)\le a_n\)，证明
+\[
+\boxed{ \big[\tfrac12\log s-\ell_\tau-L(\tau)\big]_+\le u_p(n). }
+\]
+若 \(T_{u_p}(n)\le U_p(n)\to0\) 显式，则 \(G_n\le2u_p(n)+\omega_{d_n^2}\)，率的有限块误差至多
+\(2U_p(n)+[\log(1+2n\ln2)+1]/n+T_\lambda(n)\)。
+\subt{旧证明中优先重用的三处}
+第 9 轮的互补克隆给出真正的低维环境输出。第 52 轮的物理切割给出了原单块的输入和竞争态；在 \(n=4,\ p\le10^{-5}\) 的已证区间，产品最优根令上述余量严格为零。第 54 轮的 Pauli 陪集投影给出可调精度的环境分块。后三页说明怎样把这些工具同时用在一个一般根上。
+\newpage
+\titleline{整棵分裂树的误差只付一次}
+切割原根得到起始单块态 \(\sigma_x\) 及其概率 \(p_x\)。对每个节点 \(v\) 选择真实的有限精化 \(\sigma_v=\sum_z q_{z|v}\sigma_{vz}\)。设 \(Z\) 为这一分裂的标签、\(\chi_D=I(Z:D)\)，\(p_v\) 为无条件到达概率。由 \(t=2S(B)-2S(E)-S(A)\)，节点分数的实际增加为
+\[
+\gamma_v=\sum_zq_{z|v}t(\sigma_{vz})-t(\sigma_v)=\chi_A-2\chi_B+2\chi_E .
+\]
+对根相同的精化，保留真实 \(\chi_A,\chi_B\)，以同一原环境 pinching \(\mathcal P_L\) 读出 \(E^L\)，得下界 \(\gamma_v^L=\chi_A-2\chi_B+2\chi_{E^L}\)。它允许节点出现负信用。
+\subt{首末恒等式}
+令 \(\omega_\xi=K_n^c(\xi)\)，\(d_L(\xi)=S(\mathcal P_L\omega_\xi)-S(\omega_\xi)\)。将 Holevo 信息写为重心熵减去各子态的平均熵，立即有
+\[
+\gamma_v-\gamma_v^L
+=2\bigl[\sum_zq_{z|v}d_L(\sigma_{vz})-d_L(\sigma_v)\bigr]\ge0 .
+\]
+把每项乘 \(p_v\) 再跨节点求和，\(p_vq_{z|v}=p_{vz}\) 令内部节点恰好相抵，给出
+\[
+\boxed{\quad \G-\G_L=2\left[\sum_{u\ {\rm leaf}}p_ud_L(\sigma_u)
+                    -\sum_{x\ {\rm start}}p_xd_L(\sigma_x)\right],\quad}
+\]
+其中 \(\G=\sum_vp_v\gamma_v,\ \G_L=\sum_vp_v\gamma_v^L\)。相消依赖重心恒等式；若物理操作改变非选择态，需重新计算该项。
+\subt{单块信用损失至多 \(2k\) bit}
+每个 singlet 向量都是 \(X^{\otimes n},Z^{\otimes n}\) 的共同本征向量。Pauli 错误将其送到按两个对易符号决定的四个正交扇区。因此环境原本已有四块，连同参考保持精确。保持扇区不变的错误位移张成 \(L_0\)。在每个免费块内用 \(L\subseteq L_0\) 再细分 \(k=\mathrm{codim}_{L_0}L\) 位。等距拷贝精细投影标签并用 Araki--Lieb 得 \(0\le d_L\le H(e+L\mid e+L_0)\le k\)，故
+\[
+0\le\G-\G_L\le 2k .
+\]
+沿树只做进一步细分，此上界仍成立，非嵌套切换另有显式费用。若 \(k(n)\le\lceil\log(n+1)\rceil\)，同树 \(G_n\) 上证书的额外误差尾至多 \(4[\log(n+1)+2]/n\)。这个尾覆盖环境读出的替换；尚需证明整树真实收益足以补回切割后的分数。
+\newpage
+\titleline{怎样组装一个原环境读出}
+令 \(N=\mathcal N_p^{\otimes n}\)，\(U_e\) 为物理 Pauli，概率为 \(w_e=(1-p)^{n-|e|}(p/3)^{|e|}\)。原环境的矩阵元可写成
+\[
+\omega_{ef}(\rho)=\sqrt{w_ew_f}\,\tr(U_f^\dag U_e\rho).
+\]
+陪集分块保留 \(e+f\in L\) 的项。对二元等先验，令 \(\Delta=(\rho_+-\rho_-)/2\)，则块内最优猜测的误判率 \(e_L\) 满足
+\[
+1-2e_L=\sum_c\|\Pi_cN^c(\Delta)\Pi_c\|_1.
+\]
+两候选态在此已嵌入物理空间。对 \(L=\langle h\rangle\) 的每对标签，对角项为零，块的迹范数即两倍非对角元模。于是
+\[
+1-2e_{\langle h\rangle}=\nu_p^{|h|}\,|\tr(U_h\Delta)|,\qquad
+\nu_p=2\sqrt{(1-p)p/3}+2p/3 .
+\]
+另可对同一原环境向量化 Pauli 基，丢弃一个因子和位置补集。由误差位移的相位相消，第 9 轮的克隆读出在位置集 \(S\) 精确给出 \(\mathcal D_{\nu_p}^{\otimes |S|}(\rho_S)\)，其中 \(\mathcal D_\nu\) 将无迹 Pauli 乘 \(\nu\)。这是一个可使用非对易观测的 \(2^{|S|}\) 维读出。
+\subt{仅一位标签就有解析正收益的情形}
+任意真实读出 \(Y\) 都给 \(\gamma_v\ge \chi_A-2\overline\chi_B+2I(Z:Y)\)，只需 \(\overline\chi_B\ge\chi_B\)。可用 \(\overline\chi_B=\chi_A\)。若二元判别误差为 \(e\)，则 \(I(Z:Y)\ge H(Z)-h_2(e)\)。因此等先验正交输入的分裂增益至少 \(1-2h_2(e)\)。
+    
+取第 52 轮两个四自旋码字，一个由两个 singlet 组成，另一个由两个 triplet 耦合成总自旋零。在每份前两位的实际误差环境上，三个 \((|\alpha,I\rangle+|I,\alpha\rangle)/\sqrt 2\) 的和投影给点击概率 \(0\) 或 \(4p(1-p)/3\)。把同一基态重复 \(b\) 份，出现任一点击即猜第二态，故
+\[
+e=\tfrac12[1-4p(1-p)/3]^b .
+\]
+\(p=1/5,\ b=15\) 时，\(e=\tfrac12(59/75)^{15}\)。这一给定 60 位输入的分裂增益至少 \(1-2h_2(e)\simeq0.79149085\) bit。与固定混合数据态做张量积后增益不变。
+\subt{附件中折叠技术的准确位置}
+对固定的低次数、短 Pauli 乘积共享同一个种子，可控制归一化迹下的矩误差。用它搜索效应，再回原错误块认证收缩范数和有符号得分。用有损环境读出估计正号项有数据处理作保证；同样处理负号 Bob 项需要单独的上界。
+\newpage
+\titleline{第一项值得追的数值现象}
+在 \(A_4\) 的两种耦合基下取 \(p=0.13\) 和混合态
+\(\bigl(\begin{smallmatrix}0.63&0.17+0.21i\\0.17-0.21i&0.37\end{smallmatrix}\bigr)\)。
+对同一棵树，先用受限交换 \(S_{12}\)，再用 \(S_{23}\) 的效应 \((I\pm\eta S)/2\)，两层的 \(\eta\) 分别为 0.55、0.70。用 \(\sqrt\sigma M_z\sqrt\sigma\) 分解母态，全部四个叶都保留。分裂不对易，且每个叶仍为混合态。
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule
+环境读出（Bob 与输入相同）&整树信用下界，bit\\\midrule
+块维数 1，只保留对角&\(-0.11629811\)\\
+块维数 8&\(-0.01281622\)\\
+块维数 16&\(\phantom{-}0.04407808\)\\
+块维数 32&\(\phantom{-}0.08011945\)\\
+块维数 64，四个精确扇区&\(\phantom{-}0.13163455\)\\
+完整四位克隆边缘&\(-0.03068897\)\\\bottomrule
+\end{tabular}
+\end{center}
+块空间依次加入 \(X_iX_{i+1}, Z_iZ_{i+1}\) 的错误位移。16 维块已经检出正信用，克隆边缘和 8 维块的下界较低。这是可复算的浮点实例，输入为指定单块态；第 3 页给出另一个有解析保证的实例。两者均未认证高块长双块最优根。
+\subt{新对话要交付哪一个覆盖}
+给实际平坦根取切割 \(X\)，记 \(\bar t_X=\sum_x p_xt_{K_n}(\sigma_x)\)，\(m_X=\frac12\log s-\ell_\tau-\bar t_X\)。允许从整个 \(A_n\) 取外部竞争态 \(\zeta\)。直接研究
+\[
+\big[ m_X-\max\{0,\G_L,\ t_{K_n}(\zeta)-\bar t_X\}\big]_+\le u_p(n).
+\]
+精确整树增益够用而小矩阵块不足时，用首末相干差定位被丢弃的错误位移。精确增益也不足时，应改切割、找外部竞争态，或用第 52 轮物理替换排除这个候选根。改进率上界还需覆盖至少一个实际最大平坦根并给出可求和尾。
+\subt{独立启动}
+从压缩包根目录的 \texttt{README\_START\_HERE.md} 和 \texttt{NEXT\_CODEX\_PROMPT\_CN.md} 开始。五篇 Markdown 提供完整公式与分轮来源。
+
+在 \texttt{verification} 目录运行 \texttt{check\_local\_gain.py}，即可与 \texttt{results.json} 对照。历史第 24 轮独立原件未找到，第 44 轮已否定的二次证书用第 45 轮更正。
+\end{document}

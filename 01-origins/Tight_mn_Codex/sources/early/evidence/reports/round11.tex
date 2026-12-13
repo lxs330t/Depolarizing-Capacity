@@ -1,0 +1,652 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundElevenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundElevenSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array,xcolor,fancyhdr,hyperref,enumitem}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{单向 tight rate：第十一轮}\fancyhead[R]{2026-10-20}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.5em}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newcommand{\Tr}{\operatorname{Tr}}\newcommand{\id}{\operatorname{id}}
+\newcommand{\rank}{\operatorname{rank}}\newcommand{\Ic}{I_{\mathrm c}}
+\newcommand{\N}{\mathcal N}\newcommand{\G}{\mathcal G}\newcommand{\eps}{\varepsilon}
+\title{\color{ink}真实环境泄漏与局部码重优化：\\完整 singlet 通道的第十一轮集中研究}
+\author{四路协作推导、主控整合与内部交叉审查}
+\date{2026 年 10 月 20 日}
+\begin{document}\maketitle
+\begin{abstract}
+本轮继续追一般参数下的单向 tight $\sup m/n$，主命题仍未全部闭合。
+已得到实际环境的随机子集泄漏证书及其精确条件相对熵余项；
+不可约协变信道的相对熵缺额界；带子块得分与真实环境标签的局部重优化证书。
+同时构造实际 singlet 精确增长纠错码族，证明低权隐私与正联合得分仍可伴随几乎不收缩的线性跨块相关，
+而该族通过显式局部替换满足零余项补偿。
+近满秩区域的上界不能覆盖容量尺度近最优码；简单全置换平均会损失线性得分。
+精确退化信道也不足以保证本项目倾斜目标 $2I_c-S$ 的单块可加性。
+另已完全求解真实单 qubit 环境的完整 observable-shadow 比较曲线，证明它恰等物理克隆曲线。
+本轮严格区分继承工具、本轮推导、条件性证书、反例与未证覆盖性。
+未获得新的最终容量数值区间或解析 tight 公式。
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\section{研究对象、主命题与继承接口}
+全篇 $\log=\log_2$，$\ln$ 是自然对数。总非单位 Pauli 错误概率为 $p$：
+\[
+\N_p(X)=(1-p)X+\frac p3\sum_{a=x,y,z}\sigma_aX\sigma_a,
+\qquad q=\frac{4p}{3}.
+\]
+物理替换概率是 $q$。主区间 $0\le p\le1/4$；统一命题在任意固定
+$I=[p_-,p_+]\Subset(0,1/4)$ 上提出。固定内部参数点只作辅助检验。
+对偶数 $n\ge4$，$A_n=M_{n,0}$、$d_n=\mathrm{Cat}_{n/2}$，$V_n$ 为完整 singlet 嵌入，
+$K_{n,p}=\N_p^{\otimes n}\operatorname{Ad}_{V_n}$。
+联合输入为 $A_n\otimes A_n$，不是全部 $A_{2n}$。
+保留完整参考 $R$、Bob 输出 $B$、真实环境 $E$。定义
+\begin{equation}
+t_K(\tau)=2S(K\tau)-2S(K^c\tau)-S(\tau)
+=S(\tau)-2I(R:E),\qquad \pi_P=P/\rank P.
+\label{eq:score}
+\end{equation}
+最后一式由纯化输出 $RBE$ 的纯性推出：$I(R:E)=S(\tau)+S(E)-S(B)$。
+
+令 $\mathfrak C_n^{k}$ 为物理嵌入后满足
+\[
+Q E^\dagger FQ=c_{E,F}Q\qquad (|E|,|F|\le k)
+\]
+的全部非零局部码，$\mathfrak C_{n:n}^{k}$ 为 $2n$ 位点总错误权重对应的联合码类。
+包含简并码，不要求稳定子结构。以 $D=\rank P$、$\delta_p(P)=I(R:E)_{\pi_P}$ 记联合泄漏。
+本轮未证主命题 M 是：存在显式 $r_I(n)$，使
+\begin{equation}
+\forall p\in I\ \forall P\in\mathfrak C_{n:n}^{k_n}\quad
+\exists Q_1,Q_2\in\mathfrak C_n^{k_n}:\quad
+2\delta_p(P)+t_p(Q_1)+t_p(Q_2)\ge\log D-r_I(n),
+\label{eq:M}
+\end{equation}
+其中
+$k_n=\lfloor\sqrt n/[8\lceil\log(6n)\rceil]\rfloor$。
+$r_I$ 必须有可计算的归一化几何尾；例如显式幂次节省足够，定性 $o(n)$ 不够。
+
+定义
+\[
+\begin{aligned}
+a_n&=\max_\tau t_K(\tau),&
+\G_n&=\max_\tau t_{K^{\otimes2}}(\tau)-2a_n,\\
+b_n^k&=\max_{Q\in\mathfrak C_n^k}t_K(\pi_Q),&
+T_n^k&=\max_{P\in\mathfrak C_{n:n}^k}t_{K^{\otimes2}}(\pi_P),
+\end{aligned}
+\qquad F_n^k=T_n^k-2b_n^k.
+\]
+第十轮已证
+\begin{equation}
+F_n^k-2g(B_{n,k})-2c_{d_n}\le\G_n
+\le F_n^k+g(B_{2n,k})+c_{d_n^2},
+\label{eq:inherited}
+\end{equation}
+其中 $B_{L,k}=\sum_{w\le\min(2k,L)}3^w\binom Lw$，
+$g(1)=0$、$g(s)=s^2h_2(s^{-2})\le2\log s+\log e$，
+$c_d\le\log(1+\ln d)$。
+本轮可用的显式大界为
+\[
+g(B_{2n,k_n})+c_{d_n^2}
+\le\tfrac12\sqrt n+3\log(n+1)+3.
+\]
+因此 M 将闭合当前正则化误差接口。
+继承的单向操作归约给
+$R_*(p)=D_\to(\rho_p)=Q(\N_p)=\lim a_n(p)/n$。
+要得到解析最优公式还需匹配的可达编码；有限块可计算性本身不提供渐近块长模数。
+
+\section{文献检索与准确适用范围}
+\begin{longtable}{p{.31\textwidth}p{.60\textwidth}}
+\toprule 一手来源 & 本轮使用方式与限制\\\midrule
+Leung-Watrous \cite{LW} & 受控 SWAP 环境结构及真实补信道的正容量。
+随机擦除后处理是已知机制的重构；不等于真实互补通道。\\
+Beny-Oreshkov \cite{BO}；秘密共享 \cite{QSS}
+& 完整参考下的恢复与泄漏对偶；局部隐私不推出全局泄漏大小。\\
+Beigi \cite{Beigi}；Cao-Lu \cite{CaoLu}
+& 非交换超收缩和特定 $\chi^2$ 张量化。不能直接替代带局部松弛的 Umegaki 熵权衡。\\
+Sutter 等 \cite{AD} & 近似退化给固定每次使用修正；不自动得到 M 所需的消失误差。\\
+Christandl 等 \cite{PS} & 固定协变线性映射的后选择界。不能把优化输入免费替换成无标签群平均。\\
+Bhat \cite{CES}；码 puncturing \cite{Puncture}
+& 无产品向量子空间与稳定子短化；不推出任意 singlet 联合码的局部产品提取。\\
+Basu \cite{Basu} & 紧半代数集合上的量词消去，用于固定块精确 KL 码的可计算证书；不主张高效。\\
+Zhu-Wang \cite{Shadow} & 最新 v3 的完整参考 observable shadowing、外层 CP 缺陷、BKM 与相对熵桥。
+其 qutrit 零容量定理不直接证明实际退极化 M。\\\bottomrule
+\end{longtable}
+分支证明记录每篇文献检查到的版本、定理位置，以及仅摘要筛查的来源。
+既有相干信息定理不能省略 $-S(\tau)$ 项；普通方差比较不能省略任意量子参考。
+最新 shadowing 文献提供的是可尝试的证明架构，不能作为本问题已解决的证据。
+
+\section{实际环境的随机子集证书与丢失信息}
+\begin{theorem}[真实环境后处理与精确缺额]
+对 $L$ 个物理 qubit、任意输入纯化 $RA^L$，存在真实环境的 CPTP 后处理，得到
+$\mathcal T_q(X)=qX\oplus(1-q)\Tr(X)|e\rangle\langle e|$。
+若输入为 $\pi_P$、$D=\rank P$，则
+\begin{align}
+\delta_p(P)&\ge\mathcal J_q(P):=\mathbb E_{S\sim\mathrm{Ber}(q)^L}I(R:A_S),\label{eq:J}\\
+\mathcal J_q(P)&=\log D-L(1-2q)+\mathcal D_q(P),\label{eq:D}
+\end{align}
+其中对每位点独立取互斥标签 $(S,C,F)$，概率为 $(q,1-2q,q)$，
+\[
+\mathcal D_q(P)=\mathbb E\,D\left(\rho_{A_CA_S}\middle\|
+2^{-|C|}I_{A_C}\otimes\rho_{A_S}\right)\ge0.
+\]
+\end{theorem}
+\begin{proof}
+用五个 Kraus 算子
+$A_0=\sqrt{1-q}I$、$A_{ij}=\sqrt{q/2}|i\rangle\langle j|$
+实现同一退极化信道。在其环境中，投影区分 $0$ 与 $ij$ 分支。
+后者的矩阵元为
+\[
+\Tr(A_{ij}X A_{kl}^\dagger)=\frac q2\delta_{ik}\langle j|X|l\rangle,
+\]
+故它等于 $q(I_i/2)\otimes X_j$；丢弃 $i$、保留 $j$，便得到 $\mathcal T_q$。
+对 $p>0$，四个 Pauli Kraus 算子给最小环境；五维环境由其等距扩张得到，故上述确为真实环境后处理。
+等式作为线性映射成立，因此不改变参考 $R$。
+
+在 $L$ 位点上，后处理输出为
+\[
+\rho_{RZ}=\bigoplus_S q^{|S|}(1-q)^{L-|S|}\rho_{RA_S}.
+\]
+子集标签与 $R$ 独立，数据处理给 \eqref{eq:J}。
+纯性给 $I(R:A_S)=\log D+S(A_S)-S(A_{S^c})$。
+记 $f(u)=\mathbb E_{S\sim\mathrm{Ber}(u)^L}S(A_S)$，则
+$\mathcal J_q=\log D+f(q)-f(1-q)$。
+上述三标签使 $S\cup C$ 具有 Bernoulli-$1-q$ 分布，因此
+\[
+f(1-q)-f(q)=\mathbb E S(A_C|A_S)
+=L(1-2q)-\mathcal D_q.
+\]
+展开相对熵即得 $|C|-S(A_C|A_S)$，证明完毕。
+\end{proof}
+
+取该后处理的 Stinespring 等距映射 $E\to ZH$，链式法则给精确分解
+\begin{equation}
+\delta_p(P)=\mathcal J_q(P)+\mathcal C_p(P),\qquad
+\mathcal C_p(P)=I(R:H|Z)\ge0.
+\label{eq:CMI}
+\end{equation}
+$H$ 是后处理的数学环境，不是免费资源；$\mathcal C_p$ 包含后处理丢失的量子及其他环境信息，
+不能直接等同任意一种标量相干性度量。
+
+\begin{proposition}[随机子集证书可以指数弱]
+存在实际完整 singlet 输入上的正 rate、线性距离码族，满足本轮增长纠错条件，
+并对一段显式小噪声区间有
+\[
+\log D=\Theta(L),\qquad
+\mathcal J_q(P)\le2\log D\,e^{-cL}.
+\]
+\end{proposition}
+证明机制如下；详细外码计数与常数见 A 分支第 6 节。
+取四 spin singlet 的二维内码，单个物理 Pauli 在码内压缩为零，故任一单位置擦除可纠正。
+用正 rate、线性距离的外层稳定子码连接。
+随机子集在某内块取至少两个位置的概率
+\[
+b(q)=1-(1-q)^4-4q(1-q)^3\le6q^2.
+\]
+小噪声时，这些坏内块的数量低于外码可纠正擦除数，失败概率由 Hoeffding 指数控制。
+成功子集对完整逻辑参考精确无信息，失败子集的互信息至多 $2\log D$，得到结论。
+这不是实际 $\delta_p$ 的反例，更不是 M 的反例；它严格说明只看 $\mathcal J_q$ 不够。
+
+\begin{theorem}[保留输入子集熵的反退化分支证书]
+定义 $f_P(a)=\mathbb E_{G\sim\mathrm{Ber}(a)^L}S(A_G)$。
+对 $0\le p\le1/4$，真实退极化信道满足
+\[
+\Ic(\tau,\N_p^{\otimes L})\le f_\tau(1-4p),
+\qquad
+\ell_p(P):=\max\{\mathcal J_{4p/3}(P),\log D-f_P(1-4p),0\}
+\le\delta_p(P).
+\]
+\end{theorem}
+\begin{proof}
+$\N_{1/4}$ 是两个相同边缘的对称克隆信道之一，因此反退化；A 分支给出显式等距映射核验。
+写成 $\N_p=(1-4p)\id+4p\N_{1/4}$，给 Bob 额外的独立分支标签，只会增加相干信息。
+对固定无噪声位置集 $G$，分支相干信息为
+\[
+S(A_G)+\Ic(\tau_{G^c},\N_{1/4}^{\otimes G^c})-I(A_G:B_{G^c})
+\le S(A_G).
+\]
+反退化性保证中项非正。分支标签同时出现在一个合法 Stinespring 的 Bob 与环境中，
+标签熵相消，平均便给所述上界。再用 $\delta=S(\tau)-\Ic$ 和式 \eqref{eq:J}。
+\end{proof}
+丢弃子集熵结构仅得已有的 no-cloning 粗上界 $Q(\N_p)\le1-4p$。
+本轮不声称改善该容量上界。保留 $f_P$ 给了可尝试连接共同码几何的更细输入证书。
+若某联合码违反目标得分界 $t_{12}(P)\le2b_n^k+r$，其秩熵必须位于
+\[
+2b_n^k+r<\log D<4n(1-4p)-2b_n^k-r.
+\]
+这由 $t_{12}\le\min\{\log D,4n(1-4p)-\log D\}$ 直接推出；该剩余窗口仍可为线性宽。
+
+\section{局部重优化的两类有限块证书}
+\subsection{协变性与相对熵缺额}
+令 $\Omega_n=I_{A_n}/d_n$。实际 $K$ 和 $K^c$ 均对位点置换协变，
+且输入携带 $S_n$ 不可约表示 $[n/2,n/2]$。
+\begin{theorem}[实际 singlet 的缺额恒等式]
+对任意输入 $\tau$，令
+\[
+D_A=D(\tau\|\Omega),\quad D_B=D(K\tau\|K\Omega),\quad
+D_E=D(K^c\tau\|K^c\Omega).
+\]
+则
+\begin{equation}
+t_K(\tau)-t_K(\Omega)=D_A-2D_B+2D_E,
+\qquad -D_A\le t_K(\tau)-t_K(\Omega)\le3D_A.
+\label{eq:deficit}
+\end{equation}
+\end{theorem}
+\begin{proof}
+$\tau\preceq d\Omega$ 保证全部输出支持相容。所有对数限制在相应参考输出支持上。
+协变性与 Schur 引理给
+$K^\dagger\log(K\Omega)=\beta I$、$(K^c)^\dagger\log(K^c\Omega)=\epsilon I$。
+因而交叉熵与 $\Omega$ 的相同，
+$D_B=S(K\Omega)-S(K\tau)$，环境亦然。
+代入 score 即得恒等式。再用 $0\le D_B,D_E\le D_A$ 得两边界。
+\end{proof}
+对联合平坦码定义
+\[
+\Delta_P=2\log d_n-\log\rank P.
+\]
+乘积协变性与局部 exact-$k$ 子码归约给一个合法 $Q_p$，使
+\begin{equation}
+t_{K^{\otimes2}}(\pi_P)-2t_K(\pi_{Q_p})
+\le3\Delta_P+2g(B_{n,k}).
+\label{eq:nearfull}
+\end{equation}
+因此近满秩类的 M 已有显式误差界。该命题甚至不要求联合 $P$ 本身满足 KL。
+
+任意明确的局部参考 $\sigma$ 还有支持相容的推广。
+令 $S=\operatorname{supp}\sigma$，将输入算子及 $\lambda_{\max}$ 限制到 $S$，
+并要求 $\tau$ 支持于 $S$。两个参考时令 $S_i=\operatorname{supp}\sigma_i$，
+要求联合 $\tau$ 支持于 $S_1\otimes S_2$。定义
+\[
+G_\sigma=\log\sigma-2K^\dagger\log(K\sigma)
++2(K^c)^\dagger\log(K^c\sigma),\quad
+\zeta_\sigma=\lambda_{\max}(G_\sigma)-\Tr\sigma G_\sigma.
+\]
+展开三个相对熵给
+\begin{align*}
+t_K(\tau)-t_K(\sigma)
+={}&D(\tau\|\sigma)-2D(K\tau\|K\sigma)
++2D(K^c\tau\|K^c\sigma)\\
+&+\Tr(\tau-\sigma)G_\sigma
+\le3D(\tau\|\sigma)+\zeta_\sigma.
+\end{align*}
+两个参考 $\sigma_i$ 再经平坦化和 KL 子码选择，得到可认证局部码得分和，误差为
+\[
+3D(\tau_{12}\|\sigma_1\otimes\sigma_2)
++\zeta_{\sigma_1}+\zeta_{\sigma_2}
++c_{\dim S_1}+c_{\dim S_2}+2g(B_{n,k}).
+\]
+但任意产品参考均有
+$D(\tau_{12}\|\sigma_1\otimes\sigma_2)
+=I(A_1:A_2)+D(\tau_1\|\sigma_1)+D(\tau_2\|\sigma_2)$。
+这个模板不能自动消除线性跨块相关。
+
+\subsection{带子块得分的正交分解}
+\begin{theorem}[得分与环境旗标共同补偿]
+设 $P=\bigoplus_jP_j$，$\lambda_j=\rank P_j/\rank P$。
+对每块给出实际合法局部码对，其总得分为 $u_j$。
+记 $t_j=t_{K^{\otimes2}}(\pi_{P_j})$、$r_j=t_j-u_j$，允许 $r_j<0$。
+则存在其中一个局部码对，满足
+\begin{equation}
+t_{K^{\otimes2}}(\pi_P)-u_j
+\le\sum_i\lambda_i r_i+2\chi_B-2\chi_E-H(J).
+\label{eq:partition}
+\end{equation}
+这里 $\chi_B,\chi_E$ 是真实输出对输入子码标签 $J$ 的 Holevo 信息。
+\end{theorem}
+\begin{proof}
+输入正交使 $S(\pi_P)=H(\lambda)+\sum\lambda_j\log\rank P_j$，
+而输出熵等于平均条件熵加相应 Holevo 信息。
+因此精确有
+\[
+t(\pi_P)=\sum_j\lambda_j t_j+2\chi_B-2\chi_E-H(J).
+\]
+代入 $t_j=u_j+r_j$，并用 $\max_j u_j\ge\sum\lambda_j u_j$ 即得。
+\end{proof}
+由于 $\chi_B\le H(J)$，旗标项可上界为
+\[
+2\chi_B-2\chi_E-H(J)\le2H(J|E)-H(J).
+\]
+若 $P$ 满足联合 KL 且每个块是产品码，则因子继承局部 KL，$r_j=0$ 可精确实现；
+环境读出至少一半标签熵便给零余项。
+更一般地，令 $v_j=I(A_1:A_2)_{\pi_{P_j}}$。
+继承的恒等式 $t_{12}-t_1-t_2=I_A-2I_B+2I_E\le3I_A$，
+与两次局部平坦化、KL 选择给局部基线。
+同时纯局部码总得分为零。因此可以选择 $u_j$ 使
+\[
+r_j\le\min\{t_j,\,3v_j+2c_{d_n}+2g(B_{n,k})\}.
+\]
+保留负得分很重要：纯纠缠块 $t_j=0$ 虽然跨块互信息很大，也应有零代价基线。
+\emph{尚未证明}每一个困难 $P$ 都存在使 \eqref{eq:partition} 右端次线性的分解。
+噪声的擦除子集标签与这里的输入子码标签是不同对象，不能混用。
+
+\section{实际码类中的障碍及一个零余项正得分类}
+\subsection{精确增长纠错仍可保留公共线性相关}
+下面总结 D 分支的全块长族；其详细字母、外码、迹范数和常数证明均在随包文件中。
+固定 $I\Subset(0,1/4)$，取 $m=\lceil8/p_-^2\rceil$，$g$ 为足够大的 $128$ 的倍数，
+$n=4mg$、$D_g=2^{g/128}$。
+四 spin singlet 字母重复 $m$ 次，再用最小距离 $g/4$ 的二元外码，得到正交 $|\psi_x\rangle\in A_n$。
+实际 Bob 与真实环境均可解码标签，统一错误率 $\delta_g\le e^{-g/128}$。
+环境解码使用继承的实际不对称 Pauli 克隆接口，不替换环境。
+
+在公共标签空间
+$\mathcal S_g=\operatorname{span}\{|\psi_x\rangle|\psi_x\rangle\}$
+内，用首次标量压缩提取满足 exact-$k_n$ 的码 $Q$，其秩满足
+\[
+r=\rank Q\ge D_g/B_{2n,k_n}^{\,2}.
+\]
+这是首次提取的秩保证，不是近得分项的秩保证。
+若 $q_x=Q_{xx}/r$，则 $q_x\le1/r$，从而
+\[
+\log r\le H(q)\le\log D_g,\qquad
+I_A=2H(q)-\log r\ge\log r=\Theta_I(n).
+\]
+互补输出的 Uhlmann 恒等式给
+\[
+\|K(|\psi_x\rangle\langle\psi_y|)\|_1
+=F_{\rm root}(\rho_{E,x},\rho_{E,y})\le2\sqrt{\delta_g}
+\quad(x\ne y).
+\]
+两个半块的非对角项因而至多 $4\delta_g$；
+$\sum_{x\ne y}|\sigma_{xy}|\le D_g$ 给所有子码统一比较误差
+\[
+\eps_g\le2D_g\delta_g
+=2\exp[-(1-\ln2)g/128].
+\]
+结合真实解码器的 Fano 界与熵连续性，可得
+\[
+I_B=H(q)+o(1),\quad I_E=H(q)+o(1),\quad
+I_B/I_A\to1,
+\]
+因为 $H(q)-\log r=O(\sqrt n)$。
+因此精确增长纠错与低权参考隐私仍不能强制严格的块互信息收缩。
+该公共组件的得分 $t_c=-\log r+o(1)<0$，本身不是 M 的反例。
+
+\subsection{加入量子组件后得分为正，局部替换仍精确支付}
+在任意 $I_0\Subset(0,1/20]$，第十轮已经认证实际 $A_4$ 输入有得分至少 $1/5$。
+每半块取 $N_c=N_q=4mg$，总半长 $N=8mg$。
+公共组件用首次压缩保持秩；量子 seed 张量组件用近得分选择，均纠正同一个 $k_N$。
+在显式起点 $g\ge2^{24}m$ 后，D 分支得到
+\begin{equation}
+t_p(P_p)\ge N/32>0,\qquad I(A_1:A_2)\ge N/(2048m),\qquad
+I_B/I_A\to1.
+\label{eq:positive}
+\end{equation}
+故只增加 $t>0$ 的假设也不能修复严格收缩猜想。
+
+另一方面，每个局部比较码都把公共组件换成任意纯 singlet，保留量子组件 $Q_{q,p}$。
+它们仍是合法 exact-$k_N$ 码，纯组件得分为零，且
+\[
+t_p(P_p)=t_c+2t_p(Q_{q,p})\le2t_p(Q_{q,p}).
+\]
+这给 \eqref{eq:M} 的显式零余项证书。
+它展示了局部重优化怎样支付线性相关，不能用互信息收缩代替这个机制。
+
+\subsection{不能要求在每个联合码内部寻找产品子码}
+在 $\mathbb C^d\otimes\mathbb C^d$ 上定义
+$T|i,j\rangle=|i+j\rangle$，$0\le i,j<d$。
+$\ker T$ 的维数为 $(d-1)^2$，且没有非零产品向量：
+若 $T(x\otimes y)=0$，则多项式 $(\sum x_i z^i)(\sum y_jz^j)$ 为零，整环性迫使某因子为零。
+将该空间放入 $A_n\otimes A_n$，再做首次标量压缩，即得到秩至少
+$(d_n-1)^2/B_{2n,k_n}^{\,2}$ 的实际 exact-$k_n$ 码，仍无产品向量。
+这严格排除普适内部产品提取；外部重新选择局部码仍合法，且该近满秩族可由 \eqref{eq:nearfull} 控制。
+
+\section{为什么简单对称平均与普通退化性还不够}
+\subsection{完整 singlet 平均态远离容量尺度最优值}
+记 $h(p)=h_2(p)+p\log3$、$c_n=n-\log d_n=O(\log n)$。
+实际物理最大混合态 $I/2^n$ 与 $V_n\Omega_nV_n^\dagger$ 的相对熵为 $c_n$。
+数据处理给
+\[
+D_B=n-S(K\Omega_n)\in[0,c_n].
+\]
+canonical 环境对角元对所有输入均为 Pauli 权重 $w_\mu$，
+物理最大混合输入的环境是 $\operatorname{diag}(w_\mu)$。
+因此
+\[
+D_E=nh(p)-S(K^c\Omega_n)\in[0,c_n],
+\]
+并有精确式
+\begin{equation}
+t_p(\Omega_n)=n[1-2h(p)]+c_n-2D_B+2D_E.
+\label{eq:omega}
+\end{equation}
+所以 $t_p(\Omega_n)/n\to1-2h(p)$。
+不可约性使无标签全置换平均把任意输入变成 $\Omega_n$。
+在 $h(p)<1$ 时，继承 rate 极限与 hashing 可达率给
+\[
+\liminf_n\frac{a_n(p)-t_p(\Omega_n)}n\ge h(p)>0.
+\]
+因此直接平均会损失线性得分，即使在小噪声区也如此。
+
+结合 \eqref{eq:deficit}，若联合码满足
+$t_{12}(P_n)\ge2n[1-h(p)]-o(n)$，则
+\begin{equation}
+\liminf_n\frac{2\log d_n-\log\rank P_n}{n}\ge\frac{2h(p)}3.
+\label{eq:hardrank}
+\end{equation}
+推导只需 $t_{12}\le2t(\Omega_n)+3\Delta_P$ 与 \eqref{eq:omega}。
+该式明确说明近满秩的已控区域不能覆盖容量尺度近最优族。
+这里的 $o(n)$ 来源于已知极限，未声称新增有效块长模数。
+
+\subsection{精确退化信道的倾斜目标也可以激活}
+取 qubit 擦除概率 $\epsilon\in[1/4,1/3]$，信道仍可退化。
+单次使用有 $\Ic=(1-2\epsilon)S(\tau)$，故
+$\max_\tau[2\Ic-S(\tau)]=\max\{0,1-4\epsilon\}=0$。
+五 qubit 距离三的码能纠正任意两个擦除；完整码纯化在擦除至多两个位置时泄漏为零。
+擦除至少三个位置时，其补集至多两个，由纯性泄漏恰为 $2$ bit。
+所以
+\[
+t_5=1-4\Pr[\mathrm{Bin}(5,\epsilon)\ge3]
+=1-4(10\epsilon^3-15\epsilon^4+6\epsilon^5).
+\]
+该尾概率导数为 $30\epsilon^2(1-\epsilon)^2\ge0$，在 $1/3$ 取 $17/81$，
+于是整个区间 $t_5\ge13/81>0$。
+完整稳定子与错误综合核验在 C 分支中。
+这是一般方法的严格反例，不是实际退极化 M 的反例。
+
+另有一个仅作附录校准的实际例子：在 $A_4\otimes A_4$ 上取
+$P=(I+Y\otimes Y)/2$，物理八 spin 码可精确纠正单位置错误，
+而局部 $A_4$ 的 exact-one-error 码只能秩一。
+全部物理权重至多二的压缩位于
+$\operatorname{span}\{I,X\otimes I,Z\otimes I,I\otimes X,I\otimes Z\}$，
+非恒等生成元与 $Y\otimes Y$ 反对易，所以 KL 条件成立。
+至少两个错误的概率 $\eps\le28p^2$；共同恢复使逻辑信道为
+$(1-\eps)\id+\eps\mathcal M$。
+Bob 熵至少 $1-\eps$，量子 Fano 界给 $S(RB)\le h_2(\eps)+\eps\log3$，故
+\[
+F_4^{[1]}(p)\ge1-2\eps-2h_2(\eps)-2\eps\log3
+\ge3893/4096\quad(0\le p\le1/128).
+\]
+这里采用 $k=1$，主序列 $k_4=0$，故它不反驳 M。
+作用仅是排除普适逐块零余项加强；完整 $\mathbb Q(\sqrt3)$ 精确认证见 B 分支第 9 节。
+
+\section{完全求解的单位置 observable-shadow 比较曲线}
+本节是本轮闭合的实际噪声子问题。采用最新文献 \cite{Shadow} 的参考完整定义：
+允许固定复线性、保伴随映射 $J:\mathcal L(\mathbb C^2)\to\mathcal L(\mathbb C^4)$，不要求它为正。
+设真实环境 $M_p=\N_p^c$，目标信道为 $\N_r$，其中 $r$ 是总 Pauli 噪声，
+不要与替换概率 $q=4p/3$ 混淆。
+要求
+\begin{equation}
+J^\dagger M_p=\N_r,\qquad
+\Delta_J:\tau\longmapsto L_{\N_r(\tau)}-J^\dagger L_{M_p(\tau)}J
+\text{ 为 CP},\quad L_\omega(X)=\omega X.
+\label{eq:shadowdef}
+\end{equation}
+外层 CP 等价于任意量子参考下的无偏、方差不增估计；它强于无参考的标量方差检查。
+
+\begin{theorem}[实际 qubit 环境的完整 shadow 最优曲线]
+对 $0<p\le1/4$、$0\le r\le3/4$，存在式 \eqref{eq:shadowdef} 的比较映射，当且仅当
+\begin{equation}
+r\ge f(p):=\frac{3-2p-2\sqrt{3p(1-p)}}4.
+\label{eq:shadowcurve}
+\end{equation}
+该边界由已知真实环境的物理克隆后处理达到。
+因此，在这个单位置比较问题中，允许非正 observable-shadow 映射并不优于物理重构。
+\end{theorem}
+\begin{proof}
+令 $a=\sqrt{1-p}$、$b=\sqrt{p/3}$，$a^2+3b^2=1$，目标 Bloch 因子为 $\eta=1-4r/3$。
+真实环境携带 $0\oplus1$ 表示。首先，任何可行 $J$ 都自动保单位：
+在输入 $I/2$ 上令 $Y=J(I)$，无偏性与外层缺陷正性给
+\[
+\Tr[M_p(I/2)Y]=1,\qquad \Tr[M_p(I/2)Y^2]\le1.
+\]
+因 $M_p(I/2)=\operatorname{diag}(a^2,b^2,b^2,b^2)>0$，
+$\Tr[M_p(I/2)(Y-I)^2]\le0$ 强制 $Y=I$。
+
+对 $SU(2)$ 协变变换后的可行映射取 Haar 平均 $\bar J$。
+这个步骤保留外层 CP，不能仅引用标量 Jensen。
+若 $B=C_{\tau\mapsto L_{M_p(\tau)}}\succeq0$ 是 Choi 矩阵，
+则完整的缺陷差为
+\[
+C_{\Delta_{\bar J}}-\mathbb E_U C_{\Delta_{J_U}}
+=\mathbb E_U[I\otimes(J_U-\bar J)^\dagger]B[I\otimes(J_U-\bar J)]\succeq0.
+\]
+无偏性、目标参数和保伴随也被保留。
+
+所有协变保伴随映射恰由三个实系数给出：
+\[
+J(\sigma_i)=cA_i+eB_i+dT_i,
+\quad A_i=|0\rangle\langle i|+|i\rangle\langle0|,
+\quad B_i=i(|0\rangle\langle i|-|i\rangle\langle0|),
+\]
+其中 $(T_i)_{jk}=-i\epsilon_{ijk}$ 作用于三维 vector 部分。
+这是环境算子表示的三个 spin-one 重数：两个标量-vector 交叉块与 vector 块的反对称部分。
+无偏性恰为
+\[
+\eta=2ab\,c+2b^2d.
+\]
+在 Bob Hilbert-Schmidt 基 $\{I,\sigma_1,\sigma_2,\sigma_3\}/\sqrt2$ 中，
+缺陷的恒等方向因无偏与保单位而消失，其 Choi 谱为
+$\{0^{\times2},(z-v)^{\times4},(z+2v)^{\times2}\}$，其中
+\[
+2z=1-(a^2+b^2)(c^2+e^2)-2b^2d^2,\qquad
+2v=\eta-b^2(c^2+e^2+d^2)-2ab\,cd.
+\]
+验证方式是把剩余 Choi 写成 $zI_6+v\sum_i\sigma_i^T\otimes T_i$；
+后一个算子满足 $Q^2=2I+Q$，迹为零，故特征值为 $-1$ 四重、$2$ 二重。
+因此外层 CP 当且仅当
+\begin{align*}
+F_1&=1-\eta-(ac-bd)^2-a^2e^2\ge0,\\
+F_2&=1-c^2-e^2-4b^2d^2+4ab\,c(1-d)+4b^2d\ge0.
+\end{align*}
+设 $x=c-1,y=d-1,D_0=a^2+ab+2b^2$，以及
+\[
+\lambda=\frac{b(a+3b)}{3D_0}>0,
+\qquad \mu=\frac{2ab}{3D_0}>0.
+\]
+直接展开得到解析对偶平方和证书
+\begin{align*}
+(2ab+2b^2)-\eta
+={}&\lambda\left[F_1+(ax-by)^2+a^2e^2\right]\\
+&+\mu\left[F_2+(x+2ab\,y)^2+12b^4y^2+e^2\right]\ge0.
+\end{align*}
+展开时只用 $a^2+3b^2=1$；两个括号的二次项分别消去 $F_i$ 的二次项，
+线性系数为 $-2abx-2b^2y$。
+故 $\eta\le2ab+2b^2$。
+取 $(c,d,e)=(1,1,0)$ 两个 $F_i$ 均为零并达到边界；它是已有物理克隆的 Heisenberg 映射。
+再施加额外物理退极化可达到所有更小的非负 $\eta$，得到式 \eqref{eq:shadowcurve}。
+\end{proof}
+这不是最终容量上界的新改进。它排除了靠单位置广义 shadow 比较超越既有克隆曲线的路线。
+此外，在严格无偏且保单位、但允许 $C_{\Delta_J}\succeq-\eps I$ 的协变比较中，
+$F_i\ge-2\eps$ 与同一平方和证书给
+$\eta\le\eta_*+2(\lambda+\mu)\eps\le\eta_*+4\eps/7$。
+最后一个界由 $b/a\le1/3$ 推出。这里使用未归一化输入 Choi 矩阵；
+这是数值 CP 容差的显式控制，不自动适用于不保单位的近似映射。
+输入已经限制到完整 singlet 的块信道 $K_n$ 时，任意单位置输入不再合法，
+所以本定理没有排除利用块结构的更强比较；那仍须接回局部重优化与 M。
+
+\section{真正需要的算子桥与固定块认证}
+\subsection{完整参考的 BKM 关联曲率}
+令 $\rho=\tau_{12}$、$\sigma=\tau_1\otimes\tau_2$、$H=\rho-\sigma$、
+$\omega_s=\sigma+sH$。$H$ 的两个偏迹为零。
+支持包含 $\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma$；
+在 $s<1$ 时 $\omega_s\succeq(1-s)\sigma$。
+定义自然对数的 BKM 二次型
+\[
+g_X(Y)=\Tr\left[Y\int_0^\infty(X+uI)^{-1}Y(X+uI)^{-1}\,du\right].
+\]
+熵二阶导数为 $-g_X(Y)/\ln2$。
+产品参考与固定边缘使 score 的一阶导数为零，逐项积分得到
+\begin{align}
+t_{12}(\rho)-t_1(\tau_1)-t_2(\tau_2)
+&=I_A-2I_B+2I_E\notag\\
+&=\frac1{\ln2}\int_0^1(1-s)
+\left[g_{\omega_s}(H)-2g_{K^{\otimes2}\omega_s}(K^{\otimes2}H)
++2g_{(K^c)^{\otimes2}\omega_s}((K^c)^{\otimes2}H)\right]ds.
+\label{eq:BKM}
+\end{align}
+每个正项的加权积分有限且分别等于相应互信息；端点秩亏用单调极限处理。
+令局部松弛 $s_i=a_n-t_K(\tau_i)\ge0$，则净增益恰为该积分减 $s_1+s_2$。
+所缺的是把实际共同码结构接成
+\[
+\text{式 \eqref{eq:BKM} 的积分}\ \le s_1+s_2+e_I(n).
+\]
+这是精确字典，尚不是新熵不等式。
+
+\emph{对象不能换错。} KL 给的是逻辑中心化压缩块为零，
+并不意味着物理密度矩阵的低权 Pauli 系数为零。
+一维 singlet 码满足全部标量压缩条件，但 singlet 对的二体 Pauli 期望仍为 $-1$。
+因此 CV 或超收缩方法必须作用于正确的完整参考对象，并给出所需带权估计。
+
+\subsection{保持精确 KL 的有限块可计算性}
+固定 $n,k$ 与代数参数 $p$，按秩 $r$ 分层，精确可行集由
+\[
+P=P^\dagger,\quad P^2=P,\quad\Tr P=r,\quad
+PH_aP=\frac{\Tr(PH_a)}rP
+\]
+定义，$H_a$ 是代数系数的实际错误积 Hermitian 基。
+它是紧半代数集合。对熵函数 $\phi(x)=-x\log x$，有一致多项式逼近
+\[
+0\le\phi(x)-\frac{x}{\ln2}\sum_{j=1}^M\frac{(1-x)^j}{j}
+\le\frac2{M+1},\qquad0\le x\le1.
+\]
+以有理数逼近 $1/\ln2$ 后，$\Tr\phi(Y)$ 可用输入坐标的多项式一致逼近。
+实闭域量词消去可全局优化，并提取严格满足 KL 的代数投影样本。
+对代数端点区间，引入 $a^2=1-p,b^2=p/3,a,b\ge0$，同样能认证
+$\sup_{p\in I}F_n^k(p)$。
+这不是高效算法，也不决定任意熵表达式是否恰好等于零，更不提供渐近停止块长。
+
+\section{本轮结算与精确未解部分}
+\begin{longtable}{p{.30\textwidth}p{.61\textwidth}}
+\toprule 结论 & 状态及对 tight 目标的含义\\\midrule
+随机子集泄漏及条件缺额 & 已证实际信道接口；已知后处理机制，本轮重构精确缺额。
+单独证书可在实际增长距离码上指数弱。\\
+相对熵缺额与局部参考模板 & 已证，覆盖近满秩及小参考代价类；容量尺度困难码仍有线性缺额。\\
+带得分正交分解补偿 & 已证有限块证书；尚无所有困难码的合适分解存在性。\\
+正得分公共相关 exact-KL 族 & 已证实际码族；反驳严格互信息收缩捷径。
+显式局部替换给该族 M 的零余项证书。\\
+完全无产品向量的 exact-KL 族 & 已证；不能强制内部产品提取，需允许外部重优化。\\
+精确 KL 有限块认证 & 已证可计算性；不填补有效正则化速度。\\
+单位置 complete-shadow 最优曲线 & 已完全求解，恰等实际物理克隆曲线；是严格方法边界，不是新 tight 容量公式。\\
+全码 M 与最终 rate & 仍未证；无新增最终 tight 数值区间或解析公式。\\\bottomrule
+\end{longtable}
+下一阶段应直接处理尚未被得分基线和上述证书覆盖的输入：
+它们可能同时具有线性熵缺额、显著跨块量子相关、难以读取的输入子码标签，
+且真实环境中被随机擦除后处理丢失的条件互信息不能忽略。
+还需从同一嵌入 $W$ 生成的全部带权误差块，推出全局熵或算子补偿证书。
+若只能在某输入子类证明，应明确剩余覆盖量词，不能把类内结论宣布为 all-code converse。
+
+完整包包含四个分支的逐式推导、独立交叉审查、标准库证书与 NumPy 诊断、主控 BKM 支持审查及第十轮完整继承包。
+有限检查用于核查恒等式与常数，不能代替全块长解析证明。
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{LW} D. Leung and J. Watrous, \emph{On the complementary quantum capacity of the depolarizing channel}, Quantum 1, 28 (2017), \href{https://arxiv.org/abs/1510.01366}{arXiv:1510.01366v4}.
+\bibitem{BO} C. Beny and O. Oreshkov, \emph{General conditions for approximate quantum error correction and near-optimal recovery channels}, \href{https://arxiv.org/abs/0907.5391}{arXiv:0907.5391}.
+\bibitem{QSS} R. Cleve, D. Gottesman and H.-K. Lo, \emph{How to share a quantum secret}, \href{https://arxiv.org/abs/quant-ph/9901025}{quant-ph/9901025}.
+\bibitem{Beigi} S. Beigi, \emph{Improved Quantum Hypercontractivity Inequality for the Qubit Depolarizing Channel}, \href{https://arxiv.org/abs/2105.00462}{arXiv:2105.00462v2}.
+\bibitem{CaoLu} Y. Cao and J. Lu, \emph{Tensorization of the strong data processing inequality for quantum chi-square divergences}, \href{https://arxiv.org/abs/1904.06562}{arXiv:1904.06562v2}.
+\bibitem{AD} D. Sutter et al., \emph{Approximate Degradable Quantum Channels}, \href{https://arxiv.org/abs/1412.0980}{arXiv:1412.0980}.
+\bibitem{PS} M. Christandl, R. Koenig and R. Renner, \emph{Post-selection technique for quantum channels}, \href{https://arxiv.org/abs/0809.3019}{arXiv:0809.3019}.
+\bibitem{CES} B. V. R. Bhat, \emph{A completely entangled subspace of maximal dimension}, \href{https://arxiv.org/abs/quant-ph/0409032}{quant-ph/0409032}.
+\bibitem{Puncture} R. Gundersen et al., \emph{Puncturing Quantum Stabilizer Codes}, \href{https://arxiv.org/abs/2410.17754}{arXiv:2410.17754}.
+\bibitem{Basu} S. Basu, \emph{Algorithms in Real Algebraic Geometry: A Survey}, \href{https://arxiv.org/abs/1409.1534}{arXiv:1409.1534}.
+\bibitem{Shadow} C. Zhu and X. Wang, \emph{Quantum incapacity from observable shadows}, \href{https://arxiv.org/abs/2607.24693}{arXiv:2607.24693v3}, 5 October 2026.
+\end{thebibliography}
+\end{document}

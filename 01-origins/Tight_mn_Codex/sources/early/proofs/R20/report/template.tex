@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundTwentySerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundTwentySerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundTwentySerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\setkeys{Gin}{keepaspectratio}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第二十轮：正响应核、局部重优化与条件信息输运},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第二十轮完整研究记录}
+\fancyhead[R]{2026-10-22}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}正响应核、局部重优化与条件信息输运\\单向 tight \(\sup m/n\) 第二十轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 22 日（Asia/Shanghai）}
+\allowdisplaybreaks[2]
+\begin{document}
+\maketitle
+\begin{abstract}
+实际联合增益的有效尾界与最终 tight rate 仍开放。本轮证明局部比较态的软支撑修复具有可求和得分成本；共同均值集合的梯度漂移精确消去。带任意固定量子条件系统的局部退极化响应具有一个正测度表示，导出矩、Loewner 约束、尖锐质量界与同输入联合／边缘测度序。实际正噪声上的参数输运为线性，可使小噪声缓冲的尾成本降至 \(O(1/n)\)。完整 singlet 与完整参考的精确区间证书证明变化条件修正具有两种符号，正确共同环境链中则可精确累计。报告保留完整分支证明、独立审查、文献适用条件及未闭合接口；没有宣称新的容量数值区间。
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

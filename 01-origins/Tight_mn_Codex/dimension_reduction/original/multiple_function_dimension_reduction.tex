@@ -1,0 +1,1183 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Dimension Reduction for Multiple Functions over Finite Alphabets},pdfauthor={}}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{3pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\Qq}{\mathcal Q}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\title{\textbf{Dimension Reduction for Multiple Functions\\over Finite Alphabets}\\[5pt]
+\large Simultaneous pairwise correlations, spectral compression,\\and a genuine multilinear extension}
+\author{}
+\date{Mathematical note\quad\textbar\quad 13 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We distinguish two meanings of dimension reduction for $t$ functions.
+For arbitrary finite alphabets and arbitrary prescribed pairwise couplings,
+one common family of separate linear maps preserves all $Q$ requested
+pairwise correlations with coordinate dimension
+\[
+ D=O\!\left(d+\varepsilon^{-2}\log(Q/\eta)\right).
+\]
+Taking all pairs and all marginal squared norms gives $Q=t(t+1)/2$.
+The bound has no alphabet-size or minimum-atom factor. We give the exact
+constants, a self-contained quadratic-form concentration proof, and a
+uniform finite-dimensional-subspace version. For a common positive
+semidefinite coupling, compatible spectral maps improve the coordinate
+bound to the inverse capacity
+$\sum_{k=1}^{\min(d,D)}\binom Dk r^k\ge m$,
+where $m=O(\varepsilon^{-2}\log(Q/\eta))$.
+
+A joint statistic $\E\prod_{i=1}^t f_i(X_i)$ is a different problem.
+We prove a genuinely $t$-linear, alphabet-independent reduction when
+every proper marginal of the joint source is a product measure. It uses
+correlated Rademacher coefficients and has an explicit bound of order
+$d+2^{t-1}\varepsilon^{-2}[1+\log(1/\eta)]^{2t-2}$.
+For an arbitrary joint source, we prove a grouped-products reduction,
+but do not assert a general separate-output $t$-linear theorem.
+Counterexamples explain why the pairwise Gaussian construction does not
+provide such a theorem. All stated bounds are proved in this note;
+no machine-checked formal-verification claim is made.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setup and the two preservation problems}
+All logarithms are natural. All alphabets are finite; atoms of marginal
+probability zero are removed. Let $t\ge2$, let $\lambda_i$ be a probability
+measure on $\X_i$, and write
+\[
+ q_i=\abs{\supp(\lambda_i)},\qquad
+ f_i:\X_i^n\longrightarrow\R,\qquad \deg(f_i)\le d.
+\]
+Degrees and norms refer to the product Fourier decomposition under
+$\lambda_i^{\otimes n}$. The definition and its required properties are
+proved in Section~\ref{sec:decomposition}. Write
+\[
+ c_i=\E_{\lambda_i^n}f_i,\qquad f_i^\circ=f_i-c_i,
+ \qquad v_i=\norm{f_i^\circ}_2.
+\]
+The error scale is a product of norms, not a multiplicative error
+relative to the correlation, which can be zero.
+
+\paragraph{Pairwise problem.}
+A query $a\in\Qq$ specifies two indices $i(a),j(a)$ and a coupling
+$\mu_a$ with marginals $\lambda_{i(a)},\lambda_{j(a)}$. Its value is
+\[
+ I_a(f_i,f_j)=\E_{\mu_a^{\otimes n}}[f_i(X)f_j(Y)].
+\]
+Repeated indices and different couplings on the same pair are allowed.
+Let $Q=\abs{\Qq}\ge1$. The desired maps produce one function $F_i$ per
+input, and preserve all these $Q$ values simultaneously. The functions
+and queries must be fixed independently of the random maps.
+The couplings need not be marginals of one joint distribution.
+
+\paragraph{Joint multilinear problem.}
+Given a joint distribution $\nu$ on $\X_1\times\cdots\times\X_t$ with
+marginals $\lambda_i$, the statistic is
+\begin{equation}
+ \Gamma_{\nu,n}(f_1,\ldots,f_t)
+ =\E_{\nu^{\otimes n}}\prod_{i=1}^t f_i(X_i).
+ \label{eq:gamma}
+\end{equation}
+For $t\ge3$, preserving all pairwise values does not imply preservation
+of \eqref{eq:gamma}. Section~\ref{sec:multilinear} proves a separate
+multilinear theorem with an explicit source assumption, and
+Section~\ref{sec:limits} treats the unrestricted-source distinction.
+
+\paragraph{Relation to the preceding two-function construction.}
+The first theorem below uses the same support-level Gaussian sketch
+for every marginal space. The additional dependence is logarithmic in
+the number of requested queries. The spectral theorem requires extra
+compatibility to retain a single output for each input. Background on
+correlation-preserving dimension reduction and Hilbert-space sketches
+appears in \cite{gkr,dirksen}; the proofs here do not require either
+reference as a black box.
+
+\section{Main theorem: all pairwise queries at once}
+\label{sec:main}
+Set
+\begin{equation}
+ \psi(u)=u-\log(1+u)\quad (u>0),\qquad
+ m=\left\lceil\frac{2\log(2Q/\eta)}{\psi(\varepsilon)}\right\rceil,
+ \qquad D_* =\max\{d+1,m\}.
+ \label{eq:main-dimension}
+\end{equation}
+
+\begin{theorem}[Simultaneous pairwise dimension reduction]
+\label{thm:pairwise}
+Assume $1\le d\le n$, $0<\varepsilon\le1$, and $0<\eta<1$.
+There are separate shared-randomness linear maps
+\[
+ \mathcal R_i:L^2_{\le d}(\lambda_i^n)
+       \longrightarrow L^2_{\le d}(\lambda_i^{D_*})
+ \quad(1\le i\le t),
+\]
+chosen independently of the inputs and of the joint couplings, such
+that $F_i=\mathcal R_i f_i$ has the following properties:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item Every homogeneous Fourier degree is preserved, and
+      $\E F_i=\E f_i$ for every realization.
+\item Each query is unbiased:
+      $\E_{\mathcal R} I_a(F_i,F_j)=I_a(f_i,f_j)$.
+\item With probability at least $1-\eta$, simultaneously for all
+      $a\in\Qq$,
+\begin{equation}
+ \abs{I_a(F_i,F_j)-I_a(f_i,f_j)}\le\varepsilon v_i v_j.
+ \label{eq:pairwise-guarantee}
+\end{equation}
+\item For every $i$, $\E_{\mathcal R}\norm{F_i}_2^2=\norm{f_i}_2^2$.
+\end{enumerate}
+The construction uses the marginal measures to decompose functions,
+but the random matrices do not use any $\mu_a$.
+For equal marginal spaces the same map may be used.
+One may instead use the identity when $n\le D_*$, giving at most
+$\min\{n,D_*\}$ coordinates. Degree-zero inputs need no random
+reduction. If $v_i v_j=0$, that query is exact.
+\end{theorem}
+
+Since
+\begin{equation}
+ \psi(\varepsilon)=\int_0^\varepsilon\frac{u}{1+u}\,du
+ \ge \frac{\varepsilon^2}{2(1+\varepsilon)}
+ \ge\frac{\varepsilon^2}{4},
+ \label{eq:psi}
+\end{equation}
+a simpler sufficient choice is
+\begin{equation}
+ D=\max\left\{d+1,
+       \left\lceil8\varepsilon^{-2}\log(2Q/\eta)\right\rceil\right\}.
+ \label{eq:simple-dimension}
+\end{equation}
+
+\begin{corollary}[All pairs and all marginal norms]
+\label{cor:allpairs}
+Prescribe one coupling $\mu_{ij}$ for each $i<j$, and add the $t$
+diagonal self-couplings $X=Y\sim\lambda_i$ to preserve norms.
+Then $Q=t(t+1)/2$ and
+\begin{equation}
+ D=\max\left\{d+1,
+ \left\lceil\frac{2\log(t(t+1)/\eta)}{\psi(\varepsilon)}\right\rceil
+ \right\}
+ =O\!\left(d+\varepsilon^{-2}\log(t/\eta)\right)
+ \label{eq:allpairs}
+\end{equation}
+suffices. The same outputs satisfy all pairwise bounds and
+\[
+ \abs{\norm{F_i}_2^2-\norm{f_i}_2^2}\le\varepsilon v_i^2
+ \quad (1\le i\le t).
+\]
+In particular, the centered squared norms lie between
+$(1-\varepsilon)v_i^2$ and $(1+\varepsilon)v_i^2$.
+\end{corollary}
+For all \emph{ordered} pairs under a possibly nonsymmetric common
+coupling, count $t^2$ correlation queries; adding marginal norms gives
+$Q=t^2+t$. Independence between different query errors is not needed.
+
+\section{Product decomposition and shared support sketches}
+\label{sec:decomposition}
+For each $i$, let
+\[
+ \Hh_i=L^2_0(\lambda_i)
+ =\{u:\X_i\to\R:\E_{\lambda_i}u=0\}.
+\]
+Choose a one-coordinate orthonormal basis with the constant function
+first. Products of basis functions form an orthonormal basis of
+$L^2(\lambda_i^n)$, since expectations factor coordinate by coordinate.
+Grouping the product basis elements by their nonconstant coordinates
+gives a unique orthogonal decomposition
+\begin{equation}
+ f_i=\sum_{S\subseteq[n]}f_{i,S},\qquad
+ \norm{f_i}_2^2=\sum_S\norm{f_{i,S}}_2^2.
+ \label{eq:anova}
+\end{equation}
+The component $f_{i,S}$ depends only on $S$ and has mean zero in each
+coordinate of $S$, with the others held fixed. Degree at most $d$ means
+$f_{i,S}=0$ for $\abs S>d$.
+This definition is invariant under an orthogonal change of the
+one-coordinate mean-zero basis.
+
+For $S=\{s_1<\cdots<s_k\}$ identify $f_{i,S}$ with its ordered kernel
+$a_{i,S}\in\Hh_i^{\otimes k}$:
+\[
+ f_{i,S}(x)=a_{i,S}(x_{s_1},\ldots,x_{s_k}).
+\]
+For a query $a$ on $(i,j)$ define
+\[
+ B_{a,k}(u,v)=\E_{\mu_a^{\otimes k}}[u(X)v(Y)].
+\]
+Cauchy--Schwarz on this joint probability space gives
+\begin{equation}
+ \abs{B_{a,k}(u,v)}\le\norm{u}_2\norm{v}_2.
+ \label{eq:contraction}
+\end{equation}
+This inequality is independent of alphabet cardinalities and atom sizes.
+
+\begin{lemma}[Mixed support orthogonality]
+\label{lem:orthogonality}
+Under a product coupling, support components on different supports
+have mixed inner product zero. For $U=\{u_1<\cdots<u_k\}\subseteq[D]$
+let $J_U^i u(x)=u(x_{u_1},\ldots,x_{u_k})$. This is an isometry into
+the support-$U$ subspace. For supports $U,V$,
+\[
+ I_a(J_U^i u,J_V^j v)=
+ \begin{cases}B_{a,k}(u,v),&U=V,\\0,&U\ne V.\end{cases}
+\]
+The second case includes supports of different sizes. Consequently,
+\begin{equation}
+ I_a(f_i,f_j)=c_i c_j+
+       \sum_{k=1}^d\sum_{\abs S=k}B_{a,k}(a_{i,S},a_{j,S}).
+ \label{eq:source-pair}
+\end{equation}
+\end{lemma}
+\begin{proof}
+A coordinate appearing in only one support can be integrated first.
+The other factor is independent of that coordinate, while the first
+has zero marginal mean there. Equal supports give the displayed
+bilinear form after relabeling. Relabeling under the marginal product
+measure also proves the isometry assertion.
+\end{proof}
+
+Choose row counts $m_k$ and distinct supports $U_{k,1},\ldots,U_{k,m_k}$
+of size $k$ in $[D]$, subject to
+\begin{equation}
+ m_k\le\binom Dk\quad (1\le k\le d).
+ \label{eq:capacity}
+\end{equation}
+Choose independent standard real Gaussians $\gamma_{k,r,S}$, indexed by
+$k$, $1\le r\le m_k$, and $S\subseteq[n]$ of size $k$.
+The \emph{same} scalar array is used for every $i$ and every internal
+basis label. Put
+\begin{equation}
+ A_{i,k,r}=\frac1{\sqrt{m_k}}\sum_{\abs S=k}\gamma_{k,r,S}a_{i,S},
+ \qquad
+ F_i=c_i+\sum_{k=1}^d\sum_{r=1}^{m_k}J_{U_{k,r}}^i A_{i,k,r}.
+ \label{eq:shared-map}
+\end{equation}
+The Gaussian variables are random coefficients of the maps. The input
+variables of $F_i$ still lie in the original finite alphabet $\X_i$.
+Different selected supports may overlap in coordinates; the support
+orthogonality lemma is what removes unwanted terms from pairwise
+inner products.
+
+If $D\ge d+1$, then
+\begin{equation}
+ \binom Dk\ge D\qquad(1\le k\le d).
+ \label{eq:binomial-capacity}
+\end{equation}
+Indeed, binomial coefficients are symmetric in $k,D-k$ and increase
+up to the middle, as follows from the ratio
+$\binom D{k+1}/\binom Dk=(D-k)/(k+1)$. Their minimum over
+$1\le k\le D-1$ is therefore $D$.
+Thus $D=\max\{d+1,m\}$ permits $m_k=m$ at every degree.
+
+\section{One-query variance and concentration}
+\label{sec:concentration}
+For each $i,k$ put
+\[
+ \alpha_{i,k}=\sum_{\abs S=k}\norm{a_{i,S}}_2^2,
+ \qquad \sum_{k=1}^d\alpha_{i,k}=v_i^2.
+\]
+Fix a query $a$ on $(i,j)$. Form the matrices
+\[
+ (M_{a,k})_{S,T}=B_{a,k}(a_{i,S},a_{j,T}),
+ \qquad C_{a,k}=\frac{M_{a,k}+M_{a,k}^{\mathsf T}}2.
+\]
+By \eqref{eq:contraction} and the fact that symmetrization cannot
+increase the Frobenius norm,
+\begin{equation}
+ \norm{C_{a,k}}_{\Frob}^2\le\alpha_{i,k}\alpha_{j,k},\qquad
+ \norm{C_{a,k}}_{\op}\le\sqrt{\alpha_{i,k}\alpha_{j,k}}.
+ \label{eq:matrixbounds}
+\end{equation}
+Also $\tr C_{a,k}=\sum_S B_{a,k}(a_{i,S},a_{j,S})$.
+Lemma~\ref{lem:orthogonality} gives
+\[
+ I_a(F_i,F_j)=c_i c_j+
+       \sum_{k=1}^d\frac1{m_k}\sum_{r=1}^{m_k}
+                  \gamma_{k,r}^{\mathsf T}C_{a,k}\gamma_{k,r}.
+\]
+Let $Q_a$ be block diagonal, with $m_k$ copies of $C_{a,k}/m_k$.
+For a standard Gaussian vector $\xi$ obtained by concatenating the
+rows, the error is exactly
+\begin{equation}
+ W_a:=I_a(F_i,F_j)-I_a(f_i,f_j)
+       =\xi^{\mathsf T}Q_a\xi-\tr Q_a.
+ \label{eq:quadratic-error}
+\end{equation}
+The matrix parameters are
+\begin{equation}
+ V_a^2=\norm{Q_a}_{\Frob}^2
+       =\sum_k\frac{\norm{C_{a,k}}_{\Frob}^2}{m_k},\qquad
+ b_a=\norm{Q_a}_{\op}
+       =\max_k\frac{\norm{C_{a,k}}_{\op}}{m_k}.
+ \label{eq:parameters}
+\end{equation}
+If $m_k\ge m$ and $L_a=v_i v_j$, then
+\begin{equation}
+ V_a^2\le\frac{L_a^2}{m},\qquad b_a\le\frac{L_a}{m},\qquad
+ \Var(W_a)=2V_a^2.
+ \label{eq:variance}
+\end{equation}
+The first bound follows from
+$\sum_k\alpha_{i,k}\alpha_{j,k}
+\le(\sum_k\alpha_{i,k})(\sum_k\alpha_{j,k})$.
+For the variance, diagonalize $Q_a$ and use
+$\E\zeta^2=1$, $\E\zeta^4=3$ for independent standard Gaussians.
+This also proves unbiasedness. If $L_a=0$, all the matrices vanish.
+
+\begin{lemma}[Explicit Gaussian quadratic-form tail]
+\label{lem:gaussian-tail}
+Let $W=\xi^{\mathsf T}Q\xi-\tr Q$ with $Q$ real symmetric and
+$\xi$ standard Gaussian. If $L>0$,
+$\norm{Q}_{\Frob}^2\le L^2/m$, and $\norm{Q}_{\op}\le L/m$, then
+\begin{equation}
+ \Pp[\abs W>uL]\le2\exp[-m\psi(u)/2]\qquad(u>0).
+ \label{eq:tail}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\theta_j$ be the eigenvalues of $Q/L$. Orthogonal invariance of
+the Gaussian density gives
+$W/L\overset{\mathrm{law}}=\sum_j\theta_j(\zeta_j^2-1)$.
+For every integer $r\ge2$,
+\[
+ \sum_j\abs{\theta_j}^r
+ \le\left(\max_j\abs{\theta_j}\right)^{r-2}\sum_j\theta_j^2
+ \le m^{-(r-1)}.
+\]
+The elementary Gaussian integral yields
+\[
+ \E e^{s\theta(\zeta^2-1)}
+       =e^{-s\theta}(1-2s\theta)^{-1/2}
+       \quad\text{when }1-2s\theta>0.
+\]
+Expanding the logarithm, for $0\le s<m/2$ we obtain
+\begin{align*}
+ \log\E e^{sW/L}
+ &=\sum_{r=2}^{\infty}\frac{2^{r-1}s^r}{r}\sum_j\theta_j^r\\
+ &\le\frac m2\left[-\log(1-2s/m)-2s/m\right].
+\end{align*}
+Absolute convergence justifies the rearrangement. Exponential Markov
+with $s=mu/(2(1+u))$ gives upper-tail exponent
+$-m[u-\log(1+u)]/2$. Replacing $Q$ by $-Q$ gives the same lower-tail
+bound. Adding the two bounds proves \eqref{eq:tail}.
+\end{proof}
+This calculation is included in full rather than invoking a
+quadratic-form concentration theorem; related bounds are discussed
+in \cite{hsu}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pairwise}]
+Use \eqref{eq:shared-map} with $m_k=m$ and $D_*$ from
+\eqref{eq:main-dimension}. The capacity bound
+\eqref{eq:binomial-capacity} permits this choice. The maps are linear,
+preserve means and homogeneous degrees, and do not use any coupling.
+For a fixed nontrivial query, \eqref{eq:variance} and
+Lemma~\ref{lem:gaussian-tail} give failure probability at most
+$2e^{-m\psi(\varepsilon)/2}\le\eta/Q$. The union bound gives simultaneous
+success; correlations among different query errors are irrelevant.
+Unbiasedness follows from \eqref{eq:quadratic-error}.
+Finally, support orthogonality under the marginal measure and
+$\E\gamma_{k,r,S}\gamma_{k,r,T}=\ind_{S=T}$ give
+\[
+ \E\norm{F_i}_2^2=c_i^2+
+       \sum_{k,r}\frac1{m_k}\sum_{\abs S=k}\norm{a_{i,S}}_2^2
+       =\norm{f_i}_2^2.
+\]
+This proves every assertion.
+\end{proof}
+
+\section{Consequences, query counts, and uniform spans}
+\label{sec:consequences}
+\subsection{A collection of noise-stability matrices}
+Suppose all functions have the same marginal $\lambda$ and
+$\mu^{(1)},\ldots,\mu^{(s)}$ are fixed symmetric couplings of $\lambda$
+with itself. One output $F_i$ for each $f_i$ preserves every entry of
+each matrix
+\[
+ K^{(\ell)}_{ij}=\E_{(X,Y)\sim(\mu^{(\ell)})^n}[f_i(X)f_j(Y)]
+\]
+by using $Q=s\,t(t+1)/2+t$ queries, including marginal squared norms.
+Thus $D=O(d+\varepsilon^{-2}\log(st/\eta))$ suffices.
+The self-entries under $\mu^{(\ell)}$ are noise stabilities, not
+marginal squared norms unless the coupling is diagonal.
+
+\subsection{Distances and entrywise matrix error}
+On one marginal space, the same linear map may also be applied to the
+$\binom t2$ differences $f_i-f_j$. Including their squared-norm queries
+gives
+\[
+ \abs{\norm{F_i-F_j}_2^2-\norm{f_i-f_j}_2^2}
+ \le\varepsilon\norm{(f_i-f_j)^\circ}_2^2
+ \le\varepsilon\norm{f_i-f_j}_2^2
+\]
+simultaneously, with still only $Q=O(t^2)$ queries.
+This is a direct relative distance statement; it need not be deduced
+from entrywise Gram-matrix errors.
+
+For a symmetric query matrix error $E=(E_{ij})$ with
+$\abs{E_{ij}}\le\varepsilon v_i v_j$, one has for any real $z$
+\[
+ \abs{z^{\mathsf T}Ez}\le
+       \varepsilon\Big(\sum_i\abs{z_i}v_i\Big)^2.
+\]
+This is not automatically a relative spectral approximation when the
+input functions have nearly dependent linear combinations.
+The next result gives a uniform span guarantee instead.
+
+\begin{theorem}[Uniform preservation on prescribed subspaces]
+\label{thm:subspaces}
+For each role $i$, let $E_i\subseteq L^2_{0,\le d}(\lambda_i^n)$ be a
+fixed real linear subspace of dimension $s_i$. Ignore query edges with
+a zero-dimensional endpoint and suppose at least one edge remains.
+Put
+\[
+ H=\sum_{a\in\Qq}9^{s_{i(a)}+s_{j(a)}},\qquad
+ m_{\rm span}=\left\lceil
+       \frac{2\log(2H/\eta)}{\psi(\varepsilon/2)}\right\rceil,
+ \qquad D=\max\{d+1,m_{\rm span}\}.
+\]
+With probability at least $1-\eta$, the shared maps satisfy, for every
+query $a$ and every $u\in E_i$, $v\in E_j$,
+\[
+ \abs{I_a(\mathcal R_i u,\mathcal R_j v)-I_a(u,v)}
+       \le\varepsilon\norm{u}_2\norm{v}_2.
+\]
+Constants can be added without changing the error. If $s_i\le s_*$,
+a simpler sufficient row count is
+\[
+ m_{\rm span}\ge
+ 32\varepsilon^{-2}\left[\log(2Q/\eta)+2s_*\log9\right].
+\]
+\end{theorem}
+\begin{proof}
+The unit sphere in a real $s$-dimensional Hilbert space has a
+$1/4$-net of size at most $9^s$. To see this, take a maximal set of
+points at mutual distances greater than $1/4$. Balls of radius $1/8$
+around them are disjoint and lie in the ball of radius $9/8$;
+comparison of Euclidean volumes bounds the cardinality by $9^s$.
+Maximality gives the net property.
+
+For each query use the two endpoint nets. Theorem~\ref{thm:pairwise}'s
+one-query tail and a union bound over at most $H$ pairs imply error
+at most $\varepsilon/2$ at every pair of net points with probability
+at least $1-\eta$. Fix such a draw, and let $B(u,v)$ be the error
+bilinear form for one query. Let $K=\sup_{\norm u=\norm v=1}\abs{B(u,v)}$;
+it is finite because the spaces are finite-dimensional. Approximate
+$u,v$ by unit net points $u_0,v_0$. Bilinearity gives
+\[
+ \abs{B(u,v)}\le\abs{B(u_0,v_0)}
+ +\abs{B(u-u_0,v)}+\abs{B(u_0,v-v_0)}
+ \le\varepsilon/2+K/2.
+\]
+Taking the supremum yields $K\le\varepsilon$. The displayed sufficient
+row count follows from $\psi(\varepsilon/2)\ge\varepsilon^2/16$ and
+$H\le Q9^{2s_*}$.
+\end{proof}
+
+\subsection{Known active degrees}
+If the only nonconstant degree shared by the endpoints of any
+nontrivial query is $k$, only that level needs sketch rows for those
+queries. Its capacity is $\binom Dk\ge m$, so
+\[
+ D_k=\min\{D\ge k:\binom Dk\ge m\}
+       \le\lceil k m^{1/k}\rceil.
+\]
+The last inequality follows from
+$\binom Dk=\prod_{j=0}^{k-1}(D-j)/(k-j)\ge(D/k)^k$.
+If retaining other input levels or preserving their norms is required,
+those levels must also be allocated supports. For a prescribed set
+$K$ of required degrees the exact capacity condition is
+$\binom Dk\ge m_k$ for each $k\in K$.
+
+\section{Compatible spectral compression for a family}
+\label{sec:spectral}
+The preceding construction works for arbitrary query systems. The
+small-coordinate spectral construction needs a compatible common
+representation. We first give a same-map theorem under a common
+positive semidefinite coupling, then the general two-role version.
+
+\subsection{One output per input for a common positive coupling}
+Let all functions be on $(\X^n,\lambda^n)$, and let $\mu$ be a symmetric
+coupling of $\lambda$ with itself. Its centered conditional-expectation
+operator is
+\[
+ T_0:L^2_0(\lambda)\to L^2_0(\lambda),\qquad
+ (T_0 u)(x)=\E[u(Y)\mid X=x].
+\]
+Assume $T_0$ is positive semidefinite. Symmetry makes it self-adjoint,
+and Cauchy--Schwarz makes it a contraction. Set $r=\rank(T_0)$ and
+$\rho=\norm{T_0}_{\op}$; if $r=0$, set $\rho=0$. When $r>0$,
+choose orthonormal eigenfunctions for its positive eigenvalues
+\[
+ 1\ge\lambda_1=\rho\ge\cdots\ge\lambda_r>0.
+\]
+Here $r\le q-1$, with $q=\abs{\supp(\lambda)}$. Null directions may be
+completed to an orthonormal basis. Define
+\[
+ R_d(D;r)=\sum_{k=1}^{\min(d,D)}\binom Dk r^k.
+\]
+
+\begin{theorem}[Simultaneous same-map spectral recoding]
+\label{thm:spectral}
+Assume $d\ge1$, $0<\varepsilon\le1$, and $0<\eta<1$.
+Let $Q\ge1$ count the requested pairwise values under this common
+coupling. If $\rho\le\varepsilon$, constants $F_i=c_i$ have error at
+most $\varepsilon v_i v_j$ for every query, deterministically.
+Otherwise put
+\begin{equation}
+ m_\mu=\left\lceil
+     \frac{2\log(2Q/\eta)}{\psi(\varepsilon/\rho)}\right\rceil,
+ \qquad
+ D_\mu=\min\{D\ge1:R_d(D;r)\ge m_\mu\}.
+ \label{eq:spectral-capacity}
+\end{equation}
+There is one random linear map $\mathcal R$, used for all $f_i$, whose
+outputs have degree at most $d$, preserve means exactly, and preserve
+all $Q$ queried correlations to error $\varepsilon v_i v_j$ with
+probability at least $1-\eta$. In this nonconstant construction,
+every query is unbiased. The map may mix degrees and amplify marginal norms; it depends on
+$\mu$. For all unordered pairs including the diagonal,
+$Q=t(t+1)/2$.
+\end{theorem}
+\begin{proof}
+Let $\mathcal A_{n,d,r}$ be the nonzero multi-indices in
+$\{0,1,\ldots,r\}^n$ with at most $d$ nonzero entries. Write
+$\Phi_\alpha$ for the corresponding product eigenfunction and
+$\lambda_\alpha=\prod_{\alpha_s\ne0}\lambda_{\alpha_s}$.
+Product factorization gives
+\[
+ I_\mu(f_i,f_j)=c_i c_j+
+       \sum_{\alpha\in\mathcal A_{n,d,r}}
+           \lambda_\alpha\widehat f_{i,\alpha}\widehat f_{j,\alpha}.
+\]
+Define $u_{i,\alpha}=\sqrt{\lambda_\alpha}\widehat f_{i,\alpha}$.
+Then the nonconstant correlation is $\ip{u_i}{u_j}$ and
+$\norm{u_i}_2\le\sqrt\rho\,v_i$. This proves the constant-output case.
+
+Choose $m=m_\mu$ distinct positive target modes
+$\beta^{(1)},\ldots,\beta^{(m)}$ on $D_\mu$ coordinates, with eigenvalues
+$\nu_1,\ldots,\nu_m>0$. Draw one matrix $A$ with independent
+$N(0,1/m)$ entries and set, for every $i$,
+\begin{equation}
+ F_i=c_i+\sum_{s=1}^m\frac{(Au_i)_s}{\sqrt{\nu_s}}\Phi_{\beta^{(s)}}.
+ \label{eq:spectral-map}
+\end{equation}
+The target pairing of two distinct modes is zero; a mode pairs with
+itself to $\nu_s$. Therefore
+\[
+ I_\mu(F_i,F_j)=c_i c_j+\ip{Au_i}{Au_j}.
+\]
+For each pair the centered error is a Gaussian quadratic form with
+$m$ copies of $C/m$, where
+$C=(u_i u_j^{\mathsf T}+u_j u_i^{\mathsf T})/2$.
+Its squared Frobenius norm is at most
+$\norm{u_i}^2\norm{u_j}^2/m\le\rho^2v_i^2v_j^2/m$, and its operator
+norm is at most $\rho v_i v_j/m$.
+Lemma~\ref{lem:gaussian-tail}, with $u=\varepsilon/\rho$, gives failure
+at most $\eta/Q$. Union bound completes the proof.
+\end{proof}
+
+The capacity yields the explicit sufficient bound
+\begin{equation}
+ D_\mu\le\min_{1\le k\le d}
+       \left\lceil k\max\{1,m_\mu^{1/k}/r\}\right\rceil.
+ \label{eq:capacity-upper}
+\end{equation}
+Indeed, $R_d(D;r)\ge\binom Dk r^k\ge(Dr/k)^k$ for $D\ge k$.
+If
+\begin{equation}
+ \ell=\left\lceil\frac{\log(m_\mu+1)}{\log(r+1)}\right\rceil\le d,
+ \quad\text{then}\quad D_\mu=\ell.
+ \label{eq:log-capacity}
+\end{equation}
+This follows from $R_d(D;r)=(r+1)^D-1$ when $D\le d$, and
+$R_d(D;r)\le(r+1)^D-1$ for every $D$.
+Thus the logarithmic query dependence in the number of sketch rows
+can become doubly logarithmic in coordinate count in this regime.
+These are optimal capacities for the stated encoding, not a minimax
+optimality claim over all maps.
+
+For the equality coupling $X=Y$ on any full-support $q$-point marginal,
+$r=q-1$ and every positive eigenvalue is $1$. The condition in
+\eqref{eq:log-capacity} then gives
+\begin{equation}
+ D_\mu=\lceil\log_q(m_\mu+1)\rceil,
+ \qquad m_\mu=\left\lceil\frac{2\log(t(t+1)/\eta)}{\psi(\varepsilon)}
+                         \right\rceil.
+ \label{eq:alphabet-equality}
+\end{equation}
+No uniformity of the marginal is needed. In this case the same map
+preserves the entire queried Gram matrix, including squared norms.
+
+For a general positive coupling, the precise expected centered norm is
+\begin{equation}
+ \E\norm{F_i-c_i}_2^2
+       =\frac{\norm{u_i}_2^2}{m}\sum_{s=1}^m\nu_s^{-1}.
+ \label{eq:spectral-norm}
+\end{equation}
+Small positive target eigenvalues can make this large. A stable option
+uses the top eigenfunction on $m$ distinct coordinates, each with
+$\nu_s=\rho$. It gives $D=m_\mu$, degree-one outputs, and
+$\E\norm{F_i-c_i}_2^2\le v_i^2$.
+It does not preserve individual homogeneous degrees.
+
+\subsection{Two collections under an arbitrary coupling}
+\begin{corollary}[Bipartite spectral query family]
+\label{cor:bipartite}
+Let $f_1,\ldots,f_a$ be on $\X^n$ and $g_1,\ldots,g_b$ on $\Y^n$,
+all of degree at most $d$. Let $\mu$ be any coupling of their marginals,
+and let $r,\rho$ be the centered rank and operator norm of its
+conditional-expectation operator. If $\rho\le\varepsilon$, constant outputs suffice as before.
+Otherwise the capacity
+\eqref{eq:spectral-capacity}, with $Q=ab$, gives two shared-randomness
+linear maps that preserve all $ab$ mixed correlations simultaneously,
+with their respective centered norm products as error scales.
+\end{corollary}
+\begin{proof}
+Take a singular value decomposition of the one-coordinate pairing
+matrix in marginal orthonormal bases. Positive paired singular modes
+have values $\lambda_1,\ldots,\lambda_r$ and tensorize as in the proof
+of Theorem~\ref{thm:spectral}. Weight the left and right source
+coefficients by $\sqrt{\lambda_\alpha}$, sketch all these vectors with
+one Gaussian matrix, and encode them in the corresponding left and
+right target modes divided by $\sqrt{\nu_s}$. The output correlations
+are the sketched Euclidean inner products. Apply the same one-query
+tail and a union bound over $ab$ pairs.
+\end{proof}
+The two maps in this corollary need not be equal. Assigning independent
+left/right spectral encodings separately to every edge of an arbitrary
+query graph does not construct a single compatible output for each
+vertex. Theorem~\ref{thm:pairwise} avoids that compatibility problem.
+
+\section{A genuine multilinear extension}
+\label{sec:multilinear}
+This section concerns \eqref{eq:gamma}, not just pairwise values.
+Assume $t\ge3$ and impose the following condition on the joint source:
+\begin{equation}
+ \nu_J=\bigotimes_{i\in J}\lambda_i
+ \quad\text{for every proper subset }J\subsetneq[t].
+ \label{eq:proper-independence}
+\end{equation}
+This is often called $(t-1)$-wise independence. It does not require
+full independence. For example, let $X_1,\ldots,X_{t-1}$ be independent
+uniform signs and put $X_t=\prod_{i<t}X_i$.
+Every proper marginal is a product, but $\prod_i X_i=1$ identically.
+
+Set
+\[
+ L_t=\prod_{i=1}^t v_i,\qquad
+ K_t=2^{t-1}.
+\]
+
+\begin{theorem}[Separate-output multilinear reduction]
+\label{thm:multilinear}
+Assume \eqref{eq:proper-independence}, $\deg(f_i)\le d$, $d\ge1$,
+$0<\varepsilon\le1$, and $0<\eta<1$. For any integer $m\ge1$ let
+$D=\max\{d+1,m\}$. There are separate shared-randomness linear maps,
+one for each of the $t$ roles, giving degree-$\le d$ outputs
+$F_i:\X_i^D\to\R$, preserving means and homogeneous degrees, for which
+\begin{equation}
+ \E_{\mathcal R}\Gamma_{\nu,D}(F_1,\ldots,F_t)
+       =\Gamma_{\nu,n}(f_1,\ldots,f_t),
+ \label{eq:t-unbiased}
+\end{equation}
+\begin{equation}
+ \Var_{\mathcal R}\!\left(\Gamma_{\nu,D}(F_1,\ldots,F_t)\right)
+       \le\frac{K_t}{m}L_t^2.
+ \label{eq:t-variance}
+\end{equation}
+For every integer $s\ge1$ the error $W$ satisfies
+\begin{equation}
+ \E\abs W^{2s}
+       \le\left[\frac{K_t(2s-1)^{2t-2}}{m}\right]^s L_t^{2s}.
+ \label{eq:t-moments}
+\end{equation}
+Consequently, with
+\begin{equation}
+ s=\max\{1,\lceil\log(1/\eta)\rceil\},\qquad
+ m=\left\lceil eK_t\varepsilon^{-2}(2s-1)^{2t-2}\right\rceil,
+ \label{eq:t-dimension}
+\end{equation}
+we have
+\[
+ \Pp_{\mathcal R}\!\left[
+ \abs{\Gamma_{\nu,D}(F_1,\ldots,F_t)-\Gamma_{\nu,n}(f_1,\ldots,f_t)}
+       >\varepsilon L_t\right]\le\eta.
+\]
+All constants are independent of the alphabet sizes and marginal atom
+probabilities. If $L_t=0$, the statistic is exact.
+Unlike the pairwise Gaussian sketch, this map has expected centered
+norms $\E\norm{F_i-c_i}_2^2=m^{1-2/t}v_i^2$.
+No norm-preservation or range-preservation assertion is made.
+\end{theorem}
+
+For fixed $t$ the bound in this theorem is
+\[
+ D=O_t\!\left(d+\varepsilon^{-2}
+                  [1+\log(1/\eta)]^{2t-2}\right).
+\]
+The exponent and constants are explicit but are not claimed optimal.
+For $Q_t$ fixed tuples in the same $t$ roles, replace $\log(1/\eta)$ by
+$\log(Q_t/\eta)$ in \eqref{eq:t-dimension}. The same role-specific
+maps work for all tuples, by a union bound.
+
+\subsection{Multilinear support orthogonality and contraction}
+Under \eqref{eq:proper-independence},
+\begin{equation}
+ \E_{\nu^n}\prod_{i=1}^t f_{i,S_i}=0
+       \quad\text{unless }S_1=\cdots=S_t.
+ \label{eq:t-supports}
+\end{equation}
+Indeed, if the supports are not all equal, some coordinate is in a
+nonempty proper set $J$ of them. Condition on every other coordinate.
+The integral over that coordinate is an expectation of one mean-zero
+factor for each $i\in J$. Its marginal law is the product measure
+in \eqref{eq:proper-independence}, so this integral is zero.
+
+Let $B_k(u_1,\ldots,u_t)=\E_{\nu^k}\prod_i u_i(X_i)$, with
+$u_i\in\Hh_i^{\otimes k}$. Then
+\begin{equation}
+ \abs{B_k(u_1,\ldots,u_t)}\le\prod_{i=1}^t\norm{u_i}_2.
+ \label{eq:t-contraction}
+\end{equation}
+To prove it, apply Cauchy--Schwarz to the product of the first $t-1$
+factors and the last factor. The first $t-1$ coordinate blocks are
+independent by \eqref{eq:proper-independence}, so the squared norm of
+their product is the product of their squared norms. Thus
+\begin{equation}
+ \Gamma_{\nu,n}(f_1,\ldots,f_t)
+       =\prod_i c_i+\sum_{k=1}^d\sum_{\abs S=k}
+                    B_k(a_{1,S},\ldots,a_{t,S}).
+ \label{eq:t-source}
+\end{equation}
+The same support orthogonality and contraction apply on $D$ coordinates.
+
+\subsection{Correlated-sign maps}
+For every $(k,r,S)$ choose independent uniform signs
+$\epsilon_{j,k,r,S}$ for $1\le j\le t-1$; all base signs at different
+indices are independent. Set
+\[
+ \eta_{i,k,r,S}=\epsilon_{i,k,r,S}\ (i<t),\qquad
+ \eta_{t,k,r,S}=\prod_{j=1}^{t-1}\epsilon_{j,k,r,S}.
+\]
+For any $S_1,\ldots,S_t$ of the same size,
+\begin{equation}
+ \E\prod_{i=1}^t\eta_{i,k,r,S_i}
+       =\prod_{j=1}^{t-1}\E[
+                    \epsilon_{j,k,r,S_j}\epsilon_{j,k,r,S_t}]
+       =\ind_{S_1=\cdots=S_t}.
+ \label{eq:sign-matching}
+\end{equation}
+Every individual role still has independent uniform signs across $S$.
+Choose $m$ distinct output supports at each degree as before, and set
+\begin{equation}
+ H_{i,k,r}=\sum_{\abs S=k}\eta_{i,k,r,S}a_{i,S},\qquad
+ F_i=c_i+m^{-1/t}\sum_{k=1}^d\sum_{r=1}^m J_{U_{k,r}}^i H_{i,k,r}.
+ \label{eq:t-map}
+\end{equation}
+The factor is $m^{-1/t}$, not $m^{-1/2}$, because the target expression
+contains $t$ factors. Support orthogonality gives the exact identity
+\begin{equation}
+ \Gamma_{\nu,D}(F_1,\ldots,F_t)
+       =\prod_i c_i+\frac1m\sum_{k=1}^d\sum_{r=1}^m Y_{k,r},
+ \qquad Y_{k,r}=B_k(H_{1,k,r},\ldots,H_{t,k,r}).
+ \label{eq:t-row-average}
+\end{equation}
+Equation~\eqref{eq:sign-matching} proves unbiasedness. The variables
+$Y_{k,r}$ are independent at different $(k,r)$.
+
+\subsection{Exact row variance via fourth moments of signs}
+The matching signs give a better variance constant than a direct
+application of Holder's inequality to the $t$ random factors.
+We record the counting explicitly.
+
+\begin{lemma}[Correlated-sign row variance]
+\label{lem:row-variance}
+Let $B$ be a real $t$-linear form satisfying
+$\abs{B(u_1,\ldots,u_t)}\le\prod_i\norm{u_i}$.
+For each role let $(a_{i,S})_{S\in\Ss}$ be a finite family of vectors.
+Use independent base signs $\epsilon_{j,S}$ for $j<t$ and define
+$\eta_{i,S}=\epsilon_{i,S}$ for $i<t$ and
+$\eta_{t,S}=\prod_{j<t}\epsilon_{j,S}$. If
+\[
+ Y=B\left(\sum_S\eta_{1,S}a_{1,S},\ldots,
+          \sum_S\eta_{t,S}a_{t,S}\right),
+ \qquad \alpha_i=\sum_S\norm{a_{i,S}}^2,
+\]
+then
+\begin{equation}
+ \E Y=\sum_S B(a_{1,S},\ldots,a_{t,S}),\qquad
+ \Var(Y)\le 2^{t-1}\prod_i\alpha_i.
+ \label{eq:row-variance}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $h=t-1$ and
+$c_{S_1,\ldots,S_t}=B(a_{1,S_1},\ldots,a_{t,S_t})$.
+Unbiasedness is \eqref{eq:sign-matching}.
+In the expansion of $\E Y^2$, let $R,S$ be the last indices in the
+two copies of $c$. For each $j\le h$ the sign expectation is
+\[
+ \E[\epsilon_{j,S_j}\epsilon_{j,R}
+       \epsilon_{j,S'_j}\epsilon_{j,S}].
+\]
+If $R=S$, it is $\ind_{S_j=S'_j}$. If $R\ne S$, it is $1$
+exactly for $(S_j,S'_j)=(R,S)$ or $(S,R)$, and otherwise it is zero.
+For $J\subseteq[h]$ let $c^J_{R,S}$ denote the coefficient whose
+last index is $R$ and whose $j$-th index is $R$ for $j\in J$ and
+$S$ for $j\notin J$. Independence of the base-sign families gives
+\[
+ \E Y^2=\sum_{S_1,\ldots,S_t}c_{S_1,\ldots,S_t}^2
+       +\sum_{R\ne S}\sum_{J\subseteq[h]}c^J_{R,S}c^J_{S,R}.
+\]
+The terms with $J=[h]$, together with the all-equal terms in the
+first sum, are exactly $(\E Y)^2$. Therefore
+\begin{equation}
+ \Var(Y)=\sum_{(S_1,\ldots,S_t)\text{ not all equal}}c_{S_1,\ldots,S_t}^2
+       +\sum_{R\ne S}\sum_{J\subsetneq[h]}c^J_{R,S}c^J_{S,R}.
+ \label{eq:exact-row-variance}
+\end{equation}
+The contraction of $B$ bounds the first sum by $\prod_i\alpha_i$.
+Put $w_S=\prod_i\norm{a_{i,S}}$. Each product in the second sum has
+absolute value at most $w_R w_S$: in every role the two vectors use
+$R$ and $S$ once each. Moreover,
+\[
+ \sum_S w_S\le
+ \left(\prod_{i=3}^t\sqrt{\alpha_i}\right)
+       \sum_S\norm{a_{1,S}}\norm{a_{2,S}}
+       \le\prod_i\sqrt{\alpha_i}.
+\]
+There are $2^{t-1}-1$ proper subsets $J$ of $[h]$. Consequently
+\[
+ \Var(Y)\le\prod_i\alpha_i+
+       (2^{t-1}-1)\left(\sum_S w_S\right)^2
+       \le2^{t-1}\prod_i\alpha_i,
+\]
+as claimed. Empty products are interpreted as $1$ when $t=2$.
+\end{proof}
+
+Apply the lemma at each degree and row in \eqref{eq:t-row-average}.
+Independence of these rows gives
+\[
+ \Var(W)\le\frac{K_t}{m}\sum_k\prod_i\alpha_{i,k}
+       \le\frac{K_t}{m}\prod_i\left(\sum_k\alpha_{i,k}\right)
+       =\frac{K_t}{m}L_t^2.
+\]
+This proves \eqref{eq:t-variance} with $K_t=2^{t-1}$.
+
+\subsection{Self-contained even-moment hypercontractivity}
+We prove the elementary moment bound used to obtain
+\eqref{eq:t-moments}; no external hypercontractivity theorem is needed.
+For a multilinear polynomial $P$ in independent uniform signs,
+let $T_\theta P$ multiply the Fourier coefficient of a set $S$ by
+$\theta^{\abs S}$.
+
+\begin{lemma}
+\label{lem:bonami}
+If $P$ has degree at most $q$ and $s\ge1$ is an integer, then
+\begin{equation}
+ \norm{P}_{2s}\le(2s-1)^{q/2}\norm{P}_2.
+ \label{eq:bonami}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For real $a,b$, the binomial expansion implies
+\begin{equation}
+ \frac{(a+b)^{2s}+(a-b)^{2s}}2
+       \le\big(a^2+(2s-1)b^2\big)^s.
+ \label{eq:two-point}
+\end{equation}
+Indeed, for $0\le j\le s$ the coefficient comparison is
+\[
+ \binom{2s}{2j}\le\binom sj(2s-1)^j.
+\]
+The ratio of the two binomial coefficients equals
+$\prod_{\ell=0}^{j-1}(2s-2\ell-1)/(2j-2\ell-1)$ and is at most
+$(2s-1)^j$. All powers of $a,b$ being compared are even.
+
+Take $\theta=(2s-1)^{-1/2}$. We claim that
+$\norm{T_\theta P}_{2s}\le\norm P_2$ for any number of sign variables.
+Induct on that number. Write $P(x,\sigma)=P_0(x)+\sigma P_1(x)$.
+The two-point inequality bounds the conditional $2s$-moment of
+$T_\theta P$ by
+$[(T_\theta P_0)^2+(T_\theta P_1)^2]^s$.
+Minkowski's inequality in $L^s$ then gives
+\[
+ \norm{T_\theta P}_{2s}^2
+       \le\norm{T_\theta P_0}_{2s}^2+
+          \norm{T_\theta P_1}_{2s}^2
+       \le\norm{P_0}_2^2+\norm{P_1}_2^2=\norm P_2^2.
+\]
+The induction starts with constants. Finally, if $P$ has degree at
+most $q$, write $P=T_\theta Q$ where
+$\widehat Q(S)=\theta^{-\abs S}\widehat P(S)$.
+Orthogonality gives $\norm Q_2\le\theta^{-q}\norm P_2$, proving
+\eqref{eq:bonami}.
+\end{proof}
+
+In the independent base signs of \eqref{eq:t-map}, every monomial
+of $Y_{k,r}$ has degree at most $2(t-1)$: each of the first $t-1$
+roles contributes one sign and the last role contributes $t-1$ signs.
+Repeated signs cancel, since their squares are $1$. Subtracting the
+mean and summing rows cannot increase the degree. Hence $W$ is a
+Rademacher polynomial of degree at most $2(t-1)$, independently of
+$d$. Lemma~\ref{lem:bonami} and \eqref{eq:t-variance} give
+\[
+ \norm W_{2s}\le(2s-1)^{t-1}\sqrt{K_t/m}\,L_t,
+\]
+which is \eqref{eq:t-moments}. Markov's inequality gives failure
+probability at most
+\[
+ \left[\frac{K_t(2s-1)^{2t-2}}{m\varepsilon^2}\right]^s
+       \le e^{-s}\le\eta
+\]
+for \eqref{eq:t-dimension}.
+If $L_t=0$, at least one input is constant, and proper-marginal
+independence makes both source and target statistics the product of
+means. Finally, each role has independent signs across source
+supports, so orthogonality yields
+\[
+ \E\norm{F_i-c_i}_2^2
+       =m^{-2/t}\sum_{k=1}^d\sum_{r=1}^m\alpha_{i,k}
+       =m^{1-2/t}v_i^2.
+\]
+This completes the proof of Theorem~\ref{thm:multilinear}.
+
+\section{What is and is not proved for an arbitrary joint source}
+\label{sec:limits}
+\subsection{Pairwise preservation cannot determine a triple moment}
+Take independent uniform signs $U,V$ and the three-party source
+$(X_1,X_2,X_3)=(U,V,UV)$. For $f_i(x)=x$ all means are zero, all
+squared norms are $1$, all distinct pairwise correlations are zero,
+and
+\[
+ \Gamma_{\nu,1}(f_1,f_2,f_3)=1.
+\]
+The functions $F_1(x)=x$, $F_2(x)=x$, $F_3(x)=-x$ have exactly the
+same means, norms, and pairwise correlations, but their triple
+correlation is $-1$. Thus even exact preservation of all second-order
+data does not determine the triple statistic.
+
+The pairwise Gaussian map itself can fail, not just an arbitrary map.
+Let the three inputs depend on one source coordinate, and use $m$
+degree-one output supports in \eqref{eq:shared-map}. Then
+\[
+ F_i(z)=m^{-1/2}\sum_{r=1}^m\gamma_r z_r
+ \quad(i=1,2,3).
+\]
+Under $\nu^D$ only triples using the same output coordinate contribute,
+so
+\[
+ \Gamma_{\nu,D}(F_1,F_2,F_3)
+       =m^{-3/2}\sum_{r=1}^m\gamma_r^3,
+ \qquad \E\Gamma_{\nu,D}=0,
+ \qquad \Var(\Gamma_{\nu,D})=15/m^2.
+\]
+The last identity uses $\E G^6=15$. This statistic tends to zero in
+mean square, whereas the input triple correlation is $1$.
+The example can be padded by unused source coordinates to make
+$n$ larger than the chosen output dimension.
+The correlated-sign construction in Section~\ref{sec:multilinear}
+uses a different matching identity and normalization precisely to
+avoid this failure.
+
+\subsection{The unrestricted multilinear form is not an \texorpdfstring{$L^2$}{L2} contraction}
+For $t\ge3$, let all $X_i$ equal one Bernoulli variable $B$ of mean
+$p\in(0,1)$, and let
+$f_i(B)=\ind_{B=1}/\sqrt p$. Then $\norm{f_i}_2=1$, each function
+has degree at most one, and
+\begin{equation}
+ \Gamma_{\nu,1}(f_1,\ldots,f_t)=p^{1-t/2}.
+ \label{eq:rare-atom}
+\end{equation}
+This is unbounded as $p\downarrow0$, although every alphabet has size
+$2$. Thus the bilinear contraction bound does not extend to a general
+$t$-linear form with a uniform constant under only marginal $L^2$
+normalization. This example does not prove an impossibility theorem
+for every conceivable reduction; it identifies a missing ingredient
+in a direct extension of the present argument.
+
+For a general joint source, a coordinate can occur in a proper subset
+of the $t$ supports and still contribute a nonzero interaction.
+The matching-sign identity \eqref{eq:sign-matching} would discard
+those terms. Therefore Theorem~\ref{thm:multilinear} is not being
+asserted without \eqref{eq:proper-independence}.
+
+\subsection{A valid grouped-products reduction for every source}
+There is nevertheless a direct bilinear reduction of the scalar
+multilinear observable when local factorization is not required.
+
+\begin{proposition}[Grouping, with its limitation made explicit]
+\label{prop:grouping}
+Let $\nu$ be any joint source and partition $[t]=A\sqcup B$ into two
+nonempty groups. Define the grouped alphabets
+$\X_A=\prod_{i\in A}\X_i$, $\X_B=\prod_{i\in B}\X_i$, and
+\[
+ h_A((x_i)_{i\in A})=\prod_{i\in A}f_i(x_i),\qquad
+ h_B((x_i)_{i\in B})=\prod_{i\in B}f_i(x_i).
+\]
+Regarding each tuple of group letters as one coordinate, the degrees
+are at most $\abs A\,d$ and $\abs B\,d$. Set
+$d'=\max\{\abs A,\abs B\}d$.
+There are outputs $H_A:\X_A^D\to\R$ and $H_B:\X_B^D\to\R$, of
+degree at most $d'$, satisfying with probability at least $1-\eta$
+\[
+ \abs{\E_{\nu^D}[H_A H_B]-\Gamma_{\nu,n}(f_1,\ldots,f_t)}
+       \le\varepsilon\norm{h_A^\circ}_2\norm{h_B^\circ}_2,
+\]
+where
+\[
+ D=\max\left\{d'+1,
+       \left\lceil\frac{2\log(2/\eta)}{\psi(\varepsilon)}\right\rceil
+       \right\}.
+\]
+The norms are under the grouped marginal laws. No factorization
+$H_A=\prod_{i\in A}F_i$ or $H_B=\prod_{i\in B}F_i$ is asserted.
+\end{proposition}
+\begin{proof}
+Expand each $f_i$ into its original support components. Each product
+of such components for group $A$ depends on the union of at most
+$\abs A$ supports, each of size at most $d$. Any function of a fixed
+set of grouped coordinates has product Fourier degree at most the
+size of that set, even though the letters inside a grouped coordinate
+may be correlated. This proves the degree bounds. The source
+identity is
+$\Gamma_{\nu,n}=\E[h_A(X_A)h_B(X_B)]$ under the grouped coupling.
+Apply Theorem~\ref{thm:pairwise} with one query and effective degree
+$\min\{n,d'\}$. The stated larger value of $D$ is sufficient; if
+$D\ge n$, one may simply pad the original grouped functions with
+unused coordinates.
+\end{proof}
+A balanced partition gives $d'=\lceil t/2\rceil d$.
+This proposition is useful for a scalar-observable sketch, but it is
+not a replacement for a protocol requiring one local output per
+original party. Likewise, applying a bilinear theorem to products
+and then calling the resulting functions individually reduced
+$f_1,\ldots,f_t$ would be unjustified.
+
+\section{Alphabet dependence, costs, and scope of the conclusions}
+\label{sec:alphabet}
+\subsection{Explicit coordinate and coefficient counts}
+For the universal pairwise theorem,
+\[
+ D=O\!\left(\Big[\prod_{i=1}^t q_i^0\Big]
+                [d+\varepsilon^{-2}\log(Q/\eta)]\right).
+\]
+The $q_i^0$ notation means exactly that the coordinate bound has no
+alphabet-size factor. There is also no inverse minimum-atom factor.
+The same statement about alphabet dependence holds in
+Theorem~\ref{thm:multilinear}, under its source assumption.
+
+These are coordinate bounds, not bounds on the number of scalar
+Fourier coefficients. The full degree-$\le d$ output space for party
+$i$ has dimension
+\begin{equation}
+ P_i(D,d)=\sum_{k=0}^{\min(d,D)}\binom Dk(q_i-1)^k.
+ \label{eq:coefficients}
+\end{equation}
+The support sketches using only $m$ supports at each degree require
+at most
+\[
+ 1+m\sum_{k=1}^d(q_i-1)^k
+\]
+scalar coefficients for party $i$. Across all $t$ parties, sum this
+quantity over $i$. A direct dense Gaussian implementation uses
+$m\sum_{k=1}^d\binom nk$ shared Gaussian scalars and arithmetic work
+proportional to
+\[
+ m\sum_{k=1}^d\binom nk\sum_{i=1}^t(q_i-1)^k.
+\]
+The multilinear sign construction uses $(t-1)m\sum_k\binom nk$
+independent base signs instead. These are descriptional counts;
+no efficient black-box computation of all source Fourier components
+is claimed.
+
+In spectral recoding, $r$ is a property of the coupling, not of
+alphabet cardinality alone. For the common positive coupling,
+$0\le r\le q-1$; for a bipartite coupling,
+$0\le r\le\min(q_X-1,q_Y-1)$. Larger $r$ improves the available
+mode capacity. Small positive singular/eigenvalues can worsen the
+norm conditioning in \eqref{eq:spectral-norm} even when $D$ is small.
+
+\subsection{What each conclusion preserves}
+The universal pairwise construction gives one output per marginal
+role, works across arbitrary prescribed pairwise couplings, and
+preserves homogeneous degrees and expected squared norms.
+The spectral constructions may mix degrees and may enlarge norms;
+the same-map version needs the stated compatibility assumption.
+The genuine multilinear sign construction preserves one $t$-fold
+statistic (or a fixed family of such tuples) under
+\eqref{eq:proper-independence}, but has the explicit norm inflation
+in Theorem~\ref{thm:multilinear}.
+None of these linear maps is asserted to preserve nonnegativity,
+Boolean or simplex-valued ranges, pointwise products, or pointwise
+closeness to the input functions. They are not coordinate-selection
+junta theorems. All probabilistic guarantees concern prescribed
+inputs; uniformity over a whole subspace is provided separately by
+Theorem~\ref{thm:subspaces}.
+
+\subsection{Summary of the proved extensions}
+\begin{enumerate}[leftmargin=2em,itemsep=4pt]
+\item For arbitrary pairwise couplings and $t$ fixed functions, all
+      pairwise correlations and norms can be preserved with
+      $D=O(d+\varepsilon^{-2}\log(t/\eta))$.
+\item For a compatible common positive coupling, the smaller inverse
+      spectral capacity \eqref{eq:spectral-capacity} applies to the
+      entire family, using one map. In the high-degree regime it
+      gives \eqref{eq:log-capacity}.
+\item For a genuinely $t$-linear statistic and a source with all
+      proper marginals independent, the explicit separate-output
+      theorem is \eqref{eq:t-dimension}.
+\item For an arbitrary joint source, the grouped-products proposition
+      is proved, while a general separate-output analogue of the
+      $t$-linear theorem is not established in this note.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{gkr}
+B. Ghazi, P. Kamath, and P. Raghavendra.
+\emph{Dimension Reduction for Polynomials over Gaussian Space and Applications}.
+2017. \href{https://arxiv.org/abs/1708.03808}{arXiv:1708.03808}.
+
+\bibitem{dirksen}
+S. Dirksen.
+\emph{Dimensionality reduction with subgaussian matrices: a unified theory}.
+2014 preprint. \href{https://arxiv.org/abs/1402.3973}{arXiv:1402.3973}.
+
+\bibitem{hsu}
+D. Hsu, S. M. Kakade, and T. Zhang.
+\emph{A tail inequality for quadratic forms of subgaussian random vectors}.
+Electronic Communications in Probability 17 (2012), paper 52, 1--6.
+\href{https://arxiv.org/abs/1110.2842}{arXiv:1110.2842}.
+\end{thebibliography}
+\end{document}

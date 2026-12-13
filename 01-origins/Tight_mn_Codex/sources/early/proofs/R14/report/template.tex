@@ -1,0 +1,37 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundFourteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundFourteenSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundFourteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{amsmath,amssymb,mathtools,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第十四轮：实际重量层、受控连续化与局部补偿},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第十四轮完整研究记录}
+\fancyhead[R]{2026-10-20}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}实际重量层、受控连续化与局部补偿\\单向 tight \(\sup m/n\) 第十四轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 20 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+最终 tight rate 仍开放。本轮证明全输入、完整参考下的错误差分熵运输界和典型层转换，并将真实噪声转为保留全部量子核的 Gaussian 经典权重，联合优势误差为显式对数规模。任意联合混态均可构造明确有限局部候选并保留精确有符号余项。最大混合 singlet 输入的实际泄漏率与必要输入熵尺度得到校准。真实固定密度层的 PPT 外推、一个 Bob 参考态的松弛和直接端点比较均有严格障碍。报告保留详细公式、量词、常数、来源、条件性 fusion 接口及尚未证明的物理补偿。
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

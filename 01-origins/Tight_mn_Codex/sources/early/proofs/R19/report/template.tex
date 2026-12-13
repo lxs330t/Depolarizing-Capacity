@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundNineteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundNineteenSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundNineteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\setkeys{Gin}{keepaspectratio}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第十九轮：停止删除、真实环境信用与联合增益},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第十九轮完整研究记录}
+\fancyhead[R]{2026-10-21}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}停止删除、真实环境信用与联合增益\\单向 tight \(\sup m/n\) 第十九轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 21 日（Asia/Shanghai）}
+\allowdisplaybreaks[2]
+\begin{document}
+\maketitle
+\begin{abstract}
+最终 tight rate 仍开放。本轮将常数成本长度归约提升为保留完整参考、真实环境和近最优缺口的停止 instrument；得到更好的 8/16 长度增量、常数参考信息和 4/8 真实泄漏增量。实际退极化环境在同一误差次数内部的相干提供严格的自旋辨认信用。合法 Bayes 分支与物理短块分支严格同谱，平均真实信道输运成本受控。完整 singlet 的慢模式、全秩近最优强相关构造和精确符号证书界定了剩余难点。联合信用与外部局部重优化的多尺度补偿尚未证明，因此没有宣称容量数值或最终 tight 公式。
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

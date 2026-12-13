@@ -1,0 +1,39 @@
+{
+  "p": "1/10",
+  "pilot_upper": "410917908867/1000000000000",
+  "two_qubit_check": {
+    "collision": "7/15",
+    "mean_conditional_error_entropy_upper": "0.788438295253",
+    "binning_bound_lower": "0.956027343922"
+  },
+  "bounds": [
+    {
+      "n": "65536",
+      "mean_weight_deviation_upper": "61.280183587",
+      "single_block_rate_lower": "0.351221686720441",
+      "hash_to_single_block_upper": "0.021286469618162",
+      "total_tail_upper": "0.059696222146559"
+    },
+    {
+      "n": "4194304",
+      "mean_weight_deviation_upper": "490.220705209",
+      "single_block_rate_lower": "0.371575066953479",
+      "hash_to_single_block_upper": "0.000933089385124",
+      "total_tail_upper": "0.039342841913521"
+    },
+    {
+      "n": "1073741824",
+      "mean_weight_deviation_upper": "7843.527713091",
+      "single_block_rate_lower": "0.372471353658186",
+      "hash_to_single_block_upper": "0.000036802680417",
+      "total_tail_upper": "0.038446555208814"
+    },
+    {
+      "n": "281474976710656",
+      "mean_weight_deviation_upper": "4015886.181933812",
+      "single_block_rate_lower": "0.372508088486227",
+      "hash_to_single_block_upper": "0.000000067852376",
+      "total_tail_upper": "0.038409820380773"
+    }
+  ]
+}

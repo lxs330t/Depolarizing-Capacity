@@ -1,0 +1,20 @@
+{
+  "pilot_capacity_lower": "0.372508156338",
+  "pilot_capacity_upper": "0.410938701910",
+  "pilot_gap_from_recorded_hash_lower": "0.038430545572",
+  "pilot_total_tail_upper": {
+    "65536": "0.062175487486",
+    "4194304": "0.041670565647",
+    "1073741824": "0.038660710719",
+    "281474976710656": "0.038431104236"
+  },
+  "weak_p": "1/1000000",
+  "weak_n": "2^96",
+  "uniform_transfer_upper": "0.000000000000795808",
+  "weak_single_block_rate_lower": "0.999977040773814605",
+  "weak_total_tail_upper": "0.000000000016198550",
+  "weak_capacity_interval": [
+    "0.99997704077461041346",
+    "0.99997704079001315516"
+  ]
+}

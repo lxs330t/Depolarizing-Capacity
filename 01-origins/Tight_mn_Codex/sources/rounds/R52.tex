@@ -1,0 +1,439 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=22mm,bottom=21mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,mathtools,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={tight m/n 第52轮：固定块长精确增益与最优根的物理切割},pdfauthor={新方法 · 研究推导}}
+\definecolor{ink}{HTML}{143C50}\definecolor{accent}{HTML}{137C77}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}新方法\quad 单向纠缠蒸馏}\fancyhead[R]{\small\sffamily\color{ink}第 52 轮\quad 2026 年 11 月 18 日}
+\fancyfoot[C]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.4pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{1.3em}\linespread{1.25}\raggedbottom\allowdisplaybreaks
+\newcommand{\sect}[1]{\par\vspace{1pt}{\Large\sffamily\bfseries\color{ink}#1}\par\vspace{5pt}}
+\newcommand{\subt}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{accent}#1}\par}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ii}{\mathbb I}
+\newcommand{\ad}{\operatorname{Ad}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Nx}{\mathcal N_p}
+\newcommand{\T}{\mathcal T}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ds}{\displaystyle}
+\newcommand{\e}{\mathrm e}
+\newcommand{\Pg}{\mathsf P}
+\newcommand{\ellv}{\bar\ell}
+\newcommand{\note}[1]{\par\smallskip{\color{ink}\bfseries #1}\par}
+\begin{document}
+{\color{accent}\sffamily\bfseries 量子信息\quad 研究推导}\par
+{\LARGE\color{ink}\sffamily\bfseries 固定块长的精确增益与最优根的物理切割}\par
+{\large 单向蒸馏 tight \(m/n\) 的全态比较、逐输入泄漏与局部重优化}\par
+\medskip
+\textbf{本轮结论。}对每个固定块长证明了一个低噪声区间，在其中可精确判定双块增益。特别地，\(0\le p\le10^{-5}\) 时 \(G_4=0\)，两个优化均覆盖所有混合态。全局最优平坦根对完整环境的保护可以从根的平均输入推广到码内每个输入，加价小于 \(0.722\) bit。另一个来自独立替换物理位置的必要条件，排除了实际最优根携带几乎纯、且本可用于正速率编码的大块自由度。两者都保留了原信道。仍缺一个把这两个条件用于一般最优根、并给出双块增益上界的论证。
+
+\subt{从原问题到本轮要界定的量}
+固定 \(0<p<1/4\)。每对 noisy EPR 的状态是下述 qubit 信道的归一化 Choi 态，\(p\) 是非恒等 Pauli 错误的总概率。记 \(h_2\) 为二元 Shannon 熵。每个偶数 \(n\ge2\) 定义
+\begin{align}
+\Nx&=(1-p)\Id+\tfrac p3\sum_{\alpha=X,Y,Z}\ad_{\sigma_\alpha},&
+A_n&=\mathrm{Inv}_{SU(2)}\big((\C^2)^{\otimes n}\big),&
+d_n&=\binom{n}{n/2}/(n/2+1),\nonumber\\
+K_n&=\Nx^{\otimes n}\circ\ad_{V_n},&T&=K_n^{\otimes 2},&
+V_n&:A_n\hookrightarrow(\C^2)^{\otimes n}.\tag{1}
+\end{align}
+对信道 \(N\) 取完整 Stinespring 输出 \(B,E\)。对输入 \(\xi\) 取任一纯化 \(R\)。所有熵与 \(\log\) 用底 2，\(\ln\) 用自然底。纯态 \(RBE\) 给出
+\begin{equation}
+\ell_N(\xi)=I(R:E)=S(\xi)+S(N^c\xi)-S(N\xi),\qquad
+t_N(\xi)=S(\xi)-2\ell_N(\xi). \tag{2}
+\end{equation}
+令 \(a_n=\max_\xi t_{K_n}(\xi)\)、\(b_n=\max_\rho t_T(\rho)\)、\(G_n=b_n-2a_n\ge0\)。这里的双块域是 \(A_n\otimes A_n\)。取 \(T\) 在所有秩的归一化投影中得分最高的任一个 \(\tau=P/s\)，称为最优平坦根。沿用第 45、46 轮已证界
+\begin{equation}
+b_n=t_T(\tau)+\epsilon_b,\quad 0\le\epsilon_b\le\omega_{d_n^2},
+\quad \omega_d=\log\sum_{j=1}^d j^{-1},\quad \ellv=\ell_T(\tau)\le\B(2n). \tag{3}
+\end{equation}
+\(\B\) 的显式归一化尾见第 46 轮式 (R46.9)--(R46.11)。\(\mathsf R_\to(p)\) 为单向 LOCC 在全局迹距误差趋零时可达的最优渐近 \(m/n\)。已有容量规约与融合接口给出
+\begin{equation}
+\mathsf R_\to(p)=Q(\Nx),\qquad
+\mathsf R_\to(p)-a_n/n=T_G(n)+T_\lambda(n),\quad
+T_f(n)=\sum_{j\ge0}\frac{f(2^jn)}{2^{j+1}n},\quad \lambda_n=a_{2n}-b_n. \tag{4}
+\end{equation}
+\(T_\lambda\) 已有有效尾。以下单独证明新断言，式 (3)、(4) 及第 3 页的同长度比较沿用项目结果。第 2--3 页给真实根的必要条件，第 4--5 页给可直接代矩阵的比较，第 6--8 页在同一 Pauli 模型中检验这些界，第 9--10 页直接判定低噪声区间的双块增益，第 11 页证明固定正噪声下最优态必然改变，第 12 页回到容量端点。
+
+\subt{符号速查}
+{\small \(R\) 是完整参考，\(B\) 是接收端，\(E\) 是完整环境。\(\ell_N\) 度量泄漏，\(t_N\) 是项目的单态得分。\(C_X\) 是同一测量下物理与码内虚拟分支的泄漏差，\(\Pi_X\) 是虚拟分支相对于原根的平均泄漏下降，\(g_X\) 是实际分支平均分数与原单块最优值的差。\(T_f\) 总是在二倍尺度上归一化求和。}
+\newpage
+\sect{1\quad 跨秩最优性给出逐输入保护}
+设 \(N\) 是任意有限维信道，\(\tau=P/s\) 是其最优平坦根，\(\ellv=\ell_N(\tau)\)。所有对数在各自支持上计算，作用后压回 \(P\)。若 \(\xi\) 受 \(P\) 支撑，则 \(\xi\le s\tau\)，同样的支撑包含关系在两个输出上都成立。定义
+\begin{align}
+L&=P[-\log\tau+N^*(\log N\tau)-(N^c)^*(\log N^c\tau)]P,\nonumber\\
+D_\tau(\xi)&=D(\xi\Vert\tau)-D(N\xi\Vert N\tau)+D(N^c\xi\Vert N^c\tau).
+\tag{5}
+\end{align}
+由数据处理，\(D_\tau(\xi)\ge0\)。将 \(D(\rho\Vert\sigma)=\tr\rho(\log\rho-\log\sigma)\) 代入，得到
+\begin{equation}
+\tr\xi L=\ell_N(\xi)+D_\tau(\xi),\qquad \tr\tau L=\ellv,\qquad L\succeq0. \tag{6}
+\end{equation}
+\textbf{定理 1。} 取 \(c_1=0\)。对 \(s\ge2\)，令 \(c_s=\tfrac{s-1}{2}\log[s/(s-1)]<1/(2\ln2)\)。对码内任意混合输入均有
+\begin{equation}
+0\preceq L\preceq(\ellv+c_s)P,\qquad \ell_N(\xi)+D_\tau(\xi)\le\ellv+c_s. \tag{7}
+\end{equation}
+\textbf{证明。} 对任意非零 \(Q\le P\) 令 \(k=\rank Q,\ \xi_Q=Q/k\)。比较合法平坦输入 \(\xi_Q\) 与 \(\tau\)，式 (2) 给出
+\begin{equation}
+k^{-1}\tr QL\ge\ell_N(\xi_Q)\ge\ellv-\tfrac12\log(s/k). \tag{8}
+\end{equation}
+对每个单位向量 \(u\in P\) 取 \(Q=P-|u\rangle\langle u|\)，用 \(\tr PL=s\ellv\) 相减，就得到 \(\langle u|L|u\rangle\le\ellv+c_s\)。常数界来自 \(\ln(1+y)<y\)。若 \(s=1\)，唯一输入纯且 \(L=0\)。式 (7) 也控制任意扩展 \(ZY\) 的 \(I(Z:E|Y)\)，因为 \(I(Z:E|Y)\le I(ZY:E)\)，且该扩展可由纯化的参考端经信道产生。\(\square\)
+
+取 \(Q\) 为 \(L\) 的低谱投影。若其特征值皆 \(\le\ellv-u\)，式 (8) 迫使 \(k/s\le2^{-2u}\)。因此对 \(u>0\)
+\begin{equation}
+\frac{\rank\one_{\{L\le\ellv-u\}}}{s}\le2^{-2u} \tag{9}
+\end{equation}
+（谱投影仅在 \(P\) 内取）。在保留空间上，取第 51 轮的对偶表达式，在逻辑支持 \(P\) 上取输入锚点 \(\tau\)、Bob 锚点 \(\beta=N\tau\)，压缩对偶算子恰为 \(Z=(\log s)P-2L\)，因而谱位于 \([t_N(\tau)-2c_s,t_N(\tau)+2u]\)。这控制码内谱，原优化还允许码外竞争态。
+
+\textbf{删去子空间的实际得分。} 写 \(\tau=x\xi_Q+(1-x)\nu\)，\(x=k/s\)，其中 \(\nu\) 为正交补平坦态。记 \(\chi_B,\chi_E\) 为二元系综的 Holevo 信息。由正交输入和 \(0\le\chi_B,\chi_E\le h_2(x)\)，
+\begin{equation}
+t_N(\tau)-xt_N(\xi_Q)-(1-x)t_N(\nu)=2\chi_B-2\chi_E-h_2(x)\le h_2(x).
+\tag{10}
+\end{equation}
+两项缺口均非负，故 \(0\le t_N(\tau)-t_N(\xi_Q)\le h_2(x)/x\)（\(x=1\) 取零）。取 \(u=\log n\) 时式 (9) 删去质量至多 \(n^{-2}\)，得分损失至多 \(h_2(n^{-2})/(1-n^{-2})\)。对非平坦 \(\xi\) 也有精确改写
+\[
+t_N(\tau)-t_N(\xi)=D(\xi\Vert\tau)+2\tr[(\xi-\tau)L]-2D_\tau(\xi).
+\]
+\newpage
+\sect{2\quad 实际最优根的物理位置替换界}
+从 \(2n\) 个物理位置中任取 \(q\) 个组成 \(G\)，记余下位置为 \(H\)。在嵌入后的物理系统上工作。令 \(\rho_{GH}\) 的纯化为 \(R\)。先将 \(H\) 等距送到 \(B_H E_H\)，再将 \(G\) 等距送到 \(B_GE_G\)。写 \(t_{GH},t_H\) 表示这两个长度上的原物理信道得分。直接比较保留和去掉 \(G\) 得
+\begin{equation}
+\boxed{\ t_{GH}(\rho)-t_H(\rho_H)
+=S(G)+I(G:H)-2I(G:B_H)-2I(R:E_G|E_H).\ }\tag{11}
+\end{equation}
+\textbf{证明。} 在先处理 \(H\) 的时刻，\(RG\) 纯化 \(\rho_H\)。两种环境泄漏相减给出
+\(\ell_H-\ell_{GH}=I(G:E_H|R)-I(R:E_G|E_H)\)。纯态 \(RGB_HE_H\) 上的条件互信息对偶及等距不变性给
+\[
+I(G:E_H|R)=I(G:E_H|B_H)=I(G:H)-I(G:B_H).
+\]
+最后将 \(S(GH)-S(H)=S(G)-I(G:H)\) 代回 \(t=S-2\ell\) 即得。尤其 \(t_{GH}-t_H\le S(G)+I(G:H)\le3S(G)\)。\(\square\)
+
+记 \(A_q^{\rm phys}=\max_\xi t_{\Nx^{\otimes q}}(\xi)\)，空集取零。第 46 轮式 (R46.15)--(R46.16) 给 \(0\le A_{2n}^{\rm phys}-b_n\le2E_n\)，其中
+\[
+\kappa_n=\min\{n/2,\lceil\sqrt{2n\ln(n+1)}\rceil\},\qquad
+E_n=\min\{n,14\kappa_n+6+12\log(n+1)\}.
+\]
+\textbf{定理 2。} 在最优平坦根 \(\tau\) 上，同时对每个物理集合 \(G\) 有
+\begin{equation}
+A_q^{\rm phys}+2I(G:B_H)+2I(R:E_G|E_H)
+\le S(G)+I(G:H)+\Delta_n,\quad \Delta_n=2E_n+\omega_{d_n^2}. \tag{12}
+\end{equation}
+事实上，取 \(q\) 个位置上的最优独立输入 \(\zeta_G\)，保留 \(\tau_H\)。产品得分相加，
+\(A_q^{\rm phys}+t_H(\tau_H)\le A_{2n}^{\rm phys}\le t_{GH}(\tau)+\Delta_n\)。应用式 (11) 即证。这一步允许产品态离开 singlet 域，准确费用为一次 \(2E_n\)。若所选产品态本就在原双块域，则可用它的实际得分替代 \(A_q^{\rm phys}\)，费用只余 \(\epsilon_b\)。两态同为平坦时该比较费用为零。
+
+\textbf{可检验的熵下界。} 由次可加性及 Araki--Lieb，\(I(G:H)\le2S(G)\)。任取块长 \(j\) 的已认证可行分数 \(v_j\ge0\)，用产品输入和余下纯态得 \(A_q^{\rm phys}\ge\lfloor q/j\rfloor v_j\)。因此
+\begin{equation}
+S(\tau_G)\ge\big[\lfloor q/j\rfloor v_j-\Delta_n\big]_+/3. \tag{13}
+\end{equation}
+例如 \(v_1=[1-2(h_2(p)+p\log3)]_+\)，由物理 qubit 的最大混合输入和纯输入得。只要某个 \(v_j>0\)，式 (13) 就排除最优根在正比例位置上的次线性边缘熵。对受 \(P\) 支撑的任意 \(\xi\)，同一证明与第 2 页末式给出式 (12) 的扩展：左边再加 \(2D_\tau(\xi)\)，右边再加 \(D(\xi\Vert\tau)+2c_s\)，所有互信息均在 \(\xi\) 的相应状态上计算。误差 \(\Delta_n\) 的显式尾见第 12 页。
+\newpage
+\sect{3\quad 同一物理测量上的两种泄漏}
+令 \(W:\C^s\to A_i\otimes A_j\) 是码的编码等距，\(WW^\dag=P\)。对 \(A_j\) 取一组正交基 \(X=(|x\rangle)\)。这是一种构造单块竞争输入的静态分解。用 \(\tau=W\ii_sW^\dag/s\) 的标准纯化，在逻辑端写
+\begin{equation}
+F_x=(\ii\otimes\langle x|)W=U_x\sqrt{M_x},\quad M_x=F_x^\dag F_x,\quad
+p_x=\tr M_x/s,\quad \eta_x=M_x/\tr M_x . \tag{14}
+\end{equation}
+忽略 \(p_x=0\) 的结果。极分解的 \(U_x\) 在 \(\supp M_x\) 上等距。\(\sum_x M_x=\ii_s\)。条件纯化统一写为 \(|\sqrt{\eta_x}\rangle=(\ii\otimes\sqrt{\eta_x})\sum_a|aa\rangle\)。下表两种实验共享参考边缘 \(\eta_x^{\mathsf T}\)。
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+& 送入真实噪声前的纯态 & 参考与完整环境的互信息\\ \midrule
+物理单块 & \((\ii\otimes U_x)|\sqrt{\eta_x}\rangle\)，送入 \(K_n\)&
+ \(u_x=\ell_{K_n}(U_x\eta_x U_x^\dag)\)\\
+码内双块 & \((\ii\otimes W)|\sqrt{\eta_x}\rangle\)，送入 \(T\)&
+ \(v_x=\ell_T(W\eta_xW^\dag)\)\\ \bottomrule
+\end{tabularx}
+\end{center}
+后者只在码内选输入，由式 (7) 有 \(v_x\le\ellv+c_s\)。前者可离开原双块码的支撑。定义
+\begin{align}
+C_X&=\sum_xp_x(u_x-v_x),&
+\Pi_X&=\ellv-\sum_xp_x v_x=\sum_xp_xD_\tau(W\eta_xW^\dag)\ge0,\nonumber\\
+h_X&=I(R:X)=\log s-\sum_xp_x S(\eta_x),&
+\A_X&=\log s-2h_X,\nonumber\\
+\bar t_X&=\sum_xp_x t_{K_n}(U_x\eta_x U_x^\dag),&
+g_X&=a_n-\bar t_X\ge0 .\tag{15}
+\end{align}
+式 (6) 在虚拟系综上求和即得 \(\Pi_X\) 的等式。这个非负量也等于该系综的 \(\chi_{\rm in}-\chi_B+\chi_E\)。\(g_X\) 允许重新选择整个原单块编码。由 \(\bar t_X=\log s-h_X-2\sum p_xu_x\)，对任意平坦双块态有
+\begin{equation}
+\boxed{\ \F_n(\tau):=t_T(\tau)-2a_n
+=2\ellv+4C_X-4\Pi_X-\A_X-2g_X .\ }\tag{16}
+\end{equation}
+对最优平坦根再加 \(\epsilon_b\) 就是 \(G_n\)。这个等式在每一组基上成立。
+
+\textbf{面积非负的基总存在。} 纯化给 \(I(R:A_1)+I(R:A_2)=2\log s\)。选互信息较小的 \(A_j\)；在其边缘支持上，以本征基 \(X\) 及其离散傅里叶基 \(Z\) 测量。令边缘秩为 \(d\)，记去相干为 \(\mathcal D_X,\mathcal D_Z\)。用相对熵数据处理，
+\[
+S(XR)-S(A_jR)=D(\rho\Vert\mathcal D_X\rho)
+ \ge D(\mathcal D_Z\rho\Vert \ii_d/d\otimes\rho_R)
+ =\log d+S(R)-S(ZR).
+\]
+由于 \(H(X)=S(A_j),\ H(Z)=\log d\)，整理得 \(I(R:X)+I(R:Z)\le I(R:A_j)\)。至少一基满足 \(h\le\frac12\log s\)。第 7 页表明这一选择条件单独使用时并不控制 \(C_X\)。
+
+\newpage
+\sect{4\quad 分支比较可作有限矩阵认证}
+令 \(\omega^u_{RE_i,x},\omega^v_{RE_1E_2,x}\) 是第 4 页两种实验的真实环境态。用环境端的量子信道作数学比较，定义
+\begin{equation}
+d_x=\min_{\Lambda_x:E_1E_2\to E_i\ \mathrm{CPTP}}
+\tfrac12\big\|\omega^u_x-(\Id_R\otimes\Lambda_x)\omega^v_x\big\|_1 .
+\tag{17}
+\end{equation}
+取未归一化 Choi 矩阵 \(J\succeq0,\ \tr_{\rm out}J=\ii_{\rm in}\)，用
+\(\Lambda_J(Z)=\tr_{\rm in}[(Z^{\mathsf T}\otimes\ii)J]\)。加入 \(Y_\pm\succeq0\)，令式 (17) 的态差等于 \(Y_+-Y_-\)，目标取 \(\frac12\tr(Y_++Y_-)\)。这给出有限 SDP，任意可行点给距离上界。所有结果可按同一经典标签组成直和信道。这里没有在蒸馏协议中添加环境操作。
+
+两态具有共同参考边缘，故互信息差就是条件熵之差。取 \(r_x=\rank M_x\)，由数据处理和 Winter 条件熵连续性界得到
+\begin{equation}
+u_x-v_x\le w(d_x,r_x),\quad
+w(d,r)=2d\log r+(1+d)h_2\!\left(\frac d{1+d}\right). \tag{18}
+\end{equation}
+当 \(d_x=0\) 时，物理互补信道 \(K_n^c\circ\ad_{U_x}\) 在 \(\supp M_x\) 上等于 \(\Lambda_x\circ T^c\circ\ad_W\)。这是因为 \(\eta_x\) 在该支持上可逆，用参考端的 \((\eta_x^{\mathsf T})^{-1/2}\) 作合同变换即可还原通道 Choi 矩阵。反向也成立。
+
+甚至可以不解 SDP。取 \(\Lambda=\tr_{E_j}\) 并令 \(J_x=\ii\otimes |x\rangle\langle x|\)。将物理分支重新嵌入 \(A_iA_j\) 后，与虚拟分支比较。两个归一化纯化的内积是 \(\tr M_x^{3/2}/\tr M_x\)，因为 \(W^\dag J_xW=M_x\)。用纯态迹距及收缩性有
+\begin{align}
+d_x&\le\sqrt{1-(\tr M_x^{3/2}/\tr M_x)^2},\nonumber\\[-2pt]
+\sum_xp_xd_x&\le\sqrt{\,2s^{-1}\sum_x\|(\ii-P)J_xP\|_2^2\,}. \tag{19}
+\end{align}
+这里用 \(1-y^2\le2(1-y)\)、平方根凹性及 \(0\le M_x\le\ii\) 下 \(M_x^{3/2}\succeq M_x^2\)。最后一项来自 \(\tr(M_x-M_x^2)=\|(\ii-P)J_xP\|_2^2\)。
+
+\textbf{如何使用单块竞争态。} 取任意原域输入 \(\zeta\)，可直接计算
+\(g_X^{\rm low}=[t_{K_n}(\zeta)-\bar t_X]_+\le g_X\)。对实际最优根，用
+\begin{equation}
+e_X=\Big[4\sum_x p_x w(d_x,r_x)-4\Pi_X-\A_X-2g_X^{\rm low}\Big]_+
+\quad\Longrightarrow\quad G_n\le\epsilon_b+2\ellv+e_X . \tag{20}
+\end{equation}
+也可用真实 \(C_X\) 替代式 (20) 中的 \(\sum p_xw\)。后者失去了各分支的负补偿，有时较松。精确 \(g_X\) 代入式 (16) 时净量与选基无关。甚至取同一个固定 \(\zeta\)，保留有符号的 \(t_{K_n}(\zeta)-\bar t_X\) 时，右端严格化简为 \(t_T(\tau)-2t_{K_n}(\zeta)\)（指式 (16) 右端以该差替代 \(g_X\)）。因此真正的构造任务是从根找到有认证得分的原单块输入，或直接上界净量。单独优化基标签不能代替这一步。
+\newpage
+\sect{5\quad 原 Pauli 模型里会泄漏的自由度}
+在两边各安排 \(G_i,L_i\) 两组不交的物理位置，分别编码同样维数 \(D=2^k\) 的逻辑系统。每个因子都嵌入相应物理位置的 singlet，整个半块属于 \(A_n\)。\(L_i\) 是受保护的数据，\(G_1G_2\) 准备成逻辑最大纠缠纯态。令
+\begin{equation}
+\tau_*=\Phi_{G_1G_2}\otimes\pi_{L_1}\otimes\pi_{L_2},\qquad
+\pi=\ii_D/D,\quad s=D^2 . \tag{21}
+\end{equation}
+\(\tau_*\) 是平坦竞争态。用 \(R_i\) 纯化 \(L_i\)。记 \(\ell_L,\ell_G\) 为两类局部编码在 \(\pi\) 下的完整环境泄漏。原根参考只与数据相关，因此 \(\ell_T(\tau_*)=2\ell_L\)。
+
+\subt{用真实 Pauli 环境做一个可以精算的二元检验}
+四个 qubit 的 singlet 空间有一组正交码字。取 \(|0_g\rangle\) 为前后两对各自的 singlet 的乘积。\(|1_g\rangle\) 取两对均为 triplet，再耦合成总自旋零。前两位的边缘分别是 \(\Pi_{\rm sing}\) 及 \(\Pi_{\rm trip}/3\)（后者由旋转不变性与不可约性得）。每个 \(\alpha=X,Y,Z\) 都有
+\[
+\langle\sigma_\alpha\otimes\sigma_\alpha\rangle_{0_g}=-1,\qquad
+\langle\sigma_\alpha\otimes\sigma_\alpha\rangle_{1_g}=1/3 .
+\]
+后一个等式也来自 \(\Pi_{\rm trip}=\ii-\Pi_{\rm sing}\) 及 Pauli 的零迹。在前两位的真实环境误差基上，用三个正交向量
+\(f_\alpha=(|\alpha,I\rangle+|I,\alpha\rangle)/\sqrt2\) 的和投影做点击检验。若 \(V=\sum_e\sqrt{p_e}U_e\otimes|e\rangle\)，则
+\(((\Nx^c)^{\otimes2}(\rho))_{ef}=\sqrt{p_ep_f}\tr(U_f^\dag U_e\rho)\)，这里取两个单比特互补信道的张量积。由于两标签等权 \(p(1-p)/3\)，逐项求和得
+\begin{equation}
+\Pr(\mathrm{click}\mid0_g)=0,\qquad
+\Pr(\mathrm{click}\mid1_g)=\gamma_p=\frac{4p(1-p)}{3}. \tag{22}
+\end{equation}
+这是实际完整环境上的一个测量，作用仅是给完整泄漏作下界。
+
+把一个逻辑比特的基态 \(|z\rangle\) 等距送到 \(|z_g\rangle^{\otimes b}\)，对 \(k\) 个逻辑比特独立编码。每个半块的 \(G_i\) 用 \(4bk\) 个物理 qubit。对 \(R_G\) 测量计算基并对环境重复式 (22)；只要有一次点击就猜 1。对均匀比特，错误概率为 \(\delta=\frac12(1-\gamma_p)^b\)。经典数据处理和二元 Fano 不等式给出
+\begin{equation}
+\ell_G\ge k[1-h_2(\delta)]\ge \tfrac34 k
+\quad\text{若}\quad b\gamma_p\ge3. \tag{23}
+\end{equation}
+的确 \(\delta\le\e^{-3}/2<1/32\)，而 \(h_2(1/32)\le(5+\log\e)/32<1/4\)。这里的冗余自由度始终经历和数据完全相同的物理 Pauli 噪声，其泄漏差来自编码。对一般 \(p\) 可取 \(b=\lceil3/\gamma_p\rceil\)，\(p=1/5\) 时可取 \(b=15\)。
+\newpage
+\sect{6\quad 同一个态，Bell 基与乘积基的差别}
+在 \(A_2\) 的 \(G_2L_2\) 码空间上做逻辑广义 Bell 基测量，补成整组物理正交基，补入的结果概率为零。纠缠交换恒等式为
+\[
+ {}_{G_2L_2}\langle\Phi_D|
+ \big(|\Phi_D\rangle_{G_1G_2}|\Phi_D\rangle_{L_2R_2}\big)
+ =D^{-1}|\Phi_D\rangle_{G_1R_2}.
+\]
+其余 \(D^2-1\) 个结果只改变参考上的一个酉，概率均 \(D^{-2}\)。条件化后 \(R_1\) 仍纯化 \(L_1\)，\(R_2\) 改为纯化 \(G_1\)。作为替代，对 \(G_2,L_2\) 各测量计算基。由式 (14)--(15) 在同一 \(\tau_*\) 上得到
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}\toprule
+物理基 & \(h_X\) & \(\A_X\) & \(\sum p_xu_x\) & \(\sum p_xv_x\) & \(C_X\) & \(\Pi_X\)\\ \midrule
+Bell 基 & \(0\) & \(2k\) & \(\ell_L+\ell_G\) & \(2\ell_L\) & \(\ell_G-\ell_L\) & \(0\)\\
+乘积基 & \(k\) & \(0\) & \(\ell_L\) & \(\ell_L\) & \(0\) & \(\ell_L\)\\ \bottomrule
+\end{tabular}
+\end{center}
+乘积基行中 \(R_2\) 条件态纯，虚拟输入的数据 \(L_2\) 也变纯，\(L_1\) 保持最大混合。两组基都满足 \(h_X\le\frac12\log s\)。在 Bell 基，式 (23) 给
+\begin{equation}
+4C_X-4\Pi_X-\A_X\ \ge\ k-4\ell_L . \tag{24}
+\end{equation}
+\textbf{同一分解所需的单块信用有显式竞争态。} 在一个半块把 \(G_i\) 固定成任一纯码字，让 \(L_i\) 继续最大混合。分数为 \(k-2\ell_L\)。Bell 条件态的平均得分是 \(2k-2(\ell_L+\ell_G)\)。因此
+\begin{equation}
+g_X\ge 2\ell_G-k\ge k/2,\qquad
+t_T(\tau_*)=2(k-2\ell_L)\le2a_n,\qquad \F_n(\tau_*)\le0. \tag{25}
+\end{equation}
+事实上把 \(2\ell_G-k\) 原样代入 (16)，右边恰为零。这说明原域内的一次重新编码就能补偿式 (24) 的线性项。该态与真正最优根之间还有可以证实的距离（第 8 页给得分差）。
+
+\subt{也覆盖项目基准 \(p=1/5\) 的定性机制}
+对任何 \(\mathsf R_\to(p)=Q>0\) 的固定 \(p\)，取长 \(m\) 的单块最优平坦根，秩 \(r_m\)。由式 (2)--(4) 的单块版本，\(\log r_m=a_m+2\ell_m-\epsilon_a\)，\(\ell_m\le\B(m)=o(m)\)，故 \(\log r_m/m\to Q\)。令 \(k=\lfloor\log r_m\rfloor\)，在同一根内任取 \(2^k\) 维子码作 \(L_i\)。式 (7) 给 \(\ell_L\le\B(m)+1/(2\ln2)\)。于是 \(n=m+4bk\)，且
+\begin{equation}
+\liminf_m\frac{4C_X-4\Pi_X-\A_X}{n}\ge\frac{Q}{1+4bQ}>0,\qquad
+\ell_T(\tau_*)=o(n). \tag{26}
+\end{equation}
+甚至这个双块码内的\textbf{每个}输入都有 \(o(n)\) 泄漏。对数据的两个产品信道，单块泄漏之和减联合泄漏等于 \(I(L_1:L_2)+I(E_1:E_2)-I(B_1:B_2)\ge0\)；第 2 页控制各单块，纯 \(G_1G_2\) 与参考独立。基准 \(p=1/5\) 采用项目已有正率证书。式 (26) 的 \(Q\) 仅用于表述严格正的系数，无需先知道其精确值。
+\newpage
+\sect{7\quad 显式低噪声构造与最优性检验}
+取 \(p=1/100,\ b=256,\ m=4k,\ n=1028k\)。此时 \(b\gamma_p>3\)。本页在 \(A_m\) 内构造 \(D=2^k\) 维数据码，使 \(\ell_L\to0\)（绝对值）。令 \(H_4(u)=h_2(u)+u\log3\)。截取重量不超过 \(\lfloor m/10\rfloor\) 的 Pauli 字并归一成信道 \(M\)。按错误率 \(1/10\) 给集合内每个字赋概率，单字概率至少 \(2^{-mH_4(1/10)}\)，故 Kraus 数 \(M_0\le2^{mH_4(1/10)}\)。在本例真实错误率下，舍弃质量由二项 Hoeffding 界满足 \(\delta_m\le\exp[-2m(0.1-0.01)^2]\)。截取仅用于证明存在性，最终仍使用全信道。
+
+记 \(d=d_m\ge2^m/(m+1)^2\)，由中心二项系数最大即得。对 \(A_m\) 中的均匀 Haar 随机 \(D\) 维码，Klesse 子空间界给出平均可恢复纠缠保真度 \(F_e\ge1-\sqrt{D M_0}\|M(\pi_d)\|_2\)（平方保真度）。给出矩计算以核对其适用域。设 \(K_e\) 是 \(M\) 从 \(A_m\) 到物理输出的 Kraus 算子，\(U\) 为随机秩 \(D\) 投影，\(A_{ef}=K_f^\dag K_e\)，\(\Delta=\omega_{RE}-\pi_D\otimes\omega_E\)。直接计算
+\[
+\E\|\Delta\|_2^2=\frac{1}{D^2}\sum_{ef}\E\left[\tr(UA_{ef}^\dag U A_{ef})
+-D^{-1}|\tr U A_{ef}|^2\right].
+\]
+写 \(\E(U\otimes U)=a\ii+b'F\)，\(F\) 为交换。取迹及乘 \(F\) 后取迹，得 \(a=D(Dd-1)/(d(d^2-1))\)、\(b'=D(d-D)/(d(d^2-1))\)。括号的期望等于
+\(\frac{D^2-1}{d^2-1}[\tr A_{ef}^\dag A_{ef}-|\tr A_{ef}|^2/d]\)。用
+\(\sum_{ef}\tr A_{ef}^\dag A_{ef}=d^2\tr M(\pi_d)^2\)，可得
+\(\E\|\Delta\|_2^2\le\|M(\pi_d)\|_2^2\)。秩至多 \(DM_0\)，再用 Cauchy--Schwarz。由 Uhlmann 与迹距保真度关系存在恢复使 \(F_e\ge1-\|\Delta\|_1\)。因 \(M(\pi_d)\) 是秩 \(d\) 平坦态的酉混合，\(\|M(\pi_d)\|_2\le d^{-1/2}\)。当 \(k\) 足够大 \(D\le d\)，选到的某个码及同一恢复在全信道上的失真满足
+\begin{equation}
+f_k=1-F_e\le\e^{-2m(0.09)^2}+(m+1)2^{-m[1-H_4(0.1)-1/4]/2}. \tag{27}
+\end{equation}
+指数中的 \(1-H_4(0.1)-1/4>0.12\)。解码数据处理与对解码态作各向同性酉平均（条件熵凹性）给 \(\ell_L\le h_2(f_k)+f_k\log(D^2-1)=o(1)\)。故式 (24) 右边为 \(n/1028-o(1)\)，即使根的总泄漏已趋零，仍有这个线性项。取 \(k=500,\ n=514000\)，式 (22)、(23)、(27) 的标量界给 \(\ell_L<9\cdot10^{-12}\) bit、\(\ell_G>438\) bit，因此式 (24) 左端超过 \(751\) bit。这是构造的解析界取值。
+
+\textbf{这些例子确实远离最优平坦根。} 低噪声例中，改将两边的每组四位 \(G\) 都放入 \(\pi_{A_4}\)，数据保持原状。这是原双块域的平坦输入。混合酉性给 \(S(B)\ge1\)，环境在 Pauli 基去相干后的熵为 \(4H_4(p)\)，故 \(\ell_{K_4}(\pi_{A_4})\le4H_4(p)\)。新态比 \(\tau_*\) 得分至少高 \(2bk[1-8H_4(0.01)]>0\)，且随 \(n\) 线性增长。对式 (26) 的一般正率 \(p\)，可在每边 \(4bk\) 个 \(G\) 位置放入该长度的最优平坦 singlet 根，增加 \(2[a_{4bk}-\epsilon_{a,4bk}]\)，也线性增长。式 (24) 排除对任意低泄漏态省略 \(g_X\) 的捷径；式 (12) 说明上述具体机制在实际最优根上会被外部竞争消除。
+\newpage
+\sect{8\quad 一个可以精确判定双块增益的噪声区间}
+这里直接在所有输入上比较 \(t\)。令 \(N\) 为 \(K_n\) 或 \(K_n^{\otimes2}\)，相应物理位置数 \(M=n,2n\)，逻辑输入维数 \(d=d_n,d_n^2\)。以下 \(\pi=\ii_d/d\)，\(d=1\) 平凡。定义
+\begin{align}
+\varepsilon&=1-(1-p)^M,& q_0&=d\sqrt{(\ln2)\, M H_4(p)},\nonumber\\[-2pt]
+c(\varepsilon)&=2\sqrt{\varepsilon}+\varepsilon+\varepsilon^2/(1-\varepsilon),&
+\Gamma(d,M,p)&=\frac{1}{1-q_0}
+-\frac{2(1-2\varepsilon)^2}{1+q_0}+4d\,c(\varepsilon). \tag{28}
+\end{align}
+\textbf{定理 3。} 若 \(q_0<1,\ \varepsilon<1/2,\ \Gamma(d,M,p)<0\)，则 \(\pi\) 是 \(t_N\) 在所有密度矩阵中的唯一最优态。每个固定块长都存在满足条件的非空低噪声区间，因为 \(p\downarrow0\) 时 \(\Gamma\to-1\)。
+
+\textbf{对称性消去线性项。} Schur--Weyl 分解中，\(A_n\) 是置换群的不可约表示 \((n/2,n/2)\)，在双块上独立置换给出积群的不可约外张量积。噪声与置换协变，完整环境可在 Pauli 错误字基中同步置换。于是 \(N^*(\log N\pi)\) 与 \((N^c)^*(\log N^c\pi)\) 都与输入群作用对易，依 Schur 引理为标量（均限于相应支持）。对任意 \(\rho=\pi+X\)，\(\tr X=0\)，相对熵展开给出精确等式
+\begin{equation}
+t_N(\rho)-t_N(\pi)
+=D(\rho\Vert\pi)-2D(N\rho\Vert N\pi)+2D(N^c\rho\Vert N^c\pi). \tag{29}
+\end{equation}
+这一步没有将候选输入作置换平均。
+
+\textbf{完整环境的二次项。} 记 \(\sigma=N^c\pi,\ Z=N^c X,\ q=d\|X\|_\infty\)。由 \(-q\pi\le X\le q\pi\) 得 \(-q\sigma\le Z\le q\sigma\)。在其支持上置 \(J=\sigma^{-1/2}Z\sigma^{-1/2}\)，故 \(\|J\|_\infty\le q,\ \tr(\sigma J)=0\)。用夹心 Rényi 散度的阶数单调性 \(D\le\widetilde D_2\)，再用 \(\ln(1+y)\le y\)，得
+\begin{equation}
+D(\sigma+Z\Vert\sigma)\le
+\log\!\left(1+\|\sigma^{-1/4}Z\sigma^{-1/4}\|_2^2\right)
+\le(\ln2)^{-1}\sum_{ij}\sqrt{s_i s_j}|J_{ij}|^2 , \tag{30}
+\end{equation}
+其中 \(s_i\) 是 \(\sigma\) 的特征值。无错误字的对角概率为 \(1-\varepsilon\)，故 \(s_0=\max s_i\ge1-\varepsilon\)。含 \(00\) 的项满足 \(s_0|J_{00}|^2\le q^2\varepsilon^2/(1-\varepsilon)\)，因为其余对角项总权重至多 \(\varepsilon\)。恰有一个指标为零的项合计至多 \(2\sqrt{\varepsilon}\,q^2\)，用到 \(\sum_i|J_{0i}|^2\le q^2\)。余项利用 \(\sqrt{s_i s_j}\le(s_i+s_j)/2\) 得至多 \(\varepsilon q^2\)。于是
+\begin{equation}
+D(N^c\rho\Vert N^c\pi)\le c(\varepsilon)\,q^2/\ln2
+\le c(\varepsilon)d^2\tr X^2/\ln2 . \tag{31}
+\end{equation}
+这个界适应近纯环境的小特征值，无需除以环境的最小非零本征值。式 (30) 的一次项消失来自 \(\tr Z=0\)。
+\newpage
+\sect{8（续）\quad 全体混合态的比较与 \(G_4=0\)}
+在 Bob 端投影回原编码像，成功时解嵌入，失败时输出 \(\pi\)。该 CPTP 映射复合 \(N\) 得逻辑信道 \(C\)。其协变性和不可约性给 \(C\pi=\pi\)。依无错误字分解，
+\(C=(1-\varepsilon)\Id+\varepsilon C_1\)，其中 \(C_1\) 也保持 \(\pi\) 且 CPTP。保单位性给 \(\|CX\|_\infty\le\|X\|_\infty\)。Kadison--Schwarz 不等式及保迹性给 \(\|C_1X\|_2\le\|X\|_2\)，从而 \(\|CX\|_2\ge(1-2\varepsilon)\|X\|_2\)。
+
+对于无迹 Hermitian \(Y\) 且 \(d\|Y\|_\infty\le q<1\)，在 \(\pi+tY\) 的公共本征基中，函数 \(f(t)=D(\pi+tY\Vert\pi)\) 有 \(f(0)=f'(0)=0\) 及
+\(f''(t)=(\ln2)^{-1}\sum_i y_i^2/(d^{-1}+ty_i)\)。积分得
+\begin{equation}
+\frac{d\tr Y^2}{2\ln2(1+q)}\ \le D(\pi+Y\Vert\pi)\le\
+\frac{d\tr Y^2}{2\ln2(1-q)} . \tag{32}
+\end{equation}
+数据处理给 \(D(N\rho\Vert N\pi)\ge D(C\rho\Vert\pi)\)。对 \(X,CX\) 分别用式 (32) 的上、下界，并代入 (29)、(31)。当 \(q\le q_0<1\)，得到
+\begin{equation}
+t_N(\rho)-t_N(\pi)\le
+\dfrac{d\,\tr X^2}{2\ln2}\,\Gamma(d,M,p).
+\tag{33}
+\end{equation}
+这给出 \(\rho\ne\pi\) 时的严格比较。
+
+\textbf{为何能覆盖远离 \(\pi\) 的候选态？} 输入若能与 \(\pi\) 打平或超过它，则
+\(\log d-D(\rho\Vert\pi)=S(\rho)\ge t_N(\rho)\ge\log d-2\ell_N(\pi)\)，故 \(D(\rho\Vert\pi)\le2\ell_N(\pi)\)。物理输出是同一输入经不同等距作用的混合，\(S(B)\ge\log d\)。环境去相干后的 Shannon 熵为 \(M H_4(p)\)，故 \(\ell_N(\pi)\le M H_4(p)\)。又因 \(X\) 无迹，\(\|X\|_\infty\le\|X\|_1/2\)。由底 2 的 Pinsker 不等式 \(\|X\|_1^2\le2\ln2\,D(\rho\Vert\pi)\) 可知 \(q\le q_0\)。一切可能竞争态均已受式 (33) 约束，定理得证。\(p=0\) 时直接用 \(t_N=S\)。
+
+\textbf{具体区间。} \(n=4\) 时单、双块分别有 \((d,M)=(2,4),(4,8)\)。对 \(0<p\le10^{-5}\)，由 \(H_4(p)\) 在此区间单调及 \(H_4(10^{-5})\le10^{-5}\log(3\e\,10^5)< 2\cdot10^{-4}\)，可用共同界
+\[
+q_0<0.14,\quad \varepsilon<10^{-4},\quad c(\varepsilon)<0.02011,\qquad
+\Gamma<1/0.86-2(0.9998)^2/1.14+16(0.02011)<-0.26 .
+\]
+因此全体混合输入上的两个最优态都是相应的最大混合态。双块最优态是单块最优态之积，产品得分相加给出
+\begin{equation}
+\boxed{\quad a_4=t_{K_4}(\pi_2),\qquad b_4=t_{K_4^{\otimes2}}(\pi_2\otimes\pi_2)=2a_4,
+\qquad G_4(p)=0\quad(0\le p\le10^{-5}).\quad} \tag{34}
+\end{equation}
+在该区间，式 (4) 中的 \(T_G(4)=T_G(8)\)，第一项已精确消去。这里没有平坦化误差。同时对 \((d_n,n)\)、\((d_n^2,2n)\) 用式 (28)，给每个固定 \(n\) 各自的区间，其 \(d,M\) 随 \(n\) 增长；从本判据不能推出固定正 \(p\) 的所有二倍尺度都落在区间内。
+
+\newpage
+\sect{9\quad 固定正噪声下的广延最优性缺口}
+定理 3 的局限可以在原模型中定量证明。记 \(H=H_4(p)\)。对任意 \(M\) 个物理位置上的 \(\rho\)，比较它与全物理空间的最大混合态 \(\mu=\ii/2^M\)。Bob 端 \(N\mu=\mu\)，环境端 \(N^c\mu=\mathrm{diag}(p_e)\)，因为不同 Pauli 字在 Hilbert--Schmidt 内积下正交。对每个输入都有 \((N^c\rho)_{ee}=p_e\)。因此不需给任何人增加旗标，直接有
+\begin{align}
+D_A&=D(\rho\Vert\mu)=M-S(\rho),\quad
+D_B=D(N\rho\Vert\mu)=M-S(N\rho),\nonumber\\
+D_E&=D(N^c\rho\Vert N^c\mu)=MH-S(N^c\rho),\qquad
+0\le D_B,D_E\le D_A . \tag{35}
+\end{align}
+最后一条来自数据处理。式 (2) 逐项给出
+\[
+t_N(\rho)=M(1-2H)+D_A-2D_B+2D_E,\qquad
+\ell_N(\rho)=MH-D_A-D_E+D_B .
+\]
+对 \(\rho=V_n\pi_{d_n}V_n^\dag\)，写 \(u_n=n-\log d_n\le2\log(n+1)\)。于是 singlet 全域最大混合输入有双边界
+\begin{equation}
+-u_n\le t_{K_n}(\pi_{d_n})-n(1-2H)\le3u_n . \tag{36}
+\end{equation}
+\textbf{全域最大混合输入有广延最优性缺口。} 对固定 \(p\) 有 \(Q(\Nx)\ge[1-H]_+\)。也可仅用本报告的随机编码推导：若 \(H<1\)，在第 8 页取任意 \(u>p\) 足够近而 \(H_4(u)<1\)，截取重量 \(\le\lfloor mu\rfloor\) 的错误。码秩取 \(2^{\lfloor mR\rfloor}\)，\(R<1-H_4(u)\)，舍弃概率 \(\le\e^{-2m(u-p)^2}\)，保真度误差的第二项变为 \((m+1)2^{-m[1-H_4(u)-R]/2}\)。两项均指数衰减，于是该码的 \(t/m\to R\)。让 \(u\downarrow p,\ R\uparrow1-H\) 得所述界。\(H\ge1\) 时用纯输入得零。结合已有 \(a_n/n\to Q(\Nx)\) 及式 (36)，沿偶数块长有
+\begin{equation}
+\boxed{\ \lim_{n\to\infty}\frac{a_n-t_{K_n}(\pi_{d_n})}{n}
+=Q(\Nx)-(1-2H)\ge [1-H]_+-(1-2H)\ge H>0 .\ } \tag{37}
+\end{equation}
+因此每个固定块长在足够低噪声下确有精确最优态；反过来先固定任一正噪声，再增大块长，沿用这一态会损失线性得分。式 (37) 控制的是一个具体输入的最优性缺口，并未判定 \(G_n\) 的符号是否严格为正。
+
+\textbf{在实际根上得到什么？} 由式 (35) 有 \(\ell_N(\rho)\ge MH-2D_A\)。若 \(\rho=P/s\) 是原双块最优平坦根，\(M=2n\)，则
+\[
+\log s\le M(1-H/2)+\B(M)/2 .
+\]
+这里仍是同一完整环境。这个秩上界的渐近主项就是熟悉的纠缠辅助经典容量的一半；它只控制一个绝对秩，还不能比较单块、双块的最优秩。式 (36)--(37) 和第 3 页的替换约束共同说明，实际大块根既要腾出广延编码冗余，又不能把一整片本可通信的位置维持在接近纯态。
+
+\newpage
+\sect{10\quad 什么已经有尾界，核心还差哪一步}
+对物理位置替换定理的误差可直接求和。置 \(v=2^{-1/2}\)。由 \(\ln(2^jn+1)\le\ln(n+1)+j\ln2\)，以及 \(\sqrt{a+jc}\le\sqrt a+j\sqrt c\)（整数 \(j\ge0\)），得到
+\begin{align}
+T_E(n)&\le \frac{7\sqrt2}{\sqrt n}
+\left(\frac{\sqrt{\ln(n+1)}}{1-v}+\frac{\sqrt{\ln2}\,v}{(1-v)^2}\right)
++\frac{32+12\log(n+1)}{n},\nonumber\\
+T_{\omega_{d_\bullet^2}}(n)&\le \frac{\log(1+2n\ln2)+1}{n},
+\qquad T_\Delta(n)\le 2T_E(n)+T_{\omega_{d_\bullet^2}}(n). \tag{38}
+\end{align}
+第一式用 \(E_m\le14\sqrt{2m\ln(m+1)}+20+12\log(m+1)\)，第二式用 \(\sum_{a\le d}1/a\le1+\ln d\)、\(d_m\le2^m\)。逐项求和只需 \(\sum_{j\ge0}v^j=(1-v)^{-1}\)、\(\sum_{j\ge0}jv^j=v/(1-v)^2\)，以及 \(\sum_{j\ge0}j2^{-j-1}=1\)。该尾付给必要条件 (12)。删谱式 (10) 的费用也很小：\(h_2(n^{-2})/(1-n^{-2})\le\frac43(2\log n+\log\e)/n^2\)（\(n\ge2\)），从而其归一化尾不超过 \(\frac43[2\log n+2+\log\e]/n^3\)。
+
+\textbf{与原主命题的联通。} 若能对每个 \(n\) 的一个真实最优平坦根，从原域竞争输入得到 \(e(n)\) 使式 (20) 中 \(e_X\le e(n)\)，或直接对式 (16) 的有符号净剩余正部得到同样界，则
+\begin{equation}
+0\le\mathsf R_\to(p)-a_n/n\le T_e(n)+2T_{\B(2\cdot)}(n)+T_{\omega_{d_\bullet^2}}(n)+T_\lambda(n). \tag{39}
+\end{equation}
+\(T_{\B(2\cdot)}\) 与 \(T_\lambda\) 是继承的有效尾。新的必要条件 (12) 约束每个可能成为最优根的输入；其方向是替换比较的下界。尚无证明从 (7)、(12) 导出任意这样的根都存在足够好的单块输入。特别是，如果每个大子集已有广延边缘熵，(13) 仍可成立，而跨半块的有符号相关可能仍然大。式 (38) 不能填入此处的 \(T_e\)。
+
+\textbf{下一次计算的判据。} 直接检验尚余的混合情形：在满足 (7)、(12) 的根上，找一对真实单块竞争输入 \(\zeta_i\in A_n\)，比较 \(t_T(\tau)-t_{K_n}(\zeta_1)-t_{K_n}(\zeta_2)\)。由于有限维最大值可达，实际有
+\[
+\min_{\zeta_1,\zeta_2}\big[t_T(\tau)-t_{K_n}(\zeta_1)-t_{K_n}(\zeta_2)\big]_+
+=[G_n-\epsilon_b]_+ .
+\]
+若直接上界左边为 \(e(n)\)，则 \(G_n\le e(n)+\omega_{d_n^2}\)，率的余项仅为 \(T_e+T_\omega+T_\lambda\)，无需再付泄漏尾。这个目标与原缺口仅差已知平坦化误差。
+
+\subt{可复核依据}
+{\small 项目第 45 轮式 (R45.42)--(R45.49)、第 46 轮式 (R46.6)--(R46.16)、第 47 轮 §2--3、第 51 轮式 (4)--(18) 提供平坦根、泄漏、同长度转换及原容量接口。第 37 轮修订的 750 码证书在 \(p=1/5\) 提供正率。
+
+R. Klesse 的子空间随机编码界（原文式 (28)--(29)、(36)）用于式 (27)。A. Winter 的 Lemma 2 用于式 (18)。量子记忆不确定性在第 4 页给出所需特例的证明。\quad
+\href{https://arxiv.org/abs/quant-ph/0701102}{Klesse}\quad
+\href{https://arxiv.org/abs/1507.07775}{Winter}\quad
+\href{https://arxiv.org/abs/0909.0950}{Berta 等}
+
+Beigi--Tomamichel 的像投影修复是既有泄漏界的输入。Cheng--Tomamichel 的强逆在正则化容量处成立。Ahmed 等 v3 给去极化正容量阈值下界。这些结果没有给出本题 \(a_n/n\) 距 \(Q\) 的有效上界。\quad
+\href{https://arxiv.org/abs/2609.11771}{Beigi--Tomamichel}\quad
+\href{https://arxiv.org/abs/2609.08998}{Cheng--Tomamichel}\quad
+\href{https://arxiv.org/abs/2609.39747v3}{Ahmed 等}
+
+Leditzky--Leung--Smith 给出了低噪声容量的渐近展开。第 9--10 页的精确结论针对固定长度的 singlet 目标 \(t\)。\quad \href{https://arxiv.org/abs/1705.04335}{低噪声容量}
+
+式 (29) 使用 Schur--Weyl 分解，式 (30) 使用夹心 Rényi 散度的阶数单调性。\quad \href{https://arxiv.org/abs/quant-ph/0601001}{Bacon--Chuang--Harrow}\quad \href{https://arxiv.org/abs/1306.3142}{Müller-Lennert 等}
+
+随附核查程序用显式有限矩阵检查泄漏恒等式、真实 Pauli 环境点击率、两种分支的得分、编码指数与式 (28) 的常数。数值只核对代数与归一化，未据此认证一般 \(G_n\)。}
+\end{document}
+

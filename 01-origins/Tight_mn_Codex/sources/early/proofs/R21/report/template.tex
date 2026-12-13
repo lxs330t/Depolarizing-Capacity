@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundTwentyOneSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundTwentyOneSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundTwentyOneSerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\setkeys{Gin}{keepaspectratio}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第二十一轮：相容约化预算、相对熵产生与真实联合收益},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第二十一轮完整研究记录}
+\fancyhead[R]{2026-10-22}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}相容约化预算、相对熵产生与真实联合收益\\单向 tight \(\sup m/n\) 第二十一轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 22 日（Asia/Shanghai）}
+\allowdisplaybreaks[2]
+\begin{document}
+\maketitle
+\begin{abstract}
+固定正噪声的实际联合增益有效尾界与最终 tight rate 仍开放。本轮建立整棵相容输入树的单次散度预算和外部重优化误差传递；以合法物理置换把未知尾化为具有显式边界的相对熵产生比较。对实际精确优化器证明分别累计局部、联合正损失会发散，必须保留相对抵消。进一步给出同一得分优化内部的常数 parity 增益、完整环境的序嵌入与端点度量保留，以及正响应密度的凸序结构。完整证明、交叉审查、实际全参考数值与精确证书均收录。小噪声备用界明确区分联合参数收敛与固定正噪声尚未闭合的尾。
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

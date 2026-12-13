@@ -1,0 +1,38 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundSixteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundSixteenSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundSixteenSerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{amsmath,amssymb,mathtools,mathrsfs,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\setkeys{Gin}{keepaspectratio}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第十六轮：真实重数量子动力学与条件信息约化},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第十六轮完整研究记录}
+\fancyhead[R]{2026-10-21}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}真实重数量子动力学与条件信息约化\\单向 tight \(\sup m/n\) 第十六轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 21 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+最终 tight rate 仍开放。本轮证明真实退极化噪声在完整 singlet 结构上形成自主自旋 birth-death 与 CPTP 重数跃迁过程。一次完整噪声增量的条件信息损失，可约化为真实重数通道平均损失，加上至多 \(\log_2(n/2+1)\) 的历史合并成本，任意外部量子参考下成立。该有限比较接回近最优噪声窗口；三种正二维响应测度、受控标量 CV 近似、完整 shifted fusion 和严格反例同时给出。未知的有效联合增益尾仍明确保留。
+\end{abstract}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

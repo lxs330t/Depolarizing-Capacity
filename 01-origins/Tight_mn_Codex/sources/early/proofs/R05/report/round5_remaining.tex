@@ -1,0 +1,626 @@
+\section{文献触发的进一步突破：条件比较与二十五块定理}
+
+\subsection{条件互信息版本}
+\begin{theorem}\label{thm:conditional}
+对定理 \ref{thm:memory} 的 balanced POVM 和任意有限维 $\rho_{RMA}$，
+\begin{equation}
+ \boxed{I(R:X_s|M)\le\frac{s^2}{2}
+ [(1+s)I(R:X_1|M)+(1-s)I(R:X_{-1}|M)].}
+ \label{eq:conditional}
+\end{equation}
+\end{theorem}
+
+\textbf{证明。}Frenkel 的原始论文定理 7 对任意正矩阵 $A$ 与支撑内 Hermitian 方向 $D$ 给出
+\begin{equation}
+ \frac1{24}\frac{d^4}{dt^4}\Tr[(A+tD)\ln(A+tD)]\big|_0
+ =\int_{-\infty}^{\infty}\frac{\Tr(A+uD)_-}{|u|^5}\,du.
+ \label{eq:frenkel}
+\end{equation}
+这里 $X_-$ 是负谱部分的绝对值。对任意正保迹映射 $\Phi$，
+$X\ge-X_-$ 推出 $\Phi(X)\ge-\Phi(X_-)$，因而
+$\Tr\Phi(X)_-\le\Tr X_-$。由 \eqref{eq:frenkel} 的正权重积分，
+四阶导数在 $\Phi$ 下不增。
+
+测量后的未归一化 $RM$ 条件块记为 $\omega_i^{RM}(s)$，其 $M$ 边缘为
+$\omega_i^M(s)=\Tr_R\omega_i^{RM}(s)$。输入 $RM$ 边缘不依赖 $s$，于是
+\begin{equation}
+ E_M(s):=I_{\rm nat}(R:X_s|M)
+ =\sum_i[f(\omega_i^{RM}(s))-f(\omega_i^M(s))]+\text{与 $s$ 无关的项}.
+ \label{eq:conditional4}
+\end{equation}
+两个块的 trace 相同，所以 $f$ 中的 scalar trace 修正逐块抵消。
+取 $\Phi=\Tr_R$ 后，\eqref{eq:frenkel} 说明 $E_M''''(s)\ge0$。
+零锐度时 $X_0$ 独立于全部输入，且各块的一阶变动和为零，故
+$E_M(0)=E'_M(0)=0$。继续使用 \eqref{eq:qconvex} 的积分 Taylor 公式，
+$E_M(s)/s^2$ 为凸函数；端点弦界证明 \eqref{eq:conditional}。
+支撑限制、$|s|<1$ 的正定性及端点熵连续性按上一节处理即可。\hfill$\square$
+
+这一步真正补上了量子记忆下的条件比较，不能以“两个无条件界相减”代替。
+式 \eqref{eq:frenkel} 的来源及条件明确，剩余步骤是针对本问题的推导。
+
+\subsection{信息顺序比较而非物理模拟}
+设 $M_s$ 是 noisy trine 测量。定义另一个测量信道
+\begin{equation}
+ J_s=\frac{s^2(1+s)}2 M_1\;\oplus\;
+     \frac{s^2(1-s)}2 M_{-1}\;\oplus\;(1-s^2)\mathcal R_{\mathrm{const}}.
+ \label{eq:Js}
+\end{equation}
+三个外部旗标独立于输入，全部给接收方。
+因此 \eqref{eq:conditional} 恰好表示
+\begin{equation}
+ I(R:M_s(A)|M)\le I(R:J_s(A)|M),\qquad\forall\rho_{RMA}.
+ \label{eq:order}
+\end{equation}
+两种端点 trine 仍为 $xz$ 平面的 rank-one 测量。
+此处并不声称 $M_s$ 是 $J_s$ 的物理后处理。
+
+用一因子一因子的 hybrid 证明其多用形式。固定除第 $j$ 因子外的所有接收方输出为 $B_{\ne j}$。
+两种选择的 $RB_{\ne j}$ 边缘完全相同。链式法则将互信息差变成
+\begin{equation}
+ I(R:B_jB_{\ne j})_{J_s}-I(R:B_jB_{\ne j})_{M_s}
+ =I(R:B_j|B_{\ne j})_{J_s}-I(R:B_j|B_{\ne j})_{M_s}\ge0.
+ \label{eq:hybrid}
+\end{equation}
+式 \eqref{eq:order} 允许 $M=B_{\ne j}$ 为任意量子系统，因此完全相关输入也有效。
+逐个替换并求和得到所有张量幂的互信息顺序。
+
+在 Pauli 分支仍先使用 \eqref{eq:decomp} 的物理增强，但对 trine 用 \eqref{eq:Js}。
+所得统计比较信道记为 $K^{\rm cmp}$，其 Q/C/E 概率是
+\begin{align}
+ a'&=19965/50625=798600/2025000,\notag\\
+ c'&=1936/50625+p_1s^2=648439/2025000,\notag\\
+ e'&=3764/50625+p_1(1-s^2)=577961/2025000,\notag\\
+ \mu'&=a'-e'=220639/2025000.
+ \label{eq:effectiveweights}
+\end{align}
+用 \eqref{eq:hybrid} 和 $\Ic=I(R:B)-S(R)$ 可得
+\begin{equation}
+ \Ic(\tau,K_4^{\otimes\ell})\le\Ic(\tau,(K^{\rm cmp})^{\otimes\ell})
+ \le g'_{\ell}S(\tau),\qquad
+ g'_{\ell}=\frac12\|(a',c',e')^{\otimes\ell}-(e',c',a')^{\otimes\ell}\|_1.
+ \label{eq:newg}
+\end{equation}
+第二步正是定理 \ref{thm:pair} 的配对证明，使用新概率即可。
+
+\begin{theorem}\label{thm:25}
+对任意 $1\le\ell\le25$ 与任意联合输入，
+\begin{equation}
+ \boxed{\max_\tau[2\Ic(\tau,K_4^{\otimes\ell})-S(\tau)]=0,}
+ \label{eq:25}
+\end{equation}
+最大化输入恰为纯态。两块时得到更强的严格余量
+\begin{equation}
+ 2\Ic(\tau,K_4^{\otimes2})-S(\tau)
+ \le-\frac{1460447592479}{2050312500000}S(\tau)
+ =-0.7123048767\ldots S(\tau).
+ \label{eq:newmargin}
+\end{equation}
+\end{theorem}
+
+\textbf{有理数证书。}对 $S_n=\sum_{j=1}^n Z_j$、概率 $a',c',e'$，
+\begin{equation}
+ g'_{n+1}-g'_n=(a'-e')\Pr(S_n=0)\ge0.
+ \label{eq:monotonewalk}
+\end{equation}
+因为一步改变符号只发生在 $S_n=-1,0,1$，两个非零边界贡献由
+$\Pr(S_n=1)=(a'/e')\Pr(S_n=-1)$ 抵消。
+精确分数计算给出
+\begin{align}
+ g'_2&=589864907521/4100625000000,\notag\\
+ g'_{25}&=0.4925454433137605\ldots<1/2,\notag\\
+ g'_{26}&=0.5009547212814670\ldots>1/2.
+ \label{eq:25num}
+\end{align}
+因此单调性覆盖全部 $n\le25$，随后用 $T_2\le(2g'_n-1)S$。
+程序独立用分布递推和 multinomial 求和复算精确整数分数；小数仅用于阅读。
+第 26 块只是此充分判据停止，不能推断实际 $T_2$ 为正。
+
+$K^{\rm cmp}$ 本身可降级，其容量为 $\mu'$；多用信息顺序还给出严格的子空间上界
+\begin{equation}
+ \boxed{Q(K_4)\le\frac{220639}{2025000}=0.1089575309\ldots,\qquad
+ C_4^{(2)}\le\frac{220639}{1012500}=0.2179150617\ldots.}
+ \label{eq:subcapacity}
+\end{equation}
+每个物理 qubit 的该编码类上界为 $220639/8100000=0.0272393827\ldots$。
+这些仍不是完整物理信道 $N$ 的上界。
+
+\subsection{Pauli 分支的条件退相干比较：最终五十九块结论}
+对任意轴 $j$ 定义部分退相干
+\begin{equation}
+ \Delta_{j,t}=\frac{1+t}{2}\id+\frac{1-t}{2}\operatorname{Ad}_{\sigma_j},
+ \qquad -1\le t\le1.
+\end{equation}
+令 $F(t)=I(R:\Delta_{j,t}(A)|M)$。$\Delta_{j,-t}=\operatorname{Ad}_{\sigma_j}\circ\Delta_{j,t}$，
+因此 $F$ 为偶函数，$F'(0)=0$。与式 \eqref{eq:conditional4} 相同的部分迹论证给出 $F''''(t)\ge0$。
+于是 $[F(t)-F(0)]/t^2$ 为凸函数，两个端点值相等；弦界为
+\begin{equation}
+ \boxed{I(R:\Delta_{j,t}(A)|M)
+ \le t^2I(R:A|M)+(1-t^2)I(R:\Delta_{j,0}(A)|M).}
+ \label{eq:dephaseorder}
+\end{equation}
+$\Delta_{j,0}$ 是该轴的 rank-one projective 测量与制备，在输出基内等同于经典记录。
+故 \eqref{eq:dephaseorder} 将部分退相干在条件信息顺序下比较到
+量子恒等旗标 $t^2$ 与经典测量旗标 $1-t^2$。共同支撑内的正定性和端点连续性处理所有秩。
+
+本题 Pauli 分支另有精确表示
+\begin{equation}
+ L_0=\sum_{j=x,y,z}r_j\Delta_{j,t_0},\quad
+ t_0=\frac{19773}{22285},\qquad(r_x,r_y,r_z)=\frac{(580,96,580)}{1256}.
+ \label{eq:dephasedecomp}
+\end{equation}
+因为 $(1-t_0)/2=1256/22285$，非恒等项逐个等于 $580,96,580$ 除以 $22285$。
+先物理地揭示轴标签，再用 \eqref{eq:dephaseorder}；trine 仍用 \eqref{eq:Js}。
+按同一 hybrid 证明，所得最终比较信道 $K_*$ 在所有幂次上满足互信息占优。
+其 Q/C/E 参数为
+\begin{align}
+ a_*&=p_0t_0^2=\frac{4826809}{13928125},\notag\\
+ c_*&=p_0(1-t_0^2)+p_1s^2=\frac{3390140111}{9025425000},\notag\\
+ e_*&=p_2+p_1(1-s^2)=\frac{562601}{2025000},\notag\\
+ \mu_*&=a_*-e_*=\frac{24810383}{361017000}>0.
+ \label{eq:finalweights}
+\end{align}
+三者严格和为一。定义 $g^*_\ell$ 为这两种互换分布的总变差，配对证明给出
+\begin{equation}
+ \Ic(\tau,K_4^{\otimes\ell})\le\Ic(\tau,K_*^{\otimes\ell})
+ \le g^*_\ell S(\tau).
+ \label{eq:finalg}
+\end{equation}
+
+\begin{theorem}[本轮最终有限块定理]\label{thm:59}
+对所有 $1\le\ell\le59$，任意秩、任意跨块相干的逻辑输入均满足
+\begin{equation}
+ \boxed{\max_\tau\{2\Ic(\tau,K_4^{\otimes\ell})-S(\tau)\}=0.}
+ \label{eq:59}
+\end{equation}
+最大化输入恰为纯态。对全部 $1\le\ell\le59$，还有简洁统一的严格余量
+\begin{equation}
+ 2\Ic(\tau,K_4^{\otimes\ell})-S(\tau)\le-\frac1{140}S(\tau).
+\end{equation}
+特别地，两块的更强最终余量是
+\begin{equation}
+ 2\Ic(\tau,K_4^{\otimes2})-S(\tau)
+ \le-\frac{1321131003047152487}{1629165928612500000}S(\tau)
+ =-0.8109247682\ldots S(\tau).
+ \label{eq:finalgap}
+\end{equation}
+\end{theorem}
+
+证明仍为精确的随机游走递推与单调性：独立有理数验证给出
+\begin{equation}
+ g^*_2=\frac{308034925565347513}{3258331857225000000},\quad
+ g^*_{59}=0.4964063895698035\ldots<\frac12,
+ \quad g^*_{60}=0.5000095884925678\ldots>\frac12.
+\end{equation}
+后两者的严格有理分数保存在证书中；不以四舍五入小数判号。
+第 60 块的差仅约 $9.59\times10^{-6}$，更需要精确判断。
+
+由于 $K_*$ 本身可降级，其容量为 $\mu_*$，故最终的子空间界加强为
+\begin{equation}
+ \boxed{Q(K_4)\le\frac{24810383}{361017000}=0.0687235864\ldots,\qquad
+ C_4^{(2)}\le\frac{24810383}{180508500}=0.1374471728\ldots.}
+\end{equation}
+该编码类的每物理 qubit 上界为
+$24810383/1444068000=0.0171808966\ldots$。再次强调：完整 $Q(N)$ 的端点未变。
+
+\subsection{更强的滤波曲率保留}
+记 efficient 滤波后的平均熵为 $H_s(\rho)=\sum_i u_iS(\rho_i)$，熵减少为
+$E_s(\rho)=S(\rho)-H_s(\rho)$。条件比较还证明了比点态熵界更强的结论：
+\begin{equation}
+ H_s\!\left(\sum_jr_j\rho_j\right)-\sum_jr_jH_s(\rho_j)
+ \ge(1-s^2)\left[S\!\left(\sum_jr_j\rho_j\right)-\sum_jr_jS(\rho_j)\right].
+ \label{eq:curvature}
+\end{equation}
+即 $H_s-(1-s^2)S$ 是凹函数，允许任意有限量子记忆。
+
+为证明它，选取 $\rho_j$ 的共同参考纯化 $\psi_j$，再用
+$|\Psi\rangle=\sum_j\sqrt{r_j}|j\rangle_U|j\rangle_V|\psi_j\rangle$ 纯化平均态。
+efficient 测量下 $E_s(\bar\rho)=I(RUV:X_s)$，而去掉 $V$ 后 $U$ 为经典，
+$I(RU:X_s)=I(U:X_s)+\sum_jr_jE_s(\rho_j)$。故凹性差精确为
+\begin{equation}
+ \Delta E_s=I(U:X_s)+I(V:X_s|RU).
+\end{equation}
+对两项分别使用定理 \ref{thm:conditional}，得
+$\Delta E_s\le s^2[(1+s)\Delta E_1+(1-s)\Delta E_{-1}]/2$。
+每个端点的 $H_{\pm1}$ 是 concave entropy 的 perspective 与正线性映射之复合，因而凹，
+所以 $\Delta E_{\pm1}=\Delta S-\Delta H_{\pm1}\le\Delta S$。
+代入即得 \eqref{eq:curvature}。
+
+以下 $b_A(X)=(\ln2)^{-1}\int_0^\infty\Tr[X(A+tI)^{-1}X(A+tI)^{-1}]\,dt$ 为 bit 单位的 BKM 二次型。
+在满秩 $\rho$ 处，取 trace-zero 方向 $X$，令
+$A_i=Q_i\rho Q_i^\dagger$、$X_i=Q_iXQ_i^\dagger$、
+$u_i=\Tr A_i$、$x_i=\Tr X_i$，$Q_i=\sqrt{F_i(s)}\otimes I_M$。
+对 \eqref{eq:curvature} 微分得到精确 BKM 曲率界
+\begin{equation}
+ \boxed{\sum_i b_{A_i}(X_i)-\frac1{\ln2}\sum_i\frac{x_i^2}{u_i}
+       \ge(1-s^2)b_\rho(X).}
+ \label{eq:filterbkm}
+\end{equation}
+这里减去的是\emph{标量结果概率}的 Fisher 信息，接收方没有保留量子记忆。
+不能在保留相同右端的同时把标量结果换成“量子参考加结果”：取独立记忆态 $\rho_R\otimes\rho_A$，仅沿 $X_R\otimes\rho_A$ 扰动时，量子记忆的 Fisher 项在两侧相消，左端为零而右端严格为正。
+式 \eqref{eq:filterbkm} 给出测量/常量分支的严格曲率预算，但 Pauli 参与的分支仍需配对处理；普通 $C_4^{(2)}$ 凸性未闭合。
+
+\section{普通相干信息的统一近纯边界证书}
+
+令 $\varepsilon=1-\lambda_{\max}(\tau)$。
+新滤波定理还把实际两用信道的近纯态排除半径从独立旧证明的 $2^{-225}$ 改进到 $2^{-102}$：
+\begin{equation}
+ \Ic(\tau,K_4^{\otimes2})\le C\varepsilon-\nu S(\tau),\quad
+ C=\frac{803748638}{102515625},\quad
+ \nu=\frac{316519885201}{4100625000000}.
+ \label{eq:boundary}
+\end{equation}
+这是严格的全纯态方向、全扰动秩命题，但半径很小，不能当作普通 $C_4^{(2)}=0$ 的完整证明。
+
+\textbf{推导。}原始九个 $L_i\otimes L_j$ 分支中，四个仅有测量和常量的分支给出
+\begin{equation}
+ \Ic^{[11]}\le-\kappa^2S,\quad \Ic^{[12]},\Ic^{[21]}\le-\kappa S,\quad
+ \Ic^{[22]}=-S,\qquad\kappa=1-s^2.
+\end{equation}
+这里 $11$ 的两次滤波正是把任意量子记忆计入后迭代 \eqref{eq:iteratefilter}。
+其加权和不超过 $-(p_1\kappa+p_2)^2S=-\nu S$。
+
+其余五支使用输入的纯态特征分解 $\tau=\sum_j\lambda_j\psi_j$，$\lambda_0=1-\varepsilon$。
+任意信道对纯输入两边熵相同，所以
+\begin{equation}
+ \Ic(\tau,L)=\chi(\{\lambda_j,L\psi_j\})-\chi(\{\lambda_j,L^c\psi_j\})\le\chi_B.
+\end{equation}
+若 $L\psi_0\succeq2^{-k}I$，则相对熵的混合恒等式给出
+\begin{equation}
+ \chi_B\le\sum_{j>0}\lambda_jD(L\psi_j\Vert L\psi_0)\le k\varepsilon.
+\end{equation}
+令 $\alpha=384/22285$，由 $L_0\succeq_{\rm CP}\alpha\mathcal R$ 得到
+\begin{equation}
+ (L_0\otimes L_0)(\tau)\succeq\frac{\alpha^2}{4}I>2^{-14}I,\quad
+ (L_0\otimes L_1)(\tau)\succeq\frac{\alpha}{2}\frac{13}{160}I>2^{-11}I.
+\end{equation}
+常量另一侧时，$L_0(\tau_A)\succeq(676/22285)I>2^{-6}I$。
+按原分支概率加权，正项总和最多
+$[14p_0^2+22p_0p_1+12p_0p_2]\varepsilon=C\varepsilon$，证明 \eqref{eq:boundary}。
+输入谱给出 $S(\tau)\ge\varepsilon\log_2(1/\varepsilon)$；因此
+\begin{equation}
+ 0<\varepsilon\le2^{-102}\quad\Longrightarrow\quad
+ \Ic(\tau,K_4^{\otimes2})\le
+ -\frac{67541385251}{209131875000000}S(\tau)<0.
+\end{equation}
+
+\section{被排除的更强路线：统计估计与 complete 相对熵顺序}
+
+有限块零值并不自动来自环境对 Bob 的所有信息量都占优。
+我们对文献中的两种更强顺序分别给出反例。
+
+\subsection{精确否定 variance-dominating signed lift}
+设 $\pi=I/2$、$H=X/2$。定义 SLD 二次型
+\begin{equation}
+ q_\sigma(Z)=\Tr Z\mathcal S_\sigma^{-1}(Z),\quad
+ \mathcal S_\sigma(Y)=(\sigma Y+Y\sigma)/2.
+\end{equation}
+对对角 $\sigma=\operatorname{diag}(\lambda_j)$，
+$q_\sigma(Z)=\sum_{jk}2|Z_{jk}|^2/(\lambda_j+\lambda_k)$。
+其变分公式由配方得到
+\begin{equation}
+ q_\sigma(Z)=\sup_{Y=Y^\dagger}\{2\Tr ZY-\Tr\sigma Y^2\}.
+ \label{eq:sldvar}
+\end{equation}
+原精确三分支分别贡献
+\begin{align}
+ q_{B,0}&=(20933/22285)^2,&
+ q_{E,0}&=4\left(\frac{w_Iw_X}{w_I+w_X}+\frac{w_Yw_Z}{w_Y+w_Z}\right),\notag\\
+ q_{B,1}&=s^2/2,&q_{E,1}&=1-s^2/2,\notag\\
+ q_{B,2}&=0,&q_{E,2}&=1.
+\end{align}
+Pauli 环境在 $\pi$ 为 $\operatorname{diag}(w)$，$H$ 只有 $IX,YZ$ 两对非零元，故第一行直接由 SLD 谱公式得到。
+trine 的第 $i$ 项沿 $\boldsymbol n_i$ 的贡献为 $n_{ix}^2/3$，垂直贡献为
+$(1-s^2)(1-n_{ix}^2)/3$；用 $\sum_i n_{ix}^2=3/2$ 得第二行。
+按 $p_i$ 加权后，
+\begin{equation}
+ \boxed{q_{K_4^c\pi}(K_4^cH)-q_{K_4\pi}(K_4H)
+ =-\frac{392045226601531}{6592027818285000}<-0.059.}
+ \label{eq:sldcounter}
+\end{equation}
+若一个 Hermiticity-preserving lift $J$ 保持所有均值
+$(K_4^c)^\dagger J=K_4^\dagger$ 且使所有方差不增，则对 \eqref{eq:sldvar} 的每个 $Y$ 都有
+\begin{equation}
+ 2\Tr(K_4H)Y-\Tr(K_4\pi)Y^2
+ \le2\Tr(K_4^cH)J(Y)-\Tr(K_4^c\pi)J(Y)^2
+ \le q_{K_4^c\pi}(K_4^cH).
+\end{equation}
+取上确界与 \eqref{eq:sldcounter} 矛盾。因此普通 lift 已不存在，更不可能有 complete lift。
+实际二元信号 $\rho_\pm=(I\pm X/2)/2$ 给出的有限 measured-$\chi^2$ Bob 优势为
+$392045226601531/26368111273140000>0$。
+该证书排除一种上界机制，不意味着普通量子容量或私有容量为正。
+
+\subsection{complete BKM / 相对熵顺序的相关参考反例}
+另一个严格证书使用一个 qubit 参考 $R$。令
+\begin{align}
+ \sigma&=\frac{973}{1000}\left[
+   \frac{27}{100}|\Phi^-\rangle\langle\Phi^-|
+  +\frac{73}{100}|+Y,-Y\rangle\langle+Y,-Y|\right]
+  +\frac{27}{1000}\frac{I_4}{4},\notag\\
+ X_0&=\frac{315(I\otimes Y)-415(Y\otimes I)+694(Y\otimes Y)
+                 -351(X\otimes X)+351(Z\otimes Z)}{2000}.
+ \label{eq:bkmwitness}
+\end{align}
+两者在 $\mathbb Q(i)$ 上精确给定，$\sigma\succeq27I/4000$、$\Tr X_0=0$。
+定义以 bit 为单位的 BKM 二次型
+\begin{equation}
+ b_A(H)=\frac1{\ln2}\int_0^\infty\Tr[H(A+tI)^{-1}H(A+tI)^{-1}]\,dt.
+\end{equation}
+对 $\mathcal E=\id_R\otimes K_4^c$、$\mathcal B=\id_R\otimes K_4$，
+严格外包区间得到
+\begin{equation}
+ \boxed{-0.02163121977956
+ < b_{\mathcal E\sigma}(\mathcal E X_0)
+       -b_{\mathcal B\sigma}(\mathcal B X_0)
+ <-0.02163114052238.}
+ \label{eq:bkmcounter}
+\end{equation}
+证书不信任数值本征分解：用精确 Cayley unitary $U$ 和正有理对角矩阵 $D_0$ 证明
+$\|A-UD_0U^\dagger\|_F\le\eta$，再用 resolvent 恒等式控制
+\begin{equation}
+ |b_A(H)-b_{UD_0U^\dagger}(H)|
+ \le\frac{\eta\|H\|_F^2}{\ln2\,[\lambda_{\min}(D_0)-\eta]^2}.
+ \label{eq:bkmerror}
+\end{equation}
+中心的对数及 radicals 用 70 位外向区间。完整的矩阵、区间算法与每一项误差在所附
+\path{codes/COMPLETE_BKM.md} 和独立验证程序中给出。
+另一条直接 Kraus 的 60 位计算值为 $-0.0216311801509579\ldots$，处于区间内；
+它是独立复算，严格性由外包证书提供。
+
+相对熵沿 $\rho_t=\sigma+tX_0$ 的二阶导正是该 BKM 形式。
+证书还用正定谱下界和三阶余项，验证具体有理态对
+$\rho=\sigma+10^{-14}X_0$ 满足
+\begin{equation}
+ D(\mathcal E\rho\Vert\mathcal E\sigma)
+ -D(\mathcal B\rho\Vert\mathcal B\sigma)<-5\times10^{-31}.
+\end{equation}
+因此环境在任意量子参考下的 complete 相对熵占优这条更强路线同样不成立。
+这不否定无参考的普通相干信息凸性候选，更不否定假设 H。
+
+\section{精确损失恒等式：下一步究竟需要证明什么}
+
+先对有物理后处理的 $\Khat$ 定义
+\begin{equation}
+ \mathcal D_\ell(\tau)=
+ \sum_Cc^{|C|}\!\sum_{\substack{Q\subset C^c\\|Q|>|E|}}
+ (a^{|Q|}e^{|E|}-a^{|E|}e^{|Q|})I(R:A_EX_C)\ge0.
+\end{equation}
+由 \eqref{eq:patternsag}，配对上界的 slack 恰好是上述互信息和。
+再取 $\mathcal P^{\otimes\ell}$ 的 Stinespring $\widehat B\to BZ$，链式法则给出
+\begin{equation}
+ \mathcal L_\ell:=\Ic(\tau,\Khat^{\otimes\ell})-\Ic(\tau,K_4^{\otimes\ell})
+ =I(R:Z|B)\ge0.
+\end{equation}
+所以有精确恒等式
+\begin{equation}
+ \boxed{\Ic(\tau,K_4^{\otimes\ell})=g_\ell S(\tau)
+              -\mathcal D_\ell(\tau)-\mathcal L_\ell(\tau).}
+ \label{eq:exactloss}
+\end{equation}
+两用时 $\mathcal D_2=c\mu[I(R:X_1)+I(R:X_2)]$。
+普通 $C_4^{(2)}=0$ 等价于这两个损失之和至少 $g_2S$，尚未证明。
+
+对于更强的统计比较 $K^{\rm cmp}$，定义
+$\mathcal J_\ell=I(R:B^{\ell}_{\rm cmp})-I(R:B^\ell)\ge0$。
+其非负性由物理增强及 \eqref{eq:hybrid} 的逐项比较证明；它可分成物理后处理损失与若干条件插值缺口。
+此处仅证明信息顺序，未使用物理模拟；因此不能把整个 $\mathcal J_\ell$ 直接认作某个固定后处理环境的条件互信息。
+用新概率定义同样的配对损失 $\mathcal D'_\ell$，有
+\begin{equation}
+ \Ic(\tau,K_4^{\otimes\ell})=g'_\ell S(\tau)
+              -\mathcal D'_\ell(\tau)-\mathcal J_\ell(\tau).
+ \label{eq:newexactloss}
+\end{equation}
+第 26 块继续零值的\emph{确切}剩余命题因而是
+\begin{equation}
+ \mathcal D'_{26}(\tau)+\mathcal J_{26}(\tau)
+ \ge(g'_{26}-1/2)S(\tau)
+ =0.000954721281467\ldots S(\tau),\quad\forall\tau.
+ \label{eq:26target}
+\end{equation}
+右端虽小，输入空间维数为 $2^{26}$。
+该 26 块命题已被最终的退相干比较定理间接解决；它保留在此用于解释改进的机制。
+两用普通 $\Ic\le0$ 的新版本则要求损失之和至少 $g'_2S$，仍未证明。
+对最终 $K_*$ 定义同样的 $\mathcal D^*_\ell$ 及
+$\mathcal J^*_\ell=I(R:B_*^\ell)-I(R:B^\ell)\ge0$，则
+\begin{equation}
+ \Ic(\tau,K_4^{\otimes\ell})=g^*_\ell S(\tau)
+             -\mathcal D^*_\ell(\tau)-\mathcal J^*_\ell(\tau).
+\end{equation}
+首次剩余的纯 flag-TV 边界已变为
+\begin{equation}
+ \mathcal D^*_{60}(\tau)+\mathcal J^*_{60}(\tau)
+ \ge(g^*_{60}-1/2)S(\tau)
+ =0.0000095884925678\ldots S(\tau),\quad\forall\tau.
+\end{equation}
+这依旧不是全局 H；仅把它当作继续验证损失机制的一个明确实验。
+
+这些比较缺口也可写成具体的正算子曲率积分，而非形式上命名的误差。
+此处 $E$ 用 bit 为单位。若 $q(s)=[E(s)-E(0)-sE'(0)]/s^2$，则端点弦缺口等于
+\begin{equation}
+ s^2\int_{-1}^{1}\mathcal G_s(u)
+       \int_0^1r^2(1-r)E''''(ru)\,dr\,du,
+\quad
+ \mathcal G_s(u)=
+ \begin{cases}(1-s)(1+u)/2,&u\le s,\\(1+s)(1-u)/2,&u\ge s.\end{cases}
+\end{equation}
+Green 核为非负，且 $E''''$ 又由负谱积分在部分迹下丢失的量给出。
+对测量及退相干的每个 hybrid 步骤分别使用，连同物理细旗标的条件互信息，
+便得到 $\mathcal J^*_\ell$ 的逐项非负分解。要继续推进，需要对近最优输入证明这些项与边缘 slack 的定量补偿，不能继续全部丢弃。
+
+丢掉这些损失确实有代价。例如 $\tau_Y=(I\otimes I+Y\otimes Y)/4$ 的 GHZ 纯化使
+所有单点 $xz$ rank-one 测量结果都与 $R$ 独立，因此它在 $K^{\rm cmp}$ 上精确达到
+$\Ic=g'_2S>0$。所以仅靠该比较信道不能证明实际信道的普通两用 $\Ic\le0$。
+
+最终 $K_*$ 的经典分支还包含 $Y$ 测量，上述 $\tau_Y$ 不再精确饱和；但熵比上界仍有严格的方法间隙。
+选取局部正交基 $u,u^\perp$ 及 $v,v^\perp$，避开有限个 rank-one POVM 的零概率方向，
+令 $\tau_p=(1-p)|u,v\rangle\langle u,v|+p|u^\perp,v^\perp\rangle\langle u^\perp,v^\perp|$。
+每个局部经典信道的两个条件分布均满支撑，故 $I(R:X_1)+I(R:X_2)=O(p)$，
+而 $S(\tau_p)=h_2(p)\sim p\log_2(1/p)$。两用精确配对式给出
+$\Ic(\tau_p,K_*^{\otimes2})/S(\tau_p)\to g^*_2>0$。
+所以使用最终统计比较而不控制其缺口，同样无法证明实际的普通两用零值。
+
+\section{方法间隙、连续极限与完整 singlet 空间}
+
+\subsection{改变同类旗标权重的严格最优性边界}
+在 Pauli 分支取任意 $L_0=\alpha\id+\beta\mathcal E_{\rm EB}+\gamma\mathcal R$。
+Pauli twirl 不改变三个权重，并使 EB 残余为对角 unital qubit map。
+其 Bloch multipliers 为 $(t-\alpha,u-\alpha,t-\alpha)/\beta$，
+$t=20933/22285,u=19965/22285$，故
+\begin{equation}
+ \beta\ge f(\alpha)=2|t-\alpha|+|u-\alpha|,\quad\gamma=1-\alpha-\beta\ge0.
+\end{equation}
+必要性可由 EB measure--prepare 的 Bloch 矩阵 nuclear norm 至多一直接证明；
+充分性来自有符号坐标测量制备映射的凸组合。
+固定 $\alpha$ 时最小 $\beta=f(\alpha)$ 最大化擦除。
+令 $r=a+e,\mu=a-e,v=\mu/r$，分段求导得到
+\begin{equation}
+ \begin{array}{c|ccc}
+ &\alpha<u&u<\alpha<t&\alpha>t\\\hline
+ \mu'/p_0&-1&1&5\\ r'/p_0&3&1&-3\\
+ v'r^2/p_0&-(r+3\mu)&r-\mu&5r+3\mu
+ \end{array}.
+\end{equation}
+在本题两种比较参数下 $\mu$ 的最小值仍为正，因此 $\mu,v$ 都在 $\alpha=u$ 最小。
+较大 $\mu,v$ 的二元对称三值实验可通过统一随机映射变成较小者：
+先删去多余非零输出，或把部分零输出变成无偏的正负输出，再用对称 bit flip 缩小差异。
+这个同一随机映射适用于两个假设；其乘积映射使总变差不增。
+故本题所取权重在该 branchwise 比较类中同时最小化每个 $g_\ell$。
+
+这精确说明：仅重新优化这类权重，不能使旧物理 flag-TV 判据跨过第七块，
+也不能使新的 entropy-order flag-TV 判据跨过第 26 块。
+更细的 POVM 相关熵界、保留损失或其他比较类仍可能改进；上述最优性没有排除它们。
+完整构造与导数证明在 \path{root/OPTIMAL_FLAG_COMPARISON.md}。
+
+最终退相干比较也有可证明的方法边界。若先提取 $\gamma\mathcal R$，再把剩余部分写成任意轴部分退相干的混合，
+Bloch 矩阵的 nuclear norm 及 Jensen 不等式要求量子旗标权重至少为
+\begin{equation}
+ A(\gamma)=\frac{(t_0+\gamma/2)^2}{1-\gamma},\quad0\le\gamma\le384/22285.
+\end{equation}
+因为各分支的 singular values 为 $(1,|t_j|,|t_j|)$，故
+$\sum_jr_j|t_j|\ge t_0+\gamma/2$、$\sum_jr_j=1-\gamma$，
+从而 $\sum_jr_jt_j^2\ge A(\gamma)$。共同 $t_j$ 的 Pauli 轴分解达到下界。
+取 $a=p_0A(\gamma)$、$e=e_b+p_0\gamma$，$e_b=p_2+p_1(1-s^2)$。
+有
+\begin{equation}
+ A''(\gamma)=\frac{2(t_0+1/2)^2}{(1-\gamma)^3}>0,\quad A'(0)>1,
+ \quad A'(0)e_b-p_0A(0)=\frac{6630788392813}{55869887812500}>0.
+\end{equation}
+于是 $\mu'=p_0(A'-1)>0$；而 $v$ 的导数符号为 $A'e-a$，
+后者导数 $A''e>0$，故 $\mu,v$ 都随 $\gamma$ 严格增加。
+最终的零替换提取 $\gamma=0$ 因而最小化这类比较的全部 flag-TV 系数。
+仅优化这类分支权重无法越过第 60 块；这个结论仍不排除保留 POVM 几何和信息损失的更精细论证。
+
+\subsection{离散到连续：先建立精确字典，再作 Gaussian 分析}
+对任一概率组 $(a,c,e)$、$a>e>0,c>0$，令 $u_n=\Pr(S_n=0)$。
+由 \eqref{eq:monotonewalk}，
+\begin{equation}
+ g_n=\mu\sum_{k=0}^{n-1}u_k,\qquad
+ u_n=\sum_{j=0}^{\lfloor n/2\rfloor}
+ \frac{n!}{j!j!(n-2j)!}(ae)^jc^{n-2j}.
+\end{equation}
+生成函数与 Fourier 表示为
+\begin{equation}
+ \sum_{n\ge0}u_nz^n=\frac1{\sqrt{(1-cz)^2-4aez^2}},\quad
+ u_n=\frac1{2\pi}\int_{-\pi}^{\pi}(c+2\sqrt{ae}\cos\theta)^n\,d\theta.
+\end{equation}
+令 $b=\sqrt{ae}$、$\zeta=c+2b=1-(\sqrt a-\sqrt e)^2<1$。
+积分在零点有唯一最大绝对值，且
+$\ln[(c+2b\cos\theta)/\zeta]=-(b/\zeta)\theta^2+O(\theta^4)$。
+分出远离零点的指数小区间，再用 $x=\sqrt n\theta$ 及 Gaussian 控制收敛，得到
+\begin{equation}
+ u_n\sim\zeta^n\sqrt{\frac{\zeta}{4\pi bn}},\qquad
+ 1-g_n\sim\frac{\mu}{1-\zeta}\zeta^n\sqrt{\frac{\zeta}{4\pi bn}}.
+\end{equation}
+生成函数在 $z=1$ 等于 $1/\mu$，故 $g_n\uparrow1$；任意固定有限 $\lambda$ 的纯 flag-TV 零值判据终将停止。
+有限块证书始终用精确有理数，不用渐近代替。
+
+这是本轮有效的连续化：量子算子先精确约化为旗标统计，然后对其系数作指数倾斜和 Gaussian 局部极限。
+它没有把真正的 multiplicity channel 近似成 Gaussian 信道；后者还需要保留相干及定量熵误差。
+
+\subsection{为什么 236 个物理 qubit 仍不是完整全块结论}
+两块的完整融合空间为
+\begin{equation}
+ M_{8,0}\cong(\mathbb C^2\otimes\mathbb C^2)
+ \oplus(\mathbb C^3\otimes\mathbb C^3)\oplus\mathbb C,\qquad14=4+9+1.
+\end{equation}
+本轮 $K_4^{\otimes2}$ 仅是第一项；其余融合自旋通道以及不同项间的相干尚未纳入。
+一般 product 输入空间维数为 $2^\ell$，完整 $M_{4\ell,0}$ 维数为 $\Cat_{2\ell}$。
+因此不能将 \eqref{eq:59} 写成 $a_{236,2}=0$，也不能由它推出任意物理 236-qubit code 的普通相干信息为零。
+正确含义是：若坚持这一局部 singlet 编码类并用正 $T_2$ 作为见证，首次可能出现的位置已被推到至少第 60 个逻辑块。
+
+\section{对最终 tight 速率的逻辑意义与剩余工作}
+
+前轮的容量保持 normal form 已给出
+\begin{equation}
+ Q(N)=\lim_{n\text{ even}}\frac{a_{n,2}}n=\sup_{n\text{ even}}\frac{a_{n,2}}n.
+\end{equation}
+本轮把 $m=4$ 的联合优化 $\widetilde a_4^{(2)}=0$ 严格闭合，并建立可带量子记忆使用的工具。
+但全块长 H 要求的是完整 $K_m$，而非 $K_4$ 的许多张量积。
+
+对 $\tau_{AC}$ 输入 $K_m\otimes K_m$，输出分别记 $B,D$ 及 $E,F$，有精确式
+\begin{align}
+ T_2(\tau,K_m^{\otimes2})
+ &=T_2(\tau_A,K_m)+T_2(\tau_C,K_m)+\Gamma(\tau),\notag\\
+ \Gamma&=2[I(E:F)-I(B:D)]+I(A:C).
+\end{align}
+令 $s_m(\tau_A)=a_{m,2}-T_2(\tau_A,K_m)$，则
+\begin{equation}
+ \widetilde a_m^{(2)}-2a_{m,2}
+ =\max_\tau[\Gamma(\tau)-s_m(\tau_A)-s_m(\tau_C)].
+ \label{eq:Hidentity}
+\end{equation}
+真正需要控制的是\emph{关联增益减去边缘次优性}，不是裸的 $\Gamma$。
+前轮的充分假设 H 仍未证明：存在与未知容量无关的显式 $G$，对全部偶数 $m$，
+\begin{equation}
+ \widetilde a_m^{(2)}-2a_{m,2}\le G\sqrt{m\log_2(m+1)}.
+ \tag{H}
+\end{equation}
+如果 H 成立，前轮已闭合的融合约化和长度移位处理给出：所有偶数 $L\ge16$，
+\begin{equation}
+ R_L\le R_*\le R_L+(235+10G)\sqrt{\frac{\log_2(L+1)}L},\qquad
+ R_L=\max_{\substack{L\le r\le2L\\r\text{ even}}}\frac{a_{r,2}}r.
+ \label{eq:window}
+\end{equation}
+窗口长度用 $L$，固定物理信道的容量用 $R_*$，两者含义不同。
+H 只是充分机制；最终 tight bound 也可能经其他 converse 证明。
+
+\begin{center}
+\begin{tabular}{p{.27\linewidth}p{.33\linewidth}p{.31\linewidth}}
+\toprule
+大命题的结构环节 & 本轮状态 & 下一突破的意义\\\midrule
+原问题与完整 singlet 正则化等价 & 继承，容量保持 & 确保研究的仍为同一速率。\\
+量子记忆/条件测量不等式 & 本轮证明 sharp 系数及条件比较 & 支持有相关输入的分支控制。\\
+有限 $K_4$ 联合优化 & $B_4=0$；乘积编码类扩展至 59 块 & 排除小块 $T_2$ 激活，给出已验证基准。\\
+完整融合、任意自旋与相干 & 旧约化误差已知，新联合最优未解 & 从局部乘积类走向真正 $K_m$。\\
+全块长净增益 H & 仍开放 & 把有限块值转成显式渐近 converse。\\
+有限窗口的严格上下证书与可达码匹配 & 仍开放，端点未变 & 才能给出数值 tight 区间或闭式容量。\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+下一轮应以一个主命题聚焦、四路协作为执行方式。
+优先主线是把条件插值缺口与边缘次优性放进同一个损失泛函，
+先在完整 $M_{8,0}$（包含 $j=1,2$ 和跨扇区相干）上检验其是否控制式 \eqref{eq:Hidentity}。
+若继续留在 $K_4$，普通两用 $\Ic\le0$ 的精确损失不等式比单纯扩大 zero-$T_2$ 表更有结构价值。
+
+四路任务应为：（1）推导损失补偿及其饱和条件；（2）生成完整融合 CP/互补核并给上下证书；
+（3）寻找能接近同一损失前沿的编码，而不只优化 $\lambda=2$；
+（4）用纯态 padding、稀有先验、量子参考和跨扇区相干独立审查。
+主控继续检查每个局部结果能否进入 H 或另一条明确的最终 converse 链。
+已经被严格否定的 complete signed-lift / complete 相对熵占优路线不应再当作默认小引理。
+
+\section{复算、证据等级及交付内容}
+
+严格有限结论来自解析证明与外向/精确有理证书，而非优化器的负结果。
+本轮还做了 720 次 $\Ic,T_2$ 联合态优化、300 次 $\Ic/S$ 优化及 1500 个联合 BKM Hessian 样本；
+它们没有给出正的普通相干信息见证，亦不构成全域零值或凸性证明。
+直接把逻辑输入编码到八个物理 qubit 并施加式 \eqref{eq:model}，与压缩九分支熵计算的最大差异约 $2.2\times10^{-15}$，
+只作为模型实现的独立数值复核。
+
+严格复算入口、依赖版本和逐项结果在 \path{reproduce_round5.py} 及
+\path{reproducibility/root_verification.json}。
+几项核心整数证书只用 Python 标准库；complete BKM 外包证书额外依赖 SymPy。
+数值发现脚本与严格验证器在文件名、JSON 和说明中区分。
+报告附带完整推导笔记、明确失败条件、源代码及证书，不打包临时依赖目录。
+
+最终结论是：本轮闭合了指定的有限块主目标，并通过文献中的高阶熵积分公式获得了可迭代的条件工具；
+原始 tight 容量尚未闭合。剩余难点已收敛为完整融合结构中的净关联补偿及其全块长控制，而非再假定一个普适信息占优顺序。

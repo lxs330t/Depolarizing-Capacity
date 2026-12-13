@@ -1,0 +1,1 @@
+Subset of Noto Serif CJK SC Regular, from https://github.com/notofonts/noto-cjk/tree/main/Serif . Source font: https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf . Subset renamed RoundFiveSerifSubset, licensed under the bundled OFL.txt. Original copyright notices retained.

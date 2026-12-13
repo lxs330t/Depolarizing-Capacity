@@ -1,0 +1,4315 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundTwentySerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundTwentySerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundTwentySerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\setkeys{Gin}{keepaspectratio}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第二十轮：正响应核、局部重优化与条件信息输运},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第二十轮完整研究记录}
+\fancyhead[R]{2026-10-22}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}正响应核、局部重优化与条件信息输运\\单向 tight \(\sup m/n\) 第二十轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 22 日（Asia/Shanghai）}
+\allowdisplaybreaks[2]
+\begin{document}
+\maketitle
+\begin{abstract}
+实际联合增益的有效尾界与最终 tight rate 仍开放。本轮证明局部比较态的软支撑修复具有可求和得分成本；共同均值集合的梯度漂移精确消去。带任意固定量子条件系统的局部退极化响应具有一个正测度表示，导出矩、Loewner 约束、尖锐质量界与同输入联合／边缘测度序。实际正噪声上的参数输运为线性，可使小噪声缓冲的尾成本降至 \(O(1/n)\)。完整 singlet 与完整参考的精确区间证书证明变化条件修正具有两种符号，正确共同环境链中则可精确累计。报告保留完整分支证明、独立审查、文献适用条件及未闭合接口；没有宣称新的容量数值区间。
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\tableofcontents
+\clearpage
+\hypertarget{ux7b2cux4e8cux5341ux8f6eux6b63ux54cdux5e94ux6838ux5c40ux90e8ux6bd4ux8f83ux6001ux4feeux590dux4e0eux771fux5b9eux6761ux4ef6ux4fe1ux606fux8f93ux8fd0}{%
+\section{第二十轮：正响应核、局部比较态修复与真实条件信息输运}\label{ux7b2cux4e8cux5341ux8f6eux6b63ux54cdux5e94ux6838ux5c40ux90e8ux6bd4ux8f83ux6001ux4feeux590dux4e0eux771fux5b9eux6761ux4ef6ux4fe1ux606fux8f93ux8fd0}}
+
+本轮围绕实际 \(G_n\)
+的可求和尾界完成四路推导、主控独立推导和交叉审查。最终尾界仍未证明，也没有新的容量数值区间。新增的主要内容是：带任意量子记忆的正响应核及同输入联合／边缘测度序；具有可求和得分成本的外部比较态支撑修复；正噪声区间上的线性参数输运；以及完整
+singlet、完整参考下变化条件信息的严格反例和正确累计修复。
+
+``本轮推导''表示相对上一轮记录新增，不声称文献优先性。正积分工具来自
+Frenkel，软支撑正则化属于 skew/telescopic relative
+entropy。下文明确区分已证、条件性和未闭合结论；后附完整分支推导、文献适用条件与独立审查。
+
+\hypertarget{ux539fux59cbux4efbux52a1ux4e0eux5171ux540cux7b26ux53f7}{%
+\subsection{1.
+原始任务与共同符号}\label{ux539fux59cbux4efbux52a1ux4e0eux5171ux540cux7b26ux53f7}}
+
+退极化参数 \(p\) 是总非恒等 Pauli 概率： \[
+\mathcal N_p=(1-p)\operatorname{id}
++\frac p3\sum_{a=x,y,z}\operatorname{Ad}_{\sigma_a},
+\qquad \eta_p=1-\frac{4p}3.
+\tag{O20.1}
+\] 资源态为
+\(\rho_p=(\operatorname{id}\otimes\mathcal N_p)(\Phi_2)\)。只允许 Alice
+到 Bob 的单向 LOCC；误差趋零时的最优 EPR 产出率沿用已有操作归约，为
+\(R(p)=Q(\mathcal N_p)\)。本轮没有研究双向
+LOCC，也没有把已有操作等价当作新证明。
+
+对偶数 \(n\)，\(A_n=M_{n,0}\) 是完整物理 singlet
+空间，\(K_{n,p}=\mathcal N_p^{\otimes n}\circ\operatorname{Ad}_{V_n}\)。参考
+\(R\) 始终是完整输入纯化，\(E\) 始终是整个实际互补输出。定义 \[
+\begin{aligned}
+t_K(\tau)&=2I_c(\tau,K)-S(\tau)=S(\tau)-2I(R:E),\\
+a_n&=\max_{\mathcal S(A_n)}t_{K_{n,p}},\\
+b_n&=\max_{\mathcal S(A_n\otimes A_n)}t_{K_{n,p}\otimes K_{n,p}},\\
+G_n&=b_n-2a_n,\qquad f_n=a_{2n}-b_n.
+\end{aligned}
+\tag{O20.2}
+\] \(A_n\otimes A_n\) 是 \(A_{2n}\) 的真子空间。已有精确结构为 \[
+R-\frac{a_n}{n}
+=\sum_{j\ge0}\frac{G_{2^jn}+f_{2^jn}}{2^{j+1}n}.
+\tag{O20.3}
+\] 融合尾已有显式 \(O(\sqrt{\log n/n})\) 上界。定性结论 \(G_n/n\to0\)
+以及非负级数收敛也已知道；目标是有效误差模数。
+
+令 \(\delta_n(\rho)=a_n-t_K(\rho)\)。直接熵展开给出 \[
+\begin{aligned}
+\Xi_n(\tau)&=I(A_1:A_2)-2I(B_1:B_2)+2I(E_1:E_2),\\
+t_{12}(\tau)&=t_1(\tau_1)+t_2(\tau_2)+\Xi_n(\tau),\\
+G_n&=\max_\tau\left[\Xi_n(\tau)-\delta_n(\tau_1)-\delta_n(\tau_2)\right].
+\end{aligned}
+\tag{O20.4}
+\]
+主问题是相关性在支付局部重优化损失之后还能兑现多少收益；原始相关很大，并不意味着
+\(G_n\) 很大。
+
+\hypertarget{ux652fux6491ux4feeux590dux7684ux5f97ux5206ux6210ux672cux53efux4ee5ux663eux5f0fux6c42ux548c}{%
+\subsection{2.
+支撑修复的得分成本可以显式求和}\label{ux652fux6491ux4feeux590dux7684ux5f97ux5206ux6210ux672cux53efux4ee5ux663eux5f0fux6c42ux548c}}
+
+设 \(\alpha\) 是实际局部精确优化器，\(\rho\) 是任意合法局部均值。选择 \[
+\beta_q=(1-q)\alpha+q\rho,\qquad0<q<1.
+\tag{O20.5}
+\] 令 \(\chi_A,\chi_B,\chi_E\) 是这个二元集合的输入、Bob、完整环境
+Holevo 信息。严格展开得分： \[
+t(\beta_q)=(1-q)a_n+qt(\rho)+2\chi_B-2\chi_E-\chi_A.
+\] 由 \(0\le\chi_B,\chi_E\le\chi_A\le h_2(q)\)， \[
+\boxed{\delta_n(\beta_q)\le q\delta_n(\rho)+3h_2(q),\qquad
+D_{\max}(\rho\Vert\beta_q)\le\log_2(1/q).}
+\tag{O20.6}
+\] 不需要 \(t\) 的凹性。对有限或可数保持均值的分支集合
+\(\rho=\sum_hp_h\eta_h\)，Donald 恒等式给出 \[
+\boxed{\sum_hp_hD(\eta_h\Vert\beta_q)
+=\chi_A+D(\rho\Vert\beta_q)
+\le\chi_A+\log_2(1/q).}
+\tag{O20.7}
+\] Bob 和完整真实环境的版本同样成立，没有逐分支 \(1/p_h\) 代价。
+
+取 \(q_k=(k+1)^{-3}\)，由 \(\log_2\dim A_k\le k\) 和
+\(\delta_k(\rho)\le4k\)， \[
+\delta_k(\beta_k)\le e_k:=
+\frac4{(k+1)^2}
++\frac{9\log_2(k+1)+3\log_2e}{(k+1)^3}.
+\] 积分比较得到 \[
+\boxed{\sum_{k\ge n}e_k
+\le\frac4n+
+\frac{\frac92\log_2n+\frac{15}4\log_2e}{n^2}.}
+\tag{O20.8}
+\] 其中 \[
+\int_n^\infty\frac{\log_2x}{x^3}\,dx
+=\frac{\log_2n}{2n^2}+\frac1{4n^2\ln2}.
+\]
+因此支撑修复的得分成本已可在全部长度上累计。每次中心变换的对数散度成本本身还不能独立重复收费。
+
+\hypertarget{ux5fc5ux987bux533aux5206ux5355ux6001ux6f02ux79fbux4e0eux5171ux540cux5747ux503cux7684ux96c6ux5408ux6d88ux53bb}{%
+\subsection{3.
+必须区分单态漂移与共同均值的集合消去}\label{ux5fc5ux987bux533aux5206ux5355ux6001ux6f02ux79fbux4e0eux5171ux540cux5747ux503cux7684ux96c6ux5408ux6d88ux53bb}}
+
+定义 \[
+\Psi_\beta(\rho)=2D(K\rho\Vert K\beta)
+-2D(K^c\rho\Vert K^c\beta)-D(\rho\Vert\beta),
+\] 以及 \[
+H_\beta=\log_2\beta+
+2(K^c)^\dagger\log_2K^c\beta-2K^\dagger\log_2K\beta.
+\] 在共同支撑内，严格熵展开为 \[
+\boxed{t(\rho)=t(\beta)-\Psi_\beta(\rho)
++\operatorname{Tr}[(\rho-\beta)H_\beta].}
+\tag{O20.9}
+\]
+精确优化器的驻点条件只能在其优化支撑内使最后一项为零。近最优不等于近似驻点。
+
+本轮证明这个误用会产生实际线性错误。对 \(n=4m\)、固定
+\(0<p\le1/1024\)，完整 \(A_4\) 的均匀态 \(\omega_4\) 满足
+\(t(\omega_4)>57/64\)，从而 \[
+a_n(p)\ge\frac{57}{256}n.
+\tag{O20.10}
+\] 证明使用 \(S(B)\ge1\)、\(S(E)\le4h_4(p)\)，故
+\(t(\omega_4)\ge1-8h_4(p)\)。任取合法纯态 \(\rho\)，其得分为零。将其以
+\(q=(n+1)^{-3}\) 混入精确优化器，得到上述软中心 \(\beta\)。它的缺口为
+\(O(n^{-2})\)，但令 \(L=3\log_2(n+1)\)，数据处理只给出
+\(-3L\le\Psi_\beta(\rho)\le L\)。所以 \[
+\operatorname{Tr}[(\rho-\beta)H_\beta]
+\le-\frac{57}{256}n+e_n+3\log_2(n+1).
+\tag{O20.11}
+\] 这是实际 singlet 域上的一阶漂移障碍，不否定软支撑修复本身。
+
+另一方面，两个真实集合若确实具有同一个均值
+\(\mu\)，则在任意固定兼容中心下，一阶漂移的集合平均完全相同。因此 \[
+\boxed{\mathbb E_Wt-\mathbb E_Jt
+=-\mathbb E_W\Psi_\beta+\mathbb E_J\Psi_\beta.}
+\tag{O20.12}
+\] 对乘积软局部中心，剩余项仍精确包含
+\(\mathbb E_W\Xi-\mathbb E_J\Xi\)。它是有符号的输入、Bob
+与完整环境相关响应。真实 \(J\) 投影可以 steering
+第二块，不能删除第二块条件得分。共同均值消去修复了合法性，但没有给剩余量的大小或方向。
+
+\hypertarget{ux540cux4e00ux6b63ux6d4bux5ea6ux63a7ux5236ux6574ux6761ux56faux5b9aux6761ux4ef6ux566aux58f0ux54cdux5e94}{%
+\subsection{4.
+同一正测度控制整条固定条件噪声响应}\label{ux540cux4e00ux6b63ux6d4bux5ea6ux63a7ux5236ux6574ux6761ux56faux5b9aux6761ux4ef6ux566aux58f0ux54cdux5e94}}
+
+取任意量子态 \(\rho_{VCQ}\)，物理 qubit 为 \(Q\)，量子记忆 \(V,C\)
+任意。只改变 \(Q\) 的噪声，保持其他操作和 \(C\) 不变： \[
+\sigma=\frac{I_Q}2\otimes\rho_{VC},\qquad
+\rho_\lambda=\sigma+\lambda(\rho-\sigma),\qquad
+F(\lambda)=I(V:Q\mid C)_{\rho_\lambda}.
+\tag{O20.13}
+\] 保留率 \(\lambda=1-4p/3\)。存在与 \(\lambda\) 无关的有限正测度
+\(\nu\)，支撑在 \([-3,1]\)，使 \[
+\boxed{F(\lambda)=\lambda^2\int_{-3}^{1}
+\frac{d\nu(x)}{1-\lambda x}.}
+\tag{O20.14}
+\] 它把同一输入在不同噪声点的响应关联起来。
+
+证明的关键是保留非负数据处理缺口。令
+\(T=\operatorname{Tr}_V\)、\(\Delta=\rho-\sigma\)，则 \[
+F(\lambda)=D(\rho_\lambda\Vert\sigma)
+-D(T\rho_\lambda\Vert T\sigma).
+\] 定义 \[
+h(u)=\operatorname{Tr}(\sigma+u\Delta)_-
+-\operatorname{Tr}T(\sigma+u\Delta)_-\ge0.
+\] Pauli twirl 给出 \(\rho\preceq4\sigma\)，所以 \(h(u)=0\) 于
+\([-1/3,1]\)。Frenkel 积分公式作 \(u=(1-t)\lambda\) 替换后， \[
+F(\lambda)=\frac{\lambda^2}{\ln2}
+\int_{\mathbb R}\frac{h(u)}{|u|^3(1-\lambda/u)}\,du.
+\tag{O20.15}
+\] 把正测度 \(h(u)du/(\ln2|u|^3)\) 经 \(x=1/u\)
+推前，即得(O20.14)。这并非把两个独立的 BKM 界相减。
+
+令 \(J=F/\lambda^2\)、\(H=\lambda J\)。任意有限内点集合的矩阵 \[
+\boxed{\left(
+\frac{H(\lambda_i)-H(\lambda_j)}{\lambda_i-\lambda_j}
+\right)_{ij}\succeq0}
+\tag{O20.16}
+\] 对角项取导数。因为
+\(L_{ij}=\int d\nu(x)/[(1-\lambda_ix)(1-\lambda_jx)]\)，它是 Gram
+矩阵。矩 \(m_k=\int x^kd\nu\) 的 Hankel
+矩阵及支撑局部化矩阵同样半正定。Cauchy-Schwarz 进一步给出 \[
+JJ''\ge2(J')^2,\qquad
+\boxed{\frac{d^2}{d\lambda^2}\frac{\lambda^2}{F(\lambda)}\le0}
+\quad(F>0).
+\tag{O20.17}
+\] 正测度总质量有尖锐的记忆维数无关界 \[
+\boxed{\nu([-3,1])\le\frac3{2\ln2}.}
+\tag{O20.18}
+\] 其证明将 \(F''(0)\) 写成 BKM 数据处理缺口，并用
+\(g_\sigma(\Delta)\le\operatorname{Tr}\Delta\sigma^{-1}\Delta\le3\)。
+最大纠缠 \(VQ\)、平凡 \(C\) 取等。Bell 例子的密度为 \((x+3)/(4\ln2)\) 于
+\([-3,0]\)，以及 \(3(1-x)/(4\ln2)\) 于 \([0,1]\)。 前三矩为
+\(3/(2\ln2),-1/\ln2,7/(4\ln2)\)。精确有理数矩阵验证和非交换积分诊断均已完成。
+
+\hypertarget{ux5b9eux9645ux540cux8f93ux5165ux7684ux8054ux5408ux8fb9ux7f18ux54cdux5e94ux5177ux6709ux6b63ux6d4bux5ea6ux5e8f}{%
+\subsection{5.
+实际同输入的联合／边缘响应具有正测度序}\label{ux5b9eux9645ux540cux8f93ux5165ux7684ux8054ux5408ux8fb9ux7f18ux54cdux5e94ux5177ux6709ux6b63ux6d4bux5ea6ux5e8f}}
+
+在合法两块输入的完整纯化 \(RA_1A_2\) 中，\(Q\) 属于第一块，\(C_1\)
+是其余 Bob 输出，第二块实际扩张为 \(A_2\to B_2E_2\)。定义 \[
+F_L=I(RA_2:Q_\lambda\mid C_1),\qquad
+F_J=I(R:Q_\lambda\mid C_1B_2).
+\] 局部参考包含另一块原输入。合法链式法则给出 \[
+\boxed{F_L-F_J=
+I(B_2:Q_\lambda\mid C_1)
++I(E_2:Q_\lambda\mid RC_1B_2).}
+\tag{O20.19}
+\] 四项来自同一个实际算子 pencil 的边缘，负部分积分之前即逐点相消，故 \[
+\boxed{\nu_L=\nu_J+\nu_{B_2}+\nu_{E_2},
+\qquad\nu_L-\nu_J\ge0.}
+\tag{O20.20}
+\] 相应的固定输入相关得分满足 \[
+\Xi(\lambda)-\Xi(0)
+=-2\lambda^2\int\frac{d(\nu_L-\nu_J)(x)}{1-\lambda x}.
+\tag{O20.21}
+\]
+这是真实量子记忆下的共同可实现性结构。不过这里比较的是联合输入自己的边缘；定义
+\(a_n\)
+的外部局部优化器可以具有不同输入与不同响应测度。本定理没有提供跨不同优化输入的测度序。
+
+\hypertarget{ux53d8ux5316ux6761ux4ef6ux7cfbux7edfux7684ux771fux5b9eux4feeux6b63ux6709ux6b63ux6709ux8d1f}{%
+\subsection{6.
+变化条件系统的真实修正有正有负}\label{ux53d8ux5316ux6761ux4ef6ux7cfbux7edfux7684ux771fux5b9eux4feeux6b63ux6709ux6b63ux6709ux8d1f}}
+
+若条件系统经过真实增量 \(C\to C'F\)，则 \[
+\begin{aligned}
+&I(V:Q\mid C')-I(V:Q\mid C'F)\\
+&\quad=I(V:F\mid C')-I(V:F\mid C'Q)=:\Gamma.
+\end{aligned}
+\tag{O20.22}
+\] \(\Gamma\) 不能直接当作非负信用。
+
+本轮先给出全秩、实际 IID Pauli 噪声下的经典三比特反例：CMI
+可在指定正噪声内点严格为零，其他噪声点严格正。该例不属于 singlet
+域，范围单列。
+
+更强的独立证书直接位于完整 \(A_4\)。取 \(\omega_4=I_{A_4}/2\) 的完整参考
+\(R\)，\(Q=B_1,C=B_{234}\)，所有 qubit 同时噪声 \(p\) 时记
+\(F_R(p)=I(R:B_1\mid B_{234})\)。精确谱与有理对数区间给出 \[
+\begin{aligned}
+F_R(1/1000)&\in
+[0.01460359142331330605,\;0.01460359142331330610],\\
+F_R(1/100)&\in
+[0.09844719922109553967,\;0.09844719922109553972].
+\end{aligned}
+\tag{O20.23}
+\]
+它增长超过六倍，否定将固定条件收缩因子直接搬到全部输出同步噪声的路线。
+
+同一实际完整参考中，\(\Gamma\) 也有两种符号。固定 \(Q\) 噪声
+\(1/1000\)，条件三粒子从 \(1/1000\) 变至 \(1/100\)， \[
+\Gamma\in
+[0.09738063446538001122,\;0.09738063446538001131].
+\] 固定 \(Q\) 噪声 \(11/50\)，条件三粒子从 \(11/50\) 变至 \(49/200\)，
+\[
+\Gamma\in
+[-0.00266755493872088692,\;-0.00266755493872088683].
+\tag{O20.24}
+\] 证书使用有理矩阵的特征多项式、Sturm
+隔离与带误差界对数级数；不是浮点符号猜测。
+
+把固定 \(A_4\) 模块放在精确 \(A_{n-4}\) 优化器旁，合法输入相对 \(a_n\)
+的缺口至多19；联合最优核心的版本缺口至多35。因此不能对所有常数缺口输入无条件套用固定条件收缩。此结论没有精确优化器声明，也不反驳带缺口、概率权重或选择规则的补偿定理。缺口只在起点均匀噪声处认证；固定模块贡献为
+\(O(1)\)，不反驳允许 \(o(n)\) 累计误差或选择特殊精确优化器的定理。
+
+\hypertarget{ux4e00ux4e2aux5171ux540cux65b0ux73afux5883ux53efux4ee5ux5728ux6574ux6761ux94feux4e2dux53eaux6536ux8d39ux4e00ux6b21}{%
+\subsection{7.
+一个共同新环境可以在整条链中只收费一次}\label{ux4e00ux4e2aux5171ux540cux65b0ux73afux5883ux53efux4ee5ux5728ux6574ux6761ux94feux4e2dux53eaux6536ux8d39ux4e00ux6b21}}
+
+整条链若共享同一个 \(C\to C'F\)，则 \[
+\begin{aligned}
+\Gamma_j
+&=I(V:Q_j\mid Q_{<j}C')-I(V:Q_j\mid Q_{<j}C'F)\\
+&=I(V:F\mid C'Q_{<j})-I(V:F\mid C'Q_{\le j}).
+\end{aligned}
+\] 所以 \[
+\boxed{\sum_{j=1}^m\Gamma_j
+=I(V:F\mid C')-I(V:F\mid C'Q^m),\qquad
+\left|\sum_j\Gamma_j\right|\le2S(F).}
+\tag{O20.25}
+\] 不再额外乘目标粒子数
+\(m\)。这要求共同状态、共同扩张与共同条件链；换成各自独立优化的条件态后不能形式相消。正噪声区间还能用下节线性模数，支付条件块
+\(k\) 个 qubit 的 \(O(k\delta)\) 位移成本。
+
+\hypertarget{ux5b9eux9645ux6b63ux566aux58f0ux4e0aux7684ux7ebfux6027ux53c2ux6570ux8f93ux8fd0ux4e0eux6761ux4ef6ux6027ux5c3eux754c}{%
+\subsection{8.
+实际正噪声上的线性参数输运与条件性尾界}\label{ux5b9eux9645ux6b63ux566aux58f0ux4e0aux7684ux7ebfux6027ux53c2ux6570ux8f93ux8fd0ux4e0eux6761ux4ef6ux6027ux5c3eux754c}}
+
+对任意 qubit 与任意量子记忆，在 \(0<p<3/4\) 内真实退极化输出满足 \[
+\frac{2p}{3}I_Q\otimes\rho_C
+\preceq\rho_{QC}(p)\preceq2I_Q\otimes\rho_C.
+\tag{O20.26}
+\] 下界来自实际替换分量，上界来自 qubit pinching。因此在共同正支撑上 \[
+\log_2(2p/3)I\preceq
+\log_2\rho_{QC}(p)-I_Q\otimes\log_2\rho_C
+\preceq I.
+\] 无需对易假设。条件模对数的谱振幅至多
+\(\log_2(3/p)\)，半个导数迹范数至多1，故 \[
+\left|\frac d{dp}S(Q\mid C)\right|
+\le\log_2(3/p).
+\tag{O20.27}
+\] 固定完整参考的输出 hybrid 每次改变一个物理 qubit；\(I_c\)
+的变化是两个小维数条件熵之差。积分得 \[
+\boxed{|t_{n,p}(\tau)-t_{n,q}(\tau)|
+\le4n|p-q|\log_2\frac3{\min(p,q)}}.
+\tag{O20.28}
+\] 对全部合法输入、\(0<p,q<3/4\) 成立。最大化并使用噪声单调性， \[
+\boxed{|G_n(p)-G_n(q)|
+\le8n|p-q|\log_2\frac3{\min(p,q)}}.
+\tag{O20.29}
+\] 零噪声端另用 Winter 的一般模数，不延伸这个发散常数。
+
+因此，若未来证明实际缓冲比较 \[
+\boxed{b_n(p)\le2a_n(p-\kappa/n)+Cn^\beta,\qquad\beta<1,}
+\tag{O20.30}
+\] 在紧区间 \(I=[p_-,p_+]\Subset(0,1/4)\) 上有显式常数与起始块长，那么对
+\(n\ge\max(n_0,2\kappa/p_-)\)， \[
+\boxed{\mathcal T_G(n,p)\le
+\frac{8\kappa\log_2(6/p_-)}n+
+\frac{Cn^{\beta-1}}{2-2^\beta}.}
+\tag{O20.31}
+\] 证明先得
+\(G_m(p)\le8\kappa\log_2(6/p_-)+Cm^\beta\)，再做二进尺度求和。这是条件性推论；式(O20.30)仍是未证明的物理命题。技术噪声缓冲成本已降到
+\(O(1/n)\)，并未由此证明联合优化收益受控。
+
+\hypertarget{ux6587ux732eux8fc1ux79fbux4e0eux6700ux540eux7f3aux53e3}{%
+\subsection{9.
+文献迁移与最后缺口}\label{ux6587ux732eux8fc1ux79fbux4e0eux6700ux540eux7f3aux53e3}}
+
+查阅覆盖信道比较与 reverse
+DPI、完整／条件收缩系数、非交换近似张量化与统计力学条件期望、熵累积、信息组合与熵幂、低噪声展开、相对熵凸优化和容量认证。没有把只读到摘要的来源作为定理前提。
+
+近期条件收缩文献明确区分
+ordinary、complete、conditional、product-reference 与 stabilized
+conditional
+系数。局部优化器支撑上的普通比较，不自动满足更强量子旁信息假设。固定点相对熵的两条收缩不等式也不能直接相减成为
+receiver-minus-bath 定理。
+
+实际 \(A_4\) 的两个正交 singlet
+编码还能满足每个单环境均不含逻辑比特信息，却有 \[
+I(X:E_1E_2)\ge p(1-p)h_2(1/3)>0.
+\tag{O20.32}
+\] 独立复制使整个环境信息线性增长；信息来自同一 one-error
+扇区的误差位置相干。单站点盲性因此不能替代熵累积所需的条件非信号性。这个模块没有全局近最优声明。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+层次
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+本轮状态
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+对容量目标的作用
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+外部比较态支撑 & 已修复，得分成本可求和 & 消除独立技术障碍 \\
+真正共同均值的中心漂移 & 精确相消 & 避免逐分支谱和稀有概率代价 \\
+同输入局部响应 & 正测度、矩与 Loewner 约束 & 给出共同可实现性结构 \\
+同输入联合／边缘响应 & 正测度序 & 保留完整量子记忆与局部参考 \\
+变化条件系统 & 有符号真实环境修复，共同链只收费一次 &
+控制兼容的小噪声输运 \\
+外部局部重优化后的跨尺度收益 & 仍缺物理补偿 & 实际 \(G\) 尾界开放 \\
+新容量区间／解析 tight 公式 & 未得到 & 不宣称数值端点改善 \\
+\end{longtable}
+
+现在更准确的缺口是：同一真实输入的噪声响应已有可检查的正核约束，但外部局部优化器可能改变输入、支撑和条件相关。如何由局部缺口与有符号环境响应支付这种改变的净收益，并在尺度上累计，仍需新约束。
+
+下一步可主攻(O20.30)或足以推出它的局部引理。必须保留共同源和局部重优化缺口，不把各正测度独立优化；必须用同一个真实新环境累计变化条件项。任何声称
+\(G_n\) 已受控的结论，都应实际代入(O20.3)得到显式趋零误差，不得用未知
+\(nR-a_n\) 充当可计算误差。
+
+\hypertarget{ux9a8cux8bc1ux8303ux56f4}{%
+\subsection{10. 验证范围}\label{ux9a8cux8bc1ux8303ux56f4}}
+
+全块长结论由解析证明承担。有限维浮点计算只核对公式；严格反例由有理矩阵、特征多项式、Sturm
+根隔离和对数区间承担。完整源文件保留脚本、证书、原始文献定理位置、未闭合状态和分支推导。
+
+反例只否定明确候选引理，不证明最终 tight
+目标不可能。有效正则化尾、解析容量公式和匹配可达构造，仍是不同完成标准。
+
+\clearpage
+
+\hypertarget{a20-external-local-centers-with-summable-score-cost}{%
+\section{A20: external local centers with summable score
+cost}\label{a20-external-local-centers-with-summable-score-cost}}
+
+All logarithms and entropies are base 2. The results below hold for
+every finite-dimensional channel, hence in particular for the actual
+complete-singlet channels at every \texttt{0\textless{}p\textless{}1/4}.
+They repair support and averaged center change. They do \textbf{not}
+prove quantum-memory amplification, an effective gain tail, or an
+analytic capacity formula.
+
+\hypertarget{a20.1.-score-and-mixing-identities}{%
+\subsection{A20.1. Score and mixing
+identities}\label{a20.1.-score-and-mixing-identities}}
+
+Let \texttt{N:A-\textgreater{}B} be a channel, let
+\texttt{N\^{}c:A-\textgreater{}E} be its entire complement, and put
+
+\[
+t_N(\rho)=2S(N\rho)-2S(N^c\rho)-S(\rho),\qquad
+a(N)=\max_{\rho\in\mathcal S(A)}t_N(\rho),\qquad
+\delta_N(\rho)=a(N)-t_N(\rho).
+\tag{A20.1}
+\]
+
+The legal density-operator domain is the full state space of the
+declared input subspace. Let \texttt{alpha} be an exact maximizer
+(existence follows from finite-dimensional compactness and entropy
+continuity). For arbitrary legal \texttt{rho} and
+\texttt{0\textless{}q\textless{}1}, define a different lawful local
+comparison state
+
+\[
+\beta_q=(1-q)\alpha+q\rho.
+\tag{A20.2}
+\]
+
+It is allowed to depend on \texttt{rho}: it is still one state on the
+same local input space, not a correlated two-block comparator or an
+operation on an inaccessible purifier.
+
+For \texttt{X=A,B,E}, let \texttt{chi\_X} denote the Holevo information
+of the binary ensemble \texttt{\{1-q,alpha;q,rho\}} after the identity,
+\texttt{N}, or \texttt{N\^{}c}. Expanding each entropy gives the exact
+equality
+
+\[
+t_N(\beta_q)
+=(1-q)t_N(\alpha)+qt_N(\rho)
++2\chi_B-2\chi_E-\chi_A.
+\tag{A20.3}
+\]
+
+Data processing gives
+\texttt{0\textless{}=chi\_B,chi\_E\textless{}=chi\_A\textless{}=h\_2(q)}.
+Consequently
+
+\[
+\boxed{0\le\delta_N(\beta_q)
+\le q\delta_N(\rho)+3h_2(q).}
+\tag{A20.4}
+\]
+
+The lower bound uses optimizing alpha, not concavity of \texttt{t}. In
+fact \texttt{t} need not be concave.
+
+For any input state,
+\texttt{-S(rho)\textless{}=I\_c(rho,N)\textless{}=S(rho)}. The upper
+inequality follows from \texttt{I(R:B)\textless{}=2S(R)} on a
+purification, and the lower from \texttt{I(R:B)\textgreater{}=0}. Hence
+
+\[
+-3S(\rho)\le t_N(\rho)\le S(\rho),\quad
+0\le a(N)\le\log\dim A,\quad
+0\le\delta_N(\rho)\le4\log\dim A.
+\tag{A20.5}
+\]
+
+The lower bound on \texttt{a} uses any pure input, whose Bob and
+entire-environment entropies agree and whose score is zero.
+
+\hypertarget{a20.2.-support-repair-and-aggregate-branch-comparison}{%
+\subsection{A20.2. Support repair and aggregate branch
+comparison}\label{a20.2.-support-repair-and-aggregate-branch-comparison}}
+
+\textbf{Theorem A20.1.} For the center (A20.2),
+
+\[
+\rho\preceq q^{-1}\beta_q,\qquad
+D_{\max}(\rho\Vert\beta_q)\le\log(1/q),\qquad
+D(\rho\Vert\beta_q)\le\log(1/q).
+\tag{A20.6}
+\]
+
+Let \texttt{rho=sum\_h\ p\_h\ eta\_h} be any finite or countable
+preserving ensemble of legal input states. Then all displayed relative
+entropies below are finite and
+
+\[
+\boxed{\sum_hp_hD(\eta_h\Vert\beta_q)
+=\chi_A+D(\rho\Vert\beta_q)
+\le\chi_A+\log(1/q),}
+\tag{A20.7}
+\]
+
+where \texttt{chi\_A=S(rho)-sum\_h\ p\_h\ S(eta\_h)}. For each channel
+\texttt{M} (in particular \texttt{N} and the true \texttt{N\^{}c}),
+
+\[
+\sum_hp_hD(M\eta_h\Vert M\beta_q)
+=\chi_M+D(M\rho\Vert M\beta_q)
+\le\chi_A+\log(1/q).
+\tag{A20.8}
+\]
+
+\textbf{Proof.} Positivity of \texttt{(1-q)alpha} proves the operator
+inequality in (A20.6), so support(rho) is contained in support(beta\_q).
+Every positive-probability branch obeys
+\texttt{p\_h\ eta\_h\textless{}=rho\textless{}=beta\_q/q}; thus its
+support is contained too. Operator monotonicity of logarithm on the
+common containing support gives
+\texttt{D(rho\textbar{}\textbar{}beta\_q)\textless{}=log(1/q)};
+alternatively use \texttt{D\textless{}=Dmax}. Expanding all
+finite-dimensional logarithms proves
+
+\[
+\begin{aligned}
+\sum_hp_hD(\eta_h\Vert\beta_q)
+&=-\sum_hp_hS(\eta_h)-\operatorname{Tr}\rho\log\beta_q\\
+&=S(\rho)-\sum_hp_hS(\eta_h)+D(\rho\Vert\beta_q).
+\end{aligned}
+\]
+
+For countable ensembles, entropy is bounded by \texttt{log\ dim\ A}, and
+\texttt{log\ beta\_q} is bounded on its finite-dimensional positive
+support. The series therefore converge without assuming finite
+\texttt{H(H)}. The same expansion after \texttt{M} proves the output
+equality, and relative-entropy/Holevo data processing proves its final
+bound. No factor \texttt{1/p\_h} enters the averaged result. The
+per-branch domination bound
+\texttt{Dmax(eta\_h\textbar{}\textbar{}beta\_q)\textless{}=log(1/(q\ p\_h))}
+remains true but is not used to sum errors. QED.
+
+This is the familiar skew/telescopic relative-entropy support
+regularization, combined here with the tilted-score optimum and actual
+branch ensembles. No priority claim is made for the divergence bound
+itself; see LITERATURE.md.
+
+Define the signed centered functional
+
+\[
+F_\beta(\omega)=D(\omega\Vert\beta)
++2D(N^c\omega\Vert N^c\beta)-2D(N\omega\Vert N\beta).
+\tag{A20.9}
+\]
+
+Writing \texttt{D\_A,D\_B,D\_E} for the three divergences, DPI gives
+\texttt{0\textless{}=D\_B,D\_E\textless{}=D\_A}, and hence
+
+\[
+-D_A\le F_\beta(\omega)\le3D_A.
+\tag{A20.10}
+\]
+
+The external mean-center term that could be infinite at alpha is now
+explicitly bounded:
+
+\[
+-\log(1/q)\le F_{\beta_q}(\rho)\le3\log(1/q).
+\tag{A20.11}
+\]
+
+For the preserving ensemble,
+
+\[
+\boxed{\sum_hp_hF_{\beta_q}(\eta_h)
+=F_{\beta_q}(\rho)+\mathcal B,\qquad
+\mathcal B=\chi_A+2\chi_E-2\chi_B.}
+\tag{A20.12}
+\]
+
+Thus \texttt{-chi\_A\textless{}=B\textless{}=3chi\_A}, and independently
+
+\[
+-(\chi_A+\log(1/q))
+\le\sum_hp_hF_{\beta_q}(\eta_h)
+\le3(\chi_A+\log(1/q)).
+\tag{A20.13}
+\]
+
+All occurrences of \texttt{E} in this proof are the entire actual
+complement. No error-count measurement or environment pinching is
+inserted.
+
+\hypertarget{a20.3.-a-score-accurate-center-schedule-with-a-summable-total-cost}{%
+\subsection{A20.3. A score-accurate center schedule with a summable
+total
+cost}\label{a20.3.-a-score-accurate-center-schedule-with-a-summable-total-cost}}
+
+Apply the theorem to \texttt{N=K\_(k,p)} on the complete physical
+singlet \texttt{A\_k}, where \texttt{log\ dim\ A\_k\textless{}=k}. This
+elementary dimension bound is sufficient; no Catalan asymptotics are
+needed. Choose
+
+\[
+q_k=(k+1)^{-3},\qquad k\ge2.
+\tag{A20.14}
+\]
+
+For arbitrary local mean \texttt{rho\_k} and any exact external local
+optimizer \texttt{alpha\_k}, the corresponding beta has
+
+\[
+\boxed{\begin{aligned}
+\delta_k(\beta_k)&\le e_k,\\
+D_{\max}(\rho_k\Vert\beta_k)&\le3\log(k+1),\\
+\sum_hp_hD(\eta_{k,h}\Vert\beta_k)
+&\le\chi_{A,k}+3\log(k+1),
+\end{aligned}}
+\tag{A20.15}
+\]
+
+where the explicit uniform bound is
+
+\[
+e_k=\frac4{(k+1)^2}
++\frac{9\log(k+1)+3\log e}{(k+1)^3}.
+\tag{A20.16}
+\]
+
+Indeed,
+\texttt{q\_k\ delta(rho\_k)\textless{}=4k/(k+1)\^{}3\textless{}=4/(k+1)\^{}2},
+and
+
+\[
+h_2(q)\le q\log(1/q)+q\log e
+\tag{A20.17}
+\]
+
+follows from \texttt{-(1-q)ln(1-q)\textless{}=q}. Combining (A20.4) with
+(A20.17) gives (A20.16).
+
+For every integer \texttt{n\textgreater{}=2},
+
+\[
+\boxed{\sum_{k=n}^{\infty}e_k
+\le\frac4n+
+\frac{\frac92\log n+\frac{15}4\log e}{n^2}.}
+\tag{A20.18}
+\]
+
+The same bound certainly controls the smaller sum over even
+pair-deletion lengths. To verify it, the two summands of (A20.16), as
+functions of \texttt{k+1\textgreater{}=3}, are decreasing. Bound each
+series by an integral from \texttt{n} to infinity and use
+
+\[
+\int_n^\infty\frac{dx}{x^2}=\frac1n,\qquad
+\int_n^\infty\frac{\log_2x}{x^3}\,dx
+=\frac{\log_2n}{2n^2}+\frac1{4n^2\ln2},\qquad
+\int_n^\infty\frac{dx}{x^3}=\frac1{2n^2}.
+\]
+
+The logarithmic constant is \texttt{9/(4ln2)+3/(2ln2)=15/(4ln2)}, as
+stated.
+
+If one needs a prescribed pointwise score deficit
+\texttt{epsilon\ in(0,1{]}}, a simpler explicit alternative is
+available. Put \texttt{M=4log\ dim\ A} and choose
+
+\[
+q=\left(\frac{\epsilon}{M+6}\right)^2.
+\tag{A20.19}
+\]
+
+Using \texttt{h\_2(q)\textless{}=2sqrt(q(1-q))\textless{}=2sqrt\ q},
+
+\[
+qM+3h_2(q)
+\le\frac{M\epsilon^2}{(M+6)^2}
++\frac{6\epsilon}{M+6}\le\epsilon,
+\]
+
+because \texttt{M+6(M+6)\textless{}=\ (M+6)\^{}2}. The corresponding
+domination constant is
+
+\[
+D_{\max}(\rho\Vert\beta_q)
+\le2\log\frac{M+6}{\epsilon}.
+\tag{A20.20}
+\]
+
+Formula (A20.14) is preferable when all length reductions are
+concatenated: its scalar score cost is already summable. Formula
+(A20.19) states the pointwise tradeoff directly.
+
+For actual stopped Bayesian ensembles, the previously proved
+\texttt{chi\_A\textless{}=g\_k} (one block) or
+\texttt{\textless{}=2g\_k} (two blocks) can now be inserted into
+(A20.15). For a physical shortened ensemble, apply the theorem to its
+legitimate average on \texttt{A\_(k-2)}; no Bayes averaging identity on
+the old input is then assumed.
+
+\hypertarget{a20.4.-what-this-does-not-permit}{%
+\subsection{A20.4. What this does not
+permit}\label{a20.4.-what-this-does-not-permit}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  The logarithmic divergence costs (A20.11), (A20.15) are not summable
+  if one charges them independently at every physical deletion. Only the
+  \emph{nearoptimal-center approximation cost} (A20.16) has been made
+  summable. The actual center-change credit must still cancel,
+  telescope, or be coupled to local deficits.
+\item
+  A nearoptimal beta need not satisfy the exact optimizer-support
+  stationarity identity. For any positive-on-its-support beta and
+  supported rho, exact entropy expansion gives
+\end{enumerate}
+
+\[
+\delta_N(\rho)=\delta_N(\beta)-F_\beta(\rho)
+-\operatorname{Tr}[(\rho-\beta)H_\beta],
+\tag{A20.21}
+\]
+
+where
+
+\[
+H_\beta=\log\beta+2(N^c)^\dagger\log N^c\beta
+-2N^\dagger\log N\beta
+\tag{A20.22}
+\]
+
+is restricted to the declared positive input and output supports. The
+final first-variation term vanishes at an exact optimizer only on its
+optimizing support. Small \texttt{delta(beta)} and finite
+\texttt{Dmax(rho\textbar{}\textbar{}beta)} do not justify deleting it.
+Audit branch D supplies an actual fixed-noise family where it is
+extensive despite the summable beta deficit.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\item
+  BKM order is one-sided. Since \texttt{rho\textless{}=beta/q},
+  monotonicity of inverse BKM weights gives
+  \texttt{g\_beta(X)\textless{}=q\^{}\{-1\}g\_rho(X)} for supported X.
+  This polynomial comparison does not give the reverse bound needed to
+  transplant an exact alpha-centered Hessian inequality. Complete
+  positivity of maps is not the same as positive semidefinite order of
+  their Hilbert-Schmidt quadratic forms; see Belzig et al., Section4.2.
+\item
+  Adding quantum memory preserves support but not a small information
+  budget. For arbitrary joint \texttt{rho\_QA},
+\end{enumerate}
+
+\[
+D(\rho_{QA}\Vert\rho_Q\otimes\beta)
+=I(Q:A)_\rho+D(\rho_A\Vert\beta).
+\tag{A20.23}
+\]
+
+The second term is logarithmic after buffering; the first can remain
+extensive. Its receiver/bath analogue is exactly the missing quantum
+conditional comparison, not eliminated by the center choice.
+
+\hypertarget{a20.5.-exact-scope-of-progress}{%
+\subsection{A20.5. Exact scope of
+progress}\label{a20.5.-exact-scope-of-progress}}
+
+The external local comparator can be made simultaneously (i) legal, (ii)
+arbitrarily score-accurate with a summable per-length schedule, and
+(iii) large enough to contain the full actual marginal and every
+preserving branch, at logarithmic averaged divergence cost. This removes
+support infinities as an independent obstruction and avoids
+rare-probability division in the averaged center bookkeeping.
+
+The remaining burden is quantitative first variation / conditional
+quantum-memory transport and its signed cumulative compensation. The
+theorem does not prove \texttt{G\_n\textless{}=o(n)} with an effective
+modulus, the recurrence in TARGET.md, or any new numerical capacity
+interval.
+
+\hypertarget{a20.6.-two-common-mean-ensembles-the-drift-cancels-exactly}{%
+\subsection{A20.6. Two common-mean ensembles: the drift cancels
+exactly}\label{a20.6.-two-common-mean-ensembles-the-drift-cancels-exactly}}
+
+The single-test warning in A20.4 has a precise boundary. It must not be
+used to dismiss comparisons of two ensembles with the \emph{same actual
+mean}.
+
+\textbf{Theorem A20.2.} Let \texttt{N\_i:A\_i-\textgreater{}B\_i} have
+entire complements \texttt{E\_i}. Let \texttt{E\^{}W=\{p\_w,rho\_w\}}
+and \texttt{E\^{}J=\{q\_j,sigma\_j\}} be two finite or countable
+ensembles on \texttt{A\_1\ tensor\ A\_2}, both with average \texttt{mu}.
+Choose exact lawful local optimizers \texttt{alpha\_i}, set
+
+\[
+\beta_i=(1-r_i)\alpha_i+r_i\mu_i,\quad 0<r_i<1,\qquad
+\beta_{12}=\beta_1\otimes\beta_2.
+\tag{A20.24}
+\]
+
+The means and every branch are supported on \texttt{supp\ beta\_12}; all
+corresponding full-input, full-Bob and full-environment relative
+entropies are finite. With \texttt{F} as in A20.9 for the relevant
+product or local channel,
+
+\[
+\boxed{\mathbb E_Wt_{12}-\mathbb E_Jt_{12}
+=\mathbb E_WF_{\beta_{12}}-\mathbb E_JF_{\beta_{12}}.}
+\tag{A20.25}
+\]
+
+There is no optimizing-center gradient term in (A20.25), and no
+requirement that beta\_12 be a joint optimizer. The same equality holds
+separately on each local marginal, with center beta\_i. Each beta\_i has
+the score accuracy from A20.4, or the summable accuracy A20.16 when the
+schedule is used.
+
+\textbf{Proof.} A positive bipartite state is supported on the tensor
+product of its marginal supports; this follows by testing its
+nonnegative diagonal quadratic form on a marginal kernel and using
+positivity to eliminate the off-diagonal blocks. Thus
+\texttt{supp\ mu\ subset\ supp\ mu\_1\ tensor\ supp\ mu\_2\ subset\ supp\ beta\_12}.
+Every positive-weight branch is dominated by its mean divided by its
+branch probability. Applying channels preserves the required support
+containments. Expanding relative entropy gives for either \texttt{H=W,J}
+
+\[
+\mathbb E_HF_{\beta_{12}}=F_{\beta_{12}}(\mu)
++\chi_A^H+2\chi_E^H-2\chi_B^H
+=F_{\beta_{12}}(\mu)+\mathbb E_Ht_{12}-t_{12}(\mu).
+\]
+
+Subtract W and J. This proves the equality directly; equivalently the
+first-variation terms in A20.21 cancel because both ensembles have
+average mu. QED.
+
+The explicit residual is best retained rather than absorbed into a
+center-change error. Define
+
+\[
+\Xi(\omega)=I(A_1:A_2)_\omega
++2I(E_1:E_2)_{(N_1^c\otimes N_2^c)\omega}
+-2I(B_1:B_2)_{(N_1\otimes N_2)\omega}.
+\tag{A20.26}
+\]
+
+The product-reference relative-entropy chain identities give for every
+supported branch
+
+\[
+F_{\beta_{12}}(\omega)
+=F_{\beta_1}(\omega_1)+F_{\beta_2}(\omega_2)+\Xi(\omega).
+\tag{A20.27}
+\]
+
+Consequently
+
+\[
+\boxed{\begin{aligned}
+\mathbb E_Wt_{12}-\mathbb E_Jt_{12}
+&=\sum_{i=1}^2(\mathbb E_Wt_i-\mathbb E_Jt_i)\\
+&\quad+\mathbb E_W\Xi-\mathbb E_J\Xi.
+\end{aligned}}
+\tag{A20.28}
+\]
+
+For \texttt{X=A,B,E}, put
+
+\[
+\Omega_X^H=I(X_1:X_2)_{\mu_X}
+-\mathbb E_HI(X_1:X_2)
+=\chi_{X_1}^H+\chi_{X_2}^H-\chi_{X_1X_2}^H.
+\]
+
+Then the last line of A20.28 is exactly
+
+\[
+\boxed{\mathbb E_W\Xi-\mathbb E_J\Xi
+=(\Omega_A^J-\Omega_A^W)
++2(\Omega_E^J-\Omega_E^W)
+-2(\Omega_B^J-\Omega_B^W).}
+\tag{A20.29}
+\]
+
+Each \texttt{Omega} is signed. This is the same quantum correlation
+balance isolated in R19; buffering removes support infinities and does
+not prove an ordering of this signed expression.
+
+For the actual physical pair SWAP on block1, the W ensemble
+\texttt{\{tau,U\ tau\ U\}} and projector J ensemble have the common mean
+\texttt{mu=(tau+U\ tau\ U)/2}. Actual IID-noise permutation covariance
+makes each W branch score equal to the original one, both globally and
+locally. Writing \texttt{Lambda\_i=t\_i(tau\_i)-E\_Jt\_i} and
+\texttt{Lambda\_12=t\_12(tau)-E\_Jt\_12}, equation A20.28 becomes
+
+\[
+\Lambda_{12}-\Lambda_1-\Lambda_2
+=\mathbb E_W\Xi-\mathbb E_J\Xi.
+\tag{A20.30}
+\]
+
+The untouched block2 has constant W marginal but not generally constant
+J marginal; its \texttt{Lambda\_2} must not be dropped. No simultaneous
+classical W,J state is asserted. Each ensemble is a separate compatible
+extension of mu.
+
+Thus two distinct issues are now separated rigorously. The actual
+extensive-drift counterexample applies to replacing a nearoptimal center
+by an exact stationary center in a \emph{single test}. For two genuine
+common-mean ensembles, drift cancels exactly, but the entire signed
+conditional quantum correlation response remains. A new physical
+inequality controlling A20.29, together with lawful local
+reoptimization, is still required for the gain tail.
+
+\clearpage
+
+\hypertarget{r20.1-positive-conditional-response-kernels-and-lawful-jointlocal-comparison}{%
+\section{R20.1 Positive conditional response kernels and lawful
+joint/local
+comparison}\label{r20.1-positive-conditional-response-kernels-and-lawful-jointlocal-comparison}}
+
+All entropies use base 2; \(\ln\) denotes the natural logarithm. These
+results concern actual finite-dimensional states/channels. The integral
+identity imported below is Frenkel\textquotesingle s Theorem 6
+(arXiv:2208.12194v4, Quantum 7, 1102, 2023). The application, compact
+moment kernel and joint/local comparison are derived here and
+independently checked by branches B and D. No literature priority is
+claimed.
+
+\hypertarget{a-fixed-condition-response-is-one-positive-cauchy-transform}{%
+\subsection{1. A fixed-condition response is one positive Cauchy
+transform}\label{a-fixed-condition-response-is-one-positive-cauchy-transform}}
+
+Let \(\rho_{VCQ}\) be any finite-dimensional density matrix,
+\(d=\dim Q\ge2\), and let
+
+\[
+\sigma=\frac{I_Q}{d}\otimes\rho_{VC},\qquad
+\Delta=\rho-\sigma,\qquad
+\rho_\lambda=\sigma+\lambda\Delta.
+\tag{R20.1}
+\]
+
+All other operations and the quantum systems \(V,C\) stay fixed while
+\(\lambda\) varies. The physical depolarizing interval is
+\(-1/(d^2-1)\le\lambda\le1\). Define
+\(F(\lambda)=I(V:Q\mid C)_{\rho_\lambda}\). There exists a finite
+positive Borel measure \(\nu\) on \([-(d^2-1),1]\), independent of
+\(\lambda\), such that
+
+\[
+\boxed{F(\lambda)=\lambda^2\int_{-(d^2-1)}^1
+\frac{d\nu(x)}{1-\lambda x}.}
+\tag{R20.2}
+\]
+
+The formula holds throughout the open physical interval, including the
+continuous value at \(0\); endpoints are obtained by entropy continuity
+and one-sided limits. If monotone convergence is used, split the
+positive and negative parts of the support first; the opposite part has
+a bounded denominator and uses dominated convergence.
+
+\textbf{Proof.} A \(d^2\)-element unitary error basis on \(Q\) has twirl
+\(\sigma\). The identity summand proves \(\rho\preceq d^2\sigma\); thus
+every state is supported on
+\(\operatorname{supp}\sigma=Q\otimes\operatorname{supp}\rho_{VC}\). Work
+on this support. With \(T=\operatorname{Tr}_V\),
+
+\[
+\begin{aligned}
+D(\rho_\lambda\|\sigma)
+&=-S(VCQ)_{\rho_\lambda}+\log_2 d+S(VC)_\rho,\\
+D(T\rho_\lambda\|T\sigma)
+&=-S(CQ)_{\rho_\lambda}+\log_2 d+S(C)_\rho.
+\end{aligned}
+\]
+
+Consequently
+\(F(\lambda)=D(\rho_\lambda\Vert\sigma)-D(T\rho_\lambda\Vert T\sigma)\).
+For any Hermitian \(Y\), trace preservation and positivity imply
+\(\operatorname{Tr}(TY)_-\le\operatorname{Tr}Y_-\). Put
+
+\[
+h(u)=\operatorname{Tr}(\sigma+u\Delta)_-
+-\operatorname{Tr}T(\sigma+u\Delta)_-\ge0.
+\tag{R20.3}
+\]
+
+The pencil is positive for \(-1/(d^2-1)\le u\le1\): for nonnegative
+\(u\) this is convexity, while \(u=-r\) gives
+\((1+r)\sigma-r\rho\succeq(1-r(d^2-1))\sigma\). Hence \(h\) vanishes on
+that entire interval. Frenkel\textquotesingle s relative-entropy
+formula, subtracted before integration and changed to bits, gives
+
+\[
+F(\lambda)=\frac1{\ln2}\int_{\mathbb R}
+\frac{h((1-t)\lambda)}{|t|(t-1)^2}\,dt
+=\frac{\lambda^2}{\ln2}\int_{\mathbb R}
+\frac{h(u)}{|u|^3(1-\lambda/u)}\,du.
+\tag{R20.4}
+\]
+
+For negative \(\lambda\), the absolute Jacobian gives the same
+expression. On the support of \(h\), \(1-\lambda/u>0\). Push forward
+\(h(u)du/(\ln2\,|u|^3)\) under \(x=1/u\). Its support is contained in
+\([-(d^2-1),1]\). The measure is finite because \(h(u)=O(1+|u|)\), and
+its support in \(u\) stays away from \(0\). This proves (R20.2). All
+states and images are strictly positive on their common supports for
+interior \(\lambda\), so the subtracted relative entropies are finite;
+endpoints follow from continuity. QED.
+
+\hypertarget{finite-noise-compatibility-moments-and-an-exact-dimension-free-mass}{%
+\subsection{2. Finite-noise compatibility, moments and an exact
+dimension-free
+mass}\label{finite-noise-compatibility-moments-and-an-exact-dimension-free-mass}}
+
+Write \(J(\lambda)=F(\lambda)/\lambda^2\), extended continuously at
+\(0\), and \(H(\lambda)=\lambda J(\lambda)\). Differentiation under the
+finite positive measure is justified on compact interior intervals. For
+any finite set \(\lambda_1,\ldots,\lambda_m\) in that interval, the
+Loewner matrix
+
+\[
+\boxed{L_{ij}=\begin{cases}
+\dfrac{H(\lambda_i)-H(\lambda_j)}{\lambda_i-\lambda_j},&i\ne j,\\
+H'(\lambda_i),&i=j
+\end{cases}\succeq0}
+\tag{R20.5}
+\]
+
+is a Gram matrix, because
+
+\[
+L_{ij}=\int\frac{d\nu(x)}{(1-\lambda_i x)(1-\lambda_j x)}.
+\tag{R20.6}
+\]
+
+Equivalently \(H\) is operator monotone on the open interval, by the
+Loewner characterization; the explicit positive-kernel statement itself
+is all that is needed here. At \(0\),
+\(m_k=J^{(k)}(0)/k!=\int x^k\,d\nu\). Thus all finite Hankel matrices
+\((m_{i+j})\) and the support-localizing matrices
+
+\[
+\bigl(m_{i+j+1}+(d^2-1)m_{i+j}\bigr)_{i,j},\qquad
+\bigl(m_{i+j}-m_{i+j+1}\bigr)_{i,j}
+\tag{R20.7}
+\]
+
+are positive semidefinite. The same holds around any interior
+\(\lambda\) with the tilted variable \(x/(1-\lambda x)\) and positive
+measure \(d\nu/(1-\lambda x)\).
+
+In particular
+
+\[
+J J''\ge2(J')^2,\qquad
+\boxed{(1/J)''\le0\quad\text{where }J>0.}
+\tag{R20.8}
+\]
+
+To prove it, use Cauchy-Schwarz on \(1/\sqrt{1-\lambda x}\) and
+\(x/(1-\lambda x)^{3/2}\), giving \(J(J''/2)\ge(J')^2\). If \(F\) is
+nonzero, the positive measure shows it is strictly positive for every
+nonzero interior \(\lambda\). This claim requires the conditioning
+system \(C\) to stay fixed.
+
+The total mass is also controlled without any reference-memory
+dimension:
+
+\[
+\boxed{\nu(\mathbb R)=\frac{F''(0)}2\le\frac{d^2-1}{2\ln2}.}
+\tag{R20.9}
+\]
+
+Indeed define the natural-unit BKM quadratic form
+
+\[
+g_\sigma(X)=\operatorname{Tr}X\int_0^\infty
+(\sigma+sI)^{-1}X(\sigma+sI)^{-1}\,ds.
+\]
+
+Taylor differentiation and data processing give
+\(\nu(\mathbb R)=[g_\sigma(\Delta)-g_{T\sigma}(T\Delta)]/(2\ln2)\ge0\).
+In an eigenbasis of \(\sigma\), the divided-difference coefficient is at
+most \((1/a+1/b)/2\), by convexity of \(z\mapsto1/z\), so
+
+\[
+g_\sigma(\Delta)\le\operatorname{Tr}\Delta\sigma^{-1}\Delta
+=\operatorname{Tr}\rho\sigma^{-1}\rho-1\le d^2-1.
+\]
+
+For the last inequality,
+\(A=\sigma^{-1/2}\rho\sigma^{-1/2}\preceq d^2I\) implies
+\(\operatorname{Tr}\sigma A^2\le d^2\operatorname{Tr}\sigma A=d^2\).
+This proves (R20.9). A maximally entangled \(VQ\) input with trivial
+\(C\) attains equality.
+
+For a Bell input and \(d=2\), the measure is explicit:
+
+\[
+\frac{d\nu}{dx}=\begin{cases}
+(x+3)/(4\ln2),&-3\le x\le0,\\
+3(1-x)/(4\ln2),&0\le x\le1.
+\end{cases}
+\tag{R20.10}
+\]
+
+It gives \(m_0=3/(2\ln2),\ m_1=-1/\ln2,\ m_2=7/(4\ln2)\), consistent
+with \[
+F(\lambda)=2-S\!\left(\frac{1+3\lambda}4,\frac{1-\lambda}4,
+\frac{1-\lambda}4,\frac{1-\lambda}4\right).
+\] The exact verifier checks moment/localizer matrices by rational LDL
+and compares the integral with this entropy formula diagnostically.
+
+\hypertarget{a-positive-measure-order-for-the-actual-joint-versus-marginal-input}{%
+\subsection{3. A positive measure ORDER for the actual joint versus
+marginal
+input}\label{a-positive-measure-order-for-the-actual-joint-versus-marginal-input}}
+
+Take an arbitrary legal full-singlet joint input \(\tau_{A_1A_2}\) and
+its full purifier \(R\). Let \(Q\) be one actual physical qubit in block
+1. All noise except on \(Q\) stays fixed; \(C_1\) denotes the other Bob
+outputs of block 1. Apply the actual block 2 isometry \(A_2\to B_2E_2\),
+keeping the whole environment \(E_2\). For the input marginals and the
+joint input define
+
+\[
+F_L(\lambda)=I(RA_2:Q_\lambda\mid C_1),\qquad
+F_J(\lambda)=I(R:Q_\lambda\mid C_1B_2).
+\tag{R20.11}
+\]
+
+All systems in these expressions belong to the same legitimate dilation,
+with \(A_2\) identified isometrically as \(B_2E_2\) where appropriate.
+Chain rule gives
+
+\[
+\boxed{F_L-F_J
+=I(B_2:Q_\lambda\mid C_1)
++I(E_2:Q_\lambda\mid RC_1B_2)\ge0.}
+\tag{R20.12}
+\]
+
+Each term on the right is a fixed-conditioning response of the form
+proved in Section 1. In fact their pencil defects telescope POINTWISE
+before integration. For the common pencil \(Y(u)=\sigma+u\Delta\) on
+\(RQC_1B_2E_2\), write \[
+N_S(u)=\operatorname{Tr}\left[
+  \bigl(\operatorname{Tr}_{\bar S}Y(u)\bigr)_-
+\right].
+\] Then
+
+\[
+\begin{aligned}
+h_L&=N_{RQC_1B_2E_2}-N_{QC_1},\\
+h_J&=N_{RQC_1B_2}-N_{QC_1B_2},\\
+h_{B_2}&=N_{QC_1B_2}-N_{QC_1},\\
+h_{E_2}&=N_{RQC_1B_2E_2}-N_{RQC_1B_2}.
+\end{aligned}
+\]
+
+Thus \(h_L=h_J+h_{B_2}+h_{E_2}\) with every summand nonnegative. The
+common pushforward proves the positive Borel measure identity
+
+\[
+\boxed{\nu_L=\nu_J+\nu_{B_2}+\nu_{E_2},\qquad\nu_L-\nu_J\ge0.}
+\tag{R20.13}
+\]
+
+Equivalently, uniqueness follows because equality of the analytic
+transforms gives all moments around \(0\), and polynomials are dense
+among continuous functions on the compact support. Thus positivity is a
+common-noise, multi-point constraint, stronger than the separate
+inequality \(F_J(\lambda)\le F_L(\lambda)\).
+
+For the fixed-input correlation contribution \[
+\Xi(\lambda)=t_{\mathrm{joint}}(\tau;\lambda)
+-t_{\mathrm{local}}(\tau_1;\lambda)-t_{\mathrm{local}}(\tau_2),
+\] entropy chain rule gives
+
+\[
+\boxed{\Xi(\lambda)-\Xi(0)
+=-2\lambda^2\int\frac{d(\nu_L-\nu_J)(x)}{1-\lambda x}.}
+\tag{R20.14}
+\]
+
+This proves actual joint/marginal response compatibility while retaining
+full quantum memory and true noise. It works for complete singlet inputs
+but does not rely on replacing the singlet by a low-order marginal.
+
+\hypertarget{exact-position-of-the-remaining-gap}{%
+\subsection{4. Exact position of the remaining
+gap}\label{exact-position-of-the-remaining-gap}}
+
+Let
+\(\delta_i(\lambda)=a_i(\lambda)-t_{\mathrm{local}}(\tau_i;\lambda)\),
+allowing different physical-site noise parameters in the two blocks for
+bookkeeping. Then the fixed-input net gain is
+
+\[
+g_\tau(\lambda)=\Xi(\lambda)-\delta_1(\lambda)-\delta_2.
+\tag{R20.15}
+\]
+
+Section 3 compares the joint input with its OWN marginal. The external
+optimizer defining \(a_i(\lambda)\) may have another response measure
+and another support. There is no positive-measure ordering between that
+optimizer and \(\nu_J\) in this proof. Optimizer changes as \(\lambda\)
+varies also cannot be replaced by differentiation of a fixed state
+without proof.
+
+Consequently (R20.13) is a new-in-round local compatibility theorem, not
+an effective \(G\)-tail bound. It does not permit replacing all
+conditioning systems by their noisy versions at once. B and D supply
+explicit actual-noise examples showing why that step fails, including
+full-singlet inputs with a full reference. To close the tight target one
+must control the difference between marginal-response credit and
+LAWFULLY REOPTIMIZED external local credit, with a summable scale
+budget.
+
+The Stieltjes constraints can be used as necessary constraints in future
+variational/semidefinite relaxations, but feasibility for an abstract
+positive measure does not guarantee realization by one actual code. No
+optimized relaxation value or capacity improvement is claimed.
+
+\clearpage
+
+\hypertarget{b20-a-common-positive-noise-response-measure-and-the-cost-of-changing-quantum-conditioning}{%
+\section{B20: a common positive noise-response measure, and the cost of
+changing quantum
+conditioning}\label{b20-a-common-positive-noise-response-measure-and-the-cost-of-changing-quantum-conditioning}}
+
+Date: 2026-10-22. All information quantities are in bits, and
+\texttt{ln} denotes the natural logarithm. The physical depolarizing
+parameter in the project is the TOTAL nonidentity Pauli probability, not
+the replacement probability. No single numerical value of that parameter
+is used as a proof criterion.
+
+This branch proves a finite-dimensional structural theorem for a local
+depolarizing channel with arbitrary quantum side information. Its
+two-point comparison was already implied by the differential inequality
+in Round15; the common positive measure, its moment/Loewner constraints,
+and the explicit moving-conditioning obstruction are the stronger
+structures developed in Round20. The root independently derived the
+compact measure and Loewner version, and D independently checked the
+exact moving-conditioning witness. No claim of literature priority is
+made. These statements do not prove an effective tail for the actual
+optimized \texttt{G\_n}.
+
+\hypertarget{b20.1.-a-conditional-mutual-information-is-a-dpi-defect}{%
+\subsection{B20.1. A conditional mutual information is a DPI
+defect}\label{b20.1.-a-conditional-mutual-information-is-a-dpi-defect}}
+
+Let \texttt{V,C,Q} be arbitrary finite quantum systems, with
+\texttt{dim\ Q=d\textgreater{}=2} and an arbitrary state
+\texttt{rho=rho\_VCQ}. There is no bound on the dimensions of \texttt{V}
+and \texttt{C}; neither is assumed classical. Define the actual replacer
+on \texttt{Q}, its complementing conditional expectation, and the
+attenuated state by
+
+\[
+T_Q(X)=\frac{I_Q}{d}\otimes\operatorname{Tr}_QX,\qquad
+\sigma=T_Q\rho=\rho_{VC}\otimes I_Q/d,\qquad
+\Delta=\rho-\sigma,
+\] \[
+\rho_\lambda=\sigma+\lambda\Delta,
+\qquad 0\le\lambda\le1,
+\qquad F(\lambda)=I(V:Q\mid C)_{\rho_\lambda}.
+\tag{B20.1}
+\]
+
+The channels in (B20.1) act only on \texttt{Q}. In particular the
+conditioning marginal \texttt{rho\_VC} remains fixed as \texttt{lambda}
+changes. Let \texttt{M=Tr\_V}. Direct entropy expansion gives
+
+\[
+\begin{aligned}
+D(\rho_\lambda\Vert\sigma)
+&=\log_2d-S(Q\mid VC)_{\rho_\lambda},\\
+D(M\rho_\lambda\Vert M\sigma)
+&=\log_2d-S(Q\mid C)_{\rho_\lambda},\\
+F(\lambda)
+&=D(\rho_\lambda\Vert\sigma)
+-D(M\rho_\lambda\Vert M\sigma).
+\end{aligned}
+\tag{B20.2}
+\]
+
+Thus \texttt{F} is a difference of two relative entropies, but it is a
+single nonnegative data-processing defect for the channel \texttt{M}.
+One must not infer inequalities for this difference by subtracting
+separately ordered BKM metrics.
+
+All supports below can be restricted to
+\texttt{supp(rho\_VC)\ tensor\ Q}. The following complete order
+inequality holds:
+
+\[
+0\preceq\rho\preceq d\,\rho_{VC}\otimes I_Q=d^2\sigma.
+\tag{B20.3}
+\]
+
+Here is a short proof which keeps arbitrary quantum \texttt{VC}. Pinch
+\texttt{rho} in any orthonormal basis of \texttt{Q}. The pinching
+inequality gives
+\texttt{rho\ \textless{}=\ d\ sum\_i\ rho\_ii\ tensor\ \textbar{}i\textgreater{}\textless{}i\textbar{}}.
+Each positive diagonal block \texttt{rho\_ii} is at most
+\texttt{sum\_j\ rho\_jj=rho\_VC}, yielding (B20.3). Equivalently this is
+the familiar complete index \texttt{d\^{}2} of a \texttt{d}-dimensional
+replacer. For every \texttt{lambda\textless{}1},
+\texttt{rho\_lambda\ \textgreater{}=(1-lambda)sigma}, so every displayed
+relative entropy is finite on the declared support.
+
+\hypertarget{b20.2.-a-compact-positive-measure-common-to-all-local-noise-levels}{%
+\subsection{B20.2. A compact positive measure common to all local noise
+levels}\label{b20.2.-a-compact-positive-measure-common-to-all-local-noise-levels}}
+
+We use Frenkel\textquotesingle s relative-entropy integral formula
+(Quantum 7, 1102 (2023), arXiv:2208.12194v4, Theorem 6). For normalized
+states \texttt{a,b}, in natural units,
+
+\[
+D(a\Vert b)=\int_{\mathbb R}
+\frac{\operatorname{Tr}[(1-t)a+tb]_-}{|t|(t-1)^2}\,dt.
+\tag{B20.4}
+\]
+
+For a Hermitian \texttt{X},
+\texttt{Tr\ X\_-=(\textbar{}\textbar{}X\textbar{}\textbar{}\_1-Tr\ X)/2}.
+A positive trace-preserving map contracts the trace norm of Hermitian
+matrices; hence
+
+\[
+h(u):=\operatorname{Tr}(\sigma+u\Delta)_-
+-\operatorname{Tr}(M\sigma+uM\Delta)_-\ge0.
+\tag{B20.5}
+\]
+
+Put \texttt{b=d\^{}2}. The matrix in the first negative part is positive
+whenever
+
+\[
+-\frac1{b-1}\le u\le1.
+\tag{B20.6}
+\]
+
+For \texttt{0\textless{}=u\textless{}=1} this is convexity. For negative
+\texttt{u}, use
+\texttt{sigma+u(rho-sigma)=(1+\textbar{}u\textbar{})sigma-\textbar{}u\textbar{}rho\ \textgreater{}={[}1-(b-1)\textbar{}u\textbar{}{]}sigma}.
+Therefore \texttt{h(u)=0} on the whole interval (B20.6).
+
+Applying (B20.4) to the two terms in (B20.2), converting to bits, and
+making the change of variables \texttt{u=(1-t)lambda} gives
+
+\[
+\frac{F(\lambda)}{\lambda^2}
+=\frac1{\ln2}\int_{\mathbb R}
+\frac{h(u)}{|\lambda-u|u^2}\,du.
+\tag{B20.7}
+\]
+
+The two relative-entropy integrals are finite, and their integrand
+difference is nonnegative, so subtraction and the variable change are
+justified without cancellation of divergent signed terms. On the support
+of \texttt{h}, either \texttt{u\textgreater{}1} or
+\texttt{u\textless{}-1/(b-1)}; for
+\texttt{0\textless{}lambda\textless{}1},
+
+\[
+|\lambda-u|=|u|\left(1-\frac\lambda u\right).
+\]
+
+Let \texttt{nu} be the pushforward of the positive measure
+
+\[
+\frac{h(u)}{\ln2\,|u|^3}\,du
+\quad\text{under}\quad x=1/u.
+\tag{B20.8}
+\]
+
+It is finite. Indeed \texttt{Tr\ Delta=0},
+\texttt{\textbar{}\textbar{}Delta\textbar{}\textbar{}\_1\textless{}=2},
+and adding a positive matrix cannot increase its negative trace;
+therefore
+\texttt{h(u)\textless{}=Tr(sigma+uDelta)\_-\textless{}=\textbar{}u\textbar{}\ Tr\ Delta\_\{+/-\}\textless{}=\textbar{}u\textbar{}}
+on each half-line, and the resulting
+\texttt{\textbar{}u\textbar{}\^{}\{-2\}} tails are integrable. Its
+support lies in \texttt{{[}-(b-1),1{]}}. We have proved:
+
+\textbf{Theorem B20.1 (common positive response measure).} For every
+finite state in (B20.1), there is a finite nonnegative measure
+\texttt{nu}, depending on the actual state and its fixed quantum
+conditioning system, such that
+
+\[
+\boxed{
+F(\lambda)=\lambda^2\int_{[-(d^2-1),1]}
+\frac{d\nu(x)}{1-\lambda x},\qquad 0<\lambda<1.
+}
+\tag{B20.9}
+\]
+
+The same measure works at every \texttt{lambda}. The expression extends
+analytically to \texttt{-1/(d\^{}2-1)\textless{}lambda\textless{}1}. In
+particular, it is not a collection of independently chosen pointwise
+entropy bounds. The interval is the completely positive attenuation
+range for a \texttt{d}-dimensional depolarizing channel, with endpoints
+interpreted by limits when finite.
+
+This theorem retains all quantum side information. Applied to a physical
+qubit of the actual \texttt{K\_(n,p)} output, \texttt{C} may contain an
+exponentially large quantum system, provided that this system is held
+fixed while that qubit\textquotesingle s noise is varied.
+
+\hypertarget{b20.3.-finite-buffered-comparisons-and-exact-zero-structure}{%
+\subsection{B20.3. Finite buffered comparisons and exact zero
+structure}\label{b20.3.-finite-buffered-comparisons-and-exact-zero-structure}}
+
+Take \texttt{0\textless{}lambda\_1\textless{}lambda\_0\textless{}1}. The
+ratio of the kernels at the two noise levels is
+
+\[
+\left(\frac{\lambda_1}{\lambda_0}\right)^2
+\frac{1-\lambda_0x}{1-\lambda_1x}.
+\]
+
+The last factor decreases with \texttt{x}. Evaluating its extremal
+values at \texttt{x=1} and \texttt{x=-(d\^{}2-1)} and integrating the
+nonnegative common measure proves
+
+\[
+\boxed{
+\left(\frac{\lambda_1}{\lambda_0}\right)^2
+\frac{1-\lambda_0}{1-\lambda_1}F(\lambda_0)
+\le F(\lambda_1)
+\le
+\left(\frac{\lambda_1}{\lambda_0}\right)^2
+\frac{1+(d^2-1)\lambda_0}{1+(d^2-1)\lambda_1}F(\lambda_0).
+}
+\tag{B20.10}
+\]
+
+For a physical qubit \texttt{d=2}, write
+
+\[
+\lambda_i=\eta_{p_i}=1-4p_i/3,
+\qquad 0<p_0<p_1<3/4.
+\]
+
+The bounds become
+
+\[
+\boxed{
+\left(\frac{\eta_{p_1}}{\eta_{p_0}}\right)^2
+\frac{p_0}{p_1}F(p_0)
+\le F(p_1)
+\le
+\left(\frac{\eta_{p_1}}{\eta_{p_0}}\right)^2
+\frac{1-p_0}{1-p_1}F(p_0).
+}
+\tag{B20.11}
+\]
+
+Both constants are independent of the dimensions and ranks of the
+quantum memories. This is also obtained by integrating
+Round15\textquotesingle s already-proved conditional production bound
+
+\[
+\left(1+\frac1{4(1-p)}\right)F
+\le-\frac{dF}{ds}
+\le\left(1+\frac3{4p}\right)F,
+\qquad s=-\ln\eta_p.
+\tag{B20.12}
+\]
+
+Thus (B20.11) is a finite corollary of existing R15 results,
+independently rederived here. In contrast, (B20.9) places all noise
+levels in one common positive-measure family.
+
+For a fixed state and fixed conditioning system, either \texttt{nu=0}
+and \texttt{F} is identically zero throughout the interior, or
+\texttt{nu!=0} and \texttt{F(lambda)\textgreater{}0} at every interior
+positive \texttt{lambda}. An isolated interior zero is impossible in
+this fixed-conditioning setting. The lower factor in (B20.11)
+degenerates as \texttt{p\_0} tends to zero, consistent with
+information-fragility examples; no uniform noiseless lower ratio is
+claimed.
+
+\hypertarget{b20.4.-moment-curvature-and-finite-point-compatibility}{%
+\subsection{B20.4. Moment, curvature, and finite-point
+compatibility}\label{b20.4.-moment-curvature-and-finite-point-compatibility}}
+
+Define \texttt{J(lambda)=F(lambda)/lambda\^{}2}, and
+\texttt{m\_k=int\ x\^{}k\ dnu(x)}. For
+\texttt{\textbar{}lambda\textbar{}\textless{}1/(d\^{}2-1)} (or the
+entire analytic domain using local expansions),
+
+\[
+J(\lambda)=\sum_{k\ge0}m_k\lambda^k.
+\tag{B20.13}
+\]
+
+Every finite Hankel and support-localizing matrix is positive
+semidefinite:
+
+\[
+[m_{i+j}]_{i,j=0}^r\succeq0,\qquad
+[(d^2-1)m_{i+j}+m_{i+j+1}]_{i,j=0}^r\succeq0,
+\] \[
+[m_{i+j}-m_{i+j+1}]_{i,j=0}^r\succeq0.
+\tag{B20.14}
+\]
+
+These are simply the integrals of
+\texttt{\textbar{}sum\_i\ c\_i\ x\^{}i\textbar{}\^{}2}, multiplied
+respectively by \texttt{1}, \texttt{x+d\^{}2-1}, and \texttt{1-x}.
+Individual odd moments need not be positive.
+
+For the curvature constraint, differentiate under the finite measure on
+any compact subinterval of the analytic domain:
+
+\[
+J'=\int\frac{x\,d\nu(x)}{(1-\lambda x)^2},\qquad
+J''=2\int\frac{x^2\,d\nu(x)}{(1-\lambda x)^3}.
+\]
+
+Weighted Cauchy-Schwarz gives
+
+\[
+\boxed{J J''\ge2(J')^2.}
+\tag{B20.15}
+\]
+
+Indeed use the two square-integrable functions
+\texttt{(1-lambda\ x)\^{}(-1/2)} and \texttt{x(1-lambda\ x)\^{}(-3/2)}.
+Wherever \texttt{F\textgreater{}0}, (B20.15) is equivalent to concavity
+of
+
+\[
+\boxed{\frac{\lambda^2}{F(\lambda)}=\frac1{J(\lambda)}.}
+\tag{B20.16}
+\]
+
+There is also a genuinely finite multi-point constraint. Put
+\texttt{h\_0(lambda)=F(lambda)/lambda}. For arbitrary points
+\texttt{lambda\_i} in the analytic interval, define the Loewner matrix
+by divided differences, with diagonal entries
+\texttt{h\_0\textquotesingle{}(lambda\_i)}. Then
+
+\[
+L_{ij}=\int
+\frac{d\nu(x)}{(1-\lambda_ix)(1-\lambda_jx)}\succeq0.
+\tag{B20.17}
+\]
+
+This is a Gram matrix in \texttt{L\^{}2(nu)}. Thus \texttt{h\_0} is
+operator monotone on \texttt{(-1/(d\^{}2-1),1)}. This common-measure
+compatibility, rather than separate values of a scalar error count, is
+the structural consequence of keeping the quantum conditional
+information intact.
+
+\hypertarget{b20.5.-a-sharp-uniform-bound-on-the-quadratic-coefficient}{%
+\subsection{B20.5. A sharp uniform bound on the quadratic
+coefficient}\label{b20.5.-a-sharp-uniform-bound-on-the-quadratic-coefficient}}
+
+The measure mass is the high-noise quadratic coefficient:
+
+\[
+m_0=\lim_{\lambda\to0}\frac{F(\lambda)}{\lambda^2}
+=\frac{g_\sigma(\Delta)-g_{M\sigma}(M\Delta)}{2\ln2},
+\tag{B20.18}
+\]
+
+where the BKM metric \texttt{g} is in natural units. Monotonicity makes
+the numerator nonnegative. To bound it above, work in an eigenbasis of
+\texttt{sigma}; the scalar inequality
+
+\[
+\frac{\ln a-\ln b}{a-b}
+=\int_0^1\frac{dt}{(1-t)a+tb}
+\le\frac12\left(\frac1a+\frac1b\right)
+\]
+
+gives
+\texttt{g\_sigma(Delta)\textless{}=Tr\ Delta\ sigma\^{}\{-1\}Delta} for
+Hermitian \texttt{Delta}. Because \texttt{rho\textless{}=d\^{}2\ sigma},
+
+\[
+\operatorname{Tr}\Delta\sigma^{-1}\Delta
+=\operatorname{Tr}\rho\sigma^{-1}\rho-1
+\le d^2-1.
+\]
+
+The last inequality follows by sandwiching
+\texttt{sigma\^{}\{-1/2\}rho\ sigma\^{}\{-1/2\}\textless{}=d\^{}2I} with
+\texttt{rho\^{}\{1/2\}}. Consequently
+
+\[
+\boxed{0\le m_0\le\frac{d^2-1}{2\ln2}.}
+\tag{B20.19}
+\]
+
+The bound is tight: take \texttt{C} trivial and \texttt{rho\_VQ} a
+maximally entangled state of Schmidt rank \texttt{d}. Then
+\texttt{sigma=I/d\^{}2}, \texttt{MDelta=0}, and
+\texttt{g\_sigma(Delta)=d\^{}2-1}.
+
+The support of the measure also gives the explicit uniform estimate
+
+\[
+\boxed{
+\frac{m_0\lambda^2}{1+(d^2-1)\lambda}
+\le F(\lambda)
+\le\frac{m_0\lambda^2}{1-\lambda}
+\le\frac{(d^2-1)\lambda^2}{2\ln2(1-\lambda)}.
+}
+\tag{B20.20}
+\]
+
+This is a local response estimate with arbitrary quantum memory, not a
+bound on the whole channel\textquotesingle s optimized gain. Along
+simultaneous noise on all sites the state and the conditioning system
+that determine \texttt{nu} themselves change.
+
+\hypertarget{b20.6.-why-simultaneous-noise-cannot-use-the-same-measure-a-full-rank-exact-witness}{%
+\subsection{B20.6. Why simultaneous noise cannot use the same measure: a
+full-rank exact
+witness}\label{b20.6.-why-simultaneous-noise-cannot-use-the-same-measure-a-full-rank-exact-witness}}
+
+The following counterexample uses the actual physical qubit depolarizing
+map, but its input is a classical full-rank two-qubit state with a
+classical auxiliary reference. It is NOT a complete-singlet input, and
+it is NOT asserted to be near an optimizer. Its role is to exclude a
+general tensorization shortcut from (B20.11).
+
+Fix any \texttt{q\ in\ (0,1/4)} and let \texttt{L=eta\_q=1-4q/3}. Let
+\texttt{X} be an untouched classical reference and \texttt{Z,Y} the
+computational-basis variables of two actual physical input qubits, with
+values \texttt{+/-1}. Define
+
+\[
+P(x,z,y)=\frac18\left[
+1+\frac L8xz+\frac18yz+\frac{L^3}{64}xy
+\right].
+\tag{B20.21}
+\]
+
+Every probability is strictly positive because the bracket is at least
+\texttt{1-L/8-1/8-L\^{}3/64\ \textgreater{}=47/64}. The distribution is
+normalized since every displayed nonconstant Walsh character has zero
+uniform mean. It therefore defines an actual full-rank diagonal state;
+there are no singular-support or rare-branch limits.
+
+Apply the same actual \texttt{N\_p} to \texttt{Z,Y}, leaving \texttt{X}
+untouched. A computational-basis bit is attenuated by \texttt{eta\_p},
+and a two-bit Walsh character by \texttt{eta\_p\^{}2}. Thus the output
+is
+
+\[
+P_p(x,z,y)=\frac18[1+A xz+B yz+Cxy],
+\] \[
+A=\frac{L\eta_p}{8},\qquad
+B=\frac{\eta_p^2}{8},\qquad
+C=\frac{L^3\eta_p}{64}.
+\tag{B20.22}
+\]
+
+The conditional means at fixed \texttt{Z=z} are
+\texttt{E{[}X\textbar{}z{]}=Az}, \texttt{E{[}Y\textbar{}z{]}=Bz},
+\texttt{E{[}XY\textbar{}z{]}=C}. Since all probabilities are positive,
+conditional independence is equivalent to
+
+\[
+C=AB.
+\]
+
+It holds exactly when \texttt{p=q} in the target interval. More
+explicitly,
+
+\[
+C-AB=\frac{L\eta_p(L^2-\eta_p^2)}{64}.
+\tag{B20.23}
+\]
+
+The conditional joint distribution differs from its product of marginals
+by \texttt{(C-AB)xy/4}, whose \texttt{l1} norm is
+\texttt{\textbar{}C-AB\textbar{}}. Pinsker\textquotesingle s inequality
+in bits gives
+
+\[
+\boxed{
+I(X:Y_p\mid Z_p)\ge
+\frac{L^2\eta_p^2(L^2-\eta_p^2)^2}{8192\ln2}>0
+\quad(p\ne q),
+}
+\tag{B20.24}
+\]
+
+whereas \texttt{I(X:Y\_q\textbar{}Z\_q)=0} exactly. By choosing two
+noise levels on either side of, or with one endpoint at, \texttt{q},
+this rules out any all-input positive multiplicative lower comparison or
+finite multiplicative upper comparison under SIMULTANEOUS noise on the
+conditioned and conditioning systems, even on a compact interval bounded
+away from zero.
+
+There is no contradiction with (B20.9): in (B20.21)-(B20.24), the
+conditioning system \texttt{Z\_p} changes with \texttt{p}. No common
+measure is asserted across such experiments. D independently verified
+the probability coefficients, the interior zero, the \texttt{47/64}
+positivity bracket and the Pinsker constant.
+
+\hypertarget{b20.7.-the-correct-additive-repair-keeps-the-true-fresh-bath}{%
+\subsection{B20.7. The correct additive repair keeps the true fresh
+bath}\label{b20.7.-the-correct-additive-repair-keeps-the-true-fresh-bath}}
+
+The failure just shown has a precise information-flow remainder. Start
+with any state of \texttt{VQC}. First add a local depolarizing increment
+to \texttt{Q}, giving \texttt{Q\textquotesingle{}} while retaining
+\texttt{C}. Next apply any physical channel
+\texttt{C-\textgreater{}C\textquotesingle{}} with a genuine Stinespring
+environment \texttt{F\_C}. Define
+
+\[
+F_{\rm mid}=I(V:Q'\mid C),\qquad
+F_{\rm new}=I(V:Q'\mid C').
+\]
+
+Isometric invariance gives
+\texttt{F\_mid=I(V:Q\textquotesingle{}\textbar{}C\textquotesingle{}F\_C)}.
+Expanding
+\texttt{I(V:Q\textquotesingle{}F\_C\textbar{}C\textquotesingle{})} in
+two orders proves the exact signed identity
+
+\[
+\boxed{
+F_{\rm new}-F_{\rm mid}
+=I(V:F_C\mid C')-I(V:F_C\mid Q'C').
+}
+\tag{B20.25}
+\]
+
+Both terms on the right are genuine conditional mutual informations in
+the SAME actual extension. Dropping one sign is not an equality. In
+particular, combining the fixed-conditioning comparison
+\texttt{c\_-\ F\_old\ \textless{}=\ F\_mid\ \textless{}=\ c\_+\ F\_old}
+with (B20.25) yields
+
+\[
+c_-F_{\rm old}-I(V:F_C\mid Q'C')
+\le F_{\rm new}
+\le c_+F_{\rm old}+I(V:F_C\mid C').
+\tag{B20.26}
+\]
+
+If \texttt{C} consists of \texttt{m} physical qubits and the channel on
+it is the actual depolarizing increment taking \texttt{p\_0} to
+\texttt{p\_1}, its TOTAL Pauli probability is
+
+\[
+u=\frac{p_1-p_0}{\eta_{p_0}},\qquad
+\eta_u\eta_{p_0}=\eta_{p_1}.
+\tag{B20.27}
+\]
+
+Dephasing its canonical fresh Pauli bath gives the fixed product error
+distribution, so
+
+\[
+S(F_C)\le m h_4(u),\qquad
+h_4(u)=h_2(u)+u\log_23.
+\]
+
+Every term on the right of (B20.25) is at most \texttt{2S(F\_C)}.
+Therefore
+
+\[
+\boxed{|F_{\rm new}-F_{\rm mid}|\le2m h_4(u).}
+\tag{B20.28}
+\]
+
+The bath-information version (B20.26) is stronger because it can
+preserve cancellations or conditional budget credits. The scalar
+estimate (B20.28) alone is too expensive if applied independently to
+each of \texttt{n} conditional responses: with
+\texttt{m\textasciitilde{}n} and \texttt{p\_1-p\_0\textasciitilde{}1/n},
+it can cost \texttt{O(n\ log\ n)} after summation. A new argument must
+count the fresh-bath information with an actual chain rule or
+optimization deficit, rather than repeatedly charging the same bath to
+many sites.
+
+\hypertarget{a-sharper-additive-comparison-inside-a-positive-noise-interval}{%
+\subsubsection{A sharper additive comparison inside a positive-noise
+interval}\label{a-sharper-additive-comparison-inside-a-positive-noise-interval}}
+
+C\textquotesingle s independently derived actual conditional-modular
+estimate improves the scalar continuity cost away from the noiseless
+endpoint. We checked that proof directly. If a physical qubit \texttt{D}
+has actual noise probability \texttt{u\textgreater{}0}, then with any
+untouched quantum memory \texttt{W},
+
+\[
+\left|\frac d{du}S(D\mid W)\right|\le\log_2(3/u).
+\tag{B20.28a}
+\]
+
+Indeed \texttt{rho\_DW\ \textgreater{}=(2u/3)\ I\_D\ tensor\ rho\_W} by
+the physical replacement component, while pinching gives
+\texttt{rho\_DW\ \textless{}=2\ I\_D\ tensor\ rho\_W}. Operator
+monotonicity of the logarithm then places
+\texttt{log\_2\ rho\_DW-I\_D\ tensor\ log\_2\ rho\_W} between
+\texttt{log\_2(2u/3)\ I} and \texttt{I}. Its spectral oscillation is at
+most \texttt{log\_2(3/u)}. The physical derivative is a difference of
+two channel outputs, with half trace norm at most one and zero trace.
+Entropy differentiation and the Jordan decomposition prove (B20.28a).
+
+For a change in one of the conditioning qubits \texttt{D}, use
+
+\[
+I(V:Q\mid C_0D)
+=I(V:QD\mid C_0)-I(V:D\mid C_0).
+\]
+
+Upon differentiating the right side, four conditional entropies of the
+small system \texttt{D} appear; all their conditioning systems are fixed
+while \texttt{D} changes. Hence, if \texttt{m} conditioning qubits
+change noise from \texttt{p\_0} to \texttt{p\_1} inside
+\texttt{{[}r,3/4)},
+
+\[
+\boxed{|F_{\rm new}-F_{\rm mid}|
+\le4m|p_1-p_0|\log_2(3/r).}
+\tag{B20.28b}
+\]
+
+This is uniform in all other quantum dimensions. It improves the scalar
+bound at positive noise but remains additive, as the interior-zero
+witness requires. Independent per-site use across \texttt{n}
+conditionals can still multiply it by another \texttt{n}; that
+uncontrolled repeated charge is not removed by improving continuity
+constants.
+
+\hypertarget{one-common-conditioning-bath-is-charged-only-once-along-a-complete-chain}{%
+\subsubsection{One common conditioning bath is charged only once along a
+complete
+chain}\label{one-common-conditioning-bath-is-charged-only-once-along-a-complete-chain}}
+
+The previous warning concerns independently charged local responses.
+There is an important exact cancellation whenever a whole chain shares
+ONE state and ONE external conditioning channel. It was proposed by root
+and independently derived here and checked by D.
+
+\textbf{Theorem B20.2 (common-bath chain cancellation).} Let
+\texttt{rho\_(V\ Q\_1...Q\_m\ C)} be any state. Keep
+\texttt{V,Q\_1,...,Q\_m} fixed and apply one channel
+\texttt{C\ -\textgreater{}\ C\textquotesingle{}} with an actual
+Stinespring environment \texttt{F}. All old conditional informations are
+identified with their isometric versions on
+\texttt{C\textquotesingle{}F}. Write
+\texttt{Q\_\textless{}j=Q\_1...Q\_(j-1)} and define
+
+\[
+\Gamma_j=I(V:Q_j\mid Q_{<j}C')-I(V:Q_j\mid Q_{<j}C).
+\]
+
+Then the same-dilation chain rule gives, for EVERY \texttt{j},
+
+\[
+\Gamma_j=I(V:F\mid C'Q_{<j})-I(V:F\mid C'Q_{\le j}),
+\]
+
+and consequently
+
+\[
+\boxed{
+\sum_{j=1}^m\Gamma_j
+=I(V:F\mid C')-I(V:F\mid C'Q^m),
+\qquad
+\left|\sum_j\Gamma_j\right|\le2S(F).
+}
+\tag{B20.28c}
+\]
+
+\textbf{Proof.} Isometric invariance identifies the second term defining
+\texttt{Gamma\_j} with
+\texttt{I(V:Q\_j\textbar{}Q\_\textless{}j\ C\textquotesingle{}F)}.
+Expand \texttt{I(V:Q\_jF\textbar{}Q\_\textless{}j\ C\textquotesingle{})}
+in two orders to obtain the difference of the two bath CMIs. Summing
+telescopes. Each remaining endpoint CMI is in \texttt{{[}0,2S(F){]}}, so
+their difference has absolute value at most \texttt{2S(F)}. QED.
+
+If \texttt{C} is an actual block of \texttt{k} physical qubits whose
+noise changes from \texttt{p\_0} to \texttt{p\_1}, one may use either
+
+\[
+\left|\sum_j\Gamma_j\right|\le2k h_4((p_1-p_0)/\eta_{p_0})
+\]
+
+or, inside a positive-noise interval \texttt{{[}r,3/4)}, the sharper
+bound
+
+\[
+\boxed{\left|\sum_j\Gamma_j\right|
+\le4k|p_1-p_0|\log_2(3/r).}
+\tag{B20.28d}
+\]
+
+For the latter, first sum \texttt{Gamma\_j} into the whole-block CMI
+difference
+\texttt{I(V:Q\^{}m\textbar{}C\textquotesingle{})-I(V:Q\^{}m\textbar{}C)},
+and then apply the four-small-conditional-entropies proof of (B20.28b)
+to each changed qubit of \texttt{C}. The dimension of \texttt{Q\^{}m} is
+irrelevant. There is NO additional factor \texttt{m}.
+
+This closes that particular technical accumulation cost. It does not
+cover independently reoptimized states at different lengths, different
+histories with incompatible center choices, or a collection in which
+every \texttt{Gamma\_j} was defined in a different state. Per-history
+use is legitimate if each history keeps its own common dilation and all
+histories are averaged with their true probabilities.
+
+\hypertarget{a-buffered-reverse-comparison-for-a-whole-target-block}{%
+\subsubsection{A buffered reverse comparison for a whole target
+block}\label{a-buffered-reverse-comparison-for-a-whole-target-block}}
+
+There is a second distinction between a local conditional response and
+the whole-block CMI. Suppose \texttt{Q\^{}m} consists of \texttt{m}
+actual target qubits, while an external quantum \texttt{C} stays fixed.
+All target qubits are changed from \texttt{p\_0} to \texttt{p\_1}. Let
+\texttt{c\_-} be the lower factor in (B20.11). Then
+
+\[
+\boxed{
+c_-^m I(V:Q^m_{p_0}\mid C)
+\le I(V:Q^m_{p_1}\mid C)
+\le I(V:Q^m_{p_0}\mid C).
+}
+\tag{B20.28e}
+\]
+
+\textbf{Proof.} Change the \texttt{m} target qubits one at a time. At
+the step for \texttt{Q\_j}, all other target outputs are held fixed. The
+chain rule writes the whole CMI as \texttt{A+q\_j}, where
+\texttt{A=I(V:Q\_-j\textbar{}C)\textgreater{}=0} is unchanged and
+\texttt{q\_j=I(V:Q\_j\textbar{}C\ Q\_-j)} obeys (B20.11). Thus
+\texttt{A+q\_j\_after\ \textgreater{}=A+c\_-\ q\_j\_before\ \textgreater{}=c\_-(A+q\_j\_before)}.
+Iterate the lower bound. The upper bound is ordinary DPI on the whole
+target block. Multiplying the STRICT one-site upper factor would be
+invalid because it would incorrectly contract the unchanged term
+\texttt{A}. QED.
+
+For \texttt{p\_0,p\_1\ in{[}r,p\_+{]}}, with
+\texttt{eta\_min=1-4p\_+/3\textgreater{}0},
+
+\[
+-\ln c_-\le(p_1-p_0)\left[\frac8{3\eta_{\min}}+\frac1r\right].
+\]
+
+Hence a buffer \texttt{p\_1-p\_0=kappa/m} has a block lower factor at
+least \texttt{exp{[}-kappa(8/(3eta\_min)+1/r){]}}, independently of
+\texttt{m}. The upper comparison remains \texttt{1} rather than a fixed
+strict contraction. This is a same-input noise-transport result, not a
+capacity or gain-tail theorem.
+
+\hypertarget{actual-two-block-application-with-compatible-hybrid-noise-levels}{%
+\subsubsection{Actual two-block application with compatible hybrid noise
+levels}\label{actual-two-block-application-with-compatible-hybrid-noise-levels}}
+
+Let \texttt{R} be the full purifier of any legal
+\texttt{A\_n\ tensor\ A\_n} input, and choose one common physical
+dilation of the two noise increments. First increase the noise on
+block1, keeping \texttt{B\_2(p\_0)} fixed. This is the target-block
+situation (B20.28e). Then increase the noise on block2, holding
+\texttt{B\_1(p\_1)} fixed. This is the common-conditioning situation
+(B20.28c). The hybrid states are actual physical output states, and
+
+\[
+\boxed{
+\begin{aligned}
+I(R:B_1(p_1)\mid B_2(p_1))
+&\ge c_-^n I(R:B_1(p_0)\mid B_2(p_0))+\Gamma,\\
+I(R:B_1(p_1)\mid B_2(p_1))
+&\le I(R:B_1(p_0)\mid B_2(p_0))+\Gamma,
+\end{aligned}}
+\]
+
+\[
+\Gamma=I(R:F_2\mid B_2(p_1))
+-I(R:F_2\mid B_1(p_1)B_2(p_1)),
+\quad |\Gamma|\le4n(p_1-p_0)\log_2(3/p_0).
+\tag{B20.28f}
+\]
+
+The score/whole-block information can also be transported directly by
+C\textquotesingle s interior modular bound, giving an
+\texttt{O(n\ delta)} additive cost. At \texttt{delta=kappa/n}, the
+common-conditioning scalar cost in (B20.28f) is \texttt{O(1)}, and its
+rate cost is \texttt{O(1/n)}. A compatible dyadic use therefore has an
+explicit summable technical cost. The physical comparison between JOINT
+optimizing inputs and EXTERNALLY reoptimized local inputs is not
+supplied by (B20.28f). In particular, no buffered inequality for
+\texttt{b\_n} is deduced merely from this transport theorem.
+
+These chain identities are elementary consequences of the same
+true-dilation bookkeeping already used in Round16\textquotesingle s
+two-direction response. The newly explicit content here is the once-only
+bath budget for a common conditional chain, its combination with the
+complete buffered local comparison, and its precise separation from the
+still-open external-optimizer comparison. They are not counted as a new
+fundamental entropy inequality.
+
+\hypertarget{b20.8.-a-physical-monotonicity-for-the-raw-correlation-advantage}{%
+\subsection{B20.8. A physical monotonicity for the raw correlation
+advantage}\label{b20.8.-a-physical-monotonicity-for-the-raw-correlation-advantage}}
+
+For a fixed legal two-block input and two noise levels
+\texttt{p\_0\textless{}p\_1}, choose actual Stinespring dilations
+coherently by retaining the old baths \texttt{E\_1,E\_2} and the fresh
+increment baths \texttt{F\_1,F\_2}. Receiver postprocessing sends
+\texttt{B\_i} to \texttt{B\_i\textquotesingle{}}; the new whole bath is
+\texttt{E\_iF\_i}. Define the fixed-input correlation contribution
+
+\[
+\Xi_p=I(A_1:A_2)-2I(B_1:B_2)+2I(E_1:E_2).
+\]
+
+Local DPI for the receiver and monotonicity under enlarging each bath
+imply (also as a direct corollary of Round16\textquotesingle s
+two-direction identities)
+
+\[
+\boxed{
+\Xi_{p_1}-\Xi_{p_0}
+=2\big[I(B_1:B_2)-I(B_1':B_2')\big]
++2\big[I(E_1F_1:E_2F_2)-I(E_1:E_2)\big]\ge0.
+}
+\tag{B20.29}
+\]
+
+The nonnegative increments have exact CMI decompositions. For example,
+by the physical isometry
+\texttt{B\_i\ -\textgreater{}\ B\_i\textquotesingle{}\ F\_i},
+
+\[
+\begin{aligned}
+I(B_1:B_2)-I(B_1':B_2')
+&=I(F_1:B_2'F_2\mid B_1')+I(B_1':F_2\mid B_2'),\\
+I(E_1F_1:E_2F_2)-I(E_1:E_2)
+&=I(F_1:E_2\mid E_1)+I(E_1F_1:F_2\mid E_2).
+\end{aligned}
+\tag{B20.30}
+\]
+
+This holds in particular on the complete physical singlet domain with
+the whole true environment; it is not a statement about a classical
+error count. Noise increases the RAW cross-block entropy contribution.
+The optimized net gain remains
+
+\[
+G_n(p)=\max_\tau\{\Xi_p(\tau)-\delta_{n,p}(\tau_1)-\delta_{n,p}(\tau_2)\}.
+\]
+
+Thus (B20.29) does not make \texttt{G\_n} monotone: the lawful local
+deficits and their optimizing centers also change. An effective tail
+would require a comparison paying those deficits or a common multiscale
+budget. (B20.29) clarifies why requiring raw cross-block correlations
+themselves to disappear is not the correct mechanism.
+
+\hypertarget{b20.9.-what-remains-open}{%
+\subsection{B20.9. What remains open}\label{b20.9.-what-remains-open}}
+
+The new common-measure constraints rigorously control a local noisy
+response with an arbitrary FIXED quantum conditioning system. The exact
+interior-zero witness proves that they cannot be multiplied or
+subtracted as though all the conditioning systems stayed fixed. The
+true-bath identity (B20.25) is the lawful repair, but no sublinear scale
+budget for its signed accumulation relative to independently optimized
+local inputs has been proved.
+
+In particular, neither the effective actual \texttt{G\_n} tail nor a new
+certified capacity interval is established by this branch. The physical
+target remains a deficit-paid bound for joint versus external-local
+credit, not another representation of the same unknown maximization.
+
+\clearpage
+
+\hypertarget{c20-noise-transport-a-buffered-tail-interface-and-a-conditional-information-obstruction}{%
+\section{C20: noise transport, a buffered tail interface, and a
+conditional-information
+obstruction}\label{c20-noise-transport-a-buffered-tail-interface-and-a-conditional-information-obstruction}}
+
+All logarithms are base 2, except the constant \texttt{e}. The physical
+Pauli parameter is the total nonidentity probability. This branch proves
+actual all-input parameter-transport estimates and an actual
+full-singlet bath-synergy theorem. It does \textbf{not} prove the
+missing physical buffered comparison, an effective actual gain tail, or
+an analytic capacity formula.
+
+\hypertarget{c20.1.-frozen-objects-and-the-fixed-reference-score}{%
+\subsection{C20.1. Frozen objects and the fixed-reference
+score}\label{c20.1.-frozen-objects-and-the-fixed-reference-score}}
+
+Let \[
+\mathcal N_p=(1-p)\operatorname{id}+\frac p3\sum_{a=x,y,z}\operatorname{Ad}_{\sigma_a}.
+\tag{C20.1}
+\] For even \texttt{n}, let \texttt{A\_n=M\_(n,0)} be the full singlet
+input space and let \texttt{K\_(n,p)} be its physical isometric
+embedding followed by \texttt{N\_p\^{}tensor\ n}. For a full purifier
+\texttt{R} of a legal input \texttt{tau}, \[
+I_c(\tau,K)=S(B)-S(E)=-S(R\mid B),\qquad
+ t_K(\tau)=2I_c(\tau,K)-S(\tau).
+\tag{C20.2}
+\] The entire true complement \texttt{E} is used in the first
+expression. The second expression is the exact entropy-duality identity
+on the full pure \texttt{RBE} output. It does not discard or measure the
+environment.
+
+Write \[
+a_n(p)=\max_{\mathcal S(A_n)}t_{K_{n,p}},\quad
+b_n(p)=\max_{\mathcal S(A_n\otimes A_n)}t_{K_{n,p}\otimes K_{n,p}},\quad
+G_n(p)=b_n(p)-2a_n(p).
+\tag{C20.3}
+\] These are the inherited objects; no identification of
+\texttt{A\_n\ tensor\ A\_n} with \texttt{A\_(2n)} is made.
+
+\hypertarget{c20.2.-actual-noise-parameter-transport-with-no-reference-dimension-cost}{%
+\subsection{C20.2. Actual noise-parameter transport with no
+reference-dimension
+cost}\label{c20.2.-actual-noise-parameter-transport-with-no-reference-dimension-cost}}
+
+For \texttt{0\textless{}=x\textless{}=1}, define \[
+ g(x)=(1+x)h_2\!\left(\frac{x}{1+x}\right),\qquad
+ F_2(x)=2x+g(x),\qquad
+ \omega(x)=4F_2(x).
+\tag{C20.4}
+\] Set all three functions to zero at \texttt{x=0}.
+Winter\textquotesingle s conditional-entropy continuity theorem {[}C-L1,
+Lemma 2{]} says \[
+\frac12\|\rho_{QC}-\sigma_{QC}\|_1\le x
+\quad\Longrightarrow\quad
+|S(Q\mid C)_\rho-S(Q\mid C)_\sigma|
+\le2x\log\dim Q+g(x).
+\tag{C20.5}
+\] The conditioning system \texttt{C} is arbitrary quantum, with no
+dimension factor.
+
+\textbf{Theorem C20.1.} For every even \texttt{n}, every legal input
+\texttt{tau}, and any \texttt{p,q\ in\ {[}0,1{]}}, \[
+\boxed{|t_{K_{n,p}}(\tau)-t_{K_{n,q}}(\tau)|
+\le n\omega(|p-q|).}
+\tag{C20.6}
+\] Consequently, \[
+\boxed{|a_n(p)-a_n(q)|\le n\omega(|p-q|),\qquad
+|b_n(p)-b_n(q)|\le2n\omega(|p-q|).}
+\tag{C20.7}
+\] For \texttt{0\textless{}=p,q\textless{}3/4}, monotonicity under
+receiver degradation additionally gives \[
+\boxed{|G_n(p)-G_n(q)|\le2n\omega(|p-q|).}
+\tag{C20.8}
+\] The estimates hold for arbitrary isometrically embedded input
+subspaces, not only singlets. Their role here is a technical, uniform
+transport theorem, not a new singlet converse.
+
+\textbf{Proof.} First, \[
+\mathcal N_p-\mathcal N_q
+=(p-q)\left[\frac13\sum_a\operatorname{Ad}_{\sigma_a}-\operatorname{id}\right]
+\] and the diamond distance of two channels is at most 2, so \[
+\frac12\|\mathcal N_p-\mathcal N_q\|_\diamond\le|p-q|.
+\tag{C20.9}
+\] Equality also holds by using half of a maximally entangled input,
+since the four Pauli Choi states are orthogonal; only the upper bound is
+needed.
+
+Fix the full purification
+\texttt{\textbar{}psi\_tau\textgreater{}\_(R\ A\_n)} once and embed it
+into the \texttt{n} physical input qubits. Interpolate by applying
+\texttt{N\_q} on sites \texttt{1,...,j} and \texttt{N\_p} on the other
+sites. Let \texttt{rho\^{}j\_(R\ B\^{}n)} be the corresponding output.
+Consecutive states have trace distance at most
+\texttt{d=\textbar{}p-q\textbar{}}. Because channels are trace
+preserving, their common marginal on \texttt{R\ B\_barj} is exactly the
+same. Thus \[
+\begin{aligned}
+I_c(\rho^j)-I_c(\rho^{j-1})
+={}&S(B_j\mid B_{\bar j})_{\rho^j}
+-S(B_j\mid B_{\bar j})_{\rho^{j-1}}\\
+&-S(B_j\mid RB_{\bar j})_{\rho^j}
++S(B_j\mid RB_{\bar j})_{\rho^{j-1}}.
+\end{aligned}
+\tag{C20.10}
+\] Each conditional system being scored is only the physical Bob qubit
+\texttt{B\_j}. Two applications of (C20.5) give an absolute bound
+\texttt{2\ F\_2(d)} for this coherent-information increment. Summing
+\texttt{n} increments and multiplying by 2 for the tilted score proves
+(C20.6); the input entropy has not changed. Maximizing the same
+pointwise estimate over the same input domains gives (C20.7), using
+\texttt{2n} physical sites for \texttt{b\_n}.
+
+For the improvement (C20.8), assume
+\texttt{p\textless{}=q\textless{}3/4}. The Bloch contraction factors
+satisfy \texttt{eta\_r=eta\_q/eta\_p\ in{[}0,1{]}} for a valid
+depolarizing parameter \texttt{r\ in{[}0,3/4{]}}; hence
+\texttt{N\_q=N\_r\ circle\ N\_p}. Coherent information is monotone under
+receiver postprocessing, so both \texttt{a\_n} and \texttt{b\_n} are
+nonincreasing in \texttt{p}. Put \[
+ A=a_n(p)-a_n(q)\in[0,n\omega(d)],\qquad
+ B=b_n(p)-b_n(q)\in[0,2n\omega(d)].
+\] Then \texttt{G\_n(p)-G\_n(q)=B-2A} lies in
+\texttt{{[}-2n\ omega,2n\ omega{]}}. QED.
+
+This is the Leung-Smith hybrid argument {[}C-L2, Theorem 11{]} with
+Winter\textquotesingle s sharper conditional-entropy modulus,
+specialized to the actual Pauli parameter and the tilted score. No claim
+of literature priority is made.
+
+For later use, the elementary bound \[
+ g(x)=(1+x)\log(1+x)-x\log x
+\le x\log\frac{2e}{x}\quad(0<x\le1)
+\tag{C20.11}
+\] follows from \texttt{(1+x)ln(1+x)\textless{}=x(1+ln(1+x))} and
+\texttt{1+x\textless{}=2}. In particular, \[
+\omega(x)\le4x\left[2+\log\frac{2e}{x}\right].
+\tag{C20.12}
+\] There is no inverse smallest eigenvalue, rare-branch division, or
+\texttt{p}-dependent singular constant.
+
+\hypertarget{c20.2a.-a-stronger-linear-modulus-on-every-positive-noise-interval}{%
+\subsubsection{C20.2a. A stronger linear modulus on every positive-noise
+interval}\label{c20.2a.-a-stronger-linear-modulus-on-every-positive-noise-interval}}
+
+The actual depolarizing channel supplies more than generic
+trace-distance continuity. The following sharpened theorem is the
+preferred parameter transport in the target compact interval.
+
+\textbf{Theorem C20.1a (actual conditional modular bound).} Let
+\(0<p,q<3/4\), \(d=|p-q|\), and \(r=\min(p,q)\). For every legal
+full-reference input, \[
+\boxed{|t_{K_{n,p}}(\tau)-t_{K_{n,q}}(\tau)|
+\le4nd\log(3/r).}
+\tag{C20.6a}
+\] The same maximum argument and monotonicity give \[
+\boxed{\begin{aligned}
+|a_n(p)-a_n(q)|&\le4nd\log(3/r),\\
+|b_n(p)-b_n(q)|&\le8nd\log(3/r),\\
+|G_n(p)-G_n(q)|&\le8nd\log(3/r).
+\end{aligned}}
+\tag{C20.6b}
+\] The full-reference leakage for a fixed input satisfies \[
+0\le\ell_q(\tau)-\ell_p(\tau)
+\le2n(q-p)\log(3/p)\quad(0<p<q<3/4).
+\tag{C20.6c}
+\]
+
+\textbf{Proof.} Consider one physical qubit \(Q\) with any quantum
+system \(C\) and a fixed input \(\omega_{QC}\). Let
+\(\rho_{QC}(u)=(\mathcal N_u\otimes\operatorname{id}_C)(\omega)\). The
+marginal \(\rho_C=\omega_C\) is independent of \(u\). Since \[
+\mathcal N_u=(1-4u/3)\operatorname{id}
++(4u/3)\mathcal R,\qquad
+\mathcal R(\omega_{QC})=I_Q/2\otimes\omega_C,
+\] and \(u<3/4\), \[
+\frac{2u}{3}I_Q\otimes\rho_C
+\preceq\rho_{QC}(u)
+\preceq2I_Q\otimes\rho_C.
+\tag{C20.6d}
+\] For the universal upper bound, pinch an arbitrary positive bipartite
+state in a two-element basis of \(Q\). The pinching inequality gives \[
+\rho\preceq2\sum_i|i\rangle\langle i|\otimes\rho_{ii},
+\] and each positive diagonal block \(\rho_{ii}\) is at most
+\(\rho_C=\sum_i\rho_{ii}\). This proves the upper bound without any
+commutativity assumption.
+
+Restrict to \(Q\otimes\operatorname{supp}\rho_C\), on which all states
+at \(u>0\) are strictly positive. Operator monotonicity of the logarithm
+gives, on this same support, \[
+\log(2u/3)I
+\preceq L_u:=\log\rho_{QC}(u)-I_Q\otimes\log\rho_C
+\preceq I.
+\tag{C20.6e}
+\] Both bounding operators in (C20.6d) contain the same
+\(I_Q\otimes\rho_C\); no assertion that it commutes with \(\rho_{QC}\)
+is made or needed. The spectral oscillation of the Hermitian \(L_u\) is
+at most \(\log(3/u)\).
+
+The derivative is \[
+\dot\rho=[(\mathcal P-\operatorname{id}_Q)\otimes\operatorname{id}_C](\omega),
+\qquad
+\mathcal P=\frac13\sum_{a=x,y,z}\operatorname{Ad}_{\sigma_a}.
+\] It has trace zero and \(\|\dot\rho\|_1/2\le1\), since \(\mathcal P\)
+and \(\operatorname{id}\) are channels. Exact entropy differentiation
+gives \[
+\frac{d}{du}S(Q\mid C)_{\rho(u)}
+=-\operatorname{Tr}\dot\rho\,L_u.
+\] For a trace-zero Hermitian \(X\) and a Hermitian \(L\) with spectrum
+in \([a,b]\), the Jordan decomposition gives
+\(|\operatorname{Tr}XL|\le(b-a)\|X\|_1/2\). Thus \[
+\left|\frac{d}{du}S(Q\mid C)\right|\le\log(3/u).
+\tag{C20.6f}
+\] Integrate from \(p\) to \(q\). Apply this bound to both conditional
+entropies in the exact one-site identity (C20.10), then sum the physical
+sites and multiply by 2 for \(t\). This proves (C20.6a). The same proof
+also yields the slightly stronger integral modulus \[
+4n\int_r^{\max(p,q)}\log(3/u)\,du.
+\] Equation (C20.6b) follows as in Theorem C20.1. Finally \(\ell=S-I_c\)
+for fixed input, so its variation is half that of \(t\) in magnitude and
+is nonnegative under receiver degradation. QED.
+
+This bound is independent of the amount and dimension of the quantum
+conditioning system. It uses an actual physical output-qubit replacement
+component, not a hypothesized quantum-memory order. Its constant
+diverges as \(r\to0\); the generic modulus (C20.6) remains available at
+the endpoint. There is no claim that noise continuity alone proves a
+block-length convergence modulus.
+
+\hypertarget{c20.3.-a-fully-explicit-interface-for-a-possible-noise-buffered-physical-theorem}{%
+\subsection{C20.3. A fully explicit interface for a possible
+noise-buffered physical
+theorem}\label{c20.3.-a-fully-explicit-interface-for-a-possible-noise-buffered-physical-theorem}}
+
+The following theorem is explicitly conditional on its displayed
+physical premise. Its premise is not proved in this branch.
+
+\textbf{Theorem C20.2 (conditional buffered tail).} Fix a compact target
+interval \texttt{I={[}p\_-,p\_+{]}\ subset\ (0,1/4)}, constants
+\texttt{kappa\textgreater{}0}, \texttt{C\textgreater{}=0},
+\texttt{beta\textless{}1}, and an explicit even onset \texttt{n\_0}.
+Suppose that for all even \texttt{m\textgreater{}=n\_0}, all
+\texttt{p\ in\ I}, and \texttt{q\_m=p-kappa/m\textgreater{}=0}, the
+actual optimized channels satisfy \[
+\boxed{b_m(p)\le2a_m(q_m)+Cm^\beta.}
+\tag{C20.13}
+\] Then for every even \texttt{n\textgreater{}=max(n\_0,kappa/p\_-)}, \[
+\boxed{\begin{aligned}
+\mathcal T_G(n,p)
+:=\sum_{j\ge0}\frac{G_{2^jn}(p)}{2^{j+1}n}
+\le{}&\frac{8\kappa}{n}
+\left[\log\frac{2en}{\kappa}+3\right]\\
+&+\frac{Cn^{\beta-1}}{2-2^\beta}.
+\end{aligned}}
+\tag{C20.14}
+\] More sharply, for \texttt{n\textgreater{}=max(n\_0,2kappa/p\_-)}, the
+actual interior modulus gives \[
+\boxed{\mathcal T_G(n,p)
+\le\frac{8\kappa\log(6/p_-)}n
++\frac{Cn^{\beta-1}}{2-2^\beta}.}
+\tag{C20.14a}
+\] For \texttt{kappa=0}, the first term is interpreted as zero by
+continuity. A more general premise with an explicit remainder
+\texttt{r\_m} gives \[
+\mathcal T_G(n,p)
+\le\sum_{j\ge0}\omega\!\left(\frac{\kappa}{2^jn}\right)
++\sum_{j\ge0}\frac{r_{2^jn}}{2^{j+1}n}.
+\tag{C20.15}
+\]
+
+\textbf{Proof.} From (C20.13), \[
+\begin{aligned}
+G_m(p)&\le2[a_m(q_m)-a_m(p)]+Cm^\beta\\
+&\le2m\omega(\kappa/m)+Cm^\beta,
+\end{aligned}
+\tag{C20.16}
+\] using the same legal input domain at both noise parameters. Divide by
+\texttt{2m}, then sum over \texttt{m=2\^{}j\ n}. By (C20.12), \[
+\begin{aligned}
+\sum_{j\ge0}\omega\left(\frac\kappa{2^jn}\right)
+&\le\frac{4\kappa}{n}
+\sum_{j\ge0}2^{-j}
+\left[2+\log\frac{2en}{\kappa}+j\right]\\
+&=\frac{8\kappa}{n}
+\left[\log\frac{2en}{\kappa}+3\right],
+\end{aligned}
+\] because both \texttt{sum\ 2\^{}-j} and \texttt{sum\ j2\^{}-j} equal
+2. The remainder sum is \[
+\sum_{j\ge0}\frac{C(2^jn)^\beta}{2^{j+1}n}
+=\frac{Cn^{\beta-1}}{2-2^\beta}.
+\] All errors are explicit, including the finite onset. No unknown
+\texttt{R}, \texttt{nR-a\_n}, or leakage convergence rate enters. QED.
+
+For the strengthened result (C20.14a), note that
+\texttt{q\_m\textgreater{}=p\_-/2}. Equation (C20.6b) gives
+\texttt{a\_m(q\_m)-a\_m(p)\textless{}=4kappa\ log(6/p\_-)}. Hence
+\texttt{G\_m(p)\textless{}=8kappa\ log(6/p\_-)+Cm\^{}beta}. Summing its
+constant term with \texttt{sum\_j1/(2\^{}(j+1)n)=1/n} proves the sharper
+formula. The additional hypothesis is only the explicit positive-noise
+onset; the physical buffered premise is unchanged and remains unproved.
+
+A recurrence with a buffered smaller-scale gain can likewise be
+converted to an unbuffered one: if \[
+G_{2m}(p)\le\theta G_m(p-\delta_m)+r_m,
+\] then (C20.8) gives \[
+G_{2m}(p)\le\theta G_m(p)+2\theta m\omega(\delta_m)+r_m.
+\tag{C20.17}
+\] This is useful only after a genuine physical recurrence is proved. It
+is not obtained from the one-site response comparison or from continuity
+alone.
+
+\hypertarget{c20.4.-single-site-bath-blindness-can-coexist-with-extensive-true-bath-information}{%
+\subsection{C20.4. Single-site bath blindness can coexist with extensive
+true-bath
+information}\label{c20.4.-single-site-bath-blindness-can-coexist-with-extensive-true-bath-information}}
+
+We now give an actual physical theorem that sharply limits a direct
+non-signaling or unrestricted leakage-budget shortcut.
+
+Let \[
+|s\rangle=(|01\rangle-|10\rangle)/\sqrt2,\quad
+|t_+\rangle=|00\rangle,\quad
+|t_0\rangle=(|01\rangle+|10\rangle)/\sqrt2,\quad
+|t_-\rangle=|11\rangle.
+\] Inside the complete four-spin singlet space define orthogonal vectors
+\[
+\begin{aligned}
+|0_L\rangle&=|s\rangle_{12}|s\rangle_{34},\\
+|1_L\rangle&=\frac{|t_+\rangle_{12}|t_-\rangle_{34}
++|t_-\rangle_{12}|t_+\rangle_{34}
+-|t_0\rangle_{12}|t_0\rangle_{34}}{\sqrt3}.
+\end{aligned}
+\tag{C20.18}
+\] Their total spin vanishes, and their pair-12 marginals are
+respectively \texttt{P=\textbar{}s\textgreater{}\textless{}s\textbar{}}
+and \texttt{Q/3=(I-P)/3}. Every single physical qubit of both vectors is
+maximally mixed.
+
+Let a fair classical bit \texttt{X} select these two vectors. Use the
+actual Stinespring isometry \[
+V_p|v\rangle=\sqrt{1-p}|v\rangle|0\rangle
++\sqrt{p/3}\sum_{a=x,y,z}\sigma_a|v\rangle|a\rangle.
+\tag{C20.19}
+\] Write \texttt{E\_i} for its true environment at physical site
+\texttt{i}.
+
+\textbf{Theorem C20.3 (actual conditional bath synergy).} For every
+\texttt{0\textless{}p\textless{}1/4}, \[
+\boxed{I(X:E_i)=0\quad\text{for each single site }i,\qquad
+I(X:E_1E_2)\ge p(1-p)h_2(1/3)>0.}
+\tag{C20.20}
+\] Consequently, \[
+I(X:E_2\mid E_1)\ge p(1-p)h_2(1/3),
+\tag{C20.21}
+\] even though neither single environment carries any information about
+\texttt{X}.
+
+For every even \texttt{n\textgreater{}=4}, there is a lawful cq input on
+the complete \texttt{A\_n} such that \[
+\boxed{I(X^{\lfloor n/4\rfloor}:E^n)
+\ge\lfloor n/4\rfloor p(1-p)h_2(1/3).}
+\tag{C20.22}
+\] The same lower bound holds for \texttt{I(R:E\^{}n)} with the full
+input purifier \texttt{R}. On any declared compact
+\texttt{I={[}p\_-,p\_+{]}\ subset(0,1/4)}, the coefficient is uniformly
+at least \texttt{p\_-(1-p\_-)h\_2(1/3)\textgreater{}0}.
+
+\textbf{Proof.} For either codeword, a one-site input is
+\texttt{I\_2/2}. Directly tracing Bob in (C20.19), \[
+\mathcal N_p^c(I_2/2)
+=\operatorname{diag}(1-p,p/3,p/3,p/3),
+\] independent of \texttt{X}; thus the first assertion follows exactly.
+
+For the true pair bath, retain the one-error subspace spanned by
+\texttt{\textbar{}a0\textgreater{},\textbar{}0a\textgreater{}} for
+\texttt{a=x,y,z}. Let \texttt{r=p(1-p)}. On each two-dimensional
+subspace the environment Gram block is \[
+\frac r3\begin{pmatrix}1&c_x\\c_x&1\end{pmatrix},
+\qquad c_0=-1,\quad c_1=1/3.
+\tag{C20.23}
+\] Indeed the off-diagonal entry is
+\texttt{(r/3)Tr{[}rho\_x\ sigma\_a\ tensor\ sigma\_a{]}}, and the
+singlet/triplet isotropic correlations are \texttt{-1} and \texttt{1/3}.
+The entire one-error event has probability \texttt{2r} for either input,
+hence itself reveals no bit information.
+
+Measure symmetric/antisymmetric position parity in each of these
+subspaces, merge the three Pauli labels, and merge all other bath
+outcomes into a third outcome. This is a physical projective measurement
+of the true bath; off-block coherences are not assumed absent. Its
+conditional probabilities, ordered as \texttt{(+,-,outside)}, are \[
+P(Y\mid X=0)=(0,2r,1-2r),\qquad
+P(Y\mid X=1)=(4r/3,2r/3,1-2r).
+\tag{C20.24}
+\] Conditional on the one-error event, the antisymmetric probability is
+1 or \texttt{1/3}, with average \texttt{2/3}. Therefore \[
+\begin{aligned}
+I(X:Y)&=2r\left[h_2(2/3)-\tfrac12h_2(1/3)\right]\\
+&=r h_2(1/3).
+\end{aligned}
+\tag{C20.25}
+\] Quantum data processing gives
+\texttt{I(X:E1E2)\textgreater{}=I(X:Y)}. Equation (C20.21) follows by
+the MI chain rule and \texttt{I(X:E1)=0}.
+
+For \texttt{n=4m}, choose independent fair bits and take the tensor
+product of the corresponding \texttt{A4} codewords. This is a legal
+subspace of the complete \texttt{A\_(4m)}. The physical channel and the
+resulting cq state factor by four-spin blocks, so mutual information is
+additive. Discarding environments 3 and 4 within each block can only
+decrease it. This proves \texttt{m\ r\ h2(1/3)}. For \texttt{n=4m+2},
+append one pure physical singlet in \texttt{A2}, which carries no bit
+information. Finally purify the input mixture as \[
+|\Psi\rangle_{R A_n}=2^{-m/2}\sum_{x^m}|x^m\rangle_R
+\bigotimes_j|x_j{}_L\rangle.
+\] Dephasing \texttt{R} to \texttt{X\^{}m} is a local channel, so
+\texttt{I(R:E\^{}n)\textgreater{}=I(X\^{}m:E\^{}n)}. Since
+\texttt{p(1-p)} is increasing for \texttt{0\textless{}p\textless{}1/2},
+the uniform compact-interval bound follows. QED.
+
+The mechanism is exactly the actual same-count position coherence. The
+scalar classical noise count is independent of the encoded bit. The
+theorem therefore addresses the conditional rather than merely marginal
+content of the environment.
+
+\hypertarget{exact-scope-for-entropy-accumulation}{%
+\subsubsection{Exact scope for entropy
+accumulation}\label{exact-scope-for-entropy-accumulation}}
+
+The generalised EAT {[}C-L3, Lemma 3.6 and Theorem 4.1{]} requires a map
+on retained memory \texttt{M} and past environment \texttt{E\_old} to
+satisfy \[
+\operatorname{Tr}_{\rm outputs,new\ memory}\mathcal M
+=\mathcal R\circ\operatorname{Tr}_{M}
+\tag{C20.26}
+\] for a fixed channel \texttt{R} on the old environment. For the
+natural two-step physical-noise allocation, this would imply
+\texttt{X\ -\textgreater{}\ E1\ -\textgreater{}\ E1E2} is a
+data-processing chain whenever the only possible new source of
+\texttt{X} is the retained physical memory. But (C20.20) has
+\texttt{I(X:E1)=0} and \texttt{I(X:E1E2)\textgreater{}0}; no such map
+can exist on the declared actual family.
+
+A leakage version that charges the unrestricted maximum correlation
+exported from a macroscopic input to its entire true bath has a penalty
+at least the linear lower bound (C20.22). Thus that generic
+maximum-leakage estimate cannot supply an \texttt{o(n)} remainder. This
+statement concerns that natural allocation and that unrestricted
+penalty. It does \textbf{not} exclude another allocation with a proved
+trusted-input constraint, an optimizer-restricted leakage estimate, or a
+signed receiver/bath cancellation.
+
+The recent chain-rule analysis {[}C-L4, Sections 3.3-3.6 and Eq. (18){]}
+makes the missing hypotheses explicit. Product marginal constraints in
+its stated marginal-constrained corollary are not implied by each
+physical singlet site\textquotesingle s marginal being \texttt{I/2}. Nor
+does any theorem there directly control the signed combination of three
+entropies defining \texttt{t}. In particular the fresh side-information
+system in its new Section4 chain rule is classical, whereas the actual
+\texttt{E\_i} and their same-count coherences here are quantum.
+
+This is not a near-optimizer counterexample: no statement that the input
+in (C20.22) is optimal or near optimal is made. It is a rigorous
+obstruction to importing an all-input conditional-independence or
+zero-marginal-leakage shortcut.
+
+\hypertarget{c20.5.-exact-residual-after-soft-external-local-center-repair}{%
+\subsection{C20.5. Exact residual after soft external local-center
+repair}\label{c20.5.-exact-residual-after-soft-external-local-center-repair}}
+
+Agent A proves that for a local mean \texttt{tau\_i}, an exact local
+optimizer \texttt{alpha\_i}, and a small \texttt{q}, the lawful center
+\texttt{beta\_i=(1-q)alpha\_i+q\ tau\_i} has small score deficit and \[
+D(\tau_i\Vert\beta_i)\le\log(1/q).
+\tag{C20.27}
+\] The following identity specifies exactly what this repair does not
+remove. For \texttt{X=A,B,E}, write \texttt{tau\_X} for the joint state
+in the corresponding experiment and
+\texttt{beta\_X=beta\_X1\ tensor\ beta\_X2}. Then \[
+\boxed{D(\tau_{X_1X_2}\Vert\beta_{X_1}\otimes\beta_{X_2})
+=I(X_1:X_2)_\tau
++D(\tau_{X_1}\Vert\beta_{X_1})
++D(\tau_{X_2}\Vert\beta_{X_2}).}
+\tag{C20.28}
+\] All quantities are finite: the buffered centers contain the input
+marginal supports, the joint input is supported on their product, and
+positivity of the channels preserves this support inclusion. Equation
+(C20.28) follows by
+\texttt{log(beta1\ tensor\ beta2)=log\ beta1\ tensor\ I+I\ tensor\ log\ beta2}
+and adding/subtracting the marginal entropies.
+
+Define the signed centered functional \[
+F_\beta(\tau)=D_A+2D_E-2D_B.
+\] Then (C20.28) gives \[
+\boxed{F_{\beta_1\otimes\beta_2}(\tau)
+=F_{\beta_1}(\tau_1)+F_{\beta_2}(\tau_2)+\Xi_n(\tau),}
+\tag{C20.29}
+\] where \[
+\Xi_n(\tau)=I(A_1:A_2)-2I(B_1:B_2)+2I(E_1:E_2).
+\] Thus logarithmic marginal center-change costs do not remove the
+potentially extensive conditional-correlation combination. This exact
+residual is consistent with A\textquotesingle s first-variation
+identity; a nearoptimal buffered center cannot be treated as an exact
+stationary optimizer.
+
+\hypertarget{c20.6.-what-is-actually-new-and-what-remains-open}{%
+\subsection{C20.6. What is actually new and what remains
+open}\label{c20.6.-what-is-actually-new-and-what-remains-open}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Proven actual parameter-transport inequalities (C20.6)-(C20.8) and the
+  stronger positive-noise conditional modular bound (C20.6a)-(C20.6f)
+  close the finite-reference/noise-change technical cost, without
+  canonical-complement support assumptions. The generic estimate uses
+  established continuity tools; the sharpened proof explicitly uses
+  actual depolarizing output domination. Neither is a physical gain
+  converse.
+\item
+  The noise-buffered-tail interfaces (C20.14) and (C20.14a) give all
+  constants once the actual physical premise (C20.13) is proved. On a
+  compact positive-noise interval the buffer cost is \texttt{O(1/n)},
+  rather than \texttt{O(log\ n/n)}. The premise is OPEN; no capacity or
+  gain-tail result is claimed from the conditional theorem alone.
+\item
+  The actual whole-singlet bath theorem (C20.20)-(C20.22) proves zero
+  single-site bath information can coexist with extensive accumulated
+  conditional bath information, at every declared noise parameter. It
+  pinpoints a concrete limit of unrestricted entropy-accumulation
+  imports. The pair credit itself was already derived in Round19; its
+  independent-block synergy and the EAT-scope consequence are the use
+  made here.
+\item
+  Soft external support repair leaves the exact conditional residual
+  (C20.29). Paying or controlling that residual through actual noise and
+  local reoptimization remains the central missing mechanism.
+\end{enumerate}
+
+The script \texttt{verify\_scale\_interfaces.py} uses only
+Python\textquotesingle s standard library and exact Fraction arithmetic.
+Its 27 checks verify the actual A4 states, all-parameter probability
+coefficients, and dyadic constants. It does not substitute for any
+full-block analytic proof. Effective actual G tail, a new numerical
+capacity interval, and analytic tight capacity are all OPEN.
+
+\clearpage
+
+\hypertarget{d20-independent-audit-actual-full-reference-obstructions-and-positive-kernel-checks}{%
+\section{D20: independent audit, actual full-reference obstructions, and
+positive-kernel
+checks}\label{d20-independent-audit-actual-full-reference-obstructions-and-positive-kernel-checks}}
+
+All entropies use base 2. The physical parameter \(p\) is the total
+nonidentity Pauli probability. The actual channel is \[
+\mathcal N_p=(1-p)\operatorname{id}
++(p/3)\sum_{a=x,y,z}\operatorname{Ad}_{\sigma_a},
+\] not a replacement-probability convention. All physical witnesses
+below are legal in the complete singlet space. Every information
+identity uses the full purifier when \(R\) is written, and the whole
+true environment when \(E\) is written.
+
+The new finite witnesses below do not prove a gain-tail bound. They
+distinguish technical support repair, cancellation of first variation,
+and signed changing-conditioning effects. In particular, the
+counterexamples do not refute selection of a favorable exact optimizer.
+
+\hypertarget{d20.1.-independent-check-of-the-soft-center-theorem}{%
+\subsection{D20.1. Independent check of the soft-center
+theorem}\label{d20.1.-independent-check-of-the-soft-center-theorem}}
+
+Let \(N\) be any finite-dimensional channel, let \(t=2I_c-S\), let
+\(a=\max t\), and let \(\alpha\) be an exact maximizer. For arbitrary
+\(\rho\) and \(0<q<1\), put \(\beta=(1-q)\alpha+q\rho\). For the binary
+ensemble and \(X=A,B,E\), write \(\chi_X\) for its Holevo information.
+Entropy expansion gives \[
+t(\beta)=(1-q)a+qt(\rho)+2\chi_B-2\chi_E-\chi_A.
+\tag{D20.1}
+\] Since \(0\le\chi_B,\chi_E\le\chi_A\le h_2(q)\), \[
+0\le\delta(\beta):=a-t(\beta)
+\le q\delta(\rho)+3h_2(q).
+\tag{D20.2}
+\] Also \(\rho\preceq\beta/q\), so
+\(D_{\max}(\rho\Vert\beta)\le\log(1/q)\). For a preserving finite or
+countable ensemble \(\rho=\sum_hp_h\eta_h\), direct logarithm expansion
+yields \[
+\sum_h p_hD(\eta_h\Vert\beta)
+=\chi_A+D(\rho\Vert\beta)
+\le\chi_A+\log(1/q).
+\tag{D20.3}
+\] All branches are supported because
+\(p_h\eta_h\preceq\rho\preceq\beta/q\). No branch-probability division
+is used in the average.
+
+On \(A_k\), \(\log\dim A_k\le k\) and \(\delta(\rho)\le4k\). For
+\(q_k=(k+1)^{-3}\), the inequality \(h_2(q)\le q\log(1/q)+q\log e\)
+gives \[
+\delta_k(\beta_k)\le e_k:=
+\frac4{(k+1)^2}+
+\frac{9\log(k+1)+3\log e}{(k+1)^3}.
+\tag{D20.4}
+\] Both summands decrease, and integration from \(n\) to infinity gives
+\[
+\sum_{k=n}^{\infty}e_k
+\le\frac4n+
+\frac{\frac92\log n+\frac{15}4\log e}{n^2}.
+\tag{D20.5}
+\] The coefficient \(15/4\) is the sum \(9/4+3/2\) from the logarithmic
+and constant integrals. This independently verifies A20.1 including its
+summable score cost. It does not make the logarithmic divergence costs
+summable.
+
+\hypertarget{d20.2.-a-summably-nearoptimal-support-compatible-center-can-have-extensive-first-variation}{%
+\subsection{D20.2. A summably nearoptimal, support-compatible center can
+have extensive first
+variation}\label{d20.2.-a-summably-nearoptimal-support-compatible-center-can-have-extensive-first-variation}}
+
+For any \(\beta\) positive on its declared support define \[
+\begin{aligned}
+\mathcal D_\beta(\rho)
+&=2D(N\rho\Vert N\beta)
+-2D(N^c\rho\Vert N^c\beta)-D(\rho\Vert\beta),\\
+H_\beta&=\log\beta+2(N^c)^\dagger\log N^c\beta
+-2N^\dagger\log N\beta.
+\end{aligned}
+\tag{D20.6}
+\] All logarithms are restricted to the containing positive supports.
+Direct entropy expansion, with no stationarity assumption, gives \[
+\boxed{\delta(\rho)=\delta(\beta)+\mathcal D_\beta(\rho)
+-\operatorname{Tr}(\rho-\beta)H_\beta.}
+\tag{D20.7}
+\] By data processing \(D_B,D_E\le D_A\), \[
+\mathcal D_\beta(\rho)\le D(\rho\Vert\beta).
+\tag{D20.8}
+\] Thus soft support repair does not itself turn (D20.7) into an
+optimizer-centered gap identity.
+
+Here is an actual full-singlet, fixed-noise demonstration with all block
+lengths explicit. Let \(\omega_4=I_{A_4}/2\). Its entropy is one bit.
+The physical channel is random unitary, so \(S(B)\ge S(\omega_4)=1\).
+Dephasing the true Pauli environment gives diagonal distribution \(w_P\)
+and therefore \[
+S(E)\le H(w_P)=4h_4(p),\quad
+\ell=S(\omega_4)+S(E)-S(B)\le4h_4(p).
+\] Consequently \[
+t_{K_4}(\omega_4)\ge1-8h_4(p),\qquad
+h_4(p)=h_2(p)+p\log 3.
+\tag{D20.9}
+\] For \(0<p\le1/1024\), \(h_4\) is increasing and \[
+h_4(1/1024)
+\le\frac{\log_2(3072)+\log_2e}{1024}
+<\frac{14}{1024}.
+\] The last strict inequality follows from \(3072<2^{12}\) and \(e<4\);
+no decimal entropy evaluation is used. Hence \(t(\omega_4)>57/64\). For
+\(n=4m\), the product \(\omega_4^{\otimes m}\) lies in the complete
+\(A_n\), and \(t\) is additive on this product, so \[
+\boxed{a_n(p)\ge57n/256\qquad
+(n=4m,\ 0<p\le1/1024).}
+\tag{D20.10}
+\]
+
+Let \(\alpha_n\) be an exact maximizer, and choose any legal pure
+\(\rho_n\in A_n\). Pure-input score is zero, so \(\delta(\rho_n)=a_n\).
+Set \[
+q_n=(n+1)^{-3},\qquad
+\beta_n=(1-q_n)\alpha_n+q_n\rho_n.
+\] Then \[
+\delta(\beta_n)\le nq_n+3h_2(q_n)=O(n^{-2}),\qquad
+D_{\max}(\rho_n\Vert\beta_n)\le3\log(n+1).
+\tag{D20.11}
+\] Combining (D20.7)-(D20.11), \[
+\boxed{
+-\operatorname{Tr}(\rho_n-\beta_n)H_{\beta_n}
+\ge\frac{57n}{256}
+-\delta(\beta_n)-3\log(n+1).
+}
+\tag{D20.12}
+\] In particular it is at least \(n/16\) for \(n\ge256\), \(4\mid n\).
+Indeed, \(\log(n+1)/n\) decreases, and \(\log257<9\), hence
+\(3\log(n+1)\le27n/256\). Also \(\delta(\beta_n)<1\) from
+\(h_2(q)\le2\sqrt q\) and \(n\ge256\). Thus the right side is at least
+\(30n/256-1\ge n/16\).
+
+This is not a numerical counterexample and not a claim that \(\rho_n\)
+is nearoptimal. The CENTER \(\beta_n\) is summably nearoptimal and
+contains the TEST \(\rho_n\) with only logarithmic \(D_{\max}\), yet the
+missing first variation is linear. Therefore any argument that treats
+\(\beta_n\) as an exactly stationary center on individual tests must
+retain a drift term or prove an additional cancellation.
+
+The actual soft ensemble \(\{(1-q_n,\alpha_n),(q_n,\rho_n)\}\) is mean
+preserving. The bad test has rare weight \(q_n\), so its weighted
+contribution is small. This does not contradict averaged deficit budgets
+or the next theorem.
+
+\hypertarget{d20.3.-two-common-mean-ensembles-cancel-that-drift-exactly}{%
+\subsection{D20.3. Two common-mean ensembles cancel that drift
+exactly}\label{d20.3.-two-common-mean-ensembles-cancel-that-drift-exactly}}
+
+Let two ensembles \(\mathcal E^W\) and \(\mathcal E^J\) have the same
+mean \(\mu\). For any fixed supported center \(\beta\), put
+\(F_\beta=-\mathcal D_\beta\). Donald expansion gives \[
+\mathbb E_HF_\beta(\rho_H)
+=F_\beta(\mu)+\mathbb E_Ht(\rho_H)-t(\mu)
+\quad(H=W,J).
+\] Subtracting gives \[
+\boxed{\mathbb E_Wt-\mathbb E_Jt
+=\mathbb E_WF_\beta-\mathbb E_JF_\beta.}
+\tag{D20.13}
+\] No stationarity of \(\beta\) is used. Equivalently the two linear
+terms in (D20.7) cancel because the means agree.
+
+For a product local center \(\beta_1\otimes\beta_2\), \[
+F_{\beta_1\otimes\beta_2}(\rho_{12})
+=F_{\beta_1}(\rho_1)+F_{\beta_2}(\rho_2)+\Xi(\rho_{12}),
+\tag{D20.14}
+\] where \(\Xi=I(A_1:A_2)-2I(B_1:B_2)+2I(E_1:E_2)\). It follows from the
+product-reference relative-entropy chain rule separately at \(A,B,E\).
+
+For the actual pair-SWAP \(W\) ensemble and physical \(P/Q\) ensemble
+\(J\), both means are \(\mu=(\tau+U\tau U)/2\). Thus the drift cancels,
+but the remaining expression is exactly the signed difference
+\(\mathbb E_W\Xi-\mathbb E_J\Xi\). The untouched block has a fixed \(W\)
+marginal but generally a steered \(J\) marginal; its local score
+difference \(\Lambda_2\) must be retained: \[
+\Lambda_{12}-\Lambda_1-\Lambda_2
+=\mathbb E_W\Xi-\mathbb E_J\Xi.
+\tag{D20.15}
+\] This independently verifies A20.24-A20.30. Support repair is a
+genuine positive result, and (D20.12) is a genuine limit on its use.
+Their scopes are compatible.
+
+\hypertarget{d20.4.-independent-derivation-of-the-positive-response-measure-and-its-jointmarginal-order}{%
+\subsection{D20.4. Independent derivation of the positive response
+measure and its joint/marginal
+order}\label{d20.4.-independent-derivation-of-the-positive-response-measure-and-its-jointmarginal-order}}
+
+Let \(\rho_{VCQ}\) be arbitrary, \(d=\dim Q\),
+\(\sigma=(I_Q/d)\otimes\rho_{VC}\), \(\Delta=\rho-\sigma\), and
+\(\rho_\lambda=\sigma+\lambda\Delta\). All systems except \(Q\) stay
+fixed. A \(d^2\)-unitary twirl gives \(\rho\preceq d^2\sigma\).
+Therefore the pencil \(\sigma+u\Delta\) is positive on
+\([-1/(d^2-1),1]\).
+
+For \(T=\operatorname{Tr}_V\), define \[
+h(u)=\operatorname{Tr}(\sigma+u\Delta)_-
+-\operatorname{Tr}T(\sigma+u\Delta)_-\ge0.
+\] Positivity and trace preservation of \(T\) prove the inequality;
+\(h\) vanishes on the indicated interval. Frenkel\textquotesingle s
+Theorem 6, applied before subtracting the two relative entropies, gives
+\[
+\begin{aligned}
+F(\lambda)&:=I(V:Q\mid C)_{\rho_\lambda}\\
+&=\frac1{\ln2}\int_{\mathbb R}
+\frac{h((1-t)\lambda)}{|t|(t-1)^2}\,dt\\
+&=\frac{\lambda^2}{\ln2}\int_{\mathbb R}
+\frac{h(u)}{|u|^3(1-\lambda/u)}\,du.
+\end{aligned}
+\tag{D20.16}
+\] The absolute Jacobian gives the same expression for negative interior
+\(\lambda\). On the nonzero support of \(h\), the denominator
+\(1-\lambda/u\) is positive.
+
+Push forward \(h(u)du/(\ln2\,|u|^3)\) under \(x=1/u\). This is a finite
+positive measure \(\nu\) on \([-(d^2-1),1]\): its \(u\) support stays
+away from zero and \(h(u)=O(1+|u|)\) at infinity. Thus \[
+\boxed{F(\lambda)=\lambda^2\int\frac{d\nu(x)}{1-\lambda x}.}
+\tag{D20.17}
+\] For \(J=F/\lambda^2\) and \(H=\lambda J\), the divided difference of
+\(H\) is the Gram kernel \[
+\frac{H(\lambda_i)-H(\lambda_j)}{\lambda_i-\lambda_j}
+=\int\frac{d\nu(x)}
+{(1-\lambda_i x)(1-\lambda_j x)}.
+\tag{D20.18}
+\] All Loewner matrices are positive semidefinite. The Taylor
+coefficients of \(J\) at zero are moments of \(\nu\), and around any
+interior \(\lambda\) they are moments of \(x/(1-\lambda x)\) under
+\(d\nu/(1-\lambda x)\). Hankel and support-localizing matrices are
+therefore positive semidefinite.
+
+Cauchy-Schwarz gives \[
+JJ''\ge2(J')^2,\qquad (1/J)''\le0
+\quad(J>0).
+\tag{D20.19}
+\] The total mass is \[
+\nu(\mathbb R)
+=\frac{g_\sigma(\Delta)-g_{T\sigma}(T\Delta)}{2\ln2}
+\le\frac{d^2-1}{2\ln2},
+\tag{D20.20}
+\] Here \(g\) is the natural-unit BKM quadratic form. The proof is \[
+g_\sigma(\Delta)\le\operatorname{Tr}\Delta\sigma^{-1}\Delta
+=\operatorname{Tr}\rho\sigma^{-1}\rho-1\le d^2-1.
+\] The first inequality follows from the scalar divided-difference bound
+for \(\log\); the last follows from
+\(0\preceq\sigma^{-1/2}\rho\sigma^{-1/2}\preceq d^2I\). A maximally
+entangled \(VQ\) state saturates it.
+
+For the actual joint input with full purifier \(R\), let \(Q\) be one
+physical qubit of block 1, \(C_1\) its other fixed outputs, and keep the
+entire block 2 dilation \(B_2E_2\). Define \[
+F_L=I(RB_2E_2:Q_\lambda\mid C_1),\qquad
+F_J=I(R:Q_\lambda\mid C_1B_2).
+\] Chain expansion gives \[
+F_L-F_J=I(B_2:Q_\lambda\mid C_1)
++I(E_2:Q_\lambda\mid RC_1B_2).
+\tag{D20.21}
+\] More strongly, all four h functions telescope pointwise on one common
+pencil: \[
+h_L=h_J+h_{B_2}+h_{E_2}.
+\] Hence the pushforward measures obey \[
+\boxed{\nu_L=\nu_J+\nu_{B_2}+\nu_{E_2}.}
+\tag{D20.22}
+\] This independently verifies root Section3. It compares the joint
+input with its OWN actual marginal, not with a different optimizing
+local input.
+
+Endpoint limits in (D20.17) can be taken separately on positive and
+negative \(x\) support. The entire integral need not be monotone when
+both signs occur. No endpoint monotonicity is needed in the
+compact-interior applications.
+
+\hypertarget{d20.5.-actual-complete-singlet-full-reference-cmi-can-increase-under-iid-noise}{%
+\subsection{D20.5. Actual complete-singlet, full-reference CMI can
+increase under IID
+noise}\label{d20.5.-actual-complete-singlet-full-reference-cmi-can-increase-under-iid-noise}}
+
+Inside the complete \(A_4\), define \[
+\begin{aligned}
+|\psi_0\rangle&=|s\rangle_{12}|s\rangle_{34},\\
+|\psi_1\rangle&=\frac{|t_+\rangle_{12}|t_-\rangle_{34}
++|t_-\rangle_{12}|t_+\rangle_{34}
+-|t_0\rangle_{12}|t_0\rangle_{34}}{\sqrt3}.
+\end{aligned}
+\tag{D20.23}
+\] Both have total spin zero and are orthonormal. Let
+\(\omega_4=(|\psi_0\rangle\langle\psi_0|+|\psi_1\rangle\langle\psi_1|)/2\),
+with the FULL purifier \[
+|\Psi\rangle_{RA_4}
+=\frac{|0\rangle_R|\psi_0\rangle+|1\rangle_R|\psi_1\rangle}{\sqrt2}.
+\tag{D20.24}
+\] Set \(Q=B_1\), \(C=B_{234}\), and \[
+F_R(p)=I(R:B_1\mid B_{234})_
+{(\operatorname{id}_R\otimes\mathcal N_p^{\otimes4})(\Psi)}.
+\tag{D20.25}
+\] The reference is not dephased in this definition.
+
+Here are exact spectra sufficient to evaluate \(F_R\). Write
+\(\lambda=1-4p/3\) and \(u=\lambda^2\). The two conditioned physical
+outputs \(\mathcal N_p^{\otimes4}(\psi_x)\) commute. Define \[
+\begin{aligned}
+a&=(1+3u)^2/16,\quad b=(1-u)(1+3u)/16,\quad c=(1-u)^2/16,\\
+d&=(1-u)(u+3)/48,\quad e=(1-u)(13u+3)/48.
+\end{aligned}
+\]
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2727}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2727}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2727}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pair-spin sector \((j_{12},j_{34},J)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Multiplicity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Output \(\psi_0\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Output \(\psi_1\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+(0,0,0) & 1 & a & c \\
+(0,1,1) & 3 & b & d \\
+(1,0,1) & 3 & b & d \\
+(1,1,0) & 1 & c & a \\
+(1,1,1) & 3 & c & e \\
+(1,1,2) & 5 & c & c \\
+\end{longtable}
+
+The averaged \(B_{1234}\) output has the arithmetic mean of the last two
+columns. After tracing \(B_1\), let \(A=(1+3u)/8\) and \(B=(1-u)/8\).
+The corresponding \(B_{234}\) spectra are \((A,B,B)\) and \((B,A,B)\),
+with multiplicities \((2,2,4)\).
+
+For the full state \(RB_{1234}\), the eigenvalues and multiplicities are
+\[
+\begin{array}{c|c}
+\text{eigenvalue}&\text{multiplicity}\\ \hline
+(1-\lambda^2)^2/32&19\\
+(1-\lambda^2)(13\lambda^2+3)/96&9\\
+(13\lambda^4+8\lambda^3+10\lambda^2+1)/32&1\\
+(1-\lambda)^3(3\lambda+1)/32&1\\
+(1-\lambda)^2(5\lambda^2+2\lambda+1)/32&2
+\end{array}
+\tag{D20.26}
+\] For \(RB_{234}\), they are \[
+\begin{array}{c|c}
+(1-\lambda^2)/16&8\\
+(2\lambda^3+5\lambda^2+1)/16&2\\
+(1-\lambda)^2(2\lambda+1)/16&2\\
+(1-\lambda)(2\lambda^2+\lambda+1)/16&4.
+\end{array}
+\tag{D20.27}
+\]
+
+Derivation and verification of these spectra do not use a numerical
+diagonalization. The physical channel on site \(j\) is applied as
+\(\lambda\rho+(1-\lambda)T_j\rho\), with
+\(T_j=(I_j/2)\otimes\operatorname{Tr}_j\). For the physical outputs,
+total-spin and pair-spin projectors verify
+\(\Pi\rho(\lambda)=e(\lambda)\Pi\) coefficient by coefficient. For the
+full-\(R\) output, the fixed similarity
+\(\operatorname{diag}(I_{16},\sqrt3 I_{16})\) makes the whole matrix
+rational. At \(\lambda=1/2\), its exact rational spectral projectors are
+obtained by Lagrange interpolation. Each projector is then verified to
+be an eigenspace for EVERY coefficient of the degree-four matrix
+polynomial. The ranks in (D20.26)-(D20.27) sum to 32 and 16,
+respectively. Scripts and JSON certificates retain every formula.
+
+Finally \[
+F_R(p)=S(B_{1234})-S(RB_{1234})
+-S(B_{234})+S(RB_{234}).
+\tag{D20.28}
+\] Every eigenvalue is rational at rational \(p\). To certify
+logarithms, scale \(x\) by powers of 2 into \([1,2]\) and use
+\(z=(x-1)/(x+1)\), \(|z|\le1/3\): \[
+\begin{aligned}
+\ln x&=2\sum_{k=0}^{M-1}\frac{z^{2k+1}}{2k+1}+R_M,\\
+0\le R_M&\le\frac{2z^{2M+1}}{(2M+1)(1-z^2)}.
+\end{aligned}
+\tag{D20.29}
+\] The same series bounds \(\ln2\). Exact Fraction interval arithmetic
+with \(M=28\) proves \[
+\begin{aligned}
+F_R(1/1000)&\in
+[0.01460359142331330605,\ 0.01460359142331330610],\\
+F_R(1/100)&\in
+[0.09844719922109553967,\ 0.09844719922109553972].
+\end{aligned}
+\tag{D20.30}
+\] In particular \(F_R(1/100)>6F_R(1/1000)>0\). The fixed-conditioning
+one-site upper contraction cannot be carried over to simultaneously
+noisy conditioning, even for a complete-singlet input and a full
+purifier. This does not contradict (D20.17), whose \(C\) is fixed.
+
+\hypertarget{d20.6.-changing-only-the-conditioning-system-has-both-signs-in-the-actual-full-r-singlet-model}{%
+\subsection{D20.6. Changing ONLY the conditioning system has both signs
+in the actual full-R singlet
+model}\label{d20.6.-changing-only-the-conditioning-system-has-both-signs-in-the-actual-full-r-singlet-model}}
+
+Define more generally \[
+F_R(q,c)=I(R:B_1\mid B_{234})
+\] with physical noise \(q\) on site 1 and \(c\) on sites 2, 3, 4, for
+the SAME input (D20.24). For \(q\) fixed, define
+\(\Gamma=F_R(q,c_1)-F_R(q,c_0)\).
+
+For \(q=c_0=1/1000\) and \(c_1=1/100\), exact certification gives \[
+\Gamma\in
+[0.09738063446538001122,\ 0.09738063446538001131].
+\tag{D20.31}
+\] For \(q=c_0=11/50\) and \(c_1=49/200\), all strictly inside
+\((0,1/4)\), it gives \[
+\boxed{\Gamma\in
+[-0.00266755493872088692,\ -0.00266755493872088683].}
+\tag{D20.32}
+\] Thus full purification and the actual singlet constraint do not
+impose a sign.
+
+For these nonuniform parameters the same physical matrices have rational
+entries after the fixed similarity above. The verifier computes their
+exact characteristic polynomials, factors them over \(\mathbb Q\),
+isolates all real roots with Sturm intervals of width at most
+\(10^{-25}\), checks positive eigenvalues and their full multiplicities,
+and then applies (D20.29). This is an exact algebraic-interval
+certificate, not a floating-point entropy observation.
+
+The sign persists on explicit open parameter sets. If all changed
+physical probabilities are at least \(r>0\), the interior
+conditional-entropy derivative bound independently audited in D20.8
+below gives \[
+|F_R(q,c)-F_R(q',c')|
+\le2|q-q'|\log(3/r)+12|c-c'|\log(3/r).
+\tag{D20.33}
+\] For the negative witness, perturb each of \(q,c_0,c_1\) by at most
+\(10^{-6}\). All probabilities remain in \((1/8,1/4)\), so
+\(\log(3/r)\le\log24<5\), and the change of \(\Gamma\) is at most
+\(140\cdot10^{-6}\). Since (D20.32) is less than \(-1/500\), \(\Gamma\)
+remains strictly negative throughout this box. No special noise point is
+a proof criterion.
+
+\hypertarget{constant-deficit-embedding}{%
+\subsubsection{Constant-deficit
+embedding}\label{constant-deficit-embedding}}
+
+These witnesses are not restricted to a fixed far-suboptimal four-spin
+input. At either starting uniform \(p_0\), let \(\alpha_{n-4,p_0}\) be
+an exact optimizer on the complete \(A_{n-4}\). Place \(\omega_4\)
+beside it as a physical tensor factor. This is a legal \(A_n\) input,
+with full purifier a tensor product. The inherited deletion bound gives
+\(a_n-a_{n-4}\le16\), while \(t(\omega_4)\ge-3\). Hence its global
+deficit is at most \[
+a_n-\bigl[a_{n-4}+t(\omega_4)\bigr]\le19.
+\tag{D20.34}
+\] All core systems cancel in the CMI because the core and the gadget
+are independent. The same values (D20.30)-(D20.32) persist at every even
+\(n\ge6\), even if all other conditioning sites\textquotesingle{} noise
+is changed too.
+
+For a joint input on \(A_n\otimes A_n\), start with an exact \(b_{n-4}\)
+optimizer on the two cores, add \(\omega_4\) on block 1 and any pure
+\(A_4\) singlet on block 2. Now \(b_n-b_{n-4}\le32\), so the global
+joint deficit is at most 35. The full-reference gadget CMI again factors
+exactly. These are constant-deficit-at-the-START families, not exact
+joint optimizers or states certified nearoptimal at both noise
+endpoints. They refute a universal sign/contraction claim on all such
+nearoptimal starting states. The gadget contribution is \(O(1)\), so
+these results do not refute an \(o(n)\) cumulative-error theorem, an
+existence theorem selecting a special optimizer, or a signed gain-tail
+cancellation.
+
+\hypertarget{d20.7.-the-changing-conditioning-correction-must-be-retained-but-it-can-be-paid-once}{%
+\subsection{D20.7. The changing-conditioning correction must be
+retained, but it can be paid
+once}\label{d20.7.-the-changing-conditioning-correction-must-be-retained-but-it-can-be-paid-once}}
+
+For one legitimate dilation \(C\to C'F\), chain rule gives \[
+\Gamma=I(V:Q'\mid C')-I(V:Q'\mid C'F)
+=I(V:F\mid C')-I(V:F\mid Q'C').
+\tag{D20.35}
+\] Both terms lie between zero and \(2S(F)\); hence
+\(|\Gamma|\le2S(F)\). For an actual fresh Pauli increment from \(p_0\)
+to \(p_1\), the increment parameter is \(r=(p_1-p_0)/(1-4p_0/3)\), and
+the full fresh bath has entropy at most \(m h_4(r)\) for \(m\)
+conditioning qubits. Its diagonal Pauli weights are input independent,
+so the dephasing entropy bound uses the whole bath, not a replacement
+environment.
+
+For many target systems \(Q_1,\ldots,Q_m\) and the SAME \(C\) map, use
+the prefix chain. Define \[
+\Gamma_j=I(V:Q_j\mid Q_{<j}C')-I(V:Q_j\mid Q_{<j}C).
+\] Then \[
+\Gamma_j=I(V:F\mid C'Q_{<j})-I(V:F\mid C'Q_{\le j}),
+\] so \[
+\boxed{\sum_j\Gamma_j
+=I(V:F\mid C')-I(V:F\mid C'Q^m),\qquad
+\left|\sum_j\Gamma_j\right|\le2S(F).}
+\tag{D20.36}
+\] The bath is charged once, not once per target. This independently
+verifies B\textquotesingle s aggregate repair. The signed term still
+needs a physical comparison to external local optimization to control G.
+
+\hypertarget{d20.8.-independent-checks-of-the-scale-branchs-interior-noise-modulus-and-tail-constants}{%
+\subsection{D20.8. Independent checks of the scale
+branch\textquotesingle s interior noise modulus and tail
+constants}\label{d20.8.-independent-checks-of-the-scale-branchs-interior-noise-modulus-and-tail-constants}}
+
+For a physical qubit \(Q\) and fixed arbitrary \(C\), let
+\(\rho(p)=(\mathcal N_p\otimes\operatorname{id}_C)(\omega_{QC})\), with
+\(0<p<3/4\). With \(a=2p/3\) and \(\rho_C\) fixed, \[
+a\,I_Q\otimes\rho_C\preceq\rho(p)
+\preceq2I_Q\otimes\rho_C.
+\] Both bounds use the SAME operator \(I_Q\otimes\rho_C\). Thus log
+monotonicity legitimately gives \[
+\log a\,I
+\preceq\log\rho(p)-I_Q\otimes\log\rho_C
+\preceq I.
+\] No commutation of \(\rho\) and \(I_Q\otimes\rho_C\) is assumed. The
+spectral oscillation is at most \(\log(3/p)\). The derivative has trace
+zero and half trace norm at most 1 because
+\(\mathcal N'_p=\frac13\sum_a\operatorname{Ad}_{\sigma_a}-\operatorname{id}\)
+is a difference of two channels. Therefore Jordan decomposition gives \[
+\left|\frac{d}{dp}S(Q\mid C)\right|
+\le\log(3/p).
+\tag{D20.37}
+\] Two conditional entropies per coherent-information hybrid increment,
+and the factor two in \(t\), imply \[
+|t_p(\tau)-t_q(\tau)|
+\le4n|p-q|\log\frac3{\min(p,q)}
+\quad(0<p,q<3/4).
+\tag{D20.38}
+\] It is independent of purifier dimension and canonical complement
+support.
+
+For \(p\in[p_-,p_+]\) and \(q_m=p-\kappa/m\ge p_-/2\), a hypothetical
+physical bound \(b_m(p)\le2a_m(q_m)+Cm^\beta\) would give \[
+G_m(p)\le8\kappa\log(6/p_-)+C m^\beta.
+\] Thus its explicitly conditional gain tail would be \[
+\boxed{\mathcal T_G(n,p)
+\le\frac{8\kappa\log(6/p_-)}n
++\frac{C n^{\beta-1}}{2-2^\beta}.}
+\tag{D20.39}
+\] The onset includes \(n\ge2\kappa/p_-\). The physical premise is OPEN.
+This audits constants; it is not a new \(G\) converse.
+
+\hypertarget{d20.9.-audit-of-the-true-bath-synergy-and-entropy-accumulation-scope}{%
+\subsection{D20.9. Audit of the true-bath synergy and
+entropy-accumulation
+scope}\label{d20.9.-audit-of-the-true-bath-synergy-and-entropy-accumulation-scope}}
+
+The actual pair-12 marginals of the states (D20.23) are \(P\) and
+\(Q/3\). In the true pair environment, the one-error sector has
+probability \(2p(1-p)\), independently of the logical bit. Within each
+\(\{|a0\rangle,|0a\rangle\}\) block the normalized coherence is
+\(c_0=-1\) or \(c_1=1/3\). The symmetric/antisymmetric measurement
+therefore has conditional distributions \[
+P(Y|0)=(0,2r,1-2r),\quad
+P(Y|1)=(4r/3,2r/3,1-2r),\quad r=p(1-p).
+\] Its accessible bit information is exactly \(r h_2(1/3)\). Each single
+environment has zero bit information, because every single physical
+input marginal is \(I/2\). Independent four-spin blocks give at least
+\(\lfloor n/4\rfloor r h_2(1/3)\) bits in the full true bath, and
+dephasing the full purifier to the bit label proves the same lower bound
+for \(I(R:E)\).
+
+This independently verifies C20.3. An unrestricted entropy-accumulation
+penalty equal to maximal exported bath information is therefore linear
+for this natural allocation. This is an arbitrary-input statement, not a
+nearoptimal leakage lower bound. The generalised EAT non-signalling
+hypothesis must be checked on the actual retained-memory/environment
+allocation; it is not implied by single-site bath blindness.
+
+\hypertarget{d20.10.-final-audit-status}{%
+\subsection{D20.10. Final audit
+status}\label{d20.10.-final-audit-status}}
+
+Passed: A support repair and summable score schedule; A common-mean
+drift cancellation with the steered local term retained; B/root positive
+conditional response measure, total mass, moment/Loewner constraints and
+joint/marginal measure order; B one-site transport and signed aggregate
+changing-C repair; C Bob-only and interior continuity constants,
+conditional buffered tail, actual bath-synergy scope.
+
+New actual negative results: (i) the soft nearoptimal center can have a
+linear single-test drift, despite logarithmic support cost; (ii) full-R
+complete-singlet conditional MI grows under IID noise at two interior
+parameters; (iii) changing only the conditioning block has either sign
+even on the actual singlet/full-R family, with explicit open parameter
+neighborhoods and constant-deficit padding.
+
+Not established: an inequality comparing the joint response with an
+EXTERNALLY reoptimized local response, an effective actual G tail, a new
+certified capacity interval, or analytic tight R(p). The conditional
+recurrence/buffer premise remains OPEN.
+
+\clearpage
+
+\hypertarget{round20-ux72ecux7acbux5ba1ux67e5ux6700ux7ec8ux7ed3ux8bba}{%
+\section{Round20
+独立审查最终结论}\label{round20-ux72ecux7acbux5ba1ux67e5ux6700ux7ec8ux7ed3ux8bba}}
+
+本轮通过的结论包括软局部比较态的支撑修复、共同均值集合的精确漂移消去、固定条件量子响应的正测度表示与联合/自身边缘测度序，以及正噪声区间上的线性输运。完整实际
+\(G\) 尾界和最终 tight 单向速率仍未证明。本轮没有新的容量数值端点。
+
+\hypertarget{ux5df2ux72ecux7acbux6838ux5bf9ux901aux8fc7}{%
+\subsection{1.
+已独立核对通过}\label{ux5df2ux72ecux7acbux6838ux5bf9ux901aux8fc7}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+来源
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+已核对结论
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+核查的关键点
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A20.1 & 软中心缺口、平均散度支撑修复、可求和得分日程 &
+不需要得分凹性；可数集合没有逐分支概率除法；尾常数 \(15/4\) 正确 \\
+A20.2 & 两个共同均值集合的漂移严格相消 & 不要求软中心驻点；乘积中心留下
+\(\Xi\)；第二块被 \(J\) steering 的局部得分必须保留 \\
+B与主控 & 正有限响应测度、矩/Hankel/Loewner约束、倒数凹性 &
+从同一个非负DPI缺口积分推导，未非法相减两个BKM界 \\
+B与主控 & 测度总质量至多 \(3/(2\ln2)\)，Bell 输入取等 & BKM 不超过
+RLD，且 \(\rho\preceq4\sigma\)，给出量子记忆维数无关常数 \\
+主控 Section 3 & \(\nu_L=\nu_J+\nu_{B_2}+\nu_{E_2}\) & 同一实际 pencil
+的负部分缺口逐点相消；比较的是联合输入自己的边缘 \\
+B & 固定条件单站点有限噪声比较 & \(\eta^2/p\) 及 \(\eta^2/(1-p)\)
+积分因子正确；不能搬到变化条件系统 \\
+B & 变化条件 \(\Gamma\) 的符号账目与整条共同链修复 &
+条件互信息链式法则精确望远镜相消；真实新环境只收费一次 \\
+C20.1及加强版 & Bob-only hybrid 与内点线性噪声模数 & 只对物理 qubit
+条件熵收费；共同 \(I\otimes\rho_C\) 使算子对数比较合法，无需对易 \\
+C20.2 & 条件性缓冲尾界 &
+内点成本、幂余项分母与起点均正确，见(D20.39)；物理前提仍 OPEN \\
+C20.3 & 实际singlet浴协同与EAT范围障碍 &
+单浴盲性不推出条件非信号性；所得线性浴信息例子没有近最优声明 \\
+主控中文总述 & O20.9-O20.12与O20.23-O20.31 &
+漂移符号、严格区间、padding19/35与尾常数全部通过 \\
+\end{longtable}
+
+\hypertarget{ux672cux8f6eux65b0ux5f97ux5230ux7684ux5b9eux9645ux53cdux4f8b}{%
+\subsection{2.
+本轮新得到的实际反例}\label{ux672cux8f6eux65b0ux5f97ux5230ux7684ux5b9eux9645ux53cdux4f8b}}
+
+\hypertarget{ux8fd1ux6700ux4f18ux8f6fux4e2dux5fc3ux4e0dux80fdux5f53ux4f5cux7cbeux786eux9a7bux70b9}{%
+\subsubsection{2.1
+近最优软中心不能当作精确驻点}\label{ux8fd1ux6700ux4f18ux8f6fux4e2dux5fc3ux4e0dux80fdux5f53ux4f5cux7cbeux786eux9a7bux70b9}}
+
+对所有 \(n=4m\ge256\) 和所有固定 \(0<p\le1/1024\)，实际完整 singlet
+存在软中心 \(\beta\)，满足缺口
+\(O(n^{-2})\)、\(D_{\max}(\rho\Vert\beta)\le3\log_2(n+1)\)，但单态一阶项满足
+\[
+-\operatorname{Tr}[(\rho-\beta)H_\beta]\ge n/16.
+\] 这里 \(\rho\) 是合法纯态，\(\beta\)
+是与真实优化器的混合。全参数解析证明见
+D20.2。不需要数值优化器证书。该结果只否定删除单态漂移；共同均值集合中的精确消去仍完全成立。
+
+\hypertarget{ux5b8cux6574ux53c2ux8003ux5b9eux9645a4ux4e2dux7684ux540cux6b65ux566aux58f0cmiux589eux957f}{%
+\subsubsection{2.2
+完整参考、实际A4中的同步噪声CMI增长}\label{ux5b8cux6574ux53c2ux8003ux5b9eux9645a4ux4e2dux7684ux540cux6b65ux566aux58f0cmiux589eux957f}}
+
+对 \(\omega_4=I_{A_4}/2\) 及其完整 purifier \(R\)，令
+\(F_R(p)=I(R:B_1\mid B_{234})\)。真实 Pauli 通道下严格认证为 \[
+F_R(1/1000)\in
+[0.01460359142331330605,0.01460359142331330610],
+\] \[
+F_R(1/100)\in
+[0.09844719922109553967,0.09844719922109553972].
+\] 故后者大于前者六倍。这是两个严格内点的实际完整 singlet 反例，不仅是
+\(p=0\) 端点或经典参考类比。
+
+\hypertarget{ux53eaux6539ux53d8ux6761ux4ef6ux7cfbux7edfux5b9eux9645ux5b8cux6574ux53c2ux8003ux4e0bgammaux4e5fux6709ux4e24ux79cdux7b26ux53f7}{%
+\subsubsection{2.3
+只改变条件系统，实际完整参考下Gamma也有两种符号}\label{ux53eaux6539ux53d8ux6761ux4ef6ux7cfbux7edfux5b9eux9645ux5b8cux6574ux53c2ux8003ux4e0bgammaux4e5fux6709ux4e24ux79cdux7b26ux53f7}}
+
+同一 \(\omega_4\) 输入中固定 \(Q=B_1\) 的噪声 \(q\)，令其余三粒子噪声从
+\(c_0\) 增加至 \(c_1\)，定义 \(\Gamma=F_R(q,c_1)-F_R(q,c_0)\)。
+
+当 \(q=c_0=1/1000,\ c_1=1/100\) 时， \[
+\Gamma\in[0.09738063446538001122,\;0.09738063446538001131].
+\] 当 \(q=c_0=11/50,\ c_1=49/200\) 时， \[
+\Gamma\in[-0.00266755493872088692,\;-0.00266755493872088683].
+\]
+
+负号在三个参数各自变化小于 \(10^{-6}\)
+的显式开邻域内保持。证明使用内点模数给出的 \(140\cdot10^{-6}\)
+误差，远小于认证负间隙。未用 \(p=1/5\) 作为任何一般性判据。
+
+\hypertarget{ux8fd1ux6700ux4f18ux8303ux56f4}{%
+\subsubsection{2.4 近最优范围}\label{ux8fd1ux6700ux4f18ux8303ux56f4}}
+
+上述固定 \(A_4\) 模块可置于精确 \(n-4\)
+优化核心旁。由常数删除界，局部全块得分缺口至多19；两块联合版本至多35。完整
+purifier 仍保留，独立核心在该 CMI 中严格相消。
+
+缺口只在起点均匀噪声处认证；不是精确优化器，也不保证两个噪声端点都近最优。固定模块贡献
+\(O(1)\)，不反驳允许 \(o(n)\)
+累计误差、坏分支缺口支付或选择特殊优化器的定理。
+
+\hypertarget{ux4e25ux683cux8bc1ux4e66ux4e0eux590dux73b0}{%
+\subsection{3.
+严格证书与复现}\label{ux4e25ux683cux8bc1ux4e66ux4e0eux590dux73b0}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  derive\_singlet\_cmi.py：16维实际物理输出、总自旋和pair-spin投影，逐项验证完整谱。
+\item
+  derive\_full\_reference\_cmi.py：32维完整R输出的固定有理相似变换，精确谱投影并验证所有噪声多项式系数。
+\item
+  certify\_singlet\_cmi.py：使用显式余项的atanh对数级数及Fraction区间，认证同步噪声增长。
+\item
+  certify\_conditioning\_signs.py：实际有理密度矩阵的特征多项式与Sturm根隔离，再用同样的对数区间认证两种Gamma符号。
+\end{enumerate}
+
+四份JSON均all\_passed:true。脚本需要numpy和sympy；不依赖浮点优化器。浮点发现阶段的随机探针未作为最终证据或反例保留。
+
+\hypertarget{ux5c1aux672aux901aux8fc7ux7684ux51b3ux5b9aux6027ux6865ux6881}{%
+\subsection{4.
+尚未通过的决定性桥梁}\label{ux5c1aux672aux901aux8fc7ux7684ux51b3ux5b9aux6027ux6865ux6881}}
+
+同输入的局部/联合测度序已经成立；不同外部局部优化器之间没有得到相应测度序。可求和支撑修复、共同均值漂移相消和共同环境只收费一次，都没有自动给出那条外部比较不等式。
+
+因此实际 \(G\) 尾的有效模数仍 OPEN。任何缓冲尾、递推尾和解析 tight
+容量声明，都必须明确保留其未证物理前提。本轮反例只否定具体捷径，不否定最终
+tight 目标。
+
+\hypertarget{a20-cross-audit-record}{%
+\section{A20 cross-audit record}\label{a20-cross-audit-record}}
+
+\begin{itemize}
+\tightlist
+\item
+  Agent D independently checked the score-mixing signs,
+  support/domination bounds, aggregate Donald identity and the
+  \texttt{15/4\ log\_2\ e} coefficient in the summable center-cost tail:
+  PASS.
+\item
+  Agent D independently audited TheoremA20.2 and equationsA20.24-30:
+  PASS. The first-variation terms cancel at a common mean, and the
+  product-center residual has the stated Xi signs. The second local
+  steering credit must be retained.
+\item
+  A independently checked D\textquotesingle s fixed-noise
+  extensive-drift construction:
+  \texttt{t(omega\_4)\textgreater{}=1-8h\_4(p)\textgreater{}=57/64} for
+  \texttt{0\textless{}p\textless{}=1/1024}, hence
+  \texttt{a\_(4m)\textgreater{}=57(4m)/256}. Pure tests have score zero.
+  A noted the sharper one-sided bound
+  \texttt{Psi\textless{}=D\_A\textless{}=3log(n+1)} for the drift lower
+  bound.
+\item
+  A checked B\textquotesingle s raw-Xi noise monotonicity and
+  C\textquotesingle s hybrid conditional-entropy/noise-transport signs
+  against the actual Stinespring/receiver degradation identities:
+  consistent. These checks do not supply the unproved gain-tail
+  comparison.
+\item
+  \texttt{verify\_soft\_center.py} and \texttt{verify\_common\_mean.py}
+  both PASS. The former uses the actual K4 and a parameter in the
+  inherited analytically certified \texttt{a4=0} interval; the latter is
+  a generic noncommuting identity check. Neither numerical diagnostic is
+  a full-block proof or a new capacity bound.
+\end{itemize}
+
+OPEN: conditioned quantum-memory comparison, signed cumulative center
+transport and effective actual G tail.
+
+\hypertarget{b20-independent-checks-of-common-interfaces}{%
+\section{B20 independent checks of common
+interfaces}\label{b20-independent-checks-of-common-interfaces}}
+
+\hypertarget{root-same-input-jointmarginal-positive-measure-order}{%
+\subsection{Root: same-input joint/marginal positive-measure
+order}\label{root-same-input-jointmarginal-positive-measure-order}}
+
+The identity sent by root is correct. In a pure full-reference actual
+two-block experiment, varying only one physical qubit \texttt{Q} in
+block1 while all other noise is fixed, let \texttt{C1=B1\ without\ Q}.
+The full purifier for the local marginal is \texttt{R\ A2}, which after
+the actual isometry of block2 is \texttt{R\ B2\ E2}. Thus
+
+\texttt{F\_L(lambda)=I(R\ B2\ E2:Q\_lambda\textbar{}C1)} and
+\texttt{F\_J(lambda)=I(R:Q\_lambda\textbar{}C1\ B2)}.
+
+The chain rule first on \texttt{B2}, then on \texttt{R}, then on
+\texttt{E2} gives
+
+\texttt{F\_L-F\_J=I(B2:Q\_lambda\textbar{}C1)+I(E2:Q\_lambda\textbar{}R\ C1\ B2)}.
+
+Each term is a local attenuation with its own fixed, fully quantum
+conditioning system, so each has a positive common measure supported in
+\texttt{{[}-3,1{]}}. Compact moment determinacy implies
+\texttt{nu\_L=nu\_J+nu\_cross}, with \texttt{nu\_cross\textgreater{}=0}.
+The score expansion gives \texttt{Xi(lambda)-Xi(0)=2(F\_J-F\_L)}, with
+the correct negative sign. This agrees independently with
+B20.29\textquotesingle s monotonicity under increasing actual noise.
+
+Exact scope: the local comparator is the marginal of the SAME input and
+its full purifier includes the other input; it is not a separately
+optimized external local code. This order cannot be transferred to an
+external optimizer without a new center/deficit argument.
+
+\hypertarget{c20.1a-actual-positive-noise-conditional-modular-bound}{%
+\subsection{C20.1a: actual positive-noise conditional modular
+bound}\label{c20.1a-actual-positive-noise-conditional-modular-bound}}
+
+Read \texttt{research\_round20/scale/PROOFS.md}, Section C20.2a. The
+proof is valid as stated. Its order bounds share the reference
+\texttt{I\_Q\ tensor\ rho\_C}; commutation is unnecessary because the
+operator logarithm is monotone. Restriction to
+\texttt{Q\ tensor\ supp\ rho\_C} is faithful for positive noise. The
+derivative of the actual Pauli mixture is a difference of two channel
+outputs, so its half trace norm is at most one. The bound on conditional
+log oscillation is \texttt{log2(3/u)}.
+
+The resulting \texttt{4n\ delta\ log2(3/r)} score modulus is correct.
+The \texttt{8n} (rather than a triangle-inequality \texttt{16n}) modulus
+for \texttt{G\_n} correctly uses that both optimized \texttt{a\_n} and
+\texttt{b\_n} are monotone decreasing under noise. The proof does not
+invoke rotating canonical bath supports or a reference-dimension
+continuity bound.
+
+The derivative bound also yields B20.28b for a changing quantum
+conditioning system. It does not imply a multiplicative CMI relation,
+nor a block-length gain tail.
+
+\hypertarget{d20-independent-checks-received}{%
+\subsection{D20 independent checks
+received}\label{d20-independent-checks-received}}
+
+D independently verified B20.11\textquotesingle s integrated constants;
+B20.21-24\textquotesingle s full-rank interior-zero witness, including
+its exact \texttt{47/64} input positivity and Pinsker factor;
+B20.19\textquotesingle s sharp mass bound; and
+B20.25-28\textquotesingle s true-fresh-bath signed identity. These are
+checks of specified formulas, not an audit of an unproved gain-tail
+claim. Effective actual \texttt{G\_n} tail remains OPEN.
+
+\hypertarget{common-bath-chain-and-target-block-transport}{%
+\subsection{Common-bath chain and target-block
+transport}\label{common-bath-chain-and-target-block-transport}}
+
+Root proposed the full target-chain cancellation, independently derived
+in B20.28c-f. D audited the chain identity, the once-only \texttt{2S(F)}
+bound, the interior \texttt{4\textbar{}C\textbar{}\ delta\ log2(3/r)}
+bound with no target-chain multiplier, and the target-block lower factor
+\texttt{c\_minus\^{}m}. D specifically checked that the strict one-site
+UPPER factor must not be multiplied: the unchanged part
+\texttt{I(V:Q\_-j\textbar{}C)} prevents this. The two-block order
+(target block first, conditioning block second) preserves one actual
+compatible dilation. The theorem does not compare different optimizing
+inputs and does not prove the physical buffered \texttt{b\_n} premise.
+
+The executable now also verifies a noncommuting full-rank
+\texttt{2x2x2x2} common-chain example and the target-block lower factor.
+All floating checks pass; the universal statements rest on the displayed
+analytic chain-rule proofs.
+
+\hypertarget{root-primary-source-index-and-transfer-audit}{%
+\section{Root primary-source index and transfer
+audit}\label{root-primary-source-index-and-transfer-audit}}
+
+Read date: 2026-10-22. Searches covered channel
+comparison/regularization, entropy accumulation, information
+combining/polarization, noncommutative statistical mechanics, entropy
+production and mathematical optimization. This is a focused cross-field
+search, not an exhaustive bibliometric survey. Sources discovered only
+by abstract are not used as theorem premises. Applications proved in the
+Round20 notes do not assert literature priority.
+
+\hypertarget{r-l1-positive-integral-for-relative-entropy}{%
+\subsection{R-L1: positive integral for relative
+entropy}\label{r-l1-positive-integral-for-relative-entropy}}
+
+Péter E. Frenkel, \emph{Integral formula for quantum relative entropy
+implies data processing inequality}, Quantum7,1102(2023),
+arXiv:2208.12194v4. https://arxiv.org/html/2208.12194v4
+
+Actually opened the primary full HTML and the normalized-state formula
+in the introduction and Section4/Theorem6. Root retrieval . The input
+pair\textquotesingle s common support and normalization are essential.
+The integral is applied to a nonnegative trace-negative-part
+DATA-PROCESSING DEFECT; it is not obtained by subtracting unrelated
+one-sided metric estimates. Root and B independently derived the compact
+response measure; D independently checked it.
+
+\hypertarget{r-l2-skewtelescopic-support-regularization}{%
+\subsection{R-L2: skew/telescopic support
+regularization}\label{r-l2-skewtelescopic-support-regularization}}
+
+Koenraad M. R. Audenaert, \emph{Quantum Skew Divergence},
+arXiv:1304.5935v2. https://arxiv.org/html/1304.5935v2
+
+Primary full text opened (), including the normalized skew center and
+bounded divergence. This is the known source of the elementary support
+regularization. Round20 combines it with the optimized tilted score,
+actual countable branch ensembles and a summable per-length schedule. It
+does not imply nearoptimal stationarity; D\textquotesingle s actual
+example excludes that inference.
+
+\hypertarget{r-l3-latest-conditionalreference-coefficient-distinctions-checked}{%
+\subsection{R-L3: latest conditional/reference coefficient distinctions
+checked}\label{r-l3-latest-conditionalreference-coefficient-distinctions-checked}}
+
+Christoph Hirche, Ian George, Theshani Nuradha, Mark M. Wilde,
+\emph{Conditional contraction coefficients and their applications to
+quantum networks}, arXiv:2608.27171v1.
+https://arxiv.org/html/2608.27171v1
+
+Root opened full2604-line primary HTML (); A/B additionally read the
+definitions, Theorem1/Corollary1 and Section4 tensorization hypotheses.
+The source distinguishes complete and conditional coefficients and
+product-reference/stabilized tensorization. Its quantum reference is not
+processed in the channel comparison. It does not evaluate the actual
+conditional coefficient of K\_n or control independently reoptimized
+centers.
+
+\hypertarget{r-l4-generalized-depolarization-and-complete-index}{%
+\subsection{R-L4: generalized depolarization and complete
+index}\label{r-l4-generalized-depolarization-and-complete-index}}
+
+Li Gao and Long Zhao, \emph{Tight Entropy Contraction of Generalized
+Quantum Depolarization}, arXiv:2608.19685v1.
+https://arxiv.org/html/2608.19685v1
+
+Root opened full896-line primary HTML (), Proposition1.1 and the
+fixed-point formulation; B read the detailed
+ratio/index/tensor-stability theorems. The complete index is consistent
+with the local qubit constant4. A bound for D(rho\textbar\textbar E rho)
+cannot simply be subtracted from another bound to control conditional
+mutual information or our signed score.
+
+\hypertarget{r-l5-single-letter-relative-entropy-chain-and-state-dependent-partitions}{%
+\subsection{R-L5: single-letter relative-entropy chain and
+state-dependent
+partitions}\label{r-l5-single-letter-relative-entropy-chain-and-state-dependent-partitions}}
+
+Giulio Gasbarri and Matt Hoogsteder-Riera, \emph{Single-letter Chain
+Rule for Quantum Relative Entropy}, arXiv:2510.16918v1.
+https://arxiv.org/html/2510.16918v1
+
+Root read Theorem1 and proof, Eqs19-31 and the stated limitations (, ).
+Its state-dependent POVM partitions resemble actual Bayesian partners.
+For our purposes the relevant bound also follows directly from a
+flagged-state relative-entropy data-processing argument. It upper bounds
+one output divergence by an input/classical term plus average branch
+divergence. It supplies no order for the signed difference of receiver
+and complement divergences. Several introductory recovery formulas
+appear typographically inconsistent; no such formula is imported. The
+theorem is not used as an essential premise.
+
+\hypertarget{r-l6-entropy-accumulation-current-limitations}{%
+\subsection{R-L6: entropy accumulation, current
+limitations}\label{r-l6-entropy-accumulation-current-limitations}}
+
+Tony Metger, Omar Fawzi, David Sutter, Renato Renner, \emph{Generalised
+entropy accumulation}, arXiv:2203.04989v2.
+https://arxiv.org/html/2203.04989v2
+
+Lewis Wooltorton, Peter Brown, Omar Fawzi, \emph{Chain rules for
+conditional entropies in quantum cryptography: limitations and
+improvements}, arXiv:2605.29787v1. https://arxiv.org/html/2605.29787v1
+
+Root read the second source\textquotesingle s setup, survey and failure
+of a natural strengthened chain rule (, ); C read exact EAT
+non-signaling/trusted-product-marginal assumptions. The references
+concern specific channel/side-information allocations. The actual A4
+same-error-shell environment witness demonstrates why single-site
+blindness is insufficient to establish these assumptions. We do not
+claim EAT can never be adapted to the optimized family.
+
+\hypertarget{r-l7-mathematical-optimization-beyond-the-original-field}{%
+\subsection{R-L7: mathematical optimization beyond the original
+field}\label{r-l7-mathematical-optimization-beyond-the-original-field}}
+
+Kerry He, James Saunderson, Hamza Fawzi, \emph{Interior Point Methods
+for Structured Quantum Relative Entropy Optimization Problems},
+arXiv:2407.00241v3. https://arxiv.org/html/2407.00241v3
+
+Root read the primary full text\textquotesingle s Corollary1.3,
+compatibility definitions/lemmas in Section3.1, and conditional-entropy
+Hessian example (, ). This is a useful source for rigorous convex
+optimization of genuine conditional-entropy/relative-entropy primitives,
+including singular images and facial reduction. The target tilted-score
+optimization is a signed, generally nonconcave entropy combination; a
+convex primitive solver does not automatically certify it globally. No
+barrier theorem is promoted to a G-tail inequality.
+
+\hypertarget{r-l8-quantum-blackwell-order-exact-hypothesis-boundary}{%
+\subsection{R-L8: quantum Blackwell order, exact hypothesis
+boundary}\label{r-l8-quantum-blackwell-order-exact-hypothesis-boundary}}
+
+Francesco Buscemi, \emph{Degradable channels, less noisy channels, and
+quantum statistical morphisms: an equivalence relation},
+arXiv:1511.08893v2. https://arxiv.org/html/1511.08893v2
+
+Root had read Corollary4\textquotesingle s complete
+guessing/conditional-min-entropy condition before this round (retrieval
+). It is stronger than an optimized-mean Umegaki inequality. This scope
+distinction is retained in Round20. No new claim is made that the actual
+channel is degradable.
+
+\hypertarget{additional-triage-no-imported-theorem}{%
+\subsection{Additional triage, no imported
+theorem}\label{additional-triage-no-imported-theorem}}
+
+Searches also identified quantum polar coding/alignment
+(1201.2906,1411.7925), low-noise capacity(1705.04335), max-Rains
+amortization(1709.04907), capacity extensions(1912.00931,1911.01977),
+and the complementary capacity of depolarization(1510.01366). These are
+known-achievability/upper-bound or structural directions, not
+established closure of our optimized gain. The polar
+schemes\textquotesingle{} symmetric coherent-information rate is not the
+unknown all-input regularized capacity. Existing extension or
+entanglement measures may have a method gap; their computability does
+not imply tightness for G.
+
+The branch-specific LITERATURE.md files provide further theorem
+locations, versions, and applicability checks, including Winter,
+Leung-Smith, BKM/recovery, information combining, noncommutative
+tensorization and quantum Blahut-Arimoto. Failed full-text retrievals
+are expressly marked as discovery only. None is cited as evidence of a
+theorem not read.
+
+\hypertarget{a20-primary-literature-and-transfer-checks}{%
+\section{A20 primary literature and transfer
+checks}\label{a20-primary-literature-and-transfer-checks}}
+
+Read on 2026-10-22. Every source below is primary. All
+novel-to-this-round applications are proved directly in PROOFS.md; no
+literature priority claim is made.
+
+\hypertarget{audenaert-skewtelescopic-regularization}{%
+\subsection{1. Audenaert: skew/telescopic
+regularization}\label{audenaert-skewtelescopic-regularization}}
+
+\begin{itemize}
+\tightlist
+\item
+  Koenraad M. R. Audenaert, \emph{Quantum Skew Divergence}, J. Math.
+  Phys.55,112202(2014), arXiv:1304.5935v2.
+\item
+  Full primary text: https://arxiv.org/html/1304.5935v2 ; retrieved as
+  \texttt{.\ Read\ Section3,\ Definition1\ and\ Theorem1,\ and\ the\ operator-log/BKM\ definitions\ in\ Section4.\ Earlier\ related\ source:\ *Telescopic\ Relative\ Entropy*,\ arXiv:1102.3040v2,\ https://arxiv.org/html/1102.3040v2\ (}).
+\item
+  The skew center is \texttt{q\ rho+(1-q)alpha}; its rho-relative
+  entropy is bounded by \texttt{-log\ q} even for incompatible original
+  supports. This is a standard support-regularization device. Our
+  additional use is its combination with an external tilted-score
+  optimizer, weighted actual branch ensembles, and a summable choice of
+  q across lengths. The source alone does not tensorize a
+  receiver-minus-environment inequality or supply a gain-tail theorem.
+\end{itemize}
+
+\hypertarget{belzig-gao-smith-wu-relative-bkm-comparison}{%
+\subsection{2. Belzig, Gao, Smith, Wu: relative BKM
+comparison}\label{belzig-gao-smith-wu-relative-bkm-comparison}}
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Reverse-type Data Processing Inequality},
+  Commun.Math.Phys.406,295(2025), arXiv:2411.19890v3.
+\item
+  Primary full text https://arxiv.org/html/2411.19890v3 ; \texttt{,},
+  ``. Read Section4.1, Lemmas4.1-4.2, Section4.2, Lemma4.3 and its
+  warning, and the depolarizing formulas in Section5.1.
+\item
+  Lemma4.1 compares relative-entropy inequalities with their BKM
+  quadratic forms only when the inequalities hold along every relevant
+  center/direction. Lemma4.2 gives the inverse metric order under state
+  domination. Section4.2 explicitly warns that CP map order alone does
+  not imply positive semidefinite order of the corresponding
+  quadratic-form operators. Those facts explain why our polynomial
+  domination of rho by beta does not automatically transplant exact
+  optimizer-centered inequalities. Their qubit formulas also do not
+  directly treat a full singlet code with conditional quantum memory.
+\end{itemize}
+
+\hypertarget{schumacher-westmoreland-inherited-optimizer-dictionary}{%
+\subsection{3. Schumacher-Westmoreland / inherited optimizer
+dictionary}\label{schumacher-westmoreland-inherited-optimizer-dictionary}}
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Relative entropy in quantum information theory},
+  arXiv:quant-ph/0004045, https://arxiv.org/abs/quant-ph/0004045 .
+  Inherited R19 bridge/LITERATURE.md identifies Section6 equations70-77
+  as the coherent-information relative-entropy optimizer analysis.
+\item
+  We do not claim a new optimization principle: A20.21 is a direct
+  entropy expansion. Our task is to keep the drift when the comparator
+  is merely nearoptimal, rather than replacing it by exact stationarity.
+  The actual-domain failure of such a replacement is proved
+  independently by audit branch D.
+\end{itemize}
+
+\hypertarget{recent-discovery-not-an-imported-theorem}{%
+\subsection{4. Recent discovery, not an imported
+theorem}\label{recent-discovery-not-an-imported-theorem}}
+
+\begin{itemize}
+\tightlist
+\item
+  Search found Christoph Hirche, \emph{Quantum estimation, channel
+  orders, and private capacity}, arXiv:2610.03706 (2026-10-02), abstract
+  retrieved in ``.
+\item
+  Abstract suggests complete measured-chi-square / relative-entropy
+  comparisons and activation obstructions, potentially relevant to
+  quantum-memory amplification. Full PDF/HTML requests were disabled
+  (\texttt{,}, ``); no theorem from this paper is used. Root was
+  notified of this discovery and access limitation.
+\end{itemize}
+
+\hypertarget{conditional-contraction-and-tensorization-exact-hypothesis-distinction}{%
+\subsection{5. Conditional contraction and tensorization: exact
+hypothesis
+distinction}\label{conditional-contraction-and-tensorization-exact-hypothesis-distinction}}
+
+\begin{itemize}
+\tightlist
+\item
+  Hirche, George, Nuradha, Wilde, \emph{Conditional contraction
+  coefficients and their applications to quantum networks},
+  arXiv:2608.27171v1, https://arxiv.org/html/2608.27171v1 . Read
+  Sections3.5 and4.1-4.2, Proposition6, Theorems4-5, and the stated
+  counterexample scopes in Corollary11/AppendixC. Retrieved as
+  \texttt{,}--``.
+\item
+  Ordinary fixed-center SDPI needs an extra mutual-information
+  correlation coefficient for tensorization. Product-reference
+  contraction tensorizes (Theorem4). Stabilized conditional/CMI
+  contraction tensorizes for fixed product full reference/input means
+  (Theorem5). The optimizer-support dictionary provides neither stronger
+  hypothesis automatically. These distinctions identify the missing
+  amplification, rather than establish it for K\_n.
+\item
+  Search also discovered Cao, arXiv:2608.13204, and Gao-Zhao,
+  arXiv:2608.19685. Their full requested pages were disabled; no theorem
+  is imported directly from those papers. The Hirche et al. full primary
+  text itself states the relevant ordinary tensorization failure and
+  contrasts the coefficient definitions.
+\end{itemize}
+
+\hypertarget{transfer-summary}{%
+\subsection{Transfer summary}\label{transfer-summary}}
+
+Support repair: standard skew divergence plus our explicit tilted-score
+and aggregate-ensemble proof.
+
+Nearoptimality accuracy: explicit and summable, all actual p without a
+numerical criterion.
+
+Remaining transfer gap: a controlled first-variation/conditional
+quantum-memory inequality. Neither skew regularization nor ordinary BKM
+map comparison proves it.
+
+\hypertarget{b20-primary-source-reading-and-transfer-limits}{%
+\section{B20 primary-source reading and transfer
+limits}\label{b20-primary-source-reading-and-transfer-limits}}
+
+Read on 2026-10-22. This is a branch-specific primary-source list, not a
+claim of exhaustive coverage. The mathematical propositions in PROOFS.md
+are independently derived; no literature priority is asserted.
+Search-discovered abstracts are separated from the full statements used.
+
+\hypertarget{frenkel-the-integral-used-in-the-proof}{%
+\subsection{1. Frenkel: the integral used in the
+proof}\label{frenkel-the-integral-used-in-the-proof}}
+
+P. E. Frenkel, \emph{Integral formula for quantum relative entropy
+implies data processing inequality}, Quantum \textbf{7}, 1102 (2023),
+https://doi.org/10.22331/q-2023-09-07-1102 ; arXiv:2208.12194v4,
+https://arxiv.org/pdf/2208.12194 .
+
+Actually read: the PDF introduction, Section 4/Theorem 6 integral
+formula and its normalized-state version, and the positive-map
+monotonicity discussion. Browser retrieval
+\texttt{supplies\ the\ complete\ 16-page\ primary\ PDF;} is the
+journal\textquotesingle s official page.
+
+Used content: the exact negative-part integral for relative entropy,
+applicable to normalized states, and positivity of the
+trace-negative-part defect for a trace-preserving positive map. These
+give a positive scalar measure for the whole DPI defect, rather than an
+invalid subtraction of independently bounded BKM terms. Every bit
+conversion carries \texttt{1/ln2}.
+
+Limit: the reference pair and the linear pencil must be shared across
+the noise levels. Changing a quantum conditioning system changes the
+pair, so this source alone gives no comparison between two such
+measures.
+
+\hypertarget{belzig-gao-smith-wu-relative-expansion-and-its-complete-memory-caveat}{%
+\subsection{2. Belzig-Gao-Smith-Wu: relative expansion and its
+complete-memory
+caveat}\label{belzig-gao-smith-wu-relative-expansion-and-its-complete-memory-caveat}}
+
+P. Belzig, L. Gao, G. Smith, P. Wu, \emph{Reverse-type Data Processing
+Inequality}, arXiv:2411.19890v2, https://arxiv.org/html/2411.19890v2 ;
+subsequently Communications in Mathematical Physics \textbf{406}, 295
+(2025).
+
+Actually read: Sections 2.2, 4.1 (BKM comparison), 5.1 (Propositions
+5.1-5.2 for depolarizing channels), and Section 7\textquotesingle s
+discussion of complete relative expansion. Primary HTML
+\texttt{,\ targeted\ retrievals}, \texttt{,}.
+
+Used insight: a reverse comparison can be useful after a positive noise
+buffer, even though an unbuffered expansion coefficient may vanish. The
+ordinary qubit formulas do not silently apply to arbitrary quantum
+reference or conditioning systems. The complete question identified in
+this 2024 version is not described as still unresolved in October 2026
+without checking later work.
+
+Limit: BKM order for each of two relative entropies does not imply order
+for their difference. B20 uses Frenkel\textquotesingle s nonnegative
+defect kernel to avoid this gap.
+
+\hypertarget{hirche-george-nuradha-wilde-current-conditional-coefficient-framework}{%
+\subsection{3. Hirche-George-Nuradha-Wilde: current conditional
+coefficient
+framework}\label{hirche-george-nuradha-wilde-current-conditional-coefficient-framework}}
+
+C. Hirche, I. George, T. Nuradha, M. M. Wilde, \emph{Conditional
+contraction coefficients and their applications to quantum networks},
+arXiv:2608.27171v1 (27 August 2026), https://arxiv.org/html/2608.27171v1
+.
+
+Actually read: Section 2.2\textquotesingle s subtract-reference
+divergence coefficients; Definition 5, Eqs. (2.46)-(2.49) for complete
+and conditional relative expansion; Theorem 1, Eqs. (3.14)-(3.24) and
+its rare-ensemble proof; Corollary 1 identifying the conditional
+relative-entropy and quantum-CMI coefficients; Section
+3.6\textquotesingle s relative coefficients; Section 4\textquotesingle s
+distinctions between tensorization constants. Primary full HTML
+\texttt{;\ exact\ theorem\ retrieval} and relative-coefficient retrieval
+``.
+
+Used insight: the correct objects subtract the distinguishability stored
+in an untouched quantum reference. This is exactly the kind of
+distinction needed between ordinary, complete and conditional
+information comparisons. Their Theorem 1 shows how a family of binary
+ensembles at one fixed mean encodes relative-entropy comparison on that
+mean\textquotesingle s support.
+
+Limit: its conditioning reference is not processed by the channel being
+compared. It does not permit replacing \texttt{C} by \texttt{C\_p} while
+keeping the same contraction constant; B20.6 demonstrates the failure
+explicitly. The theorem also does not change an optimizing center to an
+independently chosen local optimizer for free. The general framework
+alone does not evaluate the coefficient for the actual \texttt{K\_n} or
+control \texttt{G\_n}.
+
+\hypertarget{gao-zhao-tight-fixed-point-entropy-contraction-not-a-signed-gap-theorem}{%
+\subsection{4. Gao-Zhao: tight fixed-point entropy contraction, not a
+signed-gap
+theorem}\label{gao-zhao-tight-fixed-point-entropy-contraction-not-a-signed-gap-theorem}}
+
+L. Gao, L. Zhao, \emph{Tight Entropy Contraction of Generalized Quantum
+Depolarization}, arXiv:2608.19685v1 (20 August 2026),
+https://arxiv.org/html/2608.19685v1 .
+
+Actually read: Proposition 1.1; Section 2, including Proposition
+2.3\textquotesingle s entropy ratio bounds and its hockey-stick/BKM
+proofs; Theorem 1.2 and the complete-index/tensor-stability discussion.
+Primary full HTML \texttt{,\ detailed\ Section\ 2\ retrieval}.
+
+Used insight: the complete index is the natural dimension parameter for
+a local conditional expectation. For a qubit replacer it is \texttt{4},
+independently of the external quantum memory. This matches the support
+\texttt{{[}-3,1{]}} of B20\textquotesingle s common response measure.
+Hockey-stick representations allow preserving nonnegative defect
+structure, while direct scalar or BKM comparisons may not.
+
+Limit: the source compares \texttt{D(rho\textbar{}\textbar{}E\ rho)} and
+its noisy version. Two such entropy-contraction inequalities cannot be
+subtracted to establish a CMI or the joint/local gain comparison. The
+scalar complete-index estimates alone are not a capacity converse.
+
+\hypertarget{beigi-hirche-tomamichel-change-of-reference-in-the-new-f-divergences}{%
+\subsection{5. Beigi-Hirche-Tomamichel: change of reference in the new
+f-divergences}\label{beigi-hirche-tomamichel-change-of-reference-in-the-new-f-divergences}}
+
+S. Beigi, C. Hirche, M. Tomamichel, \emph{Some properties and
+applications of the new quantum f-divergences}, arXiv:2501.03799v1,
+https://arxiv.org/pdf/2501.03799 .
+
+Actually read: Sections 2.2-2.3, including the hockey-stick definition
+(2.1), relative entropy special case (2.3), derivative Theorems 2.1-2.2,
+and the change-of-reference expression (2.16). Full primary PDF ``.
+
+Used insight: a single linear interpolation admits compatible integral
+kernels for all interpolation parameters and their derivatives. This
+supports seeking multi-point response constraints rather than
+independently optimizing scalar values at different noise strengths.
+
+Limit: these are the new hockey-stick divergences, not arbitrary Petz or
+Belavkin-Staszewski divergences. No exchange of definitions is made. A
+response representation does not itself compare optimized code spaces.
+
+\hypertarget{laracuente-smith-why-the-zero-noise-endpoint-is-exceptional}{%
+\subsection{6. LaRacuente-Smith: why the zero-noise endpoint is
+exceptional}\label{laracuente-smith-why-the-zero-noise-endpoint-is-exceptional}}
+
+N. LaRacuente, G. Smith, \emph{Information Fragility or Robustness Under
+Quantum Channels}, arXiv:2312.17450v1, https://arxiv.org/pdf/2312.17450
+; current journal version: Communications in Mathematical Physics
+\textbf{407}, 237 (27 September 2026),
+https://doi.org/10.1007/s00220-026-05754-7 .
+
+Actually read: the primary v1 PDF introduction and Theorems 1.1-1.2; the
+journal primary page\textquotesingle s updated statement of the
+fragility theorem. Primary PDF
+\texttt{,\ current\ official\ journal\ retrieval}.
+
+Used insight: arbitrarily weak noise can destroy an unbounded fraction
+of mutual information for some states. Hence one must not extrapolate a
+positive buffered reverse coefficient to a uniform noiseless
+coefficient. B20.11 explicitly degenerates as the initial noise goes to
+zero.
+
+Limit: fragility of all input states does not refute a theorem
+restricted to actual optimized singlet states. Our interior-zero witness
+is a separate, elementary conditioned-information obstruction, with its
+own declared domain.
+
+\hypertarget{gao-li-marvian-rouze-metric-recovery-and-its-limits}{%
+\subsection{7. Gao-Li-Marvian-Rouze: metric recovery and its
+limits}\label{gao-li-marvian-rouze-metric-recovery-and-its-limits}}
+
+L. Gao, H. Li, I. Marvian, C. Rouze, \emph{Sufficient statistic and
+recoverability via Quantum Fisher Information metrics},
+arXiv:2302.02341v1, https://arxiv.org/pdf/2302.02341 .
+
+Actually read: the primary PDF\textquotesingle s abstract, Sections
+1.1-1.3, the distinction between SLD and regular metrics, and the stated
+approximate recovery program; primary PDF ``.
+
+Used insight: equality or approximate preservation in a suitable
+monotone metric can have recovery content, whereas SLD preservation
+alone need not. This suggests examining the kernel of a true DPI defect
+rather than just a small unweighted commutator.
+
+Limit: no dimension-free support/center-change estimate for our
+optimized conditional family is obtained simply by invoking this source.
+The present B20 theorems use no unproved recovery upgrade.
+
+\hypertarget{exploratory-leads-not-used-as-proof-premises}{%
+\subsection{8. Exploratory leads not used as proof
+premises}\label{exploratory-leads-not-used-as-proof-premises}}
+
+Hirche-Reeb, \emph{Bounds on Information Combining With Quantum Side
+Information}, arXiv:1706.09752; Koenig-Smith, \emph{Limits on classical
+communication from quantum entropy power inequalities}, arXiv:1205.3407;
+Leditzky-Leung-Smith, \emph{Quantum and private capacities of low-noise
+channels}, arXiv:1705.04335. Primary abstract/results were searched and
+read at the scope needed to identify these directions. They motivate
+quantum information combining, entropy production/Fisher information and
+noise-buffer analysis. We do not assert that the bosonic EPI, binary
+classical-quantum combining, or a low-noise leading-order capacity
+statement applies to arbitrary complete singlet inputs at a fixed
+nonzero depolarizing probability.
+
+\hypertarget{cross-round-relation}{%
+\subsection{Cross-round relation}\label{cross-round-relation}}
+
+The differential inequality (B20.12) is inherited from
+\texttt{research\_round15/response/PROOFS.md}, B1-B3, which already used
+Frenkel\textquotesingle s positive DPI-defect kernel. The finite factor
+comparison is not counted twice as a new mechanism. The genuinely
+stronger structure retained here is one common nonnegative measure and
+its multi-point/moment restrictions, together with a sharp diagnosis of
+which change of conditioning destroys it and an exact true-bath repair.
+
+\hypertarget{c20-primary-literature-statements-actually-checked-and-transfer-limits}{%
+\section{C20 primary literature: statements actually checked and
+transfer
+limits}\label{c20-primary-literature-statements-actually-checked-and-transfer-limits}}
+
+The following are primary research sources inspected during this branch.
+Search results and abstracts were used only to triage; the stated
+theorem locations below were opened in the full HTML. Date: 2026-10-22.
+No literature-priority claim is made for the C20 continuity application.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Key
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Source and exact version read
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Material checked
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Actual use and limitation
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+C-L1 & Andreas Winter, \emph{Tight uniform continuity bounds for quantum
+entropies: conditional entropy, relative entropy distance and energy
+constraints},
+\href{https://arxiv.org/html/1507.07775v6}{arXiv:1507.07775v6} & Section
+II, Lemma2, including its trace-distance convention and proof & Supplies
+\texttt{2\ eps\ log\ d+(1+eps)h2(eps/(1+eps))}, independent of
+conditioning dimension. We apply it twice per Bob qubit. This is
+continuity, not a quantum-memory receiver/bath ordering. \\
+C-L2 & Debbie Leung and Graeme Smith, \emph{Continuity of quantum
+channel capacities},
+\href{https://arxiv.org/html/0810.4931v2}{arXiv:0810.4931v2} & Section
+III, Theorem11 and hybrid proof; capacity discussion & Supplies the
+structural hybrid idea: consecutive states have a common marginal after
+tracing the one changed output. Our sharper constants use C-L1.
+Continuity in noise does not imply effective convergence in block
+length. \\
+C-L3 & Tony Metger, Omar Fawzi, David Sutter, Renato Renner,
+\emph{Generalised entropy accumulation},
+\href{https://arxiv.org/html/2203.04989v2}{arXiv:2203.04989v2} &
+Theorem3.1, Lemmas3.5-3.6, Theorem4.1 and stated non-signaling
+factorization & Entropy accumulation requires that updated side
+information be obtainable from the old side information without retained
+memory. C20\textquotesingle s actual pair witness violates the natural
+bath/memory allocation. Removing channel-divergence regularization in
+Lemma3.5 uses a replacer-map structure; it is not a theorem for
+arbitrary signed entropy combinations. \\
+C-L4 & Lewis Wooltorton, Peter Brown, Omar Fawzi, \emph{Chain rules for
+conditional entropies in quantum cryptography: limitations and
+improvements},
+\href{https://arxiv.org/html/2605.29787v1}{arXiv:2605.29787v1} &
+Sections2.2-2.4, 3.3-3.6, Eq18, Section4.1 counterexample and Section4.2
+setup & Recent structured comparison of chain-rule hypotheses.
+Eq18\textquotesingle s trusted marginal is a specified product state,
+not just two fixed separate marginals. Its strengthened DI chain rule
+has a classical fresh side-information restriction. Neither directly
+controls \texttt{2Ic-S} on arbitrary full-singlet inputs. Its classical
+counterexample warns against replacing an unoptimized rightmost Rényi
+entropy by an optimized one. \\
+C-L5 & Graeme Smith and Peixue Wu, \emph{Additivity of quantum
+capacities in simple non-degradable quantum channels},
+\href{https://arxiv.org/html/2409.03927v2}{arXiv:2409.03927v2} &
+DefinitionII.1, PropositionII.2 and proof, SectionIV.2-IV.3 scope &
+Provides exact distinctions among informational degradability, complete
+conditional ordering and less-noisy conditions. Additivity of ordinary
+coherent information under these hypotheses does not automatically imply
+additivity of the tilted score. Part of the mixture-family analysis is
+explicitly contingent on a reverse-DPI conjecture; it was not imported
+as a proved fact. \\
+C-L6 & Navneeth Ramakrishnan, Raban Iten, Volkher B. Scholz, Mario
+Berta, \emph{Computing Quantum Channel Capacities},
+\href{https://arxiv.org/html/1905.01286v4}{arXiv:1905.01286v4} &
+PropositionIII.5 termination criterion; SectionVI, Eqs65-72 & Rigorous
+Blahut-Arimoto certification uses a global divergence-order hypothesis.
+An optimizer-centered first-variation identity at one support is
+insufficient. This branch therefore does not claim a global BA
+certificate for actual \texttt{a\_n} from stationarity alone. \\
+C-L7 & Ivan Bardet, Angela Capel, Cambyse Rouze, \emph{Approximate
+tensorization of the relative entropy for noncommuting conditional
+expectations},
+\href{https://arxiv.org/html/2001.07981v3}{arXiv:2001.07981v3} &
+Abstract; Theorem3 and discussion immediately following it, and Section6
+summary & Statistical-mechanics route controls relative entropy to
+algebraic conditional expectations, with overlap/clustering constants.
+The actual full bath and a buffered optimizing center do not
+automatically provide that conditional-expectation structure. A large
+enough support does not establish modular invariance or clustering. No
+theorem from this source is used in a C20 proof. \\
+\end{longtable}
+
+Additional triage: Leditzky-Leung-Smith,
+\href{https://arxiv.org/html/1705.04335v3}{arXiv:1705.04335v3},
+\emph{Quantum and private capacities of low-noise channels}. Abstract
+and introduction were checked; this establishes leading small-noise
+behavior, not a fixed-positive-noise block-length convergence modulus.
+It is not used as an all-block theorem in this branch.
+
+\hypertarget{portable-distinction-between-established-tools-and-present-deductions}{%
+\subsection{Portable distinction between established tools and present
+deductions}\label{portable-distinction-between-established-tools-and-present-deductions}}
+
+\begin{itemize}
+\tightlist
+\item
+  Established tools: Winter continuity, the Leung-Smith hybrid method,
+  and the exact hypotheses of the cited EAT/less-noisy results.
+\item
+  Present application: the tilted-score noise modulus,
+  monotonicity-improved G modulus, and all constants in the conditional
+  buffered-tail interface. The sharper positive-noise linear modulus is
+  proved directly using actual depolarizing output domination and a
+  bounded conditional modular logarithm; it does not require importing a
+  quantitative stationarity theorem.
+\item
+  Actual physical calibration: the two orthogonal A4 singlets and
+  one-error position-parity bath measurement, building on
+  Round19\textquotesingle s true pair bath formula. The
+  independent-block extensive conditional-information consequence is
+  proved explicitly in C20.
+\item
+  OPEN physical premise: a comparison such as
+  \texttt{b\_n(p)\textless{}=2a\_n(p-kappa/n)+C\ n\^{}beta}, or another
+  noncircular cumulative actual-G budget. None of these sources
+  establishes that premise for the full actual K\_n family.
+\end{itemize}
+
+\hypertarget{d20-primary-literature-and-exact-applicability}{%
+\section{D20 primary literature and exact
+applicability}\label{d20-primary-literature-and-exact-applicability}}
+
+This is a scope audit, not a priority claim. Primary texts were opened
+during this round. Broad searches covered channel amortization, squashed
+entanglement, relative expansion coefficients, conditional information,
+and recoverability. Abstract-only sources are identified explicitly
+below.
+
+\hypertarget{frenkel-integral-formulas-and-positive-map-data-processing}{%
+\subsection{1. Frenkel: integral formulas and positive-map data
+processing}\label{frenkel-integral-formulas-and-positive-map-data-processing}}
+
+Péter E. Frenkel, Integral formula for quantum relative entropy implies
+data processing inequality, Quantum 7, 1102 (2023), arXiv:2208.12194v4.
+
+Primary full text: https://arxiv.org/html/2208.12194v4 .
+
+Actually read: Theorem 6 and its support argument (HTML lines 220-234);
+Lemma 8 on negative-part contraction (295-317); Theorem 7 on higher
+entropy derivatives (239 onward).
+
+Used: the exact integral with kernel 1/(\textbar t\textbar(t-1)\^{}2),
+together with negativity contraction under a positive trace-preserving
+map. The positive compact measure and common-pencil order in D20.4 are
+derived applications. The theorem does not compare changing quantum
+conditioning systems or optimizing centers. No entropy approximation
+replaces the true bath.
+
+Root citation handles if needed after reopening: , , . A failed HTML
+attempt is not evidence.
+
+\hypertarget{iyer-wu-belzig-smith-relative-expansion-coefficients}{%
+\subsection{2. Iyer-Wu-Belzig-Smith: relative expansion
+coefficients}\label{iyer-wu-belzig-smith-relative-expansion-coefficients}}
+
+Shreyas Iyer, Peixue Wu, Paula Belzig, Graeme Smith, Quantum
+f-divergences and Their Local Behaviour: An Analysis via Relative
+Expansion Coefficients, arXiv:2510.06183v2 (2025).
+
+Primary full text: https://arxiv.org/html/2510.06183v2 .
+
+Actually read: Section 3, especially Theorem 3.3 and its support
+construction (266-293); Section 4.2, Eq. (13) and Theorem 4.2 (368-421).
+
+Relevant lesson: unrestricted reverse-DPI expansion can vanish for
+nonunitary channels, while restricted image classes and appropriate
+integral metric relations can be meaningful. Their pair-of-channel
+expansion statements do not automatically control a DIFFERENCE of
+conditional entropy metrics, a state-dependent new center, or the
+physically generated full-reference family. Our soft-center drift
+theorem is an independent actual-channel demonstration of one such
+missing step.
+
+The HTML Eq. (15) displays a kappa\_max label while the following
+definition says kappa\_BKM; the audit does not rely on that label. It
+uses only the unambiguous integral identity and theorem scope. Abstract
+findings alone are not used as a new converse.
+
+Retrieved handles: , , , .
+
+\hypertarget{kaur-wilde-amortization-and-a-genuine-telescoping-architecture}{%
+\subsection{3. Kaur-Wilde: amortization and a genuine telescoping
+architecture}\label{kaur-wilde-amortization-and-a-genuine-telescoping-architecture}}
+
+Eneet Kaur and Mark M. Wilde, Amortized entanglement of a quantum
+channel and approximately teleportation-simulable channels, J. Phys. A
+51, 035303 (2018), arXiv:1707.07721v3.
+
+Primary full text: https://arxiv.org/html/1707.07721v3 .
+
+Actually read: Definition 1 (Eqs. 2.1 onward), Proposition 6 and its
+intermediate-state proof (179-196), and Theorem 12 on continuity
+(273-292).
+
+Useful structure: adding and subtracting ONE compatible intermediate
+resource term gives amortized subadditivity; its continuity proof
+separates unchanged memory from a finite output. This motivates auditing
+whether a proposed G potential truly telescopes. Their entanglement
+measures are LOCC monotones and have their own optimizations. The tilted
+score t=2Ic-S is not an entanglement measure, so Proposition 6 cannot
+simply be applied to it.
+
+Retrieved handles: , , .
+
+\hypertarget{takeoka-guha-wilde-squashed-channel-entanglement}{%
+\subsection{4. Takeoka-Guha-Wilde: squashed channel
+entanglement}\label{takeoka-guha-wilde-squashed-channel-entanglement}}
+
+Masahiro Takeoka, Saikat Guha, Mark M. Wilde, The squashed entanglement
+of a quantum channel, IEEE Trans. Inf. Theory 60, 4987-4998 (2014),
+arXiv:1310.0129v3.
+
+Resolved primary page: https://arxiv.org/abs/1310.0129 . Only its
+abstract was available in this audit; attempted HTML full text failed.
+The additivity and two-way-capacity application are therefore used only
+to identify a possible literature direction, not as an imported theorem
+in a new derivation. The later Kaur-Wilde full text explicitly explains
+the squashed-entanglement amortization collapse in its Section 2.1.
+
+Scope: a two-way entanglement upper bound does not identify our one-way
+tight rate or make the t-score additive.
+
+Retrieved handle: .
+
+\hypertarget{historical-results-actually-rechecked-locally}{%
+\subsection{5. Historical results actually rechecked
+locally}\label{historical-results-actually-rechecked-locally}}
+
+R19 audit/FINAL\_AUDIT.md and bridge/PROOFS.md: full-reference stopped
+instrument, constant deletion 8/16, product correlation identity,
+rare-branch and optimizing-support qualifications. Their previous no-gos
+are used as inherited results, not relabeled as R20 discoveries.
+
+R15 response/PROOFS.md B1-B3: the exact forward/reverse DPI-defect
+comparison, complete physical Pauli sandwich, and conditional production
+constants. D20 independently integrates the constants and verifies the
+newer positive-measure approach.
+
+\hypertarget{what-the-search-did-not-establish}{%
+\subsection{6. What the search did not
+establish}\label{what-the-search-did-not-establish}}
+
+No source found or read here provides the missing externally reoptimized
+physical conditional comparison with a summable scale budget. This is
+not a claim of absence from the entire literature. No new literature
+result is claimed to solve depolarizing quantum capacity.
+\end{document}

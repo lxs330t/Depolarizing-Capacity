@@ -1,0 +1,773 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathrsfs}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\wh}{\widehat}
+\newcommand{\ol}{\overline}
+\newcommand{\rising}[2]{#1^{\overline{#2}}}
+\newcommand{\sums}{\mathop{\sum}\nolimits_*}
+\title{Qudit folding and sandwiched weighted norms\\Polynomial bounds and explicit obstructions}
+\author{}\date{October 25, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the supplied multi-factor Pauli-folding theorem to arbitrary local dimension, including composite dimensions, with quartic degree dependence. Separating the three error terms improves its constants, while a finite collision polynomial gives a sharper bound for all bucket counts. The completely mixed two-factor case is included explicitly. Arbitrary sandwiched output weights cost nothing after seed averaging, and even output moments also retain quartic degree dependence. Replacing all finite input norms by weighted product-state norms, however, is impossible for the unchanged map: a biased full-rank qubit state gives an unbounded ratio at fixed degrees $(2,1)$, and a second example with only linearly many sites forces exponential degree loss. We state useful weighted alternatives with exact assumptions.
+\end{abstract}
+
+\noindent\textbf{Scope.} These are derivations extending the supplied note~\cite{source}, not results quoted from it. Products are ordinary ordered matrix products, and all factors share a seed. Polynomial degree dependence concerns $K=\sum_j k_j$ with local dimension and number of factors fixed. These are the strongest forms established here; global optimality is not claimed. The sandwiched norm is the convention confirmed in the request.
+
+\section{Main upper bound and the completely mixed two-factor case}
+Let $d\ge2$, $G=\Z_d^2$, and $\omega=e^{2\pi i/d}$. Define
+\[
+ X|x\rangle=|x+1\pmod d\rangle,\quad Z|x\rangle=\omega^x|x\rangle,\quad
+ W_{(a,b)}=\xi_{(a,b)}X^aZ^b,
+\]
+where $|\xi_s|=1$, $\xi_0=1$. The upper bound in this section allows any phase gauge. The choice $\xi_s=1$ is the ungauged Weyl convention; $d=2$, $\xi_{(a,b)}=i^{ab}$ gives exactly the supplied paper's $I,X,Y,Z$ convention.
+
+For $\alpha\in G^n$, set $W_\alpha=\bigotimes_iW_{\alpha_i}$ and $|\alpha|=|\{i:\alpha_i\ne0\}|$. With $\tau_n=d^{-n}\Tr$,
+\[
+ A=\sum_\alpha\wh A(\alpha)W_\alpha,\qquad
+ \wh A(\alpha)=\tau_n(W_\alpha^\dagger A).
+\]
+The degree is the largest $|\alpha|$ with nonzero coefficient. Write $\|A\|_{p,\tau_n}=(\tau_n|A|^p)^{1/p}$, with the operator norm at infinity. Draw independent uniform $h:[n]\to[D]$ and $r\in G^n$, and define
+\begin{equation}
+ (H\alpha)_b=\sum_{i:h(i)=b}\alpha_i,\quad
+ \chi_r(\alpha)=\prod_i\omega^{r_{i,1}\alpha_{i,1}+r_{i,2}\alpha_{i,2}},
+ \quad \Phi_{h,r}(W_\alpha)=\chi_r(\alpha)W_{H\alpha}.
+ \label{eq:fold}
+\end{equation}
+Set
+\[
+ E_{h,r}=\Phi_{h,r}(A_1\cdots A_t)-\prod_{j=1}^t\Phi_{h,r}(A_j),
+ \qquad K=\sum_jk_j,\quad\deg A_j\le k_j.
+\]
+The cases $t=1$, $K=0$, or a zero input have zero error.
+
+For a density matrix $\rho$ use the sandwiched convention
+\begin{equation}
+ \|A\|_{p,\rho}=\|\rho^{1/(2p)}A\rho^{1/(2p)}\|_{S_p},
+ \qquad \|A\|_{\infty,\rho}=\|A\|_{\rm op},
+ \label{eq:norm}
+\end{equation}
+where $S_p$ uses the unnormalized trace. This is the standard weighted norm~\cite{weighted}; faithfulness makes it a norm on the full matrix algebra. At $\rho=I/d^n$ it equals $\|A\|_{p,\tau_n}$. Put $\sigma_n=\sigma^{\otimes n}$.
+
+Let $\Pi_v$ be the partitions of $[v]$, and $\cP_v$ those with no singleton blocks. Set
+\[
+ f_s=\sum_{\pi\in\Pi_s}(|\pi|-1)!,
+ \qquad \rising{x}{v}=x(x+1)\cdots(x+v-1),
+\]
+and define
+\begin{equation}
+ \cB_K(q,D)=\sum_{v=2}^K\frac{(2\sqrt q)^v\rising{(2K^2)}{v}}{v!}
+ \sum_{\mathscr C\in\cP_v}\prod_{B\in\mathscr C}\frac{f_{|B|}}{D^{|B|-1}}.
+ \label{eq:B}
+\end{equation}
+An empty sum is zero.
+
+\begin{theorem}[Improved universal qudit bound]
+\label{thm:main}
+Let $t\ge2$, $K\ge1$, $p_j\in[2,\infty]$, and $\sum_j1/p_j=1/2$. Define
+\[
+ q_+=d^{4t-2},\quad q_-=d^{2t},\quad
+ a_\pm=6\sqrt{q_\pm}K^2,\quad
+ \cN=\prod_j\|A_j\|_{p_j,\tau_n}^2.
+\]
+For every $D\ge1$, every output density matrix $\rho_D$, and $1\le s\le2$,
+\begin{equation}
+ \boxed{\E\|E_{h,r}\|_{s,\rho_D}^2
+ \le[\cB_K(q_+,D)+2\cB_K(q_-,D)]\cN.}
+ \label{eq:finite-main}
+\end{equation}
+Write $g_D(a)=\exp(a^2/(D-2a))-1$, defined for $D>2a$. Then
+\begin{equation}
+ \E\|E_{h,r}\|_{s,\rho_D}^2
+ \le[g_D(a_+)+2g_D(a_-)]\cN,\qquad D>2a_+.
+ \label{eq:exp-main}
+\end{equation}
+In particular,
+\begin{equation}
+ \boxed{\begin{gathered}
+ D\ge144d^{4t-2}K^4\\
+ \Longrightarrow\quad
+ \E\|E_{h,r}\|_{s,\rho_D}^2\le
+ \frac{144(d^{4t-2}+2d^{2t})K^4}{D}\prod_j\|A_j\|_{p_j,\tau_n}^2.
+ \end{gathered}}
+ \label{eq:main}
+\end{equation}
+For fixed $K\ge2$, the sharper finite coefficient satisfies
+\begin{equation}
+ \cB_K(q_+,D)+2\cB_K(q_-,D)
+ =\frac{8(q_++2q_-)K^2(2K^2+1)}{D}+O_{K,d,t}(D^{-2}).
+ \label{eq:leading}
+\end{equation}
+No positivity or Hermiticity assumption is needed.
+\end{theorem}
+
+The finite expression is sharper than the displayed closed forms. A further closed form keeps the exact cumulant generating function:
+\[
+ \widetilde g_D(a)=
+ \exp\{D[-\log(2-e^{a/D})-a/D]\}-1,\qquad D>a/\log2.
+\]
+Replacing $g_D(a_+)+2g_D(a_-)$ by
+$\widetilde g_D(a_+)+2\widetilde g_D(a_-)$ gives another bound.
+Unlike \eqref{eq:main}, the finite polynomial is valid for every $D$; its dependence on degree need not then be polynomial.
+
+\begin{corollary}[Explicitly subsuming $t=2$, $\sigma=I_d/d$]
+\label{cor:t2}
+For $K=k_1+k_2$, $\deg A_j\le k_j$, and $\sigma=I_d/d$,
+\begin{equation}
+ \E\|\Phi(A_1A_2)-\Phi(A_1)\Phi(A_2)\|_{2,\sigma_D}^2
+ \le[\cB_K(d^6,D)+2\cB_K(d^4,D)]
+       \|A_1\|_{4,\sigma_n}^2\|A_2\|_{4,\sigma_n}^2.
+ \label{eq:t2}
+\end{equation}
+For $D\ge144d^6K^4$, the coefficient can be replaced by
+$144(d^6+2d^4)K^4/D$. In particular for the original qubit Pauli map,
+\[
+ D\ge9216K^4\quad\Longrightarrow\quad
+ \E\|E\|_{2,\sigma_D}^2\le
+ \frac{13824K^4}{D}\|A_1\|_{4,\sigma_n}^2\|A_2\|_{4,\sigma_n}^2.
+\]
+This halves the supplied note's coarse $t=2$ constant, with the same threshold. For equal degrees $k$, substitute $K=2k$.
+\end{corollary}
+
+\section{Proof of the universal bound}
+\subsection{Qudit phases and the signed conservation group}
+The Weyl relation gives
+\[
+ W_{s_1}\cdots W_{s_t}=\eta(s_1,\ldots,s_t)W_{\sum_js_j},\quad|\eta|=1,
+ \qquad U_rW_sU_r^\dagger=\chi_r(s)W_s,\quad U_r=X^{-r_2}Z^{r_1}.
+\]
+In the ungauged convention, $\eta=\omega^{\sum_{j<\ell}b_ja_\ell}$ for $s_j=(a_j,b_j)$.
+A general gauge multiplies this by $\prod_j\xi_{s_j}/\xi_{\sum_js_j}$.
+No primality assumption is used.
+
+Put $\eta_n(\boldsymbol\alpha)=\prod_i\eta(\alpha_{1,i},\ldots,\alpha_{t,i})$ and
+\begin{align*}
+ m_0(\gamma)&=\sum_{\sum_j\alpha_j=\gamma}
+             \prod_j\wh A_j(\alpha_j)\eta_n(\boldsymbol\alpha),\\
+ m_h(\gamma)&=\sum_{\sum_j\alpha_j=\gamma}
+             \prod_j\wh A_j(\alpha_j)\eta_D(H\alpha_1,\ldots,H\alpha_t).
+\end{align*}
+Then
+\begin{equation}
+ E_{h,r}=\sum_\gamma\chi_r(\gamma)(m_0(\gamma)-m_h(\gamma))W_{H\gamma},
+ \quad \E_r\|E_{h,r}\|_{2,\tau_D}^2=\sum_\gamma|m_0(\gamma)-m_h(\gamma)|^2.
+ \label{eq:coeff}
+\end{equation}
+For $d>2$ the complex conjugate in
+$\E_r\chi_r(\gamma)\ol{\chi_r(\gamma')}=\mathbf1_{\gamma=\gamma'}$
+is essential.
+
+Let $m^{(0)}=m_0$, $m^{(1)}=m_h$,
+$L_{\epsilon\delta}=\sum_\gamma m^{(\epsilon)}(\gamma)\ol{m^{(\delta)}(\gamma)}$,
+and $\Delta_{\epsilon\delta}=\E_hL_{\epsilon\delta}-L_{00}$.
+The expected error equals $\Delta_{11}-\Delta_{10}-\Delta_{01}$.
+
+All following coefficient sums satisfy $\sum_j\alpha_j=\sum_j\beta_j$, denoted $\sum_*$, with
+\[
+ c(\boldsymbol\alpha,\boldsymbol\beta)=
+ \eta_n(\boldsymbol\alpha)\ol{\eta_n(\boldsymbol\beta)}
+ \prod_j\wh A_j(\alpha_j)\ol{\wh A_j(\beta_j)}.
+\]
+The local group is
+\begin{equation}
+ \cH=\{(\alpha_1,\ldots,\alpha_t,\beta_1,\ldots,\beta_t)\in G^{2t}:
+          \sum_j\alpha_j-\sum_j\beta_j=0\}.
+ \label{eq:H}
+\end{equation}
+It is isomorphic to $G^{2t-1}$ and has size $q_+$. A nonzero local tuple has at least two nonzero entries. Thus the active sites $S=\{i:z_i\ne0\}$ satisfy $|S|\le K$.
+Every character of $\cH$ has a representation
+$\prod_j\chi_{a_j}(\alpha_j)\ol{\chi_{b_j}(\beta_j)}$.
+
+\subsection{Collision cumulants}
+For a set of sites $B$, put
+\[
+ \theta_B^\alpha=
+ \frac{\eta(\sum_{i\in B}\alpha_{1,i},\ldots,\sum_{i\in B}\alpha_{t,i})}
+ {\prod_{i\in B}\eta(\alpha_{1,i},\ldots,\alpha_{t,i})},\qquad
+ \Theta_B=(\theta_B^\alpha)^\epsilon(\ol{\theta_B^\beta})^\delta.
+\]
+These have modulus one, singleton value one, and are unchanged on deleting a zero argument. Define
+\[
+ \kappa_B=\sum_{\pi\in\Pi(B)}(-1)^{|\pi|-1}(|\pi|-1)!\prod_{C\in\pi}\Theta_C.
+\]
+Then $\Theta_B=\sum_{\pi\in\Pi(B)}\prod_{C\in\pi}\kappa_C$,
+$|\kappa_B|\le f_{|B|}\le2^{|B|-1}(|B|-1)!$, and a nonsingleton cumulant vanishes if any argument is zero.
+Inversion follows by the formal logarithm of
+$\sum_{C\subseteq B}\Theta_C\prod_{i\in C}x_i$, $x_i^2=0$.
+For a zero site, insertion into a partition with $b$ blocks gives the cancellation
+$(-1)^bb!+b(-1)^{b-1}(b-1)!=0$.
+The Stirling recurrence yields $f_{s+1}\le2sf_s$.
+
+For $\mathscr C\in\cP_v$, set
+$W_{\mathscr C}(z_1,\ldots,z_v)=\prod_{B\in\mathscr C}\kappa_B$ and
+\[
+ R_{\mathscr C}=\sums c\sum_{\iota:[v]\hookrightarrow[n]}
+ W_{\mathscr C}(z_{\iota(1)},\ldots,z_{\iota(v)}).
+\]
+Constancy of $h$ on a size-$s$ block has probability $D^{-(s-1)}$.
+The events for disjoint blocks are independent, even though different blocks may share a bucket. Expanding each fiber and labeling its nonsingleton vertices gives
+\begin{equation}
+ \Delta_{\epsilon\delta}=
+ \sum_{v=2}^K\frac1{v!}\sum_{\mathscr C\in\cP_v}
+       D^{-(v-|\mathscr C|)}R_{\mathscr C}.
+ \label{eq:collision}
+\end{equation}
+
+\subsection{The analytic estimate and the improved constants}
+For characters $\psi_1,\ldots,\psi_b$ of $\cH$, consider
+\[
+ F(w)=\sums c\prod_{\ell=1}^b\prod_{i=1}^n[1+w_\ell(\psi_\ell(z_i)-1)].
+\]
+On $[0,1]^b$, Bernoulli expansion and the conjugation identity express $F$ as an average of
+$\tau_n[(\widetilde A_1\cdots\widetilde A_t)^\dagger A'_1\cdots A'_t]$,
+where every factor is a unitary conjugate of its original input.
+Trace H\"older proves $|F|\le\cN$. Its degree in each variable is at most $K$.
+The complex endpoint Markov inequality $|f'(0)|\le2K^2\max_{[0,1]}|f|$,
+applied one variable at a time, gives
+\begin{equation}
+ \left|\sums c\prod_{\ell=1}^b\sum_i(\psi_\ell(z_i)-1)\right|
+ \le(2K^2)^b\cN.
+ \label{eq:markov}
+\end{equation}
+The endpoint inequality follows by interpolation at Chebyshev nodes: the absolute derivative weights sum to $2K^2$.
+
+Partition inversion extracts distinct sites. Its weights are
+$\mu(\pi)=\prod_{B\in\pi}(-1)^{|B|-1}(|B|-1)!$.
+Each merged product $\prod_{a\in B}(\phi_a-1)$ vanishes at zero and has Fourier $\ell_1$ norm at most $2^{|B|}$, so it expands in centered characters with that same cost.
+Using \eqref{eq:markov} and
+$\sum_{\pi\in\Pi_v}|\mu(\pi)|x^{|\pi|}=\rising{x}{v}$ gives
+\begin{equation}
+ \left|\sums c\sum_{\iota:[v]\hookrightarrow[n]}
+       \prod_a(\phi_a(z_{\iota(a)})-1)\right|
+ \le2^v\rising{(2K^2)}{v}\cN\le(6K^2)^v\cN.
+ \label{eq:injective}
+\end{equation}
+The partition identity counts permutations with weight $x$ per cycle.
+
+Since $W_{\mathscr C}$ vanishes when any argument is zero, its Fourier expansion can be centered in every variable without changing coefficients. On a local group of size $q$, Parseval and Cauchy--Schwarz bound its Fourier $\ell_1$ norm by
+$q^{v/2}\prod_{B\in\mathscr C}f_{|B|}$.
+Combining with \eqref{eq:injective} yields
+\[
+ |R_{\mathscr C}|\le
+ (2\sqrt q)^v\rising{(2K^2)}{v}\prod_{B\in\mathscr C}f_{|B|}\cN.
+\]
+
+For $\Delta_{11}$ use $q=q_+$. For $\Delta_{10}$, however, every collision function depends only on the $t$ labels $\alpha_1,\ldots,\alpha_t$. Fourier-expand it on $G^t$, of size $q_-$, and pull those characters back to $\cH$. The projection $\cH\to G^t$ is surjective and the same analytic estimates apply. For $\Delta_{01}$ use the $\beta$ projection. Therefore
+$|\Delta_{11}|\le\cB_K(q_+,D)\cN$ and
+$|\Delta_{10}|,|\Delta_{01}|\le\cB_K(q_-,D)\cN$.
+This proves the improved finite bound for tracial output.
+
+For closed forms, replace the refined pattern cost by
+$a^v\prod_B f_{|B|}$, with $a=6\sqrt qK^2$.
+The partition exponential formula gives
+\[
+ \cB_K(q,D)\le
+ \exp\!\left(\sum_{s=2}^\infty\frac{f_sa^s}{s!D^{s-1}}\right)-1.
+\]
+Using $f_s/s!\le2^{s-2}$ bounds the exponent by $a^2/(D-2a)$.
+Keeping $f_s$ exactly gives $\sum_{s\ge1}f_su^s/s!=-\log(2-e^u)$.
+If $D\ge4a_+^2$, each $g_D(a_\pm)\le4a_\pm^2/D$.
+Their sum is the coefficient in \eqref{eq:main}.
+The $v=2$ term, with $f_2=2$, gives \eqref{eq:leading}.
+
+\paragraph{Exact phase refinement.}
+Before Fourier Cauchy--Schwarz one may retain the exact phase functions:
+\begin{equation}
+ \E\|E\|_{2,\tau_D}^2\le
+ \cN\sum_{(\epsilon,\delta)\in\{(1,1),(1,0),(0,1)\}}
+ \sum_{v=2}^K\frac{2^v\rising{(2K^2)}{v}}{v!}
+ \sum_{\mathscr C\in\cP_v}
+ \frac{\|\wh W_{\mathscr C}^{\epsilon\delta}\|_1}{D^{v-|\mathscr C|}}.
+ \label{eq:exactphase}
+\end{equation}
+The Fourier transforms are on $\cH^v$ or the smaller projected groups just described. This finite computable bound can further improve the constants. It depends on the gauge and is not claimed optimal.
+
+
+\section{Weighted output norms and higher moments}
+\begin{lemma}[All output weights are dominated after seed averaging]
+\label{lem:weighted}
+For each fixed hash $h$, every output density matrix $\rho$, and every real $1\le p<\infty$,
+\begin{equation}
+ \E_r\|E_{h,r}\|_{p,\rho}^p\le\E_r\|E_{h,r}\|_{p,\tau_D}^p.
+ \label{eq:transfer}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Conjugating $E_{h,r}$ by an output Weyl conjugation shifts $r_i$ by the character label assigned to bucket $h(i)$. Its law is therefore invariant under all output Weyl conjugations. It follows that $\E_r|E|^p$ and $\E_r|E^\dagger|^p$ are scalar matrices. Their scalar coefficients both equal $\E_r\tau_D|E|^p$.
+
+For any matrix $T$, take a unitary extension of the polar factor, $T=U|T|$, and put $R=\rho^{1/(2p)}$. Factor
+$RTR=(RU|T|^{1/2})(|T|^{1/2}R)$.
+Schatten H\"older and the Araki--Lieb--Thirring inequality~\cite{alt} give
+\begin{equation}
+ \|T\|_{p,\rho}^p\le
+ \sqrt{\Tr\rho|T^\dagger|^p\ \Tr\rho|T|^p}.
+ \label{eq:ALTuse}
+\end{equation}
+Indeed each factor's $2p$th norm power is bounded by the corresponding trace using
+$\Tr(B^{1/2}AB^{1/2})^p\le\Tr B^{p/2}A^pB^{p/2}$ for positive $A,B$ and $p\ge1$.
+Cauchy--Schwarz over $r$, together with the scalar averages, proves \eqref{eq:transfer}. Singular matrices and densities follow by continuity.
+\end{proof}
+
+At $p=2$ there is an elementary proof directly from \eqref{eq:coeff}:
+\begin{equation}
+ \E_r\|E\|_{2,\rho}^2=
+ \sum_\gamma|m_0(\gamma)-m_h(\gamma)|^2
+ \Tr(\rho^{1/2}W_{H\gamma}^\dagger\rho^{1/2}W_{H\gamma})
+ \le\sum_\gamma|m_0(\gamma)-m_h(\gamma)|^2.
+ \label{eq:weighted-coeff}
+\end{equation}
+Hilbert--Schmidt Cauchy--Schwarz bounds every unitary weight by one.
+For $1\le s<2$, factor off $\rho^\alpha$ on both sides with
+$\alpha=(1/s-1/2)/2$ and use Schatten H\"older to obtain
+$\|T\|_{s,\rho}\le\|T\|_{2,\rho}$.
+This proves the weighted-output statements in Theorem \ref{thm:main}.
+No product-state or faithfulness assumption is needed on the output.
+
+\begin{theorem}[Even output moments, quartic in degree]
+\label{thm:even}
+Let $p=2m$ for integer $m\ge1$, $q_j\in[p,\infty]$,
+$\sum_j1/q_j=1/p$, $L=mK$, $Q=d^{2(pt-1)}$, and $b=6\sqrt Q\,L^2$.
+Then for every output density matrix $\rho_D$,
+\begin{equation}
+ \E\|E_{h,r}\|_{p,\rho_D}^p
+ \le2^p\cB_L(Q,D)\prod_j\|A_j\|_{q_j,\tau_n}^p.
+ \label{eq:evenfinite}
+\end{equation}
+For $D>2b$ one may replace $\cB_L(Q,D)$ by $\exp(b^2/(D-2b))-1$. In particular,
+\begin{equation}
+ \boxed{\begin{gathered}
+ D\ge9p^4d^{2pt-2}K^4\\
+ \Longrightarrow\quad
+ \E\|E_{h,r}\|_{p,\rho_D}^p
+ \le\frac{9\,2^p p^4d^{2pt-2}K^4}{D}
+       \prod_j\|A_j\|_{q_j,\tau_n}^p.
+ \end{gathered}}
+ \label{eq:even}
+\end{equation}
+For $p=2$, Theorem \ref{thm:main} is sharper.
+\end{theorem}
+\begin{proof}
+First take tracial output and expand $\tau_D[(E^\dagger E)^m]$ into $2^p$ terms.
+Seed averaging imposes signed conservation on $pt$ individual input labels at each site. Thus the local group has size $Q$ and there are at most $pK/2=L$ active sites.
+
+For each term divide its bucket multiplication phase by its phase on distinct buckets. This ratio has modulus one, singleton value one, and is unchanged by deleting a zero site, including all adjoint phases. Every no-collision term is the same trace
+$\tau_n[((A_1\cdots A_t)^\dagger(A_1\cdots A_t))^m]$.
+Since the expansion signs sum to zero, subtract this common base from each term.
+The preceding collision proof applies with $K=L$ and $q=Q$.
+Its auxiliary trace has $p$ individually conjugated copies of every input, so H\"older bounds it by $\prod_j\|A_j\|_{q_j}^p$.
+Sum the $2^p$ bounds and apply Lemma \ref{lem:weighted}.
+\end{proof}
+
+For real $p\ge2$ not even, put $s=2\lceil p/2\rceil$.
+A safe extension uses input exponents $\sum_j1/q_j=1/s$ and the threshold and coefficient of \eqref{eq:even} with $s$ in place of $p$, while the output and input norms are raised to $p$. To prove this, normalize every input $q_j$ norm to one. Its lower-exponent tracial norms also do not exceed one. The second and $s$th joint tracial moments are bounded by the same coefficient divided by $D$; ordinary moment interpolation gives that bound at $p$. Then apply Lemma \ref{lem:weighted}.
+This uses slightly stronger input exponents than $pt$ in the equal-exponent case.
+
+These are $p$th-moment bounds. Taking roots alone gives $D^{-2/p}$ for the expected squared $L_p$ norm, not $D^{-1}$. We do not assert the latter for $p>2$.
+
+\section{Why finite weighted input norms cannot replace tracial ones}
+The natural full substitution in Theorem \ref{thm:main} would use
+$\prod_j\|A_j\|_{p_j,\sigma_n}^2$ and a dimension-independent coefficient polynomial in $K$.
+It is false for the unchanged map, already at $t=2$ and a fixed faithful biased qubit state.
+
+\subsection{Fixed degrees $2$ and $1$, unbounded ratio}
+Fix $\sigma=\operatorname{diag}(\lambda,1-\lambda)$,
+$0<\lambda<1$, $\lambda\ne1/2$, and write
+$\mu=2\lambda-1$, $c=2\sqrt{\lambda(1-\lambda)}>0$.
+Use the original Pauli convention on $N$ sites and an extra site $0$. Let
+\[
+ F_N=N^{-1/2}\sum_{i=1}^N(Z_i-\mu I),\qquad
+ A=F_N^2\otimes I_0,\qquad B=I\otimes X_0.
+\]
+Then $\deg A\le2$, $\deg B=1$, and
+\[
+ A=(1+N\mu^2)I-2\mu\sum_iZ_i+\frac2N\sum_{i<j}Z_iZ_j.
+\]
+For each original label $Z_iX_0$ there is exactly one source coefficient $-2\mu$.
+When $h(i)=h(0)$, the source word folds to $Y$ while the product of the folded factors gives $ZX=iY$. The squared coefficient defect is $8\mu^2$, and $\|Y\|_{2,\sigma}^2=c$.
+All cross terms between different original labels disappear after seed averaging, by \eqref{eq:weighted-coeff}. Keeping these $N$ nonnegative terms proves
+\begin{equation}
+ \boxed{\E\|\Phi(AB)-\Phi(A)\Phi(B)\|_{2,\sigma_D}^2
+       \ge\frac{8\mu^2cN}{D}.}
+ \label{eq:fixedlower}
+\end{equation}
+
+The weighted input norms stay bounded.
+The diagonal variable $F_N$ is a normalized sum of independent centered variables with range length $2$.
+For one summand $\xi$, set $g(u)=\log\E e^{u\xi}$.
+The second derivative is a variance under a tilted law, hence $g''(u)\le1$.
+Since $g(0)=g'(0)=0$, one gets
+$\E e^{uF_N}\le e^{u^2/2}$ and $\Pr(|F_N|\ge x)\le2e^{-x^2/2}$.
+Therefore
+\[
+ \E F_N^8\le16\int_0^\infty x^7e^{-x^2/2}\,dx=768,\qquad
+ \|A\|_{4,\sigma_{N+1}}^2\le\sqrt{768},\qquad
+ \|B\|_{4,\sigma_{N+1}}^2=\sqrt c.
+\]
+The ratio of $D$ times the error to the input norm product is at least
+$8\mu^2\sqrt c\,N/\sqrt{768}$ and diverges.
+
+Thus there is no fully weighted bound with coefficient $C(\sigma,t,K)/D$ independent of the number of sites, even allowing arbitrary dependence on the fixed $K=3$.
+A lower threshold for $D$ depending only on $K,\sigma$ cannot repair it.
+The same argument works with any fixed finite input exponent for $A$, because all fixed moments of $F_N$ are uniformly bounded.
+
+\subsection{Exponential loss with only linearly many sites}
+Relabel eigenvectors so $0<\lambda<1/2$, and let $P=|0\rangle\langle0|$ have state weight $\lambda$.
+On $m$ ancillary sites and two witness sites $a,b$, put
+\[
+ R=P^{\otimes m},\qquad A=R\otimes X_a\otimes I_b,\qquad
+ B=R\otimes I_a\otimes Y_b.
+\]
+Both inputs are Hermitian contractions of degree $m+1$, with $m+2\le K=2m+2$ sites.
+Their weighted norm product is exactly
+\[
+ \|A\|_{4,\sigma_{m+2}}^2\|B\|_{4,\sigma_{m+2}}^2=c\lambda^m.
+\]
+
+Consider hashes where $a,b$ collide and the $m$ ancillas occupy distinct other buckets.
+For $D\ge m+1$ the probability is
+$D^{-1}\prod_{\ell=0}^m(1-\ell/D)$.
+The seed flips each ancillary $P$ independently to $P$ or $I-P$ with probability $1/2$.
+Their product $R_r$ remains a projection.
+In the witness bucket the source folds to $Z$ while $XY=iZ$, so the squared error is
+$2\|R_r\|_{2,\sigma_m}^2$, whose seed average is $2^{1-m}$.
+Consequently
+\begin{equation}
+ \frac{\E\|\Phi(AB)-\Phi(A)\Phi(B)\|_{2,\sigma_D}^2}
+ {\|A\|_{4,\sigma_{m+2}}^2\|B\|_{4,\sigma_{m+2}}^2}
+ \ge\frac{2}{cD}\left(\frac1{2\lambda}\right)^m
+       \prod_{\ell=0}^m\left(1-\frac{\ell}{D}\right).
+ \label{eq:explower}
+\end{equation}
+For $m\ge1$ and $D\ge m(m+1)$ the product is at least $1/2$, because
+$\prod(1-u_\ell)\ge1-\sum u_\ell$.
+An exponential degree factor is therefore necessary even when $n\le K$ and $D$ is arbitrarily large.
+
+These examples rule out the direct weighted extension of this folding map, not every possible state-adapted compression.
+
+\section{Usable weighted upper bounds}
+For arbitrary $\sigma$, Theorem \ref{thm:main} still gives a weighted output estimate.
+Bounding all tracial input norms by operator norms yields, under its usual threshold,
+\begin{equation}
+ \boxed{\E\|E_{h,r}\|_{s,\sigma_D}^2
+ \le\frac{144(d^{4t-2}+2d^{2t})K^4}{D}
+       \prod_j\|A_j\|_{\infty,\sigma_n}^2,\qquad1\le s\le2.}
+ \label{eq:operator}
+\end{equation}
+This is useful for bounded observables and has no state-dependent constant.
+
+For faithful $\sigma$, put $\lambda_*=\lambda_{\min}(\sigma)$.
+If $A_j$ is supported on at most $\ell_j$ sites, then
+\begin{equation}
+ \boxed{\begin{aligned}
+ \E\|E_{h,r}\|_{s,\sigma_D}^2
+ &\le[\cB_K(q_+,D)+2\cB_K(q_-,D)]\\
+ &\quad\cdot(d\lambda_*)^{-2\sum_j\ell_j/p_j}
+       \prod_j\|A_j\|_{p_j,\sigma_n}^2 .
+ \end{aligned}}
+ \label{eq:support}
+\end{equation}
+Either closed form or the quartic bound can replace the bracket.
+Indeed, on $\ell$ sites the ideal property of Schatten norms gives
+\[
+ \|A\|_{p,\tau_\ell}
+ =d^{-\ell/p}\|\sigma_\ell^{-1/(2p)}
+    [\sigma_\ell^{1/(2p)}A\sigma_\ell^{1/(2p)}]
+    \sigma_\ell^{-1/(2p)}\|_{S_p}
+ \le(d\lambda_*)^{-\ell/p}\|A\|_{p,\sigma_\ell}.
+\]
+Identity spectators change neither norm.
+The same argument multiplies a higher-output-moment bound by
+$(d\lambda_*)^{-p\sum_j\ell_j/q_j}$.
+
+When $\sigma=I_d/d$, the support cost is exactly $1$, recovering the unrestricted mixed-state theorem and its $t=2$ specialization.
+If $\sum_j\ell_j/p_j\le L\log(2+K)$, the extra factor is at most
+$(2+K)^{2L\log(1/(d\lambda_*))}$, so the bound is still polynomial in degree.
+In general, low degree does not bound total support; even support $O(K)$ can require an exponential cost.
+
+\paragraph{Why simpler weighted substitutions fail.}
+The auxiliary-polynomial proof needs character conjugations to preserve input norms.
+The full Weyl family preserves $\sigma$ only for $\sigma=I/d$, since its commutant is scalar.
+Ordinary multiplication also fails naive weighted H\"older:
+for $T=|0\rangle\langle1|$ and $\sigma=\operatorname{diag}(\lambda,1-\lambda)$,
+\[
+ \|TT^\dagger\|_{2,\sigma}^2=\lambda,\qquad
+ \|T\|_{4,\sigma}^2\|T^\dagger\|_{4,\sigma}^2
+       =\sqrt{\lambda(1-\lambda)}.
+\]
+Tensor powers give an exponential discrepancy when $\lambda>1/2$.
+A centered basis alone does not fix folding: if
+$e=(Z-\mu I)/\sqrt{1-\mu^2}$, then
+$e^2=I-2\mu e/\sqrt{1-\mu^2}$.
+Sending $e$ to $-e$ is not multiplicative even on one collision-free site.
+
+For simultaneously diagonal observables, coordinate substitution in a common eigenbasis is exactly multiplicative even under a biased product measure.
+A useful extension of that construction to the full matrix algebra would require a new theorem; none is asserted here.
+
+\paragraph{Limits and verification.}
+For every $D$ one cannot demand polynomial degree dependence: in the original qubit convention, $D=1$ and $A=B=S^{\otimes k}$, with $S$ the two-qubit SWAP, give
+$\E\|\Phi(A^2)-\Phi(A)^2\|_2^2=4^k-1$ despite degree $2k$ and all tracial norms one.
+The supplied note also forces exponential dependence on the number of factors and at least quadratic degree dependence. Our universal quartic degree exponent is not proved optimal.
+
+Finite matrix calculations independently checked multiplication phases, all character conjugations, coefficient-product identities, folding error identities, weighted-output domination at several real exponents, and the fixed-degree counterexample for $d=2,3,4$, including arbitrary gauges and composite dimension. The largest algebraic identity residual was below $6\cdot10^{-13}$. These checks support the calculations and do not replace the proofs.
+
+\section{A sharper two-factor bound for the standard Weyl convention}
+\label{sec:two-factor-standard-weyl}
+\noindent All the bounds in this section also hold with any fixed sandwiched output weight $\rho_D$ (and squared output exponent $1\le s\le2$), by Lemma~\ref{lem:weighted}.
+
+This section uses the specific convention
+\[
+ W_{(a,b)}=X^aZ^b,\qquad ZX=\omega XZ,\qquad
+ \omega=e^{2\pi i/d},\qquad (a,b)\in\mathbb Z_d^2.
+\]
+The folding map sends $W_\alpha$ to
+$\chi_r(\alpha)W_{H\alpha}$, without an additional gauge phase.
+In particular, at $d=2$ this convention has $W_{(1,1)}=XZ$;
+it is different from the Hermitian Pauli convention $P_{(1,1)}=Y$.
+The improvement below applies to this specified map.  Rephasing the basis
+without changing the folding rule changes the map on collisions, so the
+improved constants must not silently be assigned to Hermitian Pauli folding.
+
+Let $A,B$ have degrees at most $k_1,k_2$, and write
+\[
+ K=k_1+k_2,\qquad x=2K^2,\qquad
+ N=\|A\|_{p_1}^2\|B\|_{p_2}^2,\qquad
+ p_1^{-1}+p_2^{-1}=\tfrac12.
+\]
+All input norms here use the normalized trace.  Let $\mathcal P_v$ be the
+partitions of $[v]$ with no singleton blocks, and let
+$x^{\overline v}=x(x+1)\cdots(x+v-1)$.
+For $s\ge1$ define
+\[
+ u_s=\frac{d^s}{\gcd(d,s-1)},\qquad
+ g_s^{(r)}=\sum_{\pi\in\Pi([s])}(|\pi|-1)!
+                  \prod_{C\in\pi}u_{|C|}^{\,r}\quad(r\ge1),
+\]
+where $\gcd(d,0)=d$, so that $u_1=1$.  Set
+\[
+ b_2^{(r)}=d^{2r}+1-2d^{-2r},\qquad
+ b_s^{(r)}=g_s^{(r)}\quad(s\ge3),
+\]
+and define the finite, explicitly computable collision polynomial
+\[
+ T_r(K,D)=\sum_{v=2}^{K}\frac{2^v x^{\overline v}}{v!}
+       \sum_{\mathscr C\in\mathcal P_v}
+       \prod_{C\in\mathscr C}
+                \frac{b_{|C|}^{(r)}}{D^{|C|-1}}.
+\]
+An empty outer sum is zero.
+
+\begin{theorem}[Two-factor standard-Weyl refinement]
+For every integer $d\ge2$ and every $D\ge1$,
+\[
+ \mathbb E_{h,r}\big\|\Phi(AB)-\Phi(A)\Phi(B)\big\|_2^2
+ \le \bigl[T_2(K,D)+2T_1(K,D)\bigr]N.
+\]
+Put $a_1=6dK^2$ and $a_2=6d^2K^2$.  When $D>2a_2$, the simpler bound is
+\[
+ \mathbb E_{h,r}\big\|\Phi(AB)-\Phi(A)\Phi(B)\big\|_2^2
+ \le\left[
+       e^{a_2^2/(D-2a_2)}-1
+       +2\bigl(e^{a_1^2/(D-2a_1)}-1\bigr)
+      \right]N.
+\]
+Consequently,
+\[
+ D\ge144d^4K^4\quad\Longrightarrow\quad
+ \mathbb E_{h,r}\big\|\Phi(AB)-\Phi(A)\Phi(B)\big\|_2^2
+ \le\frac{144(d^4+2d^2)K^4}{D}\,N.
+\]
+For $K\ge2$, the coefficient of $D^{-1}$ in the finite bound is exactly
+\[
+ 2x(x+1)\left(d^4+2d^2+3-2d^{-4}-4d^{-2}\right)N.
+\]
+This is a coefficient of the stated upper bound, not a claim that the actual
+error attains it or that it is optimal.
+\end{theorem}
+
+\begin{proof}
+We sharpen only the Fourier estimate for collision cumulants; the coefficient
+reduction, active-coordinate bound $|S|\le K$, centered Fourier expansion,
+and distinct-coordinate estimate $2^v x^{\overline v}N$ are unchanged.
+
+The local conservation group is
+\[
+ \mathcal H=\{(\alpha_1,\alpha_2,\beta_1,\beta_2):
+       \alpha_1+\alpha_2=\beta_1+\beta_2\}.
+\]
+Parametrize it by $(\alpha_1,\alpha_2,\beta_1)$, and write
+$\alpha_1=(a_1,b_1)$, $\alpha_2=(a_2,b_2)$,
+$\beta_1=(a_3,b_3)$.  Since
+$W_sW_t=\omega^{b_s a_t}W_{s+t}$, the local phase for a term
+$(\varepsilon,\delta)\in\{(1,0),(0,1),(1,1)\}$ is
+\[
+ q_{\varepsilon,\delta}(z)=
+       \omega^{\mathbf b^{\mathsf T}
+                      M_{\varepsilon,\delta}\mathbf a},
+ \qquad \mathbf a=(a_1,a_2,a_3)^{\mathsf T},\quad
+        \mathbf b=(b_1,b_2,b_3)^{\mathsf T},
+\]
+with
+\[
+ M_{10}=\begin{pmatrix}0&1&0\\0&0&0\\0&0&0\end{pmatrix},\qquad
+ M_{01}=\begin{pmatrix}0&0&0\\0&0&0\\-1&-1&1\end{pmatrix},\qquad
+ M_{11}=\begin{pmatrix}0&1&0\\0&0&0\\-1&-1&1\end{pmatrix}.
+\]
+Integer unimodular row and column operations reduce the first two matrices
+to one unit diagonal entry and the last to two unit diagonal entries.
+For the last assertion, its nonzero $2\times2$ minor in rows $1,3$ and
+columns $1,2$ is $1$, and it has only two nonzero rows.  Thus the respective
+ranks with unit pivots are $r=1,1,2$, over every $\mathbb Z_d$, including
+composite $d$.
+
+For a collision block of $s$ vertices, let $R_s=J_s-I_s$, where $J_s$ is
+the all-ones matrix.  Concatenating their $\mathbf a$ and $\mathbf b$
+coordinates gives the collision phase
+\[
+ \Theta_{[s]}=
+ \omega^{\mathbf b^{\mathsf T}(R_s\otimes M)\mathbf a}.
+\]
+Indeed, the numerator uses the phase of the sums of all vertex labels, and
+the denominator removes the $s$ diagonal, single-vertex phase terms.
+The unimodular reductions above show that
+\[
+ |\operatorname{im}(R_s\otimes M)|
+       =|\operatorname{im}R_s|^r=u_s^r.
+\]
+To count the last image, $R_s v=0$ implies that all entries of $v$ equal
+some $T\in\mathbb Z_d$ and that $(s-1)T=0$.  There are
+$\gcd(d,s-1)$ such $T$, proving
+$|\operatorname{im}R_s|=d^s/\gcd(d,s-1)$.  This also handles $s=1$.
+
+For completeness, if $L$ is any square matrix over $\mathbb Z_d$, then
+the normalized Fourier transform of
+$f(a,b)=\omega^{b^{\mathsf T}La}$ satisfies
+\[
+ \|\widehat f\|_{\ell_1}=|\operatorname{im}L|.
+\]
+Summing over $b$ first shows that the coefficient at $(u,v)$ is zero unless
+$v\in\operatorname{im}L$ and the character $a\mapsto\omega^{u\cdot a}$
+is trivial on $\ker L$.  Otherwise it has modulus
+$|\ker L|/d^{\dim a}=1/|\operatorname{im}L|$.  There are
+$|\operatorname{im}L|^2$ nonzero coefficients, which proves the formula.
+In particular,
+\[
+ \|\widehat{\Theta_{[s]}}\|_{\ell_1}=u_s^r.
+\]
+
+The collision cumulant is
+\[
+ \mathcal K_{[s]}=\sum_{\pi\in\Pi([s])}
+        (-1)^{|\pi|-1}(|\pi|-1)!
+        \prod_{C\in\pi}\Theta_C.
+\]
+Fourier transforms tensorize across disjoint blocks.  The triangle
+inequality therefore gives
+$\|\widehat{\mathcal K_{[s]}}\|_{\ell_1}\le g_s^{(r)}$.
+For $s=2$ one can do slightly better: $\mathcal K_{[2]}=\Theta_{[2]}-1$,
+$R_2$ is invertible, and $R=d^{2r}$ is the size of the image of
+$R_2\otimes M$.  The constant Fourier coefficient of $\Theta_{[2]}$
+equals $1/R$, while its total Fourier norm equals $R$.  Hence
+\[
+ \|\widehat{\mathcal K_{[2]}}\|_{\ell_1}
+       =R-R^{-1}+|R^{-1}-1|=R+1-2R^{-1}=b_2^{(r)}.
+\]
+Thus $b_s^{(r)}$ bounds the cumulant Fourier norm for every $s\ge2$.
+
+For a collision pattern $\mathscr C$, its cumulant factors use disjoint
+vertex variables, and so their Fourier norms multiply.  The centered
+Fourier expansion adds no coefficient cost.  Inserting
+$\prod_{C\in\mathscr C}b_{|C|}^{(r)}$ in the fixed-pattern estimate gives
+$|\Delta_{10}|,|\Delta_{01}|\le T_1N$ and
+$|\Delta_{11}|\le T_2N$.  The three-difference identity proves the finite
+bound.
+
+Finally, $u_s\le d^s$ implies
+$b_s^{(r)}\le f_s d^{rs}$, where
+$f_s=\sum_{\pi}(|\pi|-1)!\le2^{s-1}(s-1)!$.
+The usual exponential formula for partitions, together with
+$2^v x^{\overline v}\le(6K^2)^v$ for $v\le K$, yields the displayed
+exponential bounds with $a_r=6d^rK^2$.
+If $D\ge4a_2^2$, then for $r=1,2$,
+$e^{a_r^2/(D-2a_r)}-1\le4a_r^2/D$.
+This gives $4(a_2^2+2a_1^2)/D$ and the stated constants.  The coefficient
+of $D^{-1}$ comes only from $v=2$ and its single two-element block.
+\end{proof}
+
+\begin{corollary}[The same improvement for any fixed number of factors]
+For the standard Weyl convention, let $t\ge2$, $K=\sum_j k_j$, and
+$N=\prod_j\|A_j\|_{p_j}^2$, where $\sum_jp_j^{-1}=1/2$.
+With the preceding definition of $T_r$ for any positive integer $r$,
+\[
+ \mathbb E\bigl\|\Phi(A_1\cdots A_t)
+                  -\Phi(A_1)\cdots\Phi(A_t)\bigr\|_2^2
+ \le [T_{2t-2}(K,D)+2T_{t-1}(K,D)]N.
+\]
+In particular,
+\[
+ D\ge144d^{4t-4}K^4\quad\Longrightarrow\quad
+ \mathbb E\bigl\|\Phi(A_1\cdots A_t)
+                  -\Phi(A_1)\cdots\Phi(A_t)\bigr\|_2^2
+ \le\frac{144(d^{4t-4}+2d^{2t-2})K^4}{D}\,N.
+\]
+The corresponding exponential bound has parameters
+$a_+=6d^{2t-2}K^2$ and $a_-=6d^{t-1}K^2$.
+\end{corollary}
+
+\begin{proof}
+The ordered Weyl phase is
+$\omega^{\sum_{j<\ell}b_j a_\ell}$.
+Use independent conservation coordinates
+$(\alpha_1,\ldots,\alpha_t,\beta_1,\ldots,\beta_{t-1})$, with
+$\beta_t=\sum_j\alpha_j-\sum_{j<t}\beta_j$.
+Let $U$ be the $t\times t$ strictly upper triangular matrix with every
+entry above the diagonal equal to one.  Let $L$ be the
+$(t-1)\times(t-1)$ lower triangular matrix with every entry on or below
+the diagonal equal to one, and let $J$ be the $(t-1)\times t$ all-ones
+matrix.  The three bilinear phase matrices are
+\[
+ M_{10}=\begin{pmatrix}U&0\\0&0\end{pmatrix},\qquad
+ M_{01}=\begin{pmatrix}0&0\\-J&L\end{pmatrix},\qquad
+ M_{11}=\begin{pmatrix}U&0\\-J&L\end{pmatrix}.
+\]
+Their integer Smith normal forms have, respectively,
+$t-1,t-1,2t-2$ unit entries and otherwise zeros.  For $U$, use rows
+$1,\ldots,t-1$ and columns $2,\ldots,t$, obtaining an upper triangular
+minor of determinant one.  For $M_{01}$, use its $L$ block.  For
+$M_{11}$, combine these two minors; the resulting block lower triangular
+minor has determinant one, while its $t$th row is zero.  Consequently
+the previous image-size and Fourier-norm argument applies with
+$r=t-1,t-1,2t-2$, without any field assumption on $\mathbb Z_d$.
+\end{proof}
+
+
+\begin{thebibliography}{9}
+\bibitem{source} Supplied manuscript. \emph{Multi-factor approximate multiplicativity of Pauli folding}. October 13, 2026. User-provided file \texttt{pauli\_folding\_multifactor\_proof.tex}.
+\bibitem{weighted} A.~M\"uller-Hermes and D.~Stilck Fran\c ca.
+\emph{Sandwiched R\'enyi Convergence for Quantum Evolutions}.
+Quantum \textbf{2}, 55 (2018), Section 2.1.
+\href{https://quantum-journal.org/papers/q-2018-02-27-55/}{doi:10.22331/q-2018-02-27-55}.
+Used for the norm convention.
+\bibitem{alt} K.~M.~R.~Audenaert.
+\emph{On the Araki--Lieb--Thirring inequality}, Theorem 1.
+\href{https://arxiv.org/abs/math/0701129}{arXiv:math/0701129}.
+Used for the standard matrix inequality in Lemma \ref{lem:weighted}.
+\end{thebibliography}
+\end{document}

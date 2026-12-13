@@ -1,0 +1,869 @@
+% Compile with: pdflatex pauli_folding_multifactor_proof.tex
+% Run twice to resolve all equation and theorem references.
+% This source is standalone: no external bibliography, figures, or local fonts.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Multi-factor approximate multiplicativity of Pauli folding},
+  pdfsubject={Self-contained derivation of a multi-operator Pauli-folding bound},
+  pdfauthor={},
+  pdfkeywords={Pauli folding, low degree, approximate multiplicativity, collision partitions}
+}
+\usepackage{bookmark}
+\usepackage{needspace}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{15pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Multi-factor approximate multiplicativity}
+\fancyhead[R]{\small Pauli folding}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Fib}{Fib}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\one}{I}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calK}{\mathcal K}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calN}{\mathcal N}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\wh}{\widehat}
+\newcommand{\ol}{\overline}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\inj}{\hookrightarrow}
+\newcommand{\sums}{\mathop{\sum}\nolimits_{*}}
+\newcommand{\norm}[2]{\left\lVert #1\right\rVert_{#2}}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\rising}[2]{#1^{\overline{#2}}}
+\newcommand{\falling}[2]{(#1)_{#2}}
+\title{Multi-factor approximate multiplicativity\\of Pauli folding}
+\author{}
+\date{October 13, 2026}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+  {\LARGE Multi-factor approximate multiplicativity\\[3pt]of Pauli folding\par}
+  \vspace{0.8em}
+  {\small October 13, 2026}
+\end{center}
+\vspace{0.3em}
+\begin{abstract}
+For low Pauli-degree operators $A_1,\ldots,A_t$, we analyze the ordered-product error of a single shared randomized Pauli-folding map. Writing $K=\sum_j k_j$ for the sum of degree bounds, we derive an explicit dimension-independent estimate of order $16^tK^4/D$, with normalized Schatten norm factor $\prod_j\norm{A_j}{2t}^2$. The proof also permits unequal H\"older exponents and gives a finite collision-polynomial bound valid for every positive integer $D$. All phase identities, partition expansions, Fourier estimates, and polynomial derivative estimates used in the argument are proved below; a proof of the required trace H\"older inequality is included in an appendix. Two examples establish the necessity of $D^{-1}$ decay, exponential dependence on $t$, and at least quadratic degree dependence. They do not establish global optimality of the upper bound.
+\end{abstract}
+
+\noindent\textbf{Status and source context.} \textbf{[Inference]} This is a proposed mathematical extension, with a self-contained derivation, of Lemma 4.21 in the supplied manuscript \emph{A Dichotomy for $\mathrm{MIP}^*$ in the Presence of Unital Noise}, dated October 13, 2026. The generalized estimates are derived here; they are not statements quoted from that manuscript. Independent verification of this extension is not asserted. The folding convention is unchanged. The source lemma has two inputs and a $k^{64}/D$ bound; the proof below does not invoke that lemma or its appendix as a black box.
+
+\section{Definitions and main estimate}
+\label{sec:main}
+
+All vector spaces and matrices are over $\C$. Write $[m]=\{1,\ldots,m\}$ and $G=\F_2^2$, with coordinatewise addition. For $s=(a,b)\in G$, set
+\begin{equation}
+ P_s=i^{ab}X^aZ^b,\qquad
+ X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+ Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\quad
+ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+ \label{eq:paulis}
+\end{equation}
+Thus $P_0=I_2$, $P_{(1,0)}=X$, $P_{(0,1)}=Z$, and $P_{(1,1)}=Y$. For $\alpha\in G^n$, let
+\[
+ P_\alpha=\bigotimes_{i=1}^nP_{\alpha_i},\qquad
+ |\alpha|=\bigl|\{i:\alpha_i\ne0\}\bigr|.
+\]
+The normalized trace on $m$ qubits is $\tau_m(T)=2^{-m}\Tr(T)$. Throughout this note, the subscript of $\tau_m$ counts qubits, not matrix dimension. The normalized Schatten norms are
+\begin{equation}
+ \norm{T}{p}=\bigl(\tau_m(|T|^p)\bigr)^{1/p}\quad(1\le p<\infty),
+ \qquad \norm{T}{\infty}=\norm{T}{\mathrm{op}},
+ \qquad |T|=(T^\dagger T)^{1/2}.
+ \label{eq:norms}
+\end{equation}
+In particular, every unitary has norm one. Direct multiplication gives
+$\tau_n(P_\alpha^\dagger P_\beta)=\mathbf 1_{\alpha=\beta}$, so every operator has the unique expansion
+\begin{equation}
+ A=\sum_{\alpha\in G^n}\wh A(\alpha)P_\alpha,
+ \qquad \wh A(\alpha)=\tau_n(P_\alpha A),
+ \qquad \norm{A}{2}^2=\sum_\alpha|\wh A(\alpha)|^2.
+ \label{eq:pauli-parseval}
+\end{equation}
+Its Pauli degree is the largest $|\alpha|$ with $\wh A(\alpha)\ne0$; set $\deg(0)=-\infty$.
+
+For $r,s\in G$, put $\chi_r(s)=(-1)^{r_1s_1+r_2s_2}$, and tensorize this notation to $G^n$. Choose $h:[n]\to[D]$ uniformly among all functions and $r\in G^n$ uniformly, independently. Thus the $h(i)$ are independent uniform bucket labels. Define
+\begin{equation}
+ (H\alpha)_b=\sum_{i:h(i)=b}\alpha_i,
+ \qquad
+ \Phi_{h,r}(P_\alpha)=\chi_r(\alpha)P_{H\alpha},
+ \label{eq:folding}
+\end{equation}
+and extend $\Phi_{h,r}$ linearly. Every occurrence of $\Phi$ below uses the \emph{same} seed $(h,r)$. All products are ordered from left to right as written.
+
+\begin{theorem}[Explicit multi-factor estimate]
+\label{thm:main}
+Let $n,D\ge1$ and $t\ge2$ be integers. Let $A_1,\ldots,A_t$ act on $n$ qubits, with $\deg(A_j)\le k_j$ for integers $k_j\ge0$. Set
+\begin{equation}
+ K=\sum_{j=1}^t k_j\ge1,\qquad
+ p_j\in[2,\infty],\qquad
+ \sum_{j=1}^t\frac1{p_j}=\frac12,
+ \qquad
+ \calN=\prod_{j=1}^t\norm{A_j}{p_j}^{2},
+ \label{eq:parameters}
+\end{equation}
+where $1/\infty=0$. Define
+\begin{equation}
+ \calE_t=
+ \E_{h,r}\norm{\Phi_{h,r}(A_1\cdots A_t)
+       -\Phi_{h,r}(A_1)\cdots\Phi_{h,r}(A_t)}{2}^{2},
+ \qquad a=3\cdot4^tK^2.
+ \label{eq:error}
+\end{equation}
+If $D>2a$, then
+\begin{equation}
+ \boxed{\displaystyle
+ \calE_t\le3\left[\exp\!\left(\frac{a^2}{D-2a}\right)-1\right]\calN.}
+ \label{eq:exponential-bound}
+\end{equation}
+In particular,
+\begin{equation}
+ \boxed{\displaystyle
+ D\ge36\cdot16^tK^4
+ \quad\Longrightarrow\quad
+ \calE_t\le\frac{108\cdot16^tK^4}{D}\,\calN.}
+ \label{eq:linear-bound}
+\end{equation}
+Neither Hermiticity nor positivity is required. For $p_j=2t$ and $k_j=k$, this gives
+\begin{equation}
+ \calE_t\le\frac{108\cdot16^t t^4k^4}{D}
+             \prod_{j=1}^t\norm{A_j}{2t}^2
+ \quad\text{when }D\ge36\cdot16^t t^4k^4.
+ \label{eq:equal-degrees}
+\end{equation}
+\end{theorem}
+
+The cases $t=1$, $K=0$, or a zero input have zero error. Scalar factors can be pulled out before applying the theorem, multiplying both sides by the squared modulus of their product. The finite bound in Proposition~\ref{prop:finite} below applies without any lower bound on $D$.
+
+\section{Elementary analytic and combinatorial tools}
+\label{sec:tools}
+
+\subsection{Trace H\"older and character multipliers}
+We use the following finite-dimensional trace inequality, proved in Appendix~\ref{app:holder}: if $X_1,\ldots,X_m$ are square matrices of the same size, $q_\ell\in[1,\infty]$, and $\sum_\ell q_\ell^{-1}=1$, then
+\begin{equation}
+ \bigl|\tau(X_1\cdots X_m)\bigr|
+ \le\prod_{\ell=1}^m\norm{X_\ell}{q_\ell}.
+ \label{eq:holder}
+\end{equation}
+Here $\tau$ is the normalized trace for that matrix size. The norms are invariant under left or right multiplication by a unitary and under adjoint.
+
+Every Pauli-label character is implemented by unitary conjugation. Indeed, if $\vartheta(r_1,r_2)=(r_2,r_1)$, direct multiplication in~\eqref{eq:paulis} gives
+\begin{equation}
+ P_{\vartheta(r)}P_sP_{\vartheta(r)}^\dagger=\chi_r(s)P_s.
+ \label{eq:conjugation}
+\end{equation}
+For $\rho\in G^n$, therefore, $U_\rho=P_{\vartheta(\rho)}$ satisfies
+$U_\rho P_\alpha U_\rho^\dagger=\chi_\rho(\alpha)P_\alpha$.
+
+The local group for the $2t$ labels in a squared product is
+\begin{equation}
+ \calH=H_{2t}:=\left\{(s_1,\ldots,s_{2t})\in G^{2t}:
+                   \sum_{j=1}^{2t}s_j=0\right\},
+ \qquad q:=|\calH|=4^{2t-1}.
+ \label{eq:local-group}
+\end{equation}
+Projection onto the first $2t-1$ entries identifies $\calH$ with $G^{2t-1}$. Hence every character $\phi$ of $\calH$ is real-valued and has a representation
+\begin{equation}
+ \phi(s_1,\ldots,s_{2t})=\prod_{j=1}^{2t}\chi_{u_j}(s_j),
+ \qquad u_j\in G,
+ \label{eq:character-extension}
+\end{equation}
+where one may take $u_{2t}=0$. There are exactly $q$ such characters.
+
+For a function $f$ on any power of $\calH$, Fourier coefficients use the uniform probability measure, whereas their $\ell_1$ norm is an unnormalized sum. Orthogonality, inversion, and Parseval read
+\begin{equation}
+ \wh f(\phi)=\E_z f(z)\phi(z),\qquad
+ f(z)=\sum_\phi\wh f(\phi)\phi(z),\qquad
+ \sum_\phi|\wh f(\phi)|^2=\E_z|f(z)|^2.
+ \label{eq:fourier}
+\end{equation}
+These follow by multiplying characters and summing over each binary coordinate: a nontrivial character has average zero, and the number of characters equals the dimension of the function space. Multiplication of functions convolves their Fourier coefficients, so
+\begin{equation}
+ \norm{\wh{fg}}{\ell_1}\le
+ \norm{\wh f}{\ell_1}\norm{\wh g}{\ell_1}.
+ \label{eq:fourier-algebra}
+\end{equation}
+This last inequality follows by expanding the convolution and applying the triangle inequality.
+
+\subsection{An endpoint polynomial derivative bound}
+\begin{lemma}[Endpoint Markov estimate]
+\label{lem:markov}
+If $p$ is a complex polynomial of degree at most $d\ge1$, then
+\begin{equation}
+ |p'(0)|\le2d^2\max_{u\in[0,1]}|p(u)|.
+ \label{eq:markov-one}
+\end{equation}
+Consequently, for a polynomial $F(w_1,\ldots,w_b)$ of degree at most $d$ in each variable,
+\begin{equation}
+ |\partial_{w_1}\cdots\partial_{w_b}F(0)|
+ \le(2d^2)^b\max_{w\in[0,1]^b}|F(w)|.
+ \label{eq:markov-mixed}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $x_j=\cos(j\pi/d)$, $0\le j\le d$, and let $L_j$ be the Lagrange basis polynomial at these nodes. For $j\ge1$,
+\[
+ L_j'(1)=
+ \frac{\prod_{m\ne0,j}(1-x_m)}{\prod_{m\ne j}(x_j-x_m)},
+\]
+whose sign is $(-1)^j$. Also $L_0'(1)=\sum_{m=1}^d(1-x_m)^{-1}>0$.
+The Chebyshev polynomial $T_d$, defined by $T_d(\cos\theta)=\cos(d\theta)$, is a polynomial of degree $d$ by the recurrence $T_{d+1}(x)=2xT_d(x)-T_{d-1}(x)$. Its values at the nodes are $(-1)^j$, and
+\[
+ T_d'(1)=\lim_{\theta\to0}\frac{d\sin(d\theta)}{\sin\theta}=d^2.
+\]
+Lagrange interpolation thus gives
+\[
+ \sum_{j=0}^d|L_j'(1)|
+ =\sum_{j=0}^d(-1)^jL_j'(1)=T_d'(1)=d^2.
+\]
+For any complex polynomial $g$ of degree at most $d$, it follows directly that
+$|g'(1)|\le d^2\max_{[-1,1]}|g|$.
+Apply this to $g(x)=p((1-x)/2)$ to get~\eqref{eq:markov-one}.
+For~\eqref{eq:markov-mixed}, first differentiate in $w_1$ and evaluate it at zero, keeping the other variables in $[0,1]$. The resulting polynomial has supremum at most $2d^2\max|F|$ and still has degree at most $d$ in each remaining variable. Repeat this argument for all variables.
+\end{proof}
+
+\subsection{Partitions and distinct coordinate sums}
+For a finite set $B$, let $\Pi(B)$ be its partitions into nonempty blocks; write $\Pi_v=\Pi([v])$. For $\sigma\in\Pi_v$, put
+\begin{equation}
+ \mu(\sigma)=\prod_{B\in\sigma}(-1)^{|B|-1}(|B|-1)!.
+ \label{eq:mu}
+\end{equation}
+For $x\ge0$, write $\rising{x}{v}=x(x+1)\cdots(x+v-1)$, with $\rising{x}{0}=1$.
+
+\begin{lemma}[Two partition identities]
+\label{lem:partitions}
+For arbitrary functions $f_1,\ldots,f_v:[n]\to\C$,
+\begin{equation}
+ \sum_{\iota:[v]\inj[n]}\prod_{a=1}^v f_a(\iota(a))
+ =\sum_{\sigma\in\Pi_v}\mu(\sigma)
+       \prod_{B\in\sigma}\left(\sum_{i=1}^n\prod_{a\in B}f_a(i)\right).
+ \label{eq:injective-inversion}
+\end{equation}
+Moreover,
+\begin{equation}
+ \sum_{\sigma\in\Pi_v}|\mu(\sigma)|x^{|\sigma|}=\rising{x}{v}.
+ \label{eq:weighted-mu}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand the right side of~\eqref{eq:injective-inversion} as a sum over all maps $\iota:[v]\to[n]$. Its coefficient at a fixed map is
+$\sum_{\sigma\le\ker\iota}\mu(\sigma)$, where $\sigma\le\ker\iota$ means that $\iota$ is constant on every $\sigma$-block. This coefficient factors over the blocks $C$ of $\ker\iota$. The factor for $C$ is the sum of the signs of all permutations of $C$: a block of size $s$ supports $(s-1)!$ cycles, each of sign $(-1)^{s-1}$. If $|C|\ge2$, composition with a fixed transposition pairs permutations with opposite signs. The factor is therefore zero unless every $C$ is a singleton, in which case it is one. This proves~\eqref{eq:injective-inversion}.
+
+The left side of~\eqref{eq:weighted-mu} counts permutations with weight $x$ per cycle. When adjoining a new element to a permutation on $v$ elements, it either forms a new cycle, contributing $x$, or is inserted after one of the $v$ old elements, leaving the cycle count unchanged. The weighted sums therefore satisfy $P_{v+1}(x)=(x+v)P_v(x)$ and $P_0(x)=1$, proving the identity.
+\end{proof}
+
+\section{Coefficient reduction and the active-coordinate bound}
+\label{sec:reduction}
+Define the ordered one-qubit multiplication phase $\eta:G^t\to\{1,-1,i,-i\}$ by
+\begin{equation}
+ P_{s_1}\cdots P_{s_t}=\eta(s_1,\ldots,s_t)P_{s_1+\cdots+s_t}.
+ \label{eq:eta}
+\end{equation}
+It exists by repeated multiplication of the four Pauli matrices. For tuples $\boldsymbol\alpha=(\alpha_1,\ldots,\alpha_t)\in(G^n)^t$, set
+\[
+ \eta_n(\boldsymbol\alpha)=\prod_{i=1}^n\eta(\alpha_{1,i},\ldots,\alpha_{t,i}).
+\]
+Define coefficient vectors indexed by the \emph{original} label $\gamma\in G^n$:
+\begin{align}
+ m_0(\gamma)&=\sum_{\alpha_1+\cdots+\alpha_t=\gamma}
+      \left(\prod_j\wh A_j(\alpha_j)\right)\eta_n(\boldsymbol\alpha),
+ \label{eq:m0}\\
+ m_h(\gamma)&=\sum_{\alpha_1+\cdots+\alpha_t=\gamma}
+      \left(\prod_j\wh A_j(\alpha_j)\right)
+      \eta_D(H\alpha_1,\ldots,H\alpha_t).
+ \label{eq:mh}
+\end{align}
+Linearity of $H$ and multiplicativity of $\chi_r$ imply
+\[
+ \Phi(A_1\cdots A_t)-\prod_j\Phi(A_j)
+ =\sum_{\gamma\in G^n}\chi_r(\gamma)
+      \bigl(m_0(\gamma)-m_h(\gamma)\bigr)P_{H\gamma}.
+\]
+Since $\E_r\chi_r(\gamma)\chi_r(\gamma')=\mathbf1_{\gamma=\gamma'}$ and $\norm{P_{H\gamma}}{2}=1$,
+\begin{equation}
+ \E_r\norm{\Phi(A_1\cdots A_t)-\prod_j\Phi(A_j)}{2}^2
+ =\sum_{\gamma\in G^n}|m_0(\gamma)-m_h(\gamma)|^2.
+ \label{eq:coefficient-error}
+\end{equation}
+Injectivity of $H$ is not needed in this identity.
+
+For $\eps,\delta\in\{0,1\}$, let $m^{(0)}=m_0$, $m^{(1)}=m_h$, and define
+\begin{equation}
+ L_{\eps,\delta}(h)=\sum_\gamma
+          m^{(\eps)}(\gamma)\ol{m^{(\delta)}(\gamma)},
+ \qquad
+ \Delta_{\eps,\delta}=\E_h L_{\eps,\delta}(h)-L_{0,0}.
+ \label{eq:L}
+\end{equation}
+The base $L_{0,0}$ is independent of $h$, and~\eqref{eq:coefficient-error} becomes
+\begin{equation}
+ \calE_t=\Delta_{1,1}-\Delta_{0,1}-\Delta_{1,0}
+ \le|\Delta_{1,1}|+|\Delta_{0,1}|+|\Delta_{1,0}|.
+ \label{eq:three-deltas}
+\end{equation}
+
+In all subsequent coefficient sums, $\sum_*$ means summation over $\boldsymbol\alpha,\boldsymbol\beta\in(G^n)^t$ subject to
+$\sum_j\alpha_j=\sum_j\beta_j$. Define
+\begin{equation}
+ c(\boldsymbol\alpha,\boldsymbol\beta)=
+ \eta_n(\boldsymbol\alpha)\ol{\eta_n(\boldsymbol\beta)}
+ \prod_{j=1}^t\wh A_j(\alpha_j)\ol{\wh A_j(\beta_j)}.
+ \label{eq:c}
+\end{equation}
+Then $L_{0,0}=\sum_*c=\norm{A_1\cdots A_t}{2}^2$. At coordinate $i$, put
+\[
+ z_i=(\alpha_{1,i},\ldots,\alpha_{t,i},
+                  \beta_{1,i},\ldots,\beta_{t,i})\in\calH,
+ \qquad S=\{i:z_i\ne0\}.
+\]
+Every nonzero element of $\calH$ has at least two nonzero entries. Thus, whenever $c\ne0$,
+\begin{equation}
+ 2|S|\le\sum_{j=1}^t(|\alpha_j|+|\beta_j|)\le2K,
+ \qquad\boxed{|S|\le K.}
+ \label{eq:active}
+\end{equation}
+This factor of two is important: the relevant active-coordinate count is $K$, not $2K$.
+
+\section{Exact expansion by collision blocks}
+\label{sec:collisions}
+Fix $\eps,\delta\in\{0,1\}$. For a coordinate set $B\subseteq[n]$, define
+\begin{equation}
+ \theta_B^{\alpha}=
+ \frac{\eta(\sum_{i\in B}\alpha_{1,i},\ldots,
+                 \sum_{i\in B}\alpha_{t,i})}
+      {\prod_{i\in B}\eta(\alpha_{1,i},\ldots,\alpha_{t,i})},
+ \qquad
+ \Theta_B=(\theta_B^{\alpha})^{\eps}
+                 (\ol{\theta_B^{\beta}})^{\delta}.
+ \label{eq:fiber-ratio}
+\end{equation}
+The empty-set value is one. These are functions of $(z_i)_{i\in B}$, invariant under a simultaneous relabeling of those coordinates. Tensorization of~\eqref{eq:eta} gives
+\begin{equation}
+ L_{\eps,\delta}(h)=\sums c\prod_{B\in\Fib(h)}\Theta_B,
+ \label{eq:fiber-factorization}
+\end{equation}
+where $\Fib(h)$ is the collection of nonempty hash fibers. Directly from~\eqref{eq:fiber-ratio},
+\begin{equation}
+ |\Theta_B|=1,\qquad \Theta_{\{i\}}=1,
+ \qquad z_i=0\Longrightarrow\Theta_B=\Theta_{B\setminus\{i\}}.
+ \label{eq:theta-properties}
+\end{equation}
+
+\begin{lemma}[Cumulants of collision blocks]
+\label{lem:cumulants}
+For nonempty $B$, define
+\begin{equation}
+ \calK_B=\sum_{\pi\in\Pi(B)}
+             (-1)^{|\pi|-1}(|\pi|-1)!\prod_{C\in\pi}\Theta_C.
+ \label{eq:cumulant}
+\end{equation}
+Then
+\begin{equation}
+ \Theta_B=\sum_{\pi\in\Pi(B)}\prod_{C\in\pi}\calK_C,
+ \qquad \calK_{\{i\}}=1.
+ \label{eq:moment-cumulant}
+\end{equation}
+If $|B|\ge2$ and some $z_i=0$ for $i\in B$, then $\calK_B=0$. Finally, with
+\begin{equation}
+ f_s=\sum_{\pi\in\Pi_s}(|\pi|-1)!,
+ \label{eq:fs}
+\end{equation}
+one has
+\begin{equation}
+ \norm{\calK_B}{\infty}\le f_{|B|},\qquad
+ f_s\le2^{s-1}(s-1)!\quad(s\ge1).
+ \label{eq:cumulant-bound}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For completeness, the inverse formula can be checked with finite formal power series. Introduce commuting variables $x_i$ with $x_i^2=0$ and write $x_C=\prod_{i\in C}x_i$. The polynomial
+\[
+ M=\sum_{C\subseteq B}\Theta_C x_C
+\]
+has constant term one. Its formal logarithm is a finite sum, since $M-1$ is nilpotent. The coefficient of $x_C$ in $\log M$ is exactly~\eqref{eq:cumulant}: the term with $b$ factors in the logarithm contributes $(-1)^{b-1}/b$, and a partition into $b$ blocks has $b!$ orderings. Exponentiating again, the coefficient of $x_B$ in
+$\exp(\sum_{\varnothing\ne C\subseteq B}\calK_Cx_C)$ is
+$\sum_{\pi\in\Pi(B)}\prod_{C\in\pi}\calK_C$. This proves~\eqref{eq:moment-cumulant}.
+
+Suppose $z_i=0$ and $|B|\ge2$. Fix a partition $\rho$ of $B\setminus\{i\}$ with $b$ blocks. The partitions reducing to $\rho$ after deleting $i$ either put $i$ in a singleton or insert it in one of those $b$ blocks. Their products of $\Theta$-factors agree by~\eqref{eq:theta-properties}, while their coefficients sum to
+\[
+ (-1)^b b!+b(-1)^{b-1}(b-1)!=0.
+\]
+This proves the vanishing assertion. The first estimate in~\eqref{eq:cumulant-bound} follows from $|\Theta_C|=1$.
+
+Let $S(s,b)$ count partitions of $[s]$ into $b$ blocks. Inserting a new element either into an old block or into a new singleton gives
+$S(s+1,b)=bS(s,b)+S(s,b-1)$. Therefore
+\[
+ f_{s+1}=2\sum_{b=1}^s b!S(s,b)
+       \le2s\sum_{b=1}^s(b-1)!S(s,b)=2s f_s.
+\]
+Since $f_1=1$, induction proves the second estimate.
+\end{proof}
+
+Delete the inactive coordinates from each fiber in~\eqref{eq:fiber-factorization}. Expand each remaining fiber by~\eqref{eq:moment-cumulant} and multiply. This gives, for every fixed coefficient tuple,
+\[
+ \prod_{B\in\Fib(h)}\Theta_B
+ =\sum_{\pi\in\Pi(S)}
+     \mathbf1_{\{h\text{ is constant on every }C\in\pi\}}
+     \prod_{C\in\pi}\calK_C.
+\]
+For a block of size $s$, the constancy event has probability $D^{-(s-1)}$. These events are independent for disjoint blocks. Different blocks are \emph{allowed} to use the same bucket. Consequently,
+\begin{equation}
+ \E_h\prod_{B\in\Fib(h)}\Theta_B
+ =\sum_{\pi\in\Pi(S)}D^{-(|S|-|\pi|)}\prod_{C\in\pi}\calK_C.
+ \label{eq:average-partitions}
+\end{equation}
+The singleton partition contributes one. It is exactly the contribution removed in $\Delta_{\eps,\delta}$.
+
+Let $\calP_v\subseteq\Pi_v$ denote the partitions with no singleton blocks. For $\mathscr C\in\calP_v$, define
+\begin{align}
+ W_{\mathscr C}(z_1,\ldots,z_v)&=
+             \prod_{B\in\mathscr C}\calK_B((z_a)_{a\in B}),
+ \label{eq:W}\\
+ R_{\mathscr C}&=\sums c
+       \sum_{\iota:[v]\inj[n]}
+       W_{\mathscr C}(z_{\iota(1)},\ldots,z_{\iota(v)}).
+ \label{eq:R}
+\end{align}
+Here the block functions are transported by relabeling, which is legitimate by their definition. Removing singleton blocks from~\eqref{eq:average-partitions} yields the exact identity
+\begin{equation}
+ \boxed{\displaystyle
+ \Delta_{\eps,\delta}
+ =\sum_{v=2}^{K}\frac1{v!}
+     \sum_{\mathscr C\in\calP_v}
+         D^{-(v-|\mathscr C|)}R_{\mathscr C}.}
+ \label{eq:exact-reindex}
+\end{equation}
+Indeed, a nontrivial partition of $S$ is specified by its nonsingleton blocks on a subset of $S$, with singletons on the complement. Labeling that subset by $[v]$ produces exactly $v!$ pairs $(\mathscr C,\iota)$ for each such partition. The condition $\iota([v])\subseteq S$ can be dropped because $W_{\mathscr C}$ vanishes whenever an argument is zero. By~\eqref{eq:active}, no nonzero term uses more than $K$ coordinates. Empty sums have value zero.
+
+\section{Bounding a fixed collision pattern without dimension loss}
+\label{sec:analytic}
+
+\subsection{A bounded auxiliary polynomial}
+\begin{lemma}[Unrestricted coordinate sums]
+\label{lem:unrestricted}
+For any characters $\psi_1,\ldots,\psi_b\in\wh{\calH}$, let
+\begin{equation}
+ F(w_1,\ldots,w_b)=\sums c
+       \prod_{\ell=1}^b\prod_{i=1}^n
+               \bigl[1+w_\ell(\psi_\ell(z_i)-1)\bigr].
+ \label{eq:auxiliary}
+\end{equation}
+Then
+\begin{equation}
+ \max_{w\in[0,1]^b}|F(w)|\le\calN,
+ \qquad
+ \deg_{w_\ell}F\le K,
+ \label{eq:F-bounds}
+\end{equation}
+and hence
+\begin{equation}
+ \left|\sums c\prod_{\ell=1}^b
+           \left(\sum_{i=1}^n(\psi_\ell(z_i)-1)\right)\right|
+ \le(2K^2)^b\calN.
+ \label{eq:unrestricted-bound}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write each character as
+\[
+ \psi_\ell(s_1,\ldots,s_t,u_1,\ldots,u_t)
+ =\prod_{j=1}^t\chi_{a_{\ell,j}}(s_j)
+                       \chi_{b_{\ell,j}}(u_j).
+\]
+For $w\in[0,1]^b$, sample independent Bernoulli variables $e_{\ell,i}$ with
+$\Prob(e_{\ell,i}=1)=w_\ell$. Then
+\[
+ \prod_{\ell,i}[1-w_\ell+w_\ell\psi_\ell(z_i)]
+ =\E_e\prod_{\ell,i}\psi_\ell(z_i)^{e_{\ell,i}}.
+\]
+Define labels in $G^n$ by
+\[
+ \rho^A_{j,i}=\sum_{\ell=1}^b e_{\ell,i}a_{\ell,j},
+ \qquad
+ \rho^B_{j,i}=\sum_{\ell=1}^b e_{\ell,i}b_{\ell,j},
+\]
+and conjugated operators
+\[
+ A_j^{(e)}=U_{\rho^A_j}A_jU_{\rho^A_j}^\dagger,
+ \qquad
+ \widetilde A_j^{(e)}=U_{\rho^B_j}A_jU_{\rho^B_j}^\dagger.
+\]
+By~\eqref{eq:conjugation}, the character product multiplies the Pauli coefficients of precisely these operators. Expanding their ordered products and using Pauli orthogonality shows
+\begin{equation}
+ F(w)=\E_e\tau_n\!\left[
+       \bigl(\widetilde A_1^{(e)}\cdots\widetilde A_t^{(e)}\bigr)^\dagger
+       A_1^{(e)}\cdots A_t^{(e)}\right].
+ \label{eq:F-trace}
+\end{equation}
+Apply~\eqref{eq:holder} with exponent $p_j$ to each of the two copies of $A_j$; the reciprocals sum to one by~\eqref{eq:parameters}. Unitary invariance gives the bound $\calN$ for every trace in~\eqref{eq:F-trace}.
+
+For $i\notin S$, one has $z_i=0$ and $\psi_\ell(z_i)=1$. Such coordinates contribute constant factors. Each nonzero summand of~\eqref{eq:auxiliary} therefore has degree at most $|S|\le K$ in every variable. This proves~\eqref{eq:F-bounds}.
+Finally, differentiating once in each variable and setting $w=0$ produces exactly the sum inside~\eqref{eq:unrestricted-bound}, with repetitions of coordinates allowed. Lemma~\ref{lem:markov} gives the estimate.
+\end{proof}
+
+\subsection{Extracting injective coordinate sums}
+For characters $\phi_1,\ldots,\phi_v\in\wh{\calH}$, define
+\begin{equation}
+ M_{\boldsymbol\phi}=\sums c
+       \sum_{\iota:[v]\inj[n]}
+          \prod_{a=1}^v(\phi_a(z_{\iota(a)})-1).
+ \label{eq:M}
+\end{equation}
+\begin{lemma}[Weighted bound for distinct coordinates]
+\label{lem:injective}
+For $1\le v\le K$ and $x=2K^2$,
+\begin{equation}
+ |M_{\boldsymbol\phi}|
+ \le2^v\rising{x}{v}\calN
+ \le(6K^2)^v\calN.
+ \label{eq:M-bound}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply~\eqref{eq:injective-inversion} at every fixed coefficient tuple, with
+$f_a(i)=\phi_a(z_i)-1$. For a block $B$ of the partition $\sigma$, put
+\[
+ g_B(z)=\prod_{a\in B}(\phi_a(z)-1).
+\]
+Every factor has Fourier $\ell_1$ norm at most two, so~\eqref{eq:fourier-algebra} gives
+$\norm{\wh g_B}{\ell_1}\le2^{|B|}$. Also $g_B(0)=0$, so $\sum_\psi\wh g_B(\psi)=0$. Thus
+\begin{equation}
+ g_B(z)=\sum_{\psi\ne1}\wh g_B(\psi)(\psi(z)-1),
+ \qquad\sum_{\psi\ne1}|\wh g_B(\psi)|\le2^{|B|}.
+ \label{eq:merged-expansion}
+\end{equation}
+For a fixed $\sigma$ with $b$ blocks, expand every $g_B$ by this formula and apply Lemma~\ref{lem:unrestricted} with one character for each block. The absolute value of that partition's unrestricted coefficient sum is at most
+\[
+ (2K^2)^b\prod_{B\in\sigma}2^{|B|}\calN
+ =2^v x^{|\sigma|}\calN.
+\]
+Keeping the dependence on $|\sigma|$ before summing gives
+\[
+ |M_{\boldsymbol\phi}|
+ \le2^v\sum_{\sigma\in\Pi_v}|\mu(\sigma)|x^{|\sigma|}\calN
+ =2^v\rising{x}{v}\calN
+\]
+by~\eqref{eq:weighted-mu}. Finally,
+$2^v\rising{x}{v}\le[2(2K^2+v-1)]^v\le(6K^2)^v$ when $v\le K$.
+\end{proof}
+
+\subsection{Fourier cost of the collision function}
+\begin{lemma}[Fixed-pattern estimate]
+\label{lem:pattern}
+For $\mathscr C\in\calP_v$ with $v\le K$,
+\begin{align}
+ |R_{\mathscr C}|&\le
+ (2\sqrt q)^v\rising{(2K^2)}{v}
+                  \prod_{B\in\mathscr C}f_{|B|}\,\calN,
+ \label{eq:R-refined}\\
+ |R_{\mathscr C}|&\le
+ a^v\prod_{B\in\mathscr C}f_{|B|}\,\calN,
+ \qquad a=6\sqrt q\,K^2=3\cdot4^tK^2.
+ \label{eq:R-coarse}
+\end{align}
+\end{lemma}
+\begin{proof}
+By the vanishing assertion in Lemma~\ref{lem:cumulants}, $W_{\mathscr C}$ is zero whenever any argument is zero. Let $T_a$ subtract the value of a function with its $a$th argument set to zero. Then $T_1\cdots T_vW_{\mathscr C}=W_{\mathscr C}$. Apply these operations to its ordinary Fourier expansion. Since $\phi_a(0)=1$, the result is the exact centered expansion
+\begin{equation}
+ W_{\mathscr C}(z_1,\ldots,z_v)
+ =\sum_{\boldsymbol\phi\in\wh{\calH}^{\,v}}
+        \wh W_{\mathscr C}(\boldsymbol\phi)
+        \prod_{a=1}^v(\phi_a(z_a)-1).
+ \label{eq:centered-fourier}
+\end{equation}
+There is no extra coefficient cost from centering. Cauchy--Schwarz and Parseval give
+\begin{align}
+ \sum_{\boldsymbol\phi}|\wh W_{\mathscr C}(\boldsymbol\phi)|
+ &\le q^{v/2}\left(\sum_{\boldsymbol\phi}
+                      |\wh W_{\mathscr C}(\boldsymbol\phi)|^2\right)^{1/2}
+   =q^{v/2}\norm{W_{\mathscr C}}{L_2(\calH^v)} \notag\\
+ &\le q^{v/2}\norm{W_{\mathscr C}}{\infty}
+ \le q^{v/2}\prod_{B\in\mathscr C}f_{|B|}.
+ \label{eq:W-fourier-bound}
+\end{align}
+Substitute~\eqref{eq:centered-fourier} into~\eqref{eq:R}. The remaining coefficient sum is $M_{\boldsymbol\phi}$. Its two bounds in~\eqref{eq:M-bound}, together with~\eqref{eq:W-fourier-bound}, give the assertions.
+\end{proof}
+
+\section{Summing all collision patterns}
+\label{sec:summation}
+The preceding argument yields a finite bound before any convergence condition is imposed.
+
+\begin{proposition}[Finite collision-polynomial refinement]
+\label{prop:finite}
+Under the assumptions of Theorem~\ref{thm:main}, define
+\begin{equation}
+ \calB_K(q,D)=
+ \sum_{v=2}^{K}\frac{(2\sqrt q)^v\rising{(2K^2)}{v}}{v!}
+       \sum_{\mathscr C\in\calP_v}
+       \prod_{B\in\mathscr C}\frac{f_{|B|}}{D^{|B|-1}}.
+ \label{eq:finite-B}
+\end{equation}
+For every integer $D\ge1$,
+\begin{equation}
+ \calE_t\le3\calB_K(q,D)\calN.
+ \label{eq:finite-bound}
+\end{equation}
+In particular, when $K=1$ the right side is zero.
+\end{proposition}
+\begin{proof}
+Insert~\eqref{eq:R-refined} into~\eqref{eq:exact-reindex} and then use~\eqref{eq:three-deltas}. All sums are finite, so no convergence condition is required.
+\end{proof}
+
+For explicit evaluation, the inner sum in~\eqref{eq:finite-B} can be written as
+\begin{equation}
+ \sum_{\substack{m_2,\ldots,m_v\ge0\\\sum_{s=2}^v s m_s=v}}
+       \frac{v!}{\prod_{s=2}^v(s!)^{m_s}m_s!}
+       \prod_{s=2}^v\left(\frac{f_s}{D^{s-1}}\right)^{m_s}.
+ \label{eq:block-counts}
+\end{equation}
+Here $m_s$ is the number of blocks of size $s$. The factorial quotient counts partitions with these block counts by ordering all $v$ vertices, then removing orders within blocks and between equally sized blocks. This is a sharper computable bound, not a claim of an optimal constant.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Instead of~\eqref{eq:R-refined}, use~\eqref{eq:R-coarse} in~\eqref{eq:exact-reindex}. For each pair $(\eps,\delta)$,
+\begin{equation}
+ |\Delta_{\eps,\delta}|
+ \le\calN\sum_{v=2}^K\frac1{v!}
+       \sum_{\mathscr C\in\calP_v}
+       \prod_{B\in\mathscr C}
+           \frac{f_{|B|}a^{|B|}}{D^{|B|-1}}.
+ \label{eq:sum-before-exp}
+\end{equation}
+Extend the nonnegative sum to all $v$. Grouping partitions by the counts in~\eqref{eq:block-counts} and summing independently over every $m_s$ gives
+\begin{equation}
+ |\Delta_{\eps,\delta}|
+ \le\calN\left[
+   \exp\!\left(\sum_{s=2}^\infty
+                  \frac{f_sa^s}{s!D^{s-1}}\right)-1\right]
+ \label{eq:exponential-formula}
+\end{equation}
+whenever the series converges. More explicitly, the exponential is the product
+\[
+ \prod_{s\ge2}\sum_{m\ge0}\frac1{m!}
+       \left(\frac{f_sa^s}{s!D^{s-1}}\right)^m;
+\]
+the subtracted term is the empty partition.
+
+By~\eqref{eq:cumulant-bound}, $f_s/s!\le2^{s-1}/s\le2^{s-2}$ for $s\ge2$. If $D>2a$, then
+\begin{equation}
+ \sum_{s=2}^\infty\frac{f_sa^s}{s!D^{s-1}}
+ \le\frac{a^2}{D}\sum_{m=0}^\infty\left(\frac{2a}{D}\right)^m
+ =\frac{a^2}{D-2a}.
+ \label{eq:series-bound}
+\end{equation}
+Combine~\eqref{eq:exponential-formula}, \eqref{eq:series-bound}, and~\eqref{eq:three-deltas} to obtain~\eqref{eq:exponential-bound}.
+
+For the simpler bound, assume $D\ge4a^2$. Since $a\ge1$, this implies $D\ge4a$, and therefore
+\[
+ z:=\frac{a^2}{D-2a}\le\frac{2a^2}{D}\le\frac12.
+\]
+The elementary estimate $e^z-1=\int_0^z e^u\,du\le2z$ on $[0,1/2]$ yields
+\[
+ \calE_t\le\frac{12a^2}{D}\calN.
+\]
+Finally, $a^2=9\cdot16^tK^4$, so $4a^2=36\cdot16^tK^4$ and $12a^2=108\cdot16^tK^4$. This proves~\eqref{eq:linear-bound}. Substituting $K=tk$ and $p_j=2t$ proves~\eqref{eq:equal-degrees}.
+\end{proof}
+
+\begin{remark}[A further closed-form refinement]
+\label{rem:log-refinement}
+Keeping the exact $f_s$ improves the closed-form bound as well. The generating function of partitions into $b$ blocks is
+\[
+ \sum_{s\ge b}S(s,b)\frac{u^s}{s!}=\frac{(e^u-1)^b}{b!}.
+\]
+This follows by expanding the product of $b$ nonempty labeled sets and dividing by $b!$ to forget their order. Consequently,
+\[
+ \sum_{s\ge1}f_s\frac{u^s}{s!}
+ =\sum_{b\ge1}\frac{(e^u-1)^b}{b}
+ =-\log(2-e^u),\qquad 0\le u<\log2.
+\]
+Thus, for $D>a/\log2$, the same proof gives
+\begin{equation}
+ \calE_t\le3\left[
+ \exp\!\left\{D\bigl[-\log(2-e^{a/D})-a/D\bigr]\right\}-1\right]\calN.
+ \label{eq:log-refinement}
+\end{equation}
+All logarithms here are natural. This uses the coarser per-vertex constant $a$; the finite bound~\eqref{eq:finite-bound} retains the rising-factorial improvement too.
+\end{remark}
+
+\section{Lower-bound examples and limits of the optimization}
+\label{sec:lower}
+
+\subsection{Exponential dependence on the number of factors}
+\begin{proposition}[Repeated SWAP]
+\label{prop:swap}
+For every even integer $t\ge2$ and every $D\ge1$, there are degree-two Hermitian unitaries $A_1=\cdots=A_t$ such that $\calN=1$ for every admissible choice of exponents and
+\begin{equation}
+ \boxed{\displaystyle
+ \calE_t=\frac{4^{t-1}-2^{t-1}+1}{D}.}
+ \label{eq:swap-lower}
+\end{equation}
+\end{proposition}
+\begin{proof}
+On two input qubits, take
+\begin{equation}
+ S=\frac12\sum_{s\in G}P_s\otimes P_s
+  =\begin{pmatrix}
+       1&0&0&0\\0&0&1&0\\0&1&0&0\\0&0&0&1
+    \end{pmatrix},
+ \qquad A_j=S.
+ \label{eq:swap}
+\end{equation}
+The displayed matrix follows directly from~\eqref{eq:paulis}. Hence $S=S^\dagger$, $S^2=I$, $\deg S=2$, and $\norm{S}{p}=1$ for every $p$.
+
+If $h(1)\ne h(2)$, folding on these two coordinates is an embedding by relabeling tensor factors followed by the unitary character conjugations in~\eqref{eq:conjugation}. It is multiplicative on this two-qubit algebra. The product error is therefore zero on this event.
+
+If $h(1)=h(2)$, every label $(s,s)$ hashes to zero. Thus
+\[
+ \Phi_{h,r}(S)=\frac12\sum_{s\in G}\chi_{r_1+r_2}(s)\,I
+ =\begin{cases}2I,&r_1=r_2,\\0,&r_1\ne r_2.\end{cases}
+\]
+Character orthogonality proves the last equality. The hash collision has probability $1/D$, and independently $r_1=r_2$ has probability $1/4$. Since $t$ is even, $\Phi(S^t)=\Phi(I)=I$. Therefore
+\[
+ \calE_t=\frac1D\left[\frac14(2^t-1)^2+\frac34\right]
+        =\frac{4^{t-1}-2^{t-1}+1}{D}.
+\]
+\end{proof}
+
+In particular, an upper bound $C(tk)^c\calN/D$ with absolute constants $C,c$ cannot hold uniformly in $t$, even for degree-two Hermitian unitaries. Allowing a larger lower threshold for $D$ does not evade this example: multiplying any such inequality by $D$ leaves the same exponential-versus-polynomial comparison.
+
+\subsection{At least quadratic degree dependence}
+\begin{proposition}[Disjoint Pauli supports]
+\label{prop:degree}
+For $k\ge1$, let
+\[
+ A=X^{\otimes k}\otimes I^{\otimes k},\qquad
+ B=I^{\otimes k}\otimes Z^{\otimes k}.
+\]
+These degree-$k$ unitaries have normalized Schatten norms one, and for $D\ge2k-1$,
+\begin{equation}
+ \E_{h,r}\norm{\Phi(AB)-\Phi(A)\Phi(B)}{2}^2
+ \ge\frac{2k^2}{D}\prod_{\ell=0}^{2k-2}\left(1-\frac{\ell}{D}\right).
+ \label{eq:degree-lower}
+\end{equation}
+In particular, the expected squared error is at least $k^2/D$ whenever $D\ge4k^2$.
+\end{proposition}
+\begin{proof}
+Consider a hash with exactly one collision among the $2k$ input coordinates, where the colliding pair contains one coordinate from each support. All other coordinates must have distinct bucket labels, also distinct from the colliding pair's bucket.
+
+Fix such a cross pair. Identifying its two elements leaves $2k-1$ classes. There are $\falling{D}{2k-1}=D(D-1)\cdots(D-2k+2)$ ways to assign these classes distinct bucket labels, out of $D^{2k}$ hashes. There are $k^2$ choices of the cross pair, and the corresponding events are disjoint. Their total probability is
+\[
+ \frac{k^2\falling{D}{2k-1}}{D^{2k}}
+ =\frac{k^2}{D}\prod_{\ell=0}^{2k-2}\left(1-\frac{\ell}{D}\right).
+\]
+The source product $AB$ has phase one, since the two supports are disjoint. In the unique colliding output bucket, multiplication of the folded factors has phase $XZ=-iY$, whereas folding the source product places $Y$ in that bucket without this phase. The character signs in both expressions agree. Thus the squared error on every one of these hashes is $|1-(-i)|^2=2$, independently of $r$. Nonnegativity on all other hashes proves~\eqref{eq:degree-lower}.
+
+For $D\ge4k^2$, use $\prod_j(1-u_j)\ge1-\sum_j u_j$ for $0\le u_j\le1$. The product in~\eqref{eq:degree-lower} is at least
+\[
+ 1-\frac{(2k-2)(2k-1)}{2D}\ge\frac12,
+\]
+which gives the last assertion.
+\end{proof}
+
+\subsection{What the bounds establish}
+The proof retains three quantities that would be lost by coarser triangle inequalities: the weighted partition sum $\rising{(2K^2)}{v}$, the Fourier Cauchy--Schwarz factor $q^{v/2}$, and the placement factor $1/v!$. These yield the polynomial degree dependence in Theorem~\ref{thm:main}.
+
+The examples prove that the rate $D^{-1}$ is necessary and that polynomial dependence on $t$ is impossible. They also force at least a $k^2$ factor for two degree-$k$ inputs. The upper estimate has $K^4$ degree dependence and a $16^t$ factor. These arguments leave a degree-exponent gap between two and four, and an exponential-base gap between four and sixteen, apart from polynomial factors in $t$. No assertion of a globally sharp bound is made.
+
+\clearpage
+\appendix
+\section{Proof of the normalized trace H\"older inequality}
+\label{app:holder}
+Let $X_1,\ldots,X_m\in M_d(\C)$ and let $s_1(X)\ge\cdots\ge s_d(X)\ge0$ be the singular values. For an operator $X$, its $k$th exterior power sends
+$v_1\wedge\cdots\wedge v_k$ to $Xv_1\wedge\cdots\wedge Xv_k$. Singular-value decomposition gives
+\[
+ \norm{\textstyle\bigwedge^k X}{\mathrm{op}}
+ =\prod_{i=1}^k s_i(X),
+ \qquad
+ \bigwedge^k(XY)=(\bigwedge^k X)(\bigwedge^k Y).
+\]
+Operator-norm submultiplicativity therefore gives, for $Z=X_1\cdots X_m$,
+\begin{equation}
+ \prod_{i=1}^k s_i(Z)
+ \le\prod_{\ell=1}^m\prod_{i=1}^k s_i(X_\ell)
+ \quad(1\le k\le d).
+ \label{eq:exterior}
+\end{equation}
+
+First suppose every $X_\ell$ is invertible. Put
+\[
+ a_i=\log s_i(Z),\qquad
+ b_i=\sum_{\ell=1}^m\log s_i(X_\ell).
+\]
+Both sequences are nonincreasing, and~\eqref{eq:exterior} says that every initial partial sum of $(a_i)$ is at most the corresponding one of $(b_i)$. For any real $u$,
+\[
+ \sum_i(a_i-u)_+
+ =\max_{0\le k\le d}\left(\sum_{i=1}^k a_i-ku\right)
+ \le\max_{0\le k\le d}\left(\sum_{i=1}^k b_i-ku\right)
+ =\sum_i(b_i-u)_+,
+\]
+where $x_+=\max\{x,0\}$. Choose $L$ below all the $a_i$ and $b_i$. For $x\ge L$,
+\[
+ e^x=e^L+e^L(x-L)+\int_L^\infty (x-u)_+e^u\,du.
+\]
+Summing this identity and using both the partial-sum bound at $k=d$ and the preceding positive-part inequalities yields
+\begin{equation}
+ \sum_{i=1}^d s_i(Z)
+ \le\sum_{i=1}^d\prod_{\ell=1}^m s_i(X_\ell).
+ \label{eq:singular-comparison}
+\end{equation}
+For singular inputs, write a singular-value decomposition of each $X_\ell$, replace every singular value by $s_i(X_\ell)+\epsilon$, and let $\epsilon\downarrow0$. Continuity of singular values and matrix multiplication gives the same inequality.
+
+Singular-value decomposition also implies $|\Tr Z|\le\sum_i s_i(Z)$: if $Z=U\Sigma V^\dagger$, then $\Tr Z=\sum_i\Sigma_{ii}(V^\dagger U)_{ii}$ and every displayed diagonal entry of the unitary has modulus at most one. Hence, for $q_\ell\in[1,\infty]$ with $\sum_\ell q_\ell^{-1}=1$, scalar H\"older on the uniform probability space $[d]$ gives
+\begin{align*}
+ \left|\frac1d\Tr(X_1\cdots X_m)\right|
+ &\le\frac1d\sum_{i=1}^d\prod_{\ell=1}^m s_i(X_\ell)\\
+ &\le\prod_{\ell:q_\ell<\infty}
+       \left(\frac1d\sum_{i=1}^d s_i(X_\ell)^{q_\ell}\right)^{1/q_\ell}
+       \prod_{\ell:q_\ell=\infty}\max_i s_i(X_\ell)\\
+ &=\prod_{\ell=1}^m\norm{X_\ell}{q_\ell}.
+\end{align*}
+This is~\eqref{eq:holder}, with no dimension loss. Scalar H\"older itself follows by normalizing each finite-exponent sequence and applying the weighted arithmetic--geometric mean inequality pointwise; infinite-exponent factors are bounded by their maxima.
+
+\renewcommand{\refname}{Background references}
+\begin{thebibliography}{2}
+\bibitem{erdelyi}
+Tam\'as Erd\'elyi.
+\emph{Basic polynomial inequalities on intervals and circular arcs}.
+Author-hosted manuscript, Section 1, p.~2 (complex-polynomial Markov inequality).
+\href{https://people.tamu.edu/~terdelyi/papers-online/BPICA.pdf}{Online manuscript}.
+\bibitem{watrous}
+John Watrous.
+\emph{The Theory of Quantum Information}.
+Cambridge University Press, 2018.
+Section 1.1.3, pp.~32--33, equations (1.165)--(1.174). This reference uses unnormalized Schatten norms.
+\href{https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf}{Author-hosted text}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,3250 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,microtype,xcolor,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathcal E}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\T}{\mathbb T}
+\newcommand{\D}{\mathbb D}
+\newcommand{\Proj}{\operatorname{Proj}}
+
+\allowdisplaybreaks[2]
+\setcounter{tocdepth}{1}
+\hypersetup{pdftitle={Gap Non-Interactive Simulation: Proofs and Dependencies},
+pdfsubject={Finite-source gap decidability and positive local compression}}
+\title{Gap Non-Interactive Simulation\\[4pt]
+\large Proofs, Compression Theorems, and Explicit Dependencies}
+\author{}
+\date{27 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We collect proofs for the source classes established in the accompanying
+investigation of non-interactive simulation. Complete internal proofs
+cover imperfect coalition cuts, a common variable known to all players,
+hub observations, uniform finite subgroups and cosets, uniform parity,
+and closure under independent pair-shared resources. The
+positive-unital dimension reduction, its conditional-energy variant,
+seed extraction, and finite decision procedures are proved here.
+No invariance principle is used. The more general pairwise-connected
+and one-disconnected-pair three-player results are also developed,
+but their analytic inverse-theorem input remains external and is
+identified explicitly. Accordingly this is not a fully self-contained
+proof of those two strongest classes. The unrestricted three-player
+case is not claimed.
+\end{abstract}
+\tableofcontents
+\clearpage
+\section{Model, scope, and notation}
+Let $\nu$ be a rational distribution on
+$\mathcal X_1\times\mathcal X_2\times\mathcal X_3$. Remove zero-probability
+marginal symbols, let $\mu_i$ be the marginals, and set
+\[
+ \alpha=\min_{i,x}\mu_i(x)>0,\qquad Q=|\supp\nu|,\qquad K=k_1k_2k_3.
+\]
+An $n$-sample strategy consists of local stochastic responses
+$A_i:\mathcal X_i^n\to\Delta_{k_i}$ with joint output law
+\[
+ R(a_1,a_2,a_3)=\E_{\nu^{\otimes n}}
+ A_{1,a_1}(X_1^n)A_{2,a_2}(X_2^n)A_{3,a_3}(X_3^n).
+\]
+Only private randomness is supplied in addition to the source.
+Total variation is half the $\ell_1$ distance. Write
+$\rho_i=\rho(X_i;X_{-i})$ and $\rho_{ij}=\rho(X_i;X_j)$.
+Maximal correlation is the norm of conditional expectation on centered
+$L^2$ spaces, and is zero if a centered space is trivial.
+For finite rational sources these norms are computable algebraic numbers.
+Whenever a norm is below one, a rational upper bound strictly below one
+can therefore be found effectively.
+
+Let $E_j$ average coordinate $j$ in a marginal product space and write
+$f=\sum_{S\subseteq[n]}f_S$ for its orthogonal Hoeffding decomposition.
+Define
+\[
+ \I_i(f)=\sum_j\|(I-E_j)f\|_2^2=\sum_S|S|\|f_S\|_2^2,\qquad
+ T_\theta f=\sum_S\theta^{|S|}f_S=\prod_j(E_j+\theta(I-E_j))f.
+\]
+The refresh operator $T_\theta$ is positive and unital. Applying it
+to all components preserves a response simplex exactly.
+
+
+For a rational target law $\pi$ define
+\[
+ d_\infty(\nu,\pi)=
+ \inf_{n,A_1,A_2,A_3}
+ \operatorname{TV}\!\left(
+ \left(\mathbb E_{\nu^{\otimes n}}\prod_i A_{i,a_i}\right)_{\mathbf a},
+ \pi\right).
+\]
+The infimum runs over all finite sample counts and all local stochastic
+response tables. For $t$ players the identical notation uses $t$ local
+alphabets and $K=\prod_i k_i$. Every finite bound below concerns this
+stochastic model unless a different convention is stated explicitly.
+
+
+\section{Scope and proof status}\label{sec:scope}
+This document collects the gap-decidability arguments for finite rational
+sources. The problem is to distinguish an infimal simulation error at
+most $\varepsilon$ from one at least $2\varepsilon$, for rational
+$\varepsilon>0$. No assertion about exact zero-error decidability or
+membership in NP is made.
+
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.61\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}}
+\hline
+Source class or reduction & Proof status in this document\\
+\hline
+Any number of players, every player--coalition correlation below one
+& Proved internally\\[3pt]
+Three players, at least one player--coalition correlation below one
+& Proved internally\\[3pt]
+A nonconstant variable individually available to every player
+& Proved internally\\[3pt]
+A hub whose observation determines both leaf observations
+& Proved internally\\[3pt]
+Uniform finite subgroup or coset sources; uniform parity sources
+& Proved internally\\[3pt]
+Adjoining independent pair-shared variables to a compressible source
+& Proved reduction; inherits the base source's proof status\\[3pt]
+Three players with all pairwise support graphs connected
+& Uses the external inverse theorem stated in Part II\\[3pt]
+Three players with at most one disconnected pairwise support graph
+& Uses the designated-player form of that external inverse theorem\\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{A necessary qualification about self-containment.}
+All dimension-reduction, coupling, smoothing, shared-seed, and elementary
+algebraic arguments used here are supplied within this document.
+All of these arguments can be read directly within the present document.
+However, the two most general three-player classes in the last two
+rows use a substantial inverse theorem whose full proof is not included.
+Their reductions are presented with this dependency explicit. Thus this
+document does \emph{not} meet the stronger requirement that every proof
+for every listed class be self-contained. A statement of an inverse
+theorem, or a verification of its support hypotheses, is not a proof
+of that theorem.
+
+\paragraph{The general remaining case.}
+Nothing here establishes gap decidability for arbitrary three-party
+sources with two or three disconnected pairwise graphs and no
+all-party common variable. The final part gives a rational example,
+proves useful obstructions to proposed shortcuts, and identifies the
+missing compression statement.
+
+\paragraph{Conventions.}
+Finite-dimensional linear algebra, conditional expectation, and
+elementary finite-group notation are used throughout. Private random
+coins are independent between players and from the source. A separate
+section explains how to remove these coins whenever the local source
+is nonconstant, and how to handle constant marginals.
+
+
+\part{Internal proofs and elementary compression}
+
+
+\section{Elementary finite-space facts used in the proofs}
+
+\begin{lemma}[Common components and maximal correlation]
+\label{lem:sc-common-components}
+For a finite pair source $(X,Y)$ with unused symbols deleted, let
+$C$ label the connected components of its bipartite support graph.
+Every random variable individually determined by both $X$ and $Y$
+is a function of $C$. The maximal correlation is below one exactly
+when $C$ is constant. In each component, its conditional maximal
+correlation is strictly below one. Maximal correlation tensorizes,
+and adjoining independent private random variables does not change it.
+\end{lemma}
+\begin{proof}
+If $a(X)=b(Y)$ almost surely, equality holds at every supported edge,
+so both functions have one constant value on each connected component.
+Conversely the component label is determined at either endpoint.
+
+Let $T:L^2(\mu_X)\to L^2(\mu_Y)$ be conditional expectation. It maps
+constants to constants, preserves means, and is a contraction, because
+\[
+ \|f\|_2^2-\|Tf\|_2^2
+ =\mathbb E\operatorname{Var}(f(X)\mid Y)\ge0.
+\]
+If its norm on the centered subspace is one, finite dimensionality
+gives a nonzero centered unit vector attaining equality. The displayed
+conditional variance then vanishes, so $f(X)=Tf(Y)$ is a nonconstant
+common function. Conversely a centered common function attains norm
+one. The same argument inside a component proves the conditional claim.
+
+Write each one-coordinate space as constants plus its orthogonal
+complement. For $n$ independent rows, the resulting tensor support
+spaces are mutually orthogonal. On a nonempty support $S$, the tensor
+conditional operator has norm at most $\rho^{|S|}\le\rho$; a function
+of one coordinate attains the original supremum. This proves
+tensorization, including the case $\rho=1$. For different coordinate
+sources, the same argument uses the product of their centered norms.
+Independent private randomness is averaged out before applying $T$;
+its averaging operator is a contraction and kills its centered
+directions. The norm therefore cannot increase, while functions
+ignoring the private randomness give the reverse inequality.
+\end{proof}
+
+\paragraph{Computability.}
+The support components are obtained by a finite graph search.
+In orthonormal indicator bases, the conditional operator has entries
+$\nu(x,y)/\sqrt{\mu_X(x)\mu_Y(y)}$. For rational source probabilities
+these are algebraic numbers. Its singular values are square roots of
+roots of a characteristic polynomial over algebraic numbers; they can
+be isolated by finite algebraic computations. In particular, when a
+centered norm is below one, successive rational upper approximations
+eventually give a rational bound strictly below one.
+
+\begin{lemma}[Finite convex support reduction]
+\label{lem:sc-caratheodory}
+A convex combination of finitely many probability vectors on $K$
+points is a convex combination of at most $K$ of those vectors.
+\end{lemma}
+\begin{proof}
+Suppose more than $K$ vectors have positive weights. Since all lie
+in the affine hyperplane whose coordinates sum to one, they are
+affinely dependent: there are real numbers $a_j$, not all zero,
+with $\sum_j a_j=0$ and $\sum_j a_jv_j=0$.
+Some $a_j$ is positive. If the current weights are $w_j$, put
+$t=\min_{a_j>0}w_j/a_j$ and replace $w_j$ by $w_j-ta_j$.
+The new weights are nonnegative, sum to one, have the same barycenter,
+and at least one positive weight disappears. Iteration terminates
+with at most $K$ vectors.
+\end{proof}
+
+\begin{lemma}[Quantile extraction without extra shared randomness]
+\label{lem:sc-quantile}
+Suppose a finite random variable has largest atom at most $a$.
+For every probability vector $q$ on $m$ labels there is a deterministic
+function of that variable whose law is within $(m-1)a$ of $q$ in
+total variation. Therefore a nonconstant finite source with largest
+one-sample atom $p_*<1$ can generate a prescribed $m$-point law to
+error $\epsilon$ using any $\ell$ with
+$(m-1)p_*^\ell\le\epsilon$.
+\end{lemma}
+\begin{proof}
+Order the source atoms and their cumulative sums. For each of the
+first $m-1$ target cumulative sums $Q_j=\sum_{h\le j}q_h$, choose the
+largest source cumulative sum $B_j$ not exceeding $Q_j$.
+The choices are nondecreasing, so they define consecutive bins,
+possibly empty. Put $B_0=Q_0=0$ and $B_m=Q_m=1$.
+The cumulative errors $e_j=B_j-Q_j$ satisfy $-a\le e_j\le0$.
+The error in bin $j$ is $e_j-e_{j-1}$, whence
+\[
+ \operatorname{TV}(\Law(\text{bin}),q)
+ \le\frac12\sum_{j=1}^m(|e_j|+|e_{j-1}|)
+ =\sum_{j=1}^{m-1}|e_j|\le(m-1)a.
+\]
+An $\ell$-fold product atom has mass at most $p_*^\ell$.
+The block-length bound is computable from $p_*,m,\epsilon$ and does
+not depend on the particular target vector. When a shared source is
+used, all its observers apply the same deterministic binning function.
+\end{proof}
+
+\begin{lemma}[Response-table rounding and the gap decision algorithm]
+\label{lem:sc-grid-decision}
+Suppose a finite rational source admits a computable uniform sample
+bound $N(\mathbf k,\delta)$ for approximating every attainable law to
+total-variation error $\delta$. Then its promised problem
+$d_\infty\le\epsilon$ versus $d_\infty\ge2\epsilon$ is decidable.
+\end{lemma}
+\begin{proof}
+For a simplex row $p\in\Delta_k$, round its first $k-1$ entries down
+to multiples of $1/M$ and put the remaining mass in its last entry.
+The total mass moved is less than $(k-1)/M$, exactly its total-variation
+distance from the old row. If all local response rows change by at
+most $\eta_i$, couple each player's old and new output conditionally
+on the same source input using a maximal coupling. The union bound
+shows that the full joint law changes by at most $\sum_i\eta_i$.
+
+Take $\delta=\epsilon/8$ and use exactly $N(\mathbf k,\delta)$
+samples, padding shorter strategies by ignored samples. Choose an
+integer $M\ge8\sum_i(k_i-1)/\epsilon$, with $M\ge1$.
+There are finitely many simplex tables of denominator $M$ on these
+finite local input spaces. Enumerate all of them and evaluate their
+joint output laws by the finite sum over source input tuples.
+Every summand is rational, so distances from a rational target are
+computed exactly. Accept if some distance is below $3\epsilon/2$.
+
+In the YES case, the definition of the infimum gives a finite strategy
+of distance less than $\epsilon+\epsilon/8$.
+Compression and rounding yield distance less than
+$11\epsilon/8<3\epsilon/2$. In the NO case every enumerated table
+has distance at least $2\epsilon$, so none is accepted.
+The search is finite and thus terminates.
+\end{proof}
+
+\begin{lemma}[An explicit two-party corollary]
+\label{lem:sc-two-party}
+Every finite rational two-party source has a computable uniform sample
+bound in the stochastic model, using only the refresh and energy-hash
+arguments proved in this manuscript.
+\end{lemma}
+\begin{proof}
+If its support graph has more than one component, its nonconstant
+common label generates every finite joint target law to arbitrary
+accuracy by Lemma~\ref{lem:sc-quantile}: assign each common seed label
+a complete output pair, and let each player output its coordinate.
+
+Otherwise its maximal correlation is $\rho<1$ by
+Lemma~\ref{lem:sc-common-components}. Choose a rational $r<1$
+above $\rho$, put $K=k_1k_2$, and assume $0<\delta\le1$.
+Set $u=\delta(1-r)/(4K)$. Smooth both responses by retention $1-u$.
+The basic refresh estimate changes each cell by at most
+$2u/(1-r)$, hence changes the law by at most $\delta/4$.
+Every smoothed response component has energy at most $1/u$.
+
+For $t=2$, the proved energy-hash constants are
+$C_v=(Q-1)^2$ and $C_b=3\sqrt Q/\alpha$.
+Its expected total-variation error is at most $\delta/4$ when
+\[
+ D\ge\max\left\{2,
+ \frac{4K^2}{\delta^2}
+       \left(2(Q-1)^2+\frac{9Q}{\alpha^2u^2}\right)\right\}.
+\]
+Fix one successful hash. The total error is at most $\delta/2$.
+The formula also handles a constant marginal, with the stated
+zero convention for maximal correlation. All randomness here is
+private, except for common seeds genuinely obtained from the source.
+\end{proof}
+
+\begin{lemma}[A quantitative global torus error bound]
+\label{lem:sc-torus-snf}
+For every integer matrix $A\in\mathbb Z^{m\times n}$, an effectively
+computable constant $C_A$ satisfies
+\[
+ \operatorname{dist}_{\mathbb T^n}(v,\ker A)
+ \le C_A\operatorname{dist}_{\mathbb T^m}(Av,0)
+ \quad(v\in\mathbb T^n),
+\]
+where each torus carries the Euclidean quotient metric.
+The assertion includes disconnected and finite kernels.
+\end{lemma}
+\begin{proof}
+Compute a Smith normal form $UAV=D$, where $U,V$ are unimodular
+integer matrices and $D$ has positive diagonal entries
+$d_1,\ldots,d_s$ and is zero elsewhere. Such a form is obtained by
+integer elementary row and column operations: move a nonzero entry
+to the upper left, use Euclidean division to clear its row and column,
+and whenever this pivot fails to divide another entry, add that row
+or column to obtain a smaller positive remainder and repeat.
+The pivot decreases whenever divisibility fails. Once it divides
+the remaining block, recurse on that block. These finite Euclidean
+algorithms produce the matrices and terminate.
+
+Set $y=V^{-1}v$ on the torus. For $j\le s$, move $y_j$ to the nearest
+multiple of $1/d_j$ and leave the other coordinates fixed, obtaining
+$y'$. Coordinatewise,
+\[
+ \operatorname{dist}_{\mathbb T}(y_j,y'_j)
+ =d_j^{-1}\operatorname{dist}_{\mathbb T}(d_jy_j,0).
+\]
+Integer matrices induce Lipschitz torus maps with Lipschitz constants
+at most their Euclidean operator norms. Therefore $Vy'\in\ker A$
+and
+\[
+ \operatorname{dist}(v,Vy')
+ \le\|V\|_{\rm op}\|U\|_{\rm op}\operatorname{dist}(Av,0),
+\]
+where $d_j\ge1$ was used. The product of the two Frobenius norms,
+or a larger rational number, gives a computable constant. If $A=0$
+the left side is zero and one may take $C_A=1$.
+No choice of a connected component of the kernel is assumed.
+\end{proof}
+
+\begin{lemma}[Extending a lattice character]
+\label{lem:sc-character-extension}
+Every homomorphism from a subgroup $H\le\mathbb Z^r$ to the unit
+circle extends to a homomorphism on $\mathbb Z^r$.
+\end{lemma}
+\begin{proof}
+Smith normal form changes the ambient integer basis so that $H$ is
+generated by $d_1e_1,\ldots,d_se_s$ for positive integers $d_j$.
+For each $j\le s$, choose a $d_j$-th root in the circle of the given
+value at $d_je_j$, and assign that root to $e_j$.
+Assign one to the remaining basis vectors. Multiplicative extension
+to the free abelian group and reversal of the basis change prove
+the claim. Thus the argument works for the integer subgroup itself;
+passing to its rational span is neither necessary nor justified.
+\end{proof}
+
+\paragraph{Uniformity of all Smith constants.}
+Once the source support, feature counts, owners, and finite Fourier
+mode box are fixed, every matrix used in phase rounding is determined
+by a subset of this box. There are only finitely many such matrices.
+Compute the preceding constant for every subset and take their maximum.
+If fewer features occur, pad with constant-one phases.
+This produces a bound depending only on the uniform parameters and
+not on the phases, the old sample length, or the selected low-mode set.
+
+\begin{lemma}[The elementary Fejer approximation used here]
+\label{lem:sc-fejer}
+Let $H$ be an $L$-Lipschitz simplex-valued map of bounded variables
+$b$ and $R$ circle variables, with Euclidean metrics on the complex
+coordinates. Convolution in the circle variables with product Fejer
+kernels of order $N\ge2$ is simplex valued and differs uniformly
+from $H$ by at most $\pi L\sqrt{R/N}$. Its Fourier coefficients are
+bounded by one and are $L$-Lipschitz functions of $b$.
+\end{lemma}
+\begin{proof}
+The one-dimensional kernel is
+\[
+ F_N(\theta)=\frac1N\left|\sum_{j=0}^{N-1}e^{2\pi ij\theta}\right|^2
+ =\sum_{|m|<N}(1-|m|/N)e^{2\pi im\theta}.
+\]
+It is nonnegative and has integral one by orthogonality. Convolution
+is therefore averaging and preserves a simplex. On
+$[-1/2,1/2]$, $|\sin(\pi\theta)|\ge2|\theta|$, giving
+$\theta^2F_N(\theta)\le1/(4N)$ and
+$\mathbb E\theta^2\le1/(4N)$ under this kernel.
+The Euclidean displacement of the circle coordinates is at most
+$2\pi(\sum_r\theta_r^2)^{1/2}$. Lipschitz continuity and
+Cauchy--Schwarz yield the uniform error bound.
+Each Fourier coefficient is an integral of a coordinate of $H$
+against a unit phase, multiplied by a number in $[0,1]$.
+Its modulus is at most one. Applying the same integral to the
+difference $H(b,\cdot)-H(b',\cdot)$ proves its Lipschitz bound.
+\end{proof}
+
+\begin{lemma}[Variance for arbitrary equivariant row-correction kernels]
+\label{lem:sc-arbitrary-kernel-variance}
+Let the raw source have support size $Q$. For every target array
+$Y$ of $D\ge2$ rows, assign a probability kernel $q_{Y,r}$ to row $r$.
+Assume the assignment depends only on that raw row and the unordered
+full-row multiset; in particular, equal raw rows have equal kernels.
+For any bounded function $|F|\le1$ on $n$ corrected rows, define
+\[
+ Z_h=\mathbb E_Y\mathbb E_{\otimes_{j=1}^n q_{Y,h(j)}}F,
+\]
+where the hash values $h(j)$ are independent uniform elements of $[D]$.
+Then $\operatorname{Var}_hZ_h\le(Q-1)^2/(D-1)$.
+The corrected row kernel need not factor among players.
+\end{lemma}
+\begin{proof}
+Take independent arrays $Y,Y'$ and condition on their two unordered
+multisets. Put $\lambda=D^{-1}\sum_rq_{Y,r}$ and define $\lambda'$
+similarly. The relative matching of the two ordered arrays is a
+uniform permutation $\pi$. The corrected pair-row law is
+$\kappa_\pi=D^{-1}\sum_r q_{Y,r}\otimes q_{Y',\pi(r)}$.
+Define sampling operators $Lf(r)=\mathbb E_{q_{Y,r}}f$ and $L'g(r)$
+with the uniform inner product on $\mathbb R^D$.
+Jensen's inequality proves that both are contractions and preserve
+constants and means. Their centered restrictions have rank at most
+$Q-1$, since their images are constant on equal-raw-row classes.
+
+The centered correlation operator is
+$C_\pi=L_0^*P_\pi L'_0$. Its norm is at most one, its permutation
+average is zero, and
+\[
+ \mathbb E_\pi\|C_\pi\|_{\rm HS}^2
+ =\frac{\|L_0\|_{\rm HS}^2\|L'_0\|_{\rm HS}^2}{D-1}
+ \le\frac{(Q-1)^2}{D-1}.
+\]
+Indeed the average of $P_\pi^*L_0L_0^*P_\pi$ has equal diagonal
+entries and equal off-diagonal entries, kills constants, and has the
+same trace as $L_0L_0^*$. It is therefore the centered projection
+times $\|L_0\|_{\rm HS}^2/(D-1)$, which gives the identity.
+
+Decompose $F$ into tensor supports under $\lambda^n$ and under
+$(\lambda')^n$. Cross terms with different supports vanish. The
+covariance of the two copies is
+$\sum_{S\ne\varnothing}\langle F_S,C_\pi^{\otimes |S|}F'_S\rangle$.
+The singleton terms vanish on averaging $\pi$. The sum of the
+absolute values of the remaining terms is at most
+$\|C_\pi\|_{\rm op}^2\sum_S\|F_S\|_2\|F'_S\|_2
+\le\|C_\pi\|_{\rm HS}^2$, by Parseval and $|F|\le1$.
+Averaging gives the asserted variance because using a common hash
+produces $\kappa_\pi^n$, while two independent hashes produce
+$\lambda^n\otimes(\lambda')^n$.
+\end{proof}
+
+\paragraph{An elementary weighted Schur estimate.}
+For the relative-coupling argument, no interpolation theorem is needed.
+If a matrix $M$ on $L^2(\mu)$ satisfies
+$\sum_y|M_{xy}|\le b$ and
+$\mu(y)^{-1}\sum_x\mu(x)|M_{xy}|\le b$, then
+\[
+ \sum_x\mu(x)|Mf(x)|^2
+ \le\sum_x\mu(x)b\sum_y|M_{xy}||f(y)|^2
+ \le b^2\sum_y\mu(y)|f(y)|^2.
+\]
+This proves $\|M\|_{2\to2}\le b$ directly. Apply it to $M=I-T$,
+whose forward and reverse off-diagonal masses are at most
+$\epsilon/\alpha$, to obtain the constant $2\epsilon/\alpha$ used
+in the relative-energy compression proof.
+
+\begin{lemma}[Projection and explicit Lipschitz bounds for boosting]
+\label{lem:sc-projected-updates}
+Euclidean projection onto a simplex is nonexpansive and does not
+increase distance from a point already in the simplex. A finite
+sequence of updates
+\[
+ G^{j+1}=\operatorname{Proj}_{\Delta_k}
+             (G^j+\lambda_j\operatorname{Re}(\zeta_j b_jz_j)e_{a_j}),
+ \qquad |b_j|,|z_j|,|\zeta_j|\le1,
+\]
+starting from a constant simplex point defines a globally simplex-valued
+map on the feature disks with Lipschitz constant at most
+$\sqrt2\sum_j|\lambda_j|$. Here $\zeta_j$ and $\lambda_j$ are fixed
+scalars; the input features are $b_j,z_j$.
+Repeated use of a phase variable is allowed.
+\end{lemma}
+\begin{proof}
+For a closed convex set, the unique squared-distance minimizer $p$
+of $x$ satisfies $\langle x-p,z-p\rangle\le0$ for every $z$ in the
+set: differentiate squared distance along the segment from $p$ to $z$.
+Applying this inequality to the two projections of $x,y$ and adding
+gives $\|p_x-p_y\|^2\le\langle p_x-p_y,x-y\rangle$, proving
+nonexpansiveness. Expanding $\|x-z\|^2$ with the same inequality
+proves $\|p_x-z\|\le\|x-z\|$ for $z$ in the set.
+On unit disks,
+$|bz-b'z'|\le|b-b'|+|z-z'|\le\sqrt2\|(b,z)-(b',z')\|_2$.
+Telescope the updates and use nonexpansiveness at each one.
+This yields the asserted bound even when some coordinates are reused.
+\end{proof}
+
+\paragraph{Fully specified phase thresholds and row counts.}
+In either the ordinary or relative phase argument, suppose
+$\mathcal E(Q_m)\le E_Q$ and let $0<\tau<1$.
+Set
+\[
+ q=\left\lceil4E_Q/\tau^2\right\rceil,\qquad
+ a=1-e^{-1},\qquad
+ B_0=\max\left\{1,\frac{q+2\log(2/\tau)}a\right\}.
+\]
+The energy tail is at most $\tau/2$ in norm, and the exponential
+Bernoulli bound makes the low-degree phase projection at most
+$\tau/2$ when its defect is at least $B_0$.
+For the finite mode set, compute the maximum Smith constant over
+all subsets and the resulting $C_0,M_*$. Choose any computable
+integer $F>1+C_0M_*$. Among $J+1$ open intervals
+$(F^sB_0,F^{s+1}B_0)$, $0\le s\le J$, one contains none of the
+$J$ nonzero-mode defects. Endpoints cause no problem: the low class
+is defined by $e_m\le F^sB_0$, and every remaining mode is at least
+$F^{s+1}B_0$. Hence the low threshold is at most $F^JB_0$.
+
+For completeness, if a witness phase $V$ is nonconstant and
+$\beta$ is the smallest supported source atom, then
+\[
+ \lim_{L\to\infty}\frac1{2L+1}\sum_{c=-L}^L|\mathbb E V^c|^2
+ =\sum_z\Pr[V=z]^2\le1-2\beta^2.
+\]
+Expand the square; each unequal-phase term tends to zero by the
+finite geometric-series formula. Two different attained phase values
+each have probability at least $\beta$, proving the final bound.
+For finitely many witnesses some finite multiplier range makes every
+relevant average at most $1-\beta^2$. With $J\ge1$ witnesses, a
+computable number of rows per witness is any positive integer $D_0$
+satisfying
+\[
+ J(1-\beta^2)^{D_0}\le\tau^2.
+\]
+Independence of the chosen integer multipliers and of the fresh rows
+gives an expected sum of squared high-mode Fourier coefficients at
+most this quantity, so one fixed design makes every high-mode
+coefficient at most $\tau$. Every low mode remains identically one.
+If there are no high modes, no witness block is used. A nonconstant
+witness cannot exist when $\beta=1$.
+
+The multiplier magnitudes may depend on the actual phase values, but
+$D_0$ does not. This is sufficient for a decision algorithm: the
+argument produces a uniform computable bound on the number of source
+samples, and Lemma~\ref{lem:sc-grid-decision} searches all rational
+response tables at that bound. The algorithm never needs the old
+strategy, its phase values, or the particular multiplier design.
+
+\begin{lemma}[The slice estimate in ordinary source perturbation]
+\label{lem:sc-source-perturbation}
+Let $\lambda,\lambda'$ be finite $t$-party laws with the same
+marginals $\mu_i$, and let $\alpha=\min_{i,a}\mu_i(a)>0$.
+For $|f_i|\le1$ and $\mathcal E_i(f_i)\le E$,
+\[
+ \left|\mathbb E_{\lambda^n}\prod_i f_i
+       -\mathbb E_{(\lambda')^n}\prod_i f_i\right|
+ \le\frac{3^t-1-2t}{2\alpha}
+           E\operatorname{TV}(\lambda,\lambda').
+\]
+\end{lemma}
+\begin{proof}
+Put $\lambda_s=(1-s)\lambda+s\lambda'$ and
+$\Delta=\lambda'-\lambda$. Differentiating the finite polynomial
+in $s$ gives one summand for each coordinate $j$. Expand each
+$f_i=E_jf_i+D_jf_i$ there. The terms with zero or one active
+$D_j$ factor vanish, since $\Delta$ has zero mass and zero
+individual marginals. Fix an active set $I$ of size at least two,
+and choose two distinct roles $u,v\in I$.
+For a fixed coordinate symbol $a_i$, define the remaining-coordinate
+slice $h_i(x_{i,-j})=(D_jf_i)(x_{i,-j},a_i)$. Then
+\[
+ \|h_i\|_{L^2(\mu_i^{n-1})}^2
+ \le\frac{\|D_jf_i\|_{L^2(\mu_i^n)}^2}{\mu_i(a_i)}
+ \le\alpha^{-1}\|D_jf_i\|_2^2.
+\]
+Cauchy--Schwarz under the joint law $\lambda_s^{n-1}$ therefore
+bounds the expectation of the absolute product of the two selected
+slices by $\alpha^{-1}\|D_jf_u\|_2\|D_jf_v\|_2$.
+Every other active factor is bounded by two and every inactive
+factor by one. Summing the absolute signed-coordinate weights costs
+$\sum_a|\Delta(a)|=2\operatorname{TV}(\lambda,\lambda')$.
+Summing over $j$ costs at most $E$ by Cauchy--Schwarz for the two
+energy sequences. Finally
+\[
+ \sum_{I\subseteq[t],\ |I|\ge2}2^{|I|-2}
+ =\frac{3^t-1-2t}{4}.
+\]
+This bound is independent of $s$; integration on $[0,1]$ proves
+the claim. The unchanged marginals are what allow the same slice
+norms and energies throughout the interpolation.
+\end{proof}
+
+\begin{lemma}[Tensor perturbation relative to a preserved common label]
+\label{lem:sc-relative-tensor-coupling}
+Let $(X,X')$ be a self-coupling of a finite law $\mu$ such that
+$C(X)=C(X')$ surely, and write $T f(x)=\mathbb E[f(X')\mid X=x]$.
+Suppose $\|I-T\|_{2\to2}\le b$. Let $P$ be conditional expectation
+onto functions of $C$, and let
+\[
+ \mathcal E_C(f)=\sum_{j=1}^n\|(I-P_j)f\|_2^2.
+\]
+For $n$ independent copies of the coupling,
+\[
+ \mathbb E|f(X^n)-f((X')^n)|^2\le2b\,\mathcal E_C(f).
+\]
+The same assertion for a constant label is ordinary energy.
+\end{lemma}
+\begin{proof}
+Stationarity makes $T$ an $L^2(\mu)$ contraction. Preservation of
+$C$ gives $Th=h$ for every $h\in L^2(C)$; it also gives
+$\langle h,Tf\rangle=\mathbb E[\overline{h(X')}f(X')]
+=\langle h,f\rangle$. Thus both $L^2(C)$ and its orthogonal
+complement are invariant, and $T$ is the identity on the former.
+
+Decompose $f=\sum_{S\subseteq[n]}f_S$ according to the tensor
+splitting $L^2(\mu)=L^2(C)\oplus L^2(C)^\perp$. The subspaces
+are mutually orthogonal and invariant under $T^{\otimes n}$.
+On the block indexed by $S$, the elementary telescoping identity
+for a product of $|S|$ contractions yields
+$\|I-T^{\otimes n}\|\le |S|b$. Also
+$\mathcal E_C(f)=\sum_S|S|\|f_S\|_2^2$ by orthogonality.
+Since the two coupled marginals agree,
+\[
+ \mathbb E|f(X^n)-f((X')^n)|^2
+ =2\operatorname{Re}\langle f,(I-T^{\otimes n})f\rangle
+ \le2b\sum_S|S|\|f_S\|_2^2.
+\]
+This proves the assertion without a reversibility assumption on $T$.
+\end{proof}
+
+
+\section{Basic refresh estimates}
+\begin{lemma}\label{lem:basic-refresh}
+For $|f|\le1$ and $0<u<1$, $\I(T_{1-u}f)\le1/u$.
+If $\rho_i\le r<1$ and $|F|\le1$ is a function of the other players'
+full input strings, then
+\[
+ \left|\E[(f(X_i^n)-T_{1-u}f(X_i^n))F(X_{-i}^n)]\right|
+ \le \frac{u}{1-r}.
+\]
+\end{lemma}
+\begin{proof}
+Parseval and $\sup_{\ell\ge1}\ell(1-u)^{2\ell}\le1/u$ prove the first
+assertion. For the second let $C_i f=\E[f(X_i)\mid X_{-i}]$.
+On centered functions it has norm at most $r$. Its tensor power maps
+support $S$ into the same support subspace for the joint-rest alphabet
+with norm at most $r^{|S|}$, and distinct target supports are orthogonal.
+Consequently
+\[
+ \|C_i^{\otimes n}(I-T_{1-u})f\|_2
+ \le\sup_{\ell\ge1}(1-(1-u)^\ell)r^\ell\|f\|_2
+ \le\frac{u}{1-r}.
+\]
+Use $1-(1-u)^\ell\le\ell u$ and
+$\ell r^\ell\le\sum_{j=1}^{\ell}r^j\le1/(1-r)$.
+Cauchy--Schwarz with $\|F\|_2\le1$ finishes the proof.
+\end{proof}
+
+
+\section{Positive unital compression controlled by energy}\label{app:energy}
+
+Fix a finite joint source $\nu$ on $\prod_{i=1}^t\mathcal X_i$, with
+full-support marginals $\mu_i$. Write
+\[
+ \alpha=\min_{i,a}\mu_i(a)>0,\qquad Q=|\operatorname{supp}\nu|,\qquad
+ C_b=\frac{(t+1)(3^t-1-2t)\sqrt Q}{4\alpha},\qquad C_v=(Q-1)^2.
+\]
+For functions on $\mathcal X_i^n$, let $E_j$ average coordinate $j$ under
+$\mu_i$, let $D_j=I-E_j$, and define
+$\mathcal E_i(f)=\sum_{j=1}^n\|D_jf\|_2^2$.
+
+\begin{lemma}[Energy compression]
+For every $n$ and $D\ge2$ there is a distribution over separate positive
+unital linear maps $\Phi_{i,h}:\mathbb R^{\mathcal X_i^n}\to
+\mathbb R^{\mathcal X_i^D}$, independent of the chosen functions, such
+that, for $|f_i|\le1$, $\mathcal E_i(f_i)\le E$, and
+\[
+ Z_h=\mathbb E_{\nu^{\otimes D}}\prod_i\Phi_{i,h}f_i,
+ \qquad \gamma=\mathbb E_{\nu^{\otimes n}}\prod_i f_i,
+\]
+one has
+\[
+ |\mathbb E_h Z_h-\gamma|\le \frac{C_b E}{\sqrt D},\qquad
+ \operatorname{Var}_h Z_h\le\frac{C_v}{D-1}.
+\]
+Thus $\mathbb E_h|Z_h-\gamma|^2\le(2C_v+C_b^2E^2)/D$.
+No assumption on degree is required.
+\end{lemma}
+\begin{proof}
+For distributions $p,\mu$ on the same finite set choose a stochastic
+kernel $K_{p\to\mu}$ giving a maximal coupling: $pK_{p\to\mu}=\mu$ and
+the probability that the input and output symbols differ is
+$\operatorname{TV}(p,\mu)$. One explicit deterministic choice uses
+$c(a)=\min(p(a),\mu(a))$, $r=p-c$, $s=\mu-c$, and joint probabilities
+$c(a)\mathbf1_{a=b}+r(a)s(b)/\sum r$ when $\sum r>0$. Divide by $p(a)$
+on positive rows, and choose arbitrary stochastic rows where $p(a)=0$.
+Use the identity coupling when $p=\mu$.
+
+Choose $h:[n]\to[D]$ with independent uniform values. For a target string
+$y_i$, let $\widehat\mu_{i,y_i}$ be its empirical distribution and put
+$K_{i,y_i}=K_{\widehat\mu_{i,y_i}\to\mu_i}$. Define
+\[
+ (\Phi_{i,h}f)(y_i)=
+ \sum_{x_i\in\mathcal X_i^n}f(x_i)
+       \prod_{j=1}^nK_{i,y_i}(y_{i,h(j)},x_{i,j}).
+\]
+This is a convex combination of the values of $f$, separately in each
+role; hence it is linear, positive, and unital. The hash is the only
+random choice used to select the maps. Once a hash is fixed, the outputs
+are ordinary deterministic real-valued functions of the local target
+strings. Applying a role map to all coordinates of a response simplex
+preserves that simplex exactly; output sampling needs only local private
+randomness.
+
+For $Y\sim\nu^{\otimes D}$ write
+\[
+ q_r=\bigotimes_i K_{i,Y_i}(Y_{i,r},\cdot),\qquad
+ \lambda_Y=D^{-1}\sum_{r=1}^D q_r.
+\]
+Every marginal of $\lambda_Y$ is exactly $\mu_i$. Averaging $h(j)$
+independently for each $j$ gives
+\[
+ \mathbb E_h Z_h=\mathbb E_Y\Gamma_{\lambda_Y,n}(f),\qquad
+ \Gamma_{\lambda,n}(f)=\mathbb E_{\lambda^{\otimes n}}\prod_i f_i.
+\]
+A coupling and the union bound give
+$\operatorname{TV}(\lambda_Y,\nu)\le
+(t+1)\operatorname{TV}(\widehat\nu_Y,\nu)$.
+Also $\mathbb E\operatorname{TV}(\widehat\nu_Y,\nu)\le\sqrt{Q/D}/2$,
+by summing the standard deviation of each empirical atom and applying
+Cauchy--Schwarz.
+
+Here is the needed source perturbation bound. If $\lambda,\lambda'$ have
+the same marginals $\mu_i$, then
+\[
+ |\Gamma_{\lambda,n}(f)-\Gamma_{\lambda',n}(f)|
+ \le \frac{3^t-1-2t}{2\alpha}\,E\,
+                 \operatorname{TV}(\lambda,\lambda').
+\]
+To prove it, differentiate along $\lambda_s=(1-s)\lambda+s\lambda'$.
+At a differentiated coordinate $j$, expand each $f_i$ as $E_jf_i+D_jf_i$.
+The zero-derivative and one-derivative terms vanish because the signed
+source difference has zero mass and zero individual marginals. For an
+active role set $I$ with $|I|\ge2$, choose two roles $a,b\in I$.
+Cauchy--Schwarz over the remaining source coordinates bounds these two
+factors by their marginal $L^2$ slice norms, with total slice cost at most
+$\alpha^{-1}$. The other active factors have supremum norm at most two,
+and all inactive factors have supremum norm at most one. Summing over $j$
+uses only
+\[
+ \sum_j\|D_jf_a\|_2\|D_jf_b\|_2
+ \le\sqrt{\mathcal E_a(f_a)\mathcal E_b(f_b)}\le E.
+\]
+The total variation measure has mass $2\operatorname{TV}(\lambda,\lambda')$,
+and $\sum_{|I|\ge2}2^{|I|-2}=(3^t-1-2t)/4$. This proves the perturbation
+bound, and consequently the displayed bias estimate. All norms and
+energies remain under $\mu_i^{\otimes n}$ throughout this interpolation.
+
+For variance, take independent $Y,Y'\sim\nu^{\otimes D}$, define $q'_r$
+in the same way, and put
+\[
+ \lambda=D^{-1}\sum_rq_r,\quad\lambda'=D^{-1}\sum_rq'_r,\quad
+ \kappa=D^{-1}\sum_rq_r\otimes q'_r.
+\]
+The same independent averaging over $h(j)$ gives the exact identity
+\[
+ \operatorname{Var}_h Z_h=
+ \mathbb E_{Y,Y'}\bigl[\Gamma_{\kappa,n}(f,f)
+              -\Gamma_{\lambda,n}(f)\Gamma_{\lambda',n}(f)\bigr].
+\]
+Condition on the two unordered full-row multisets. The correction kernels,
+$\lambda$, and $\lambda'$ are now fixed. Their relative matching is a
+uniform permutation $\pi\in S_D$, with repeated rows treated as labeled
+copies, so $\kappa=\kappa_\pi=D^{-1}\sum_rq_r\otimes q'_{\pi(r)}$.
+
+Equip $\mathbb R^D$ with the uniform inner product. The sampling operators
+$Lu(r)=\mathbb E_{q_r}u$ and $L'v(r)=\mathbb E_{q'_r}v$ are contractions
+from $L^2(\lambda)$ and $L^2(\lambda')$ into this space. They preserve
+constants and averages. Their centered restrictions $L_0,L'_0$ have
+rank at most $Q-1$: there are at most $Q$ distinct raw full rows, equal
+raw rows give equal $q_r$, and centering removes the constant dimension.
+In particular $\|L_0\|_{\mathrm{HS}}^2,\|L'_0\|_{\mathrm{HS}}^2\le Q-1$.
+The centered correlation operator of $\kappa_\pi$ is
+$C_\pi=L_0^*P_\pi L'_0$, where $P_\pi$ permutes coordinates. Thus
+$\|C_\pi\|_{\mathrm{op}}\le1$ and $\mathbb E_\pi C_\pi=0$.
+Permutation averaging on the centered subspace of $\mathbb R^D$ gives
+\[
+ \mathbb E_\pi\|C_\pi\|_{\mathrm{HS}}^2
+ =\frac{\|L_0\|_{\mathrm{HS}}^2\|L'_0\|_{\mathrm{HS}}^2}{D-1}
+ \le\frac{(Q-1)^2}{D-1}.
+\]
+For completeness, average $P_\pi^*L_0L_0^*P_\pi$. The resulting matrix has
+constant diagonal and constant off-diagonal, annihilates constants, and
+has unchanged trace. It is therefore
+$\|L_0\|_{\mathrm{HS}}^2/(D-1)$ times the centered projection. Taking its
+trace against $L'_0(L'_0)^*$ proves the identity.
+
+Regard a full $t$-tuple as one symbol, and set $F=\prod_i f_i$. Let $F_S$
+and $F'_S$ be its orthogonal product decompositions under $\lambda^n$
+and $(\lambda')^n$. These decompositions are fixed under $\pi$ and satisfy
+$\sum_S\|F_S\|_2^2,\sum_S\|F'_S\|_2^2\le1$. Different coordinate
+supports have zero cross correlation, so the conditional covariance is
+\[
+ \sum_{S\ne\varnothing}
+       \langle F_S,C_\pi^{\otimes |S|}F'_S\rangle.
+\]
+The $|S|=1$ terms vanish after averaging $\pi$. For $|S|\ge2$, the absolute
+value is at most
+$\|C_\pi\|_{\mathrm{op}}^2\|F_S\|_2\|F'_S\|_2$. Summing with
+Cauchy--Schwarz and then averaging $\pi$ bounds the conditional averaged
+covariance by $(Q-1)^2/(D-1)$. Average over the multisets to obtain the
+variance estimate. This argument uses no degree restriction and no
+control of output degree.
+\end{proof}
+
+\paragraph{Simultaneous output laws.}
+If each player has $k_i$ response functions, put $K=\prod_i k_i$ and
+apply the same role map componentwise. If every response has energy at
+most $E$, the expected total variation error of the entire output law is
+at most
+\[
+ \frac K2\sqrt{\frac{2C_v+C_b^2E^2}{D}}.
+\]
+Indeed, apply the preceding mean-square estimate to each outcome cell,
+then Cauchy--Schwarz for each scalar error, and sum. Therefore a single
+fixed hash attains at most this error. The maps need not be evaluable
+without access to the original strategy table; this is an existence
+bound on samples. A decision algorithm searches all finite response
+tables at the resulting sample bound instead.
+
+
+\section{Arbitrary numbers of players with imperfect coalition cuts}
+\label{sec:general-t}
+Let $t\ge2$ and let $\nu$ be a finite rational law on
+$\prod_{i=1}^t\mathcal X_i$, after unused marginal symbols are removed.
+Set
+\[
+ \alpha=\min_{i,x}\mu_i(x),\qquad Q=|\supp\nu|,\qquad
+ K=\prod_i k_i,\qquad \rho_i=\rho(X_i;X_{-i}).
+\]
+Assume $\rho_*=\max_i\rho_i<1$, and choose a rational
+$r$ with $\rho_*\le r<1$. The finite matrix computation described in
+the elementary preliminaries makes this choice effective.
+
+\begin{theorem}[An explicit sample bound]\label{thm:general-t}
+For rational $0<\delta<1$, define
+\[
+ u=\frac{\delta(1-r)}{Kt},\qquad
+ C_v=(Q-1)^2,\qquad
+ C_b=\frac{(t+1)(3^t-1-2t)\sqrt Q}{4\alpha}.
+\]
+Every output law of an arbitrary finite-sample strategy is within
+$\delta$ of a law on at most
+\[
+ N=\max\left\{2,\left\lceil
+ \frac{K^2}{\delta^2}\left(2C_v+\frac{C_b^2}{u^2}\right)
+ \right\rceil\right\}
+\]
+copies of $\nu$. In particular positive-gap NIS is decidable in this
+class. For fixed $\nu,t,r$ this bound is $O(K^4\delta^{-4})$.
+\end{theorem}
+\begin{proof}
+Let $E_j$ average input coordinate $j$ under the local marginal and
+$D_j=I-E_j$. For $f$ on $n$ local samples define
+\[
+ f_S=\prod_{j\in S}D_j\prod_{j\notin S}E_jf,\qquad
+ \mathcal E(f)=\sum_S |S|\|f_S\|_2^2.
+\]
+The projections commute, so $f=\sum_S f_S$ is an orthogonal sum.
+The positive unital refresh
+\[
+ T_\theta=\prod_j(E_j+\theta D_j),\qquad
+ T_\theta f=\sum_S\theta^{|S|}f_S,\qquad\theta=1-u,
+\]
+preserves all local response simplexes. For $|f|\le1$,
+\[
+ \mathcal E(T_\theta f)
+ \le\sup_{\ell\ge1}\ell\theta^{2\ell}\|f\|_2^2
+ \le (1-\theta^2)^{-1}\le u^{-1}.
+\]
+
+The one-coordinate conditional-expectation operator
+$C_i f=\mathbb E[f(X_i)\mid X_{-i}]$ preserves constants and has
+centered norm $\rho_i$. On $n$ samples it is $C_i^{\otimes n}$.
+The image of support $S$ is orthogonal to the images of other
+supports, and its norm contracts by at most $\rho_i^{|S|}$.
+Consequently
+\[
+ \|C_i^{\otimes n}(I-T_\theta)f\|_2
+ \le\sup_{\ell\ge1}(1-\theta^\ell)\rho_i^\ell\|f\|_2
+ \le\frac{u}{1-r}\|f\|_2 .
+\]
+Indeed $1-\theta^\ell\le\ell u$ and
+$\ell\rho^\ell\le\sum_{j=1}^{\ell}\rho^j\le(1-\rho)^{-1}$;
+the case $\rho=0$ is immediate.
+
+Telescope the product of the $t$ local responses in one output cell,
+replacing one response at a time by its refresh. At each step the
+product of the other responses is a bounded function of the other
+players' observations, so conditional expectation and
+Cauchy--Schwarz bound the error by $u/(1-r)$.
+Summing over all $K$ cells shows that smoothing costs at most
+$Ktu/(2(1-r))=\delta/2$ in total variation.
+
+Each smoothed response component has energy at most $1/u$.
+The energy-compression theorem proved in
+Section~\ref{app:energy}, applied to those actual simplex responses,
+uses $N$ samples and has expected total-variation error at most
+\[
+ \frac K2
+ \sqrt{\frac{2C_v+C_b^2/u^2}{N}}\le\delta/2.
+\]
+Fix a hash attaining this expected bound. The resulting maps are
+positive, unital, and local, so they define valid responses on the
+same source. The triangle inequality proves the sample claim.
+
+For completeness, the sample bound yields a terminating decision
+algorithm. Use $\delta=\varepsilon/8$. On $N$ samples enumerate all
+local simplex tables whose entries are multiples of $1/M$, with
+$M$ large enough that the sum of their worst rowwise rounding errors
+is at most $\varepsilon/8$. Their output laws and distances to a
+rational target can be computed by finite rational sums.
+Accept if one distance is less than $3\varepsilon/2$.
+If the infimal distance is at most $\varepsilon$, choose an original
+finite strategy within $\varepsilon/8$ of that infimum. Compression
+and rounding then give a candidate of distance at most
+$11\varepsilon/8<3\varepsilon/2$.
+If the infimal distance is at least $2\varepsilon$, every enumerated
+strategy has distance at least $2\varepsilon$.
+The finite search therefore distinguishes the promised cases.
+\end{proof}
+
+
+\section{Three parties with at least one noisy player--coalition cut}
+
+Let $\nu$ be a finite rational source on
+$\mathcal X_1\times\mathcal X_2\times\mathcal X_3$. Remove unused local
+symbols. Write $\mu_i$ for its marginals, $\alpha=\min_{i,x}\mu_i(x)$,
+$Q=|\operatorname{supp}\nu|$, and $K=k_1k_2k_3$.
+Let $C=C_{12}$ be the maximal common component of the bipartite
+support graph of $\nu_{12}$. Thus $C$ is a fixed function of either
+$X_1$ or $X_2$, and the conditional pair source given $C=c$ has a
+connected support graph. Define
+\[
+ r=\max_c\rho(X_1;X_2\mid C=c)<1,
+\]
+using correlation zero when a conditional variable is constant.
+
+For $i=1,2$, let $P_{i,j}^C$ average $X_{i,j}$ conditionally on $C_j$,
+leaving the other coordinates fixed, and put
+\[
+ \mathcal E_i^C(f)=\sum_j\|(I-P_{i,j}^C)f\|_2^2.
+\]
+For player 3 use the ordinary product energy $\mathcal E_3$.
+
+\begin{theorem}\label{thm:one-noisy-cut}
+If $\rho(X_3;(X_1,X_2))<1$, then, for every finite output alphabet
+vector and every positive rational tolerance, there is a computable
+uniform bound on the number of source samples needed to approximate
+every attainable output law to that tolerance. No assumption on
+$\rho(X_1;X_2)$ or on the other two player--coalition correlations is
+needed. Consequently positive-gap NIS is decidable for this class.
+The same holds after permuting the roles. The proof uses no invariance
+principle.
+\end{theorem}
+
+\subsection{A coupling estimate for relative energies}
+
+\begin{lemma}\label{lem:relative-perturbation}
+Suppose $\lambda$ and $\nu$ have the same individual marginals, both
+are supported on the relation $C(X_1)=C(X_2)$, and have the same
+distribution of this common label. For $|f_i|\le1$, write
+$E_i=\mathcal E_i^C(f_i)$ for $i=1,2$, and
+$E_3=\mathcal E_3(f_3)$. Then
+\[
+ \left|\mathbb E_{\lambda^n}\prod_i f_i-
+             \mathbb E_{\nu^n}\prod_i f_i\right|
+ \le 2\sqrt{\frac{\operatorname{TV}(\lambda,\nu)}{\alpha}}
+                   \sum_{i=1}^3\sqrt{E_i}.
+\]
+\end{lemma}
+\begin{proof}
+Couple the two full rows maximally conditionally on $C$; since the
+$C$ marginals agree, their mismatch probability is exactly
+$\varepsilon=\operatorname{TV}(\lambda,\nu)$, and their $C$ values
+always agree. The induced local coupling $(X_i,X_i')$ is stationary
+with marginal $\mu_i$. Let
+$T_i h(x)=\mathbb E[h(X_i')\mid X_i=x]$.
+Both its forward and reverse off-diagonal transition probabilities
+at any state are at most $\varepsilon/\alpha$.
+The weighted Schur bound therefore gives
+\[
+ \|I-T_i\|_{L^2(\mu_i)\to L^2(\mu_i)}\le2\varepsilon/\alpha.
+ \tag{7.24}
+\]
+For clarity, the absolute row sum of $I-T_i$ is at most
+$2\varepsilon/\alpha$, as is that of its adjoint, and interpolation
+between the weighted $L^1$ and $L^\infty$ norms proves (7.24).
+
+For $i=1,2$, $T_i$ fixes every function of $C$, as does its adjoint;
+therefore it preserves the orthogonal splitting
+$L^2(\mu_i)=L^2(C)\oplus L^2(C)^\perp$ and is the identity on its
+first summand. For player 3 use constants and their orthogonal
+complement. Decompose $f_i$ into tensor supports relative to these
+splittings. On support $S$, a telescoping product of contractions
+gives $\|I-T_i^{\otimes n}\|\le |S|2\varepsilon/\alpha$.
+Thus the product coupling of the rows satisfies
+\[
+ \mathbb E|f_i(X_i^n)-f_i((X_i')^n)|^2
+ =2\operatorname{Re}\langle f_i,(I-T_i^{\otimes n})f_i\rangle
+ \le4\varepsilon E_i/\alpha.
+\]
+Telescope the three bounded factors and apply Cauchy--Schwarz.
+\end{proof}
+
+\subsection{A local empirical correction preserving the common label}
+
+\begin{lemma}[Relative-energy compression]\label{lem:relative-hash}
+Fix $E<\infty$. Simplex responses satisfying
+$\mathcal E_1^C(f_{1,a}),\mathcal E_2^C(f_{2,b}),
+\mathcal E_3(f_{3,c})\le E$ have a computable uniform finite-sample
+approximation using the same source. Shared randomness used by players
+1 and 2 in the construction can be obtained from finitely many fresh
+source samples; it does not constitute an additional resource.
+\end{lemma}
+\begin{proof}
+Take $D$ fresh source rows $Y$, and denote their empirical full-row
+law by $\widehat\nu$. Players 1 and 2 both know the common-label string
+$(C_1,\ldots,C_D)$ and its empirical law $\widehat\mu_C$.
+Use a fixed maximal-coupling kernel
+$K_C:\widehat\mu_C\to\mu_C$.
+For each $i=1,2$ and each empirical nonempty component $c$, player $i$
+also computes a maximal-coupling kernel
+$K_{i,c}:\widehat\mu_i(\cdot\mid c)\to\mu_i(\cdot\mid c)$
+using its own data. Player 3 uses the usual marginal maximal coupling
+$K_3:\widehat\mu_3\to\mu_3$.
+
+Given a selected target row $r$, generate a corrected old row as follows.
+First draw $c$ from $K_C(C_r,\cdot)$ using randomness shared by 1 and 2.
+If $c=C_r$, each of these players independently applies its local
+kernel $K_{i,c}$ to $Y_{i,r}$. If $c\ne C_r$, the two players use their
+shared seed to draw a pair from $\nu_{12}(\cdot\mid C=c)$ and take
+their respective coordinates. Player 3 independently applies $K_3$
+to $Y_{3,r}$. Denote the resulting joint kernel by $q_r$ and put
+$\lambda_Y=D^{-1}\sum_r q_r$.
+
+All operations are local: the common branch depends only on $C^D$,
+which both endpoints observe; the within-component correction uses
+only that player's empirical marginal; and a fresh pair conditional
+on $c$ can be drawn from a fixed shared random seed. The full shared
+seed can be chosen independently of $Y$, with inverse-CDF maps used
+for all finitely many conditional distributions.
+
+The corrected source has exactly the marginals $\mu_i$, its two common
+labels agree, and their law is exactly $\mu_C$. Indeed each old label
+$c$ receives its correct mass, and every branch entering $c$ has local
+marginal $\mu_i(\cdot\mid c)$.
+If $\Delta=\operatorname{TV}(\widehat\nu,\nu)$, the probability of
+changing the common label is at most $\Delta$. The probability of
+changing local symbol $i$ on an unchanged-label branch is at most
+\[
+ \sum_c\widehat\mu_C(c)
+       \operatorname{TV}(\widehat\mu_i(\cdot\mid c),\mu_i(\cdot\mid c))
+ \le \operatorname{TV}(\widehat\mu_i,\mu_i)
+          +\operatorname{TV}(\widehat\mu_C,\mu_C)\le2\Delta.
+\]
+Player 3's correction costs at most $\Delta$. A union bound and then
+the triangle inequality give
+\[
+ \operatorname{TV}(\lambda_Y,\nu)\le7\Delta,
+ \qquad
+ \mathbb E_Y\operatorname{TV}(\lambda_Y,\nu)
+       \le\frac{7\sqrt Q}{2\sqrt D}.
+ \tag{7.25}
+\]
+
+Choose a hash $h:[n]\to[D]$ independently and uniformly at each
+coordinate. Apply the preceding kernels at row $h(j)$, with independent
+correction randomness at different $j$, then run the original local
+responses. This is a valid strategy with an independent pair-shared
+seed. Let $Z_h$ be one output-cell probability, averaged over this seed
+and the source samples, and let $\gamma$ be the original probability.
+Averaging the hash gives the exact identity
+\[
+ \mathbb E_h Z_h=\mathbb E_Y
+          \mathbb E_{\lambda_Y^n}\prod_i f_i.
+\]
+Lemma~\ref{lem:relative-perturbation}, Jensen's inequality, and (7.25)
+give
+\[
+ |\mathbb E_hZ_h-\gamma|\le B D^{-1/4},\qquad
+ B=6\sqrt{\frac{7E}{2\alpha}}Q^{1/4}.
+ \tag{7.26}
+\]
+
+The degree-free permutation variance estimate remains valid:
+\[
+ \operatorname{Var}_hZ_h\le\frac{(Q-1)^2}{D-1}.
+ \tag{7.27}
+\]
+Here is why the correlated pair kernel causes no difficulty. Conditional
+on the unordered full-row multiset, $q_r$ depends only on the raw row
+and the multiset. Equal raw rows have equal kernels. For two independent
+target arrays, their relative matching is uniform in $S_D$. The
+sampling operators from $L^2(\lambda_Y)$ to $\mathbb R^D$ are
+contractions with centered rank at most $Q-1$, regardless of whether
+$q_r$ factors between the players. Permutation averaging bounds the
+squared Hilbert--Schmidt norm of their centered correlation operator
+by $(Q-1)^2/(D-1)$. Its singleton tensor supports cancel; all higher
+supports are bounded using the squared operator norm and
+$\|\prod_i f_i\|_2\le1$. This is exactly the variance proof in the
+positive-unital energy appendix, and it uses no product-kernel
+assumption.
+
+For $D\ge2$, (7.26)--(7.27) imply expected total variation at most
+\[
+ \frac K2\left(\sqrt{\frac{2(Q-1)^2}{D}}+B D^{-1/4}\right).
+ \tag{7.28}
+\]
+To make this at most $\zeta$, it suffices to take
+\[
+ D\ge\max\left\{2,\frac{2(Q-1)^2K^2}{\zeta^2},
+                        \left(\frac{BK}{\zeta}\right)^4\right\}.
+ \tag{7.29}
+\]
+Fix one hash attaining (7.28).
+
+It remains to eliminate the possibly long pair-shared seed. For each
+fixed seed value the strategy is local with only private randomness;
+its output law is a point of the $(K-1)$-dimensional probability
+simplex. The averaged law is a convex combination of these points.
+There are only finitely many distinct seed-induced local maps, since
+the old and new input spaces are finite and only finitely many
+inverse-CDF thresholds are used. Caratheodory's theorem therefore
+preserves the averaged output law with at most $K$ fixed seed choices.
+The branch probabilities can be implemented to any prescribed error
+using a fresh block of the common label $C$.
+More explicitly, if $C$ is nonconstant and $p_*<1$ is its largest atom,
+quantile binning of words in $C^\ell$ approximates a distribution on
+at most $K$ branches within total variation $Kp_*^\ell$.
+Choose $\ell$ effectively so this is below the desired error.
+Both endpoints know the same branch, and player 3 ignores this block.
+If $C$ is constant, the common-label correction never changes $C$,
+so the construction needs no shared seed at all.
+All sample bounds are independent of $n$.
+\end{proof}
+
+\subsection{Producing the required relative energies}
+
+\begin{lemma}[Conditional mixed refresh]\label{lem:conditional-mixed}
+Suppose $|f_1|,|f_2|,|g_3|\le1$ and
+$\mathcal E_3(g_3)\le E_3$. Let
+$S_{1-u}^{(1,C)}=\prod_j((1-u)I+uP_{1,j}^C)$.
+For $0<u,w<1$,
+\[
+ \left|\mathbb E[(f_1-S_{1-u}^{(1,C)}f_1)f_2g_3]\right|
+ \le\frac{2u}{w(1-r^2)}+2\sqrt{wE_3}.
+\]
+The corresponding statement holds for player 2. Also
+$\mathcal E_1^C(S_{1-u}^{(1,C)}f_1)\le1/u$.
+\end{lemma}
+\begin{proof}
+On full source rows, let $P_j$ be conditional expectation given
+$X_{2,j}$ and all other full rows, and put
+$R_w=\prod_j((1-w)I+wP_j)$. It is self-adjoint and commutes with
+multiplication by $f_2$. On a one-coordinate function of $X_1$
+centered conditionally on $C$, the conditional expectation $P_j$
+has norm at most $r$. It fixes every function of $C$.
+Thus, relative to $L^2(C)\oplus L^2(C)^\perp$, tensor supports remain
+orthogonal and a nonconstant conditional factor contracts by
+\[
+ q=\sqrt{(1-w)^2+(2w-w^2)r^2}.
+\]
+With $d=f_1-S_{1-u}^{(1,C)}f_1$ this gives
+$\|R_wd\|_2\le u/(1-q)\le2u/[w(1-r^2)]$.
+The commuting projection decomposition and the ordinary row energy
+give $\|g_3-R_wg_3\|_2^2\le wE_3$.
+Use
+\[
+ \mathbb E[df_2g_3]=\mathbb E[(R_wd)f_2g_3]
+                        +\mathbb E[df_2(g_3-R_wg_3)]
+\]
+and $\|d\|_2\le2$. The energy bound follows from the relative tensor
+expansion: its support-$S$ multiplier is $(1-u)^{|S|}$, and
+$\sup_{m\ge1}m(1-u)^{2m}\le1/u$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:one-noisy-cut}]
+It suffices to consider $0<\delta\le1$. Choose a computable rational
+$r_3<1$ above $\rho(X_3;(X_1,X_2))$, and put
+\[
+ \eta=\frac{\delta}{6K},\qquad
+ u_3=\eta(1-r_3),\qquad E_3=1/u_3,
+\]
+\[
+ w=\frac{\eta^2}{16(E_3+1)},\qquad
+ u=\frac{\eta w(1-r^2)}4.
+\]
+Ordinary marginal refresh of player 3 by retention $1-u_3$ changes
+each output cell by at most $u_3/(1-r_3)=\eta$ and gives ordinary
+energy at most $E_3$. This is the tensor conditional-operator smoothing
+bound for a cut of maximal correlation below one.
+Next apply Lemma~\ref{lem:conditional-mixed} to players 1 and 2,
+successively, with these $u,w$. Each change costs at most $\eta$ per
+cell, and each relative energy becomes at most $1/u$.
+All smoothing maps are local positive unital maps, so the response
+simplexes are preserved. The three smoothing steps cost total
+variation at most $3K\eta/2=\delta/4$.
+
+Apply Lemma~\ref{lem:relative-hash} with
+$E=\max\{1/u,1/u_3\}$ and $\zeta=\delta/4$, using (7.29).
+Implement its reduced shared seed to error at most $\delta/4$.
+The total error is at most $3\delta/4<\delta$.
+Every constant is obtained from finite rational source tables,
+finite-dimensional correlations, and explicit arithmetic bounds.
+The sample bound is therefore computable.
+
+Finally enumerate rational simplex response tables on that bounded
+number of source samples. A sufficiently fine rational grid changes
+the law by arbitrarily small prescribed error. Under the promise that
+the infimal target distance is at most $\varepsilon$ or at least
+$2\varepsilon$, use compression and grid errors $\varepsilon/8$
+each, and compare exact rational distances with $3\varepsilon/2$.
+The resulting finite search distinguishes the two cases.
+\end{proof}
+
+
+\section{Three players with only one possibly perfect cut}
+
+\begin{lemma}[Smoothing the last player using the other players' energies]
+\label{lem:last-player-energy}
+Let $\nu$ be any finite $t$-party source, without any correlation
+assumption. Fix a party $i$, let $|f_i|\le1$, and let
+$|g_j|\le1$ for $j\ne i$. For $0<v<1$,
+\[
+ \left|\mathbb E_{\nu^{\otimes n}}
+ (f_i-T_{1-v}f_i)\prod_{j\ne i}g_j\right|
+ \le \sqrt{v(t-1)\sum_{j\ne i}\mathcal E_j(g_j)}.
+\]
+All energies on the right are the usual marginal resampling energies.
+\end{lemma}
+\begin{proof}
+Put $G=\prod_{j\ne i}g_j$, regarded as a function on the product of
+the joint-rest alphabet with one-coordinate law $\nu_{-i}$.
+Resample one full rest tuple in coordinate $\ell$ independently from
+$\nu_{-i}$, keeping the other coordinates fixed. If primes denote the
+resampled functions, product telescoping and Cauchy--Schwarz give
+\[
+ |G-G'|^2\le (t-1)\sum_{j\ne i}|g_j-g'_j|^2.
+\]
+The marginal pair in the resampled coordinate for party $j$ consists of
+independent draws from $\mu_j$. Dividing the preceding inequality by two,
+taking expectations, and summing over $\ell$ therefore proves
+\[
+ \mathcal E_{-i}(G)\le(t-1)\sum_{j\ne i}\mathcal E_j(g_j).
+\]
+Let $H=\mathbb E[G\mid X_i^n]$. One-coordinate conditional expectation
+preserves constants, maps centered functions to centered functions, and
+is an $L^2$ contraction. Its tensor power sends each Hoeffding support
+subspace to the matching support subspace. Hence
+\[
+ \mathcal E_i(H)\le\mathcal E_{-i}(G).
+\]
+Self-adjointness of $T_{1-v}$ on $L^2(\mu_i^{\otimes n})$ gives
+\[
+ \mathbb E[(f_i-T_{1-v}f_i)G]
+ =\langle f_i,(I-T_{1-v})H\rangle.
+\]
+Since $(1-(1-v)^m)^2\le mv$ for every integer $m\ge0$, orthogonality
+of the Hoeffding components yields
+\[
+ \|(I-T_{1-v})H\|_2^2
+ \le v\sum_S|S|\|H_S\|_2^2=v\mathcal E_i(H).
+\]
+Use $\|f_i\|_2\le1$ to conclude.
+\end{proof}
+
+\begin{theorem}[Three-player gap decidability with two nonperfect cuts]
+\label{thm:three-two-good}
+Let $\nu$ be a finite rational three-party source satisfying
+\[
+ \rho(X_2;X_1,X_3)<1,\qquad \rho(X_3;X_1,X_2)<1.
+\]
+There is no assumption on $\rho(X_1;X_2,X_3)$.
+Choose a rational $r<1$ bounding the two displayed correlations.
+Let $K=k_1k_2k_3$, let $0<\delta<1$ be rational, and put
+\[
+ u=\frac{\delta(1-r)}{4K},\qquad
+ v=\frac{u\delta^2}{16K^2},\qquad
+ C_v=(Q-1)^2,\qquad C_b^2=\frac{400Q}{\alpha^2}.
+\]
+Every finite-sample output law has a valid local stochastic realization
+within total variation $\delta$ using
+\[
+ D=\max\left\{2,\left\lceil
+ \frac{K^2}{\delta^2}\left(2C_v+\frac{C_b^2}{v^2}\right)
+ \right\rceil\right\}
+\]
+copies of the same source. Consequently the three-player Gap-NIS
+problem under these assumptions is decidable by finite rational-table
+enumeration. At fixed source, the displayed sample bound is
+$O(K^8\delta^{-8})$.
+\end{theorem}
+\begin{proof}
+For every output component smooth players $2$ and $3$ by $T_{1-u}$.
+The conditional-operator smoothing estimate applied successively to
+these two parties changes each joint output cell by at most
+$2u/(1-r)=\delta/(2K)$. The smoothed components $g_2,g_3$ remain in
+$[0,1]$ and have energies at most $1/u$.
+
+Now smooth player $1$ by $T_{1-v}$. By
+Lemma~\ref{lem:last-player-energy}, this changes each cell by at most
+\[
+ \sqrt{2v(\mathcal E_2(g_2)+\mathcal E_3(g_3))}
+ \le2\sqrt{v/u}=\frac{\delta}{2K}.
+\]
+The total change in each cell is at most $\delta/K$, so the total
+variation change is at most $\delta/2$. All three resulting responses
+are exact simplices, and every scalar component has energy at most
+$1/v$, since $v\le u$.
+
+Apply the positive unital energy-compression lemma with this energy
+bound and the displayed $D$. Use the same role map for all components
+of a given party. Its expected total variation error is at most
+\[
+ \frac K2\sqrt{\frac{2C_v+C_b^2/v^2}{D}}\le\frac\delta2.
+\]
+A fixed hash achieves this bound; positivity and unitality preserve
+the response simplices exactly. The triangle inequality proves the
+sample bound. The rational grid search and its completeness and
+soundness proof are unchanged from the earlier gap-decision theorem.
+Since $v=\delta^3(1-r)/(64K^3)$, substitution gives the stated growth.
+\end{proof}
+
+
+
+\section{One nonperfect cut and a nonperfect opposite pair}
+
+\begin{lemma}[Mixed conditional refresh]
+\label{lem:mixed-refresh}
+Let $\nu$ be a finite three-party source and suppose
+$\rho(X_1;X_2)\le r_{12}<1$. Let $|f_1|,|f_2|,|g_3|\le1$ and
+$\mathcal E_3(g_3)\le E$. For $0<u,w<1$,
+\[
+ \left|\mathbb E_{\nu^{\otimes n}}
+ (f_1-T_{1-u}f_1)f_2g_3\right|
+ \le \frac{2u}{w(1-r_{12}^2)}+2\sqrt{wE}.
+\]
+No assumption on $\rho(X_1;X_2,X_3)$ is made.
+\end{lemma}
+\begin{proof}
+All operators in this proof, except the displayed local refresh
+$T_{1-u}$, act on the full Hilbert space $L^2(\nu^{\otimes n})$.
+For each coordinate $j$, let $P_j$ be conditional expectation given
+$X_{2,j}$ and all complete source tuples in coordinates other than $j$.
+Equivalently, it resamples $(X_{1,j},X_{3,j})$ from its conditional law
+given $X_{2,j}$, leaving everything else unchanged.
+The $P_j$ are commuting orthogonal projections. Put
+\[
+ R_w=\prod_{j=1}^n\bigl((1-w)I+wP_j\bigr).
+\]
+This is a self-adjoint positive unital contraction. Multiplication by
+any function of $X_2^n$, including $f_2$, commutes with $R_w$.
+
+First we control its action on a function of $X_1^n$. In one coordinate
+write $P=\mathbb E[\,\cdot\mid X_2]$ on $L^2(\nu)$ and $a=1-w$.
+For a centered function $h(X_1)$,
+\begin{align*}
+ \|(aI+(1-a)P)h\|_2^2
+ &=a^2\|h\|_2^2+(1-a^2)\|Ph\|_2^2\\
+ &\le q^2\|h\|_2^2,
+ \qquad q^2=a^2+(1-a^2)r_{12}^2<1.
+\end{align*}
+The equality follows from $(aI+(1-a)P)^2=a^2I+(1-a^2)P$.
+The operator preserves constants and sends centered functions of
+$X_1$ to centered functions on the full source tuple. Thus its tensor
+power maps different Hoeffding supports for $X_1^n$ to orthogonal full-row
+support subspaces, and has norm at most $q^{|S|}$ on support $S$.
+Consequently, for $d=f_1-T_{1-u}f_1$,
+\[
+ \|R_wd\|_2
+ \le \sup_{m\ge1}q^m\bigl(1-(1-u)^m\bigr)\|f_1\|_2
+ \le\frac{u}{1-q}
+ \le\frac{2u}{w(1-r_{12}^2)}.
+\]
+The last step uses
+\[
+ 1-q=\frac{(2w-w^2)(1-r_{12}^2)}{1+q}
+       \ge\frac{w(1-r_{12}^2)}2.
+\]
+
+Next, simultaneous diagonalization of the commuting projections gives
+\[
+ \|(I-R_w)g_3\|_2^2
+ \le w\sum_j\|(I-P_j)g_3\|_2^2
+ \le w\mathcal E_3(g_3)\le wE.
+\]
+For the first inequality use $(1-(1-w)^m)^2\le mw$ on each joint
+projection eigenspace. For the second, the range of $P_j$ contains all
+functions independent of the full coordinate $j$. Projection onto
+this larger space gives no greater squared error than full-coordinate
+averaging. On a function of $X_3^n$, full-coordinate averaging is exactly
+marginal averaging under $\mu_3$.
+
+Self-adjointness and commutation with $f_2$ yield the exact identity
+\[
+ \mathbb E[d f_2g_3]
+ =\mathbb E[(R_wd)f_2g_3]
+   +\mathbb E[d f_2(g_3-R_wg_3)].
+\]
+Bound the first term by $\|R_wd\|_2$, and the second by
+$2\|g_3-R_wg_3\|_2$, since $|d|\le2$ and $|f_2|\le1$.
+The preceding estimates prove the claim. The conditional operator is
+only an analytic device; the actual modified strategy is the local
+response $T_{1-u}f_1$.
+\end{proof}
+
+\begin{theorem}[Three-party sample bound with one good cut and one good pair]
+\label{thm:three-mixed}
+Let $\nu$ be finite and rational, and assume
+\[
+ \rho(X_3;X_1,X_2)\le r_3<1,
+ \qquad \rho(X_1;X_2)\le r_{12}<1,
+\]
+where the bounds are rational. No restriction is imposed on the other
+two party-versus-rest correlations. Put $K=k_1k_2k_3$ and, for rational
+$0<\delta<1$, define
+\[
+ \eta=\frac{\delta}{3K},\qquad
+ u_3=\eta(1-r_3),\qquad
+ w=\frac{\eta^2u_3}{16},\qquad
+ u_1=\frac{\eta w(1-r_{12}^2)}4,
+ \qquad
+ u_2=\frac{\eta^2u_1u_3}{2(u_1+u_3)}.
+\]
+All these numbers belong to $(0,1)$, and $u_2\le\min(u_1,u_3)$.
+Let $C_v=(Q-1)^2$ and $C_b^2=400Q/\alpha^2$. Every finite-sample
+output law is within TV distance $\delta$ of a valid local stochastic
+law using
+\[
+ \boxed{D=\max\left\{2,\left\lceil
+ \frac{K^2}{\delta^2}\left(2C_v+\frac{C_b^2}{u_2^2}\right)
+ \right\rceil\right\}.}
+\]
+Thus Gap-NIS for this class of three-party sources is decidable by the
+same finite rational-table search. At fixed source, this sample bound
+is $O(K^{14}\delta^{-14})$.
+\end{theorem}
+\begin{proof}
+Smooth player $3$ by $T_{1-u_3}$. The good-cut conditional-operator
+estimate gives error at most $u_3/(1-r_3)=\eta$ in each joint output
+cell. The smoothed responses $g_3$ have energy at most $1/u_3$.
+
+Smooth player $1$ by $T_{1-u_1}$. Apply
+Lemma~\ref{lem:mixed-refresh} with $E=1/u_3$ and the displayed $w$:
+\[
+ \frac{2u_1}{w(1-r_{12}^2)}+2\sqrt{w/u_3}
+ =\frac\eta2+\frac\eta2=\eta.
+\]
+The resulting responses $g_1$ have energy at most $1/u_1$.
+
+Finally smooth player $2$ by $T_{1-u_2}$. The last-player energy lemma
+gives cell error at most
+\[
+ \sqrt{2u_2\bigl(\mathcal E_1(g_1)+\mathcal E_3(g_3)\bigr)}
+ \le\sqrt{2u_2(1/u_1+1/u_3)}=\eta.
+\]
+The combined cell error is at most $3\eta=\delta/K$, hence the total
+variation error is at most $\delta/2$. Every response remains an exact
+simplex. Their component energies are at most $1/u_2$.
+
+Apply positive unital energy compression with the displayed $D$.
+Its expected complete output-law error is at most $\delta/2$, so a
+fixed hash achieves that bound. The triangle inequality gives total
+error at most $\delta$. Rational grid enumeration then proves gap
+decidability exactly as in the earlier theorem, without computing the
+original strategy or the good hash.
+
+For the growth bound, $u_3$ is a fixed positive source-dependent
+multiple of $\eta$, $u_1$ is such a multiple of $\eta^4$, and
+$u_2$ is bounded below by a fixed positive source-dependent multiple
+of $\eta^6$. Substitute $\eta=\delta/(3K)$ into the formula for $D$.
+\end{proof}
+
+
+
+\section{The common-component issue}
+The condition $\rho_1=1$ supplies a nonconstant finite variable
+$C=c_1(X_1)=c_{23}(X_2,X_3)$ almost surely. One can take the
+connected-component label in the bipartite support graph between
+$\mathcal X_1$ and the joint alphabet $\mathcal X_2\times\mathcal X_3$.
+The coalition's value need not be individually available to players
+2 and 3. Conditional-expectation operators used analytically in our
+proofs do not change the information available to an actual player.
+
+If a nonconstant variable $W$ is individually computable by all
+three players, every finite target is approximable. Put
+$\beta=\max_w\Pr(W=w)<1$. Every atom of $W^m$ has mass at most
+$\beta^m$. Cumulative rounding into $K$ target cells gives total
+variation error at most $(K-1)\beta^m$. This is a separate complete case.
+
+One must not merge two players just because they share a common
+component. Joint processing of their private observations may still
+require communication. In particular, a common variable for the pair
+does not make a conditional kernel depending on both observations
+locally implementable.
+
+
+\section{A complete hub-observation reduction}
+
+\begin{theorem}[A hub observing both nonconstant leaves]
+\label{thm:hub-reduction}
+Let $\nu$ be a finite source such that $X_2=a(X_1)$ and
+$X_3=b(X_1)$ almost surely, and suppose both $X_2$ and $X_3$ are
+nonconstant. Let $\mathcal S(\nu)$ denote the closure of the attainable
+finite-output laws under local stochastic strategies. Then
+\[
+ Q\in\mathcal S(\nu)
+ \quad\Longleftrightarrow\quad
+ Q_{23}\in\mathcal S(\nu_{23}).
+\]
+More precisely, the infimal total-variation distance to a target $Q$
+equals the infimal two-party distance to $Q_{23}$. Consequently
+three-party positive-gap NIS for these sources reduces to two-party
+positive-gap NIS, with a computable sample bound.
+\end{theorem}
+\begin{proof}
+Marginalization gives the necessary inequality: every three-party
+protocol induces a two-party protocol for its leaf marginal, and
+total variation cannot increase under marginalization.
+
+For the reverse inequality, take any finite leaf protocol with law
+$R_{23}$. It may use private output coins. We can replace those coins
+to arbitrary accuracy by deterministic functions of fresh leaf source
+blocks, using disjoint blocks for the two leaves. The hub sees both
+blocks, because both leaf observations are deterministic functions of
+its observation. Thus the hub can reconstruct the two realized leaf
+outputs after these replacements.
+
+Here are explicit bounds for this coin replacement. For a finite
+nonconstant marginal $\mu_i$, let $p_i<1$ be its largest atom.
+A deterministic quantile partition of words in $\mathcal X_i^\ell$
+produces an approximately uniform variable on $\{1,\ldots,M\}$ with
+total-variation error at most $M p_i^\ell$.
+First round each row of a leaf's stochastic response table to a
+simplex table of denominator $M$; its rowwise error is at most
+$(k_i-1)/M$. Then use the approximate uniform variable to sample the
+rounded row. For every prescribed tolerance, choose $M$ and then
+$\ell$ effectively to make both errors small. Blocks used by the two
+leaves are disjoint and disjoint from the original protocol block,
+so the replacement coins are independent of each other and of the
+protocol inputs. The unused party ignores each such block.
+
+Define a conditional distribution $q(u_1\mid u_2,u_3)$ from the
+target $Q$, choosing any distribution when $Q_{23}(u_2,u_3)=0$.
+The hub, knowing the realized pair $(u_2,u_3)$, samples $u_1$ from
+this conditional law using its own private randomness.
+If $\widetilde R_{23}$ is the leaf law after coin replacement, the
+resulting full law is
+\[
+ \widetilde R(u_1,u_2,u_3)
+ =q(u_1\mid u_2,u_3)\widetilde R_{23}(u_2,u_3),
+\]
+and direct summation gives
+$\operatorname{TV}(\widetilde R,Q)
+=\operatorname{TV}(\widetilde R_{23},Q_{23})$.
+Taking arbitrarily accurate coin replacement and then infima proves
+the claimed equality of distances.
+
+The two-party sample bound is computable. If the leaf source has a
+nonconstant common component, the leaves can simulate every desired
+joint leaf law from a common approximate uniform coin. Otherwise its
+maximal correlation is below one, and ordinary smoothing followed by
+the positive-unital energy compression gives a computable
+bound without an invariance principle. Add the explicit coin blocks
+above to obtain a three-party bound.
+\end{proof}
+
+\paragraph{Private extensions that really can be removed.}
+The same reduction holds for a source locally equivalent to the hub
+source $( (A,B),A,B )$ by adding conditionally independent private
+observations. One sufficient, directly checkable form is
+\[
+ X_1=(A,B,R_1),\quad X_2=(A,R_2),\quad X_3=(B,R_3),
+\]
+\[
+ \nu(r_1,r_2,r_3\mid a,b)
+ =\nu_1(r_1\mid a,b)\nu_2(r_2\mid a)\nu_3(r_3\mid b).
+\]
+The reduced source is obtained by discarding the $R_i$. Conversely
+each player can generate its $R_i$ locally from its retained variables
+and private coins, and the displayed factorization guarantees the
+correct joint law. Hence the attainable sets are equal. This condition
+does not permit discarding arbitrary private residual observations:
+those can carry additional correlation between the leaves or with the
+hub that the labels $(A,B)$ do not contain.
+
+\paragraph{Why nonconstant leaves are required.}
+In the stochastic model, a constant leaf observation can still produce
+a private fair coin. A hub with a constant observation cannot learn
+that coin, so it cannot in general realize an arbitrary extension of
+the leaf marginal. The theorem explicitly excludes this case.
+In the pure exactly-two-disconnected-pairs source, the two shared edge
+labels are nonconstant, so the hypothesis holds automatically.
+
+\paragraph{Constant leaves.}
+If exactly one leaf observation is constant, that leaf's output is
+independent of the other two outputs. The hub and the nonconstant leaf
+share a nonconstant variable and can approximate any joint output law.
+Thus the attainable closure consists of an arbitrary law at the
+constant leaf times an arbitrary joint law at the other two roles.
+If both leaves are constant, the attainable closure is precisely the
+set of three-fold product laws. Finite rational grids decide the
+positive-gap problem in both cases.
+
+
+\section{Uniform finite-subgroup and coset sources}
+
+This section supplies an independent proof for a further family with
+perfect correlations. It needs neither an inverse theorem nor the
+empirical-kernel dimension reduction.
+
+Let $G_1,\ldots,G_t$ be finite groups and let
+$G\le G_1\times\cdots\times G_t$ be a subgroup. The source $\nu$ is the
+uniform law on $G$. Unused local symbols may be removed, so the local
+alphabet is $H_i=\pi_i(G)\le G_i$. Put $Q=|G|$ and
+$K=\prod_i k_i$.
+
+\begin{theorem}[Uniform subgroup compression]\label{thm:uniform-subgroup}
+For $0<\delta<1$, choose any integer $D\ge1$ satisfying
+\[
+ 3K^2\,2^{Q^2-D}\le4\delta^2.
+ \tag{12.G1}
+\]
+Every output law of a local stochastic strategy using any finite number
+$n$ of samples of $\nu$ has a local stochastic approximation using $D$
+samples of the same source, with total-variation error at most $\delta$.
+In particular one may take
+\[
+ D=\max\left\{1,\,
+ Q^2+\left\lceil\log_2\frac{3K^2}{4\delta^2}\right\rceil\right\}.
+ \tag{12.G2}
+\]
+The same assertion holds for the uniform law on a fixed left or right
+coset of $G$ in $G_1\times\cdots\times G_t$.
+\end{theorem}
+\begin{proof}
+For $1\le r\le D$, let
+$p_r:G^D\to G$ be the $r$th coordinate projection.
+Let $\mathcal W_D$ be the subgroup of the finite group of all functions
+$G^D\to G$, under pointwise multiplication, generated by
+$p_1,\ldots,p_D$. Its elements are precisely the functions represented
+by finite group words in the coordinate projections and their inverses.
+This is a finite group, even when $G$ is not abelian.
+
+Every $w\in\mathcal W_D$ induces a well-defined local function
+$w_i:H_i^D\to H_i$ by evaluating any word representing $w$ in $G_i$.
+To check independence of the chosen word, take any
+$y_i\in H_i^D$ and complete each coordinate to an element of $G$.
+The two words agree on that completed point of $G^D$, and hence their
+$i$th coordinates agree. The same observation proves locality.
+
+For $y=(y_1,\ldots,y_D)\in G^D$, evaluation
+\[
+ {\rm ev}_y:\mathcal W_D\longrightarrow G,\qquad w\longmapsto w(y)
+ \tag{12.G3}
+\]
+is a group homomorphism with image
+$\langle y_1,\ldots,y_D\rangle$. A uniform element of a finite group
+pushes forward under a homomorphism to the uniform law on its image:
+each nonempty fiber is a coset of the kernel and has the same size.
+Similarly the paired evaluation at $y,y'\in G^D$ is a homomorphism
+onto the subgroup
+\[
+ \langle (y_1,y'_1),\ldots,(y_D,y'_D)\rangle\le G\times G.
+ \tag{12.G4}
+\]
+
+Let $f_i:H_i^n\to\Delta_{k_i}$ be the original responses.
+As design randomness, choose independent uniform words
+$w_1,\ldots,w_n\in\mathcal W_D$ and define
+\[
+ F_i(y_i)=
+ f_i\bigl((w_1)_i(y_i),\ldots,(w_n)_i(y_i)\bigr).
+ \tag{12.G5}
+\]
+Every realization is a legitimate local simplex-valued response.
+All words will be fixed after the argument; no shared random word
+is supplied at runtime.
+
+Fix an output cell. Let $\gamma$ be its original probability, and
+let $Z_w$ be its probability under (12.G5).
+For $Y\sim{\rm Uniform}(G)^D$, whenever its entries generate $G$,
+the words $w_j(Y)$ are independent uniform elements of $G$ conditional
+on $Y$. If
+\[
+ p_1=\Pr[\langle Y_1,\ldots,Y_D\rangle\ne G],
+\]
+then, using that every cell integrand belongs to $[0,1]$,
+\[
+ |\E_w Z_w-\gamma|\le p_1.
+ \tag{12.G6}
+\]
+For the second moment use two independent target arrays $Y,Y'$.
+Whenever the paired rows generate $G\times G$, (12.G4) shows that
+$(w_j(Y),w_j(Y'))$ are independent uniform elements of $G\times G$
+as $j$ varies. Thus the two synthetic old sources are independent
+copies of the original source. With
+\[
+ p_2=\Pr[
+ \langle (Y_1,Y'_1),\ldots,(Y_D,Y'_D)\rangle\ne G\times G],
+\]
+we obtain
+\[
+ |\E_w Z_w^2-\gamma^2|\le p_2,\qquad
+ \E_w(Z_w-\gamma)^2\le p_2+2p_1\le3p_2.
+ \tag{12.G7}
+\]
+The last inequality holds because generating $G\times G$ implies
+generating $G$ under the first coordinate projection.
+
+A failure to generate $G\times G$ means that all $D$ paired rows lie
+in some proper subgroup. Every proper subgroup of a finite group
+has index at least two, because its disjoint cosets partition the
+group. There are at most $2^{Q^2}$ subgroups of $G\times G$, since
+each is a subset of its $Q^2$ elements. A union bound therefore gives
+\[
+ p_2\le 2^{Q^2}\,2^{-D}.
+ \tag{12.G8}
+\]
+Apply Cauchy--Schwarz to (12.G7), then sum over the $K$ output cells:
+\[
+ \E_w\TV(R_w,R)
+ \le \frac K2\sqrt{3\,2^{Q^2-D}}\le\delta.
+ \tag{12.G9}
+\]
+One fixed collection of words attains this error and yields the
+required $D$-sample protocol.
+
+For a left coset $g_0G$, every player translates its local symbol by
+$g_{0,i}^{-1}$ on the left to obtain a uniform subgroup sample.
+In the original responses perform the inverse translation on every
+synthetic symbol. Both operations are local and preserve all
+probabilities. Right cosets are handled by right translations.
+\end{proof}
+
+\paragraph{Effectivity and gap decision.}
+The bound (12.G1) can be found using exact integer and rational arithmetic.
+The finite group $\mathcal W_D$ is also effective if an explicit
+description is wanted: list functions $G^D\to G$ and close the
+coordinate projections under pointwise multiplication and inverse.
+The decision algorithm does not need the original responses or their
+word witnesses. It enumerates a sufficiently fine rational grid of
+simplex response tables on the fixed $D$-sample input spaces.
+If a table entry is rounded by rounding the first $k_i-1$ components
+down to multiples of $1/M$ and placing the remaining mass in the last
+component, its row changes by at most $(k_i-1)/M$ in total variation.
+The joint law changes by at most $\sum_i(k_i-1)/M$, by coupling the
+local output samplers and taking a union bound.
+Consequently, for a rational target law and a positive rational
+$\varepsilon$, under the promise that the infimal target distance is
+at most $\varepsilon$ or at least $2\varepsilon$, use compression
+tolerance $\varepsilon/8$, a grid with rounding error at most
+$\varepsilon/8$, and accept if a table has exact rational distance
+below $3\varepsilon/2$. In the first case an original law can be
+chosen within $\varepsilon+\varepsilon/8$, so compression and
+rounding produce distance below $11\varepsilon/8$.
+In the second case every enumerated strategy has distance at least
+$2\varepsilon$. The search terminates and distinguishes the cases.
+
+\begin{corollary}
+Uniform finite-field linear-subspace sources, and their affine
+translates, have decidable positive-gap NIS. In particular this holds
+for the uniform $t$-party parity source on
+$\{x\in\mathbb F_2^t:\sum_i x_i=0\}$.
+\end{corollary}
+\begin{proof}
+A linear subspace is a subgroup of the additive finite product group,
+and an affine translate is a coset. The parity relation defines a
+linear subspace.
+\end{proof}
+
+For uniform parity the separate Fourier-threshold argument gives
+another explicit sample bound and a direct positive conditional-
+expectation compression. Both proofs are independent of the global
+inverse theorem used for general pairwise-connected sources.
+
+\paragraph{Polynomial certificates for a fixed subgroup source.}
+Fix the source group $G$ and the number of parties. If the rational
+target is given by its explicit $K$-entry probability table, the
+construction above uses
+$D=O_G(\log K+\log(1/\varepsilon))$ samples. Take a rational grid
+positive integer denominator
+$M\ge \max\{1,8\sum_i(k_i-1)/\varepsilon\}$.
+The certificate consists of the local simplex tables on $H_i^D$,
+with denominator $M$. Its size is polynomial in $K$ and
+$1/\varepsilon$: the number of entries is
+$\sum_i k_i|H_i|^D$, and each entry has $O(\log M)$ bits.
+The verifier sums over the $Q^D$ equiprobable source arrays,
+computes the induced joint law by exact rational arithmetic, and
+tests whether its distance from the target is below
+$3\varepsilon/2$. This takes polynomial time in the certificate
+length and target bit length. The preceding completeness and
+soundness argument proves that fixed-source Gap-NIS for this class
+has polynomial certificates whenever the promised accuracy gap is
+at least inverse polynomial in the input length. This statement is
+about the fixed subgroup source and does not assert membership in
+NP for arbitrary sources or binary-encoded exponentially small gaps.
+
+
+\section{A Fourier sample bound for uniform parity sources}
+
+Fix $t\ge3$ and let $\nu$ be uniform on
+$\{(x_1,\ldots,x_t)\in\mathbb F_2^t:\sum_i x_i=0\}$.
+Thus $X_1,\ldots,X_{t-1}$ are independent uniform bits and
+$X_t=\sum_{i<t}X_i$. Every party-versus-rest maximal correlation is one,
+although every proper marginal is a product distribution.
+
+Suppose local stochastic responses $f_i:\mathbb F_2^n\to\Delta_{k_i}$
+generate an output law $R$, and put $K=\prod_i k_i$. For
+$s\in\mathbb F_2^n$, write
+\[
+ v_i(s)=\bigl(\widehat f_{i,a}(s)\bigr)_{a\in[k_i]},\qquad
+ b_i(s)=\|v_i(s)\|_2.
+\]
+Parseval and the simplex property give
+\[
+ \sum_s b_i(s)^2=\mathbb E\sum_a f_{i,a}^2\le1.
+\]
+For $\tau>0$, let $H$ consist of every frequency for which
+$b_i(s)>\tau$ for at least one player. Then $|H|\le t/\tau^2$.
+Let $V$ be the linear span of $H$ over $\mathbb F_2$, with dimension $r$,
+and choose a linear map $L:\mathbb F_2^n\to\mathbb F_2^r$ whose rows form
+a basis of $V$. Define the compressed response
+\[
+ F_{i,a}(z)=\mathbb E[f_{i,a}(X)\mid LX=z]
+\]
+for a uniform $X\in\mathbb F_2^n$. Conditional expectation preserves
+nonnegativity and the sum of components exactly. Moreover,
+$(LX_1,\ldots,LX_t)$ has exactly the law $\nu^{\otimes r}$, because $L$
+is surjective and respects the parity equation.
+
+Fourier orthogonality gives
+\[
+ R(a_1,\ldots,a_t)=\sum_s\prod_i\widehat f_{i,a_i}(s),
+ \qquad
+ R'(a_1,\ldots,a_t)=\sum_{s\in V}\prod_i\widehat f_{i,a_i}(s).
+\]
+Consequently
+\begin{align*}
+ 2\operatorname{TV}(R,R')
+ &\le\sum_{s\notin V}\prod_i\|v_i(s)\|_1\\
+ &\le\sqrt K\sum_{s\notin V}\prod_i b_i(s)\\
+ &\le\sqrt K\,\tau^{t-2}\sum_s b_1(s)b_2(s)
+ \le\sqrt K\,\tau^{t-2}.
+\end{align*}
+The third step holds because every frequency outside $V$ is outside $H$.
+The last is Cauchy--Schwarz and Parseval. Taking
+$\tau=(2\delta/\sqrt K)^{1/(t-2)}$ gives an error at most $\delta$ and
+\[
+ r\le \frac{t}{\tau^2}
+ =t\left(\frac{\sqrt K}{2\delta}\right)^{2/(t-2)}.
+\]
+If $r=0$, constant responses suffice. Otherwise this is a genuine strategy
+on $r$ copies of the original parity source, not on a stronger resource.
+The finite rational-table search used in Lemma~\ref{lem:sc-grid-decision} therefore proves
+gap decidability for this family as well.
+
+This argument does not remove the perfect-correlation hypothesis for an
+arbitrary finite joint source: its diagonal Fourier identity uses the
+specific single parity relation.
+
+
+\section{Independent pair-shared extensions of a compressible source}
+
+\begin{theorem}
+Let $Z=(Z_1,Z_2,Z_3)$ be a finite rational source for which uniform
+computable finite-sample approximation is known for every finite output
+alphabet vector. Let $A_{12},A_{13},A_{23}$ be independent finite random
+variables, independent also of $Z$; constant or absent edge variables
+are allowed. Give party $i$ its variable $Z_i$ and the incident edge
+variables. Then the resulting source also has uniform computable
+finite-sample approximation, and positive-gap NIS is decidable.
+In particular this applies when $Z$ is pairwise connected, and allows
+two or three disconnected pairwise marginals in the extended source.
+\end{theorem}
+\begin{proof}
+Fix a strategy on $n$ source samples and put $K=k_1k_2k_3$.
+For one nonconstant edge $e$, condition on its entire string $A_e^n$.
+Because this string is independent of all other source variables,
+the original output law is a convex combination of the conditional
+output laws, while the distributions of all remaining source variables
+stay fixed. Caratheodory's theorem in the probability simplex replaces
+this edge string by a distribution supported on at most $K$ fixed
+strings without changing the output law. Repeat for the other edges,
+always keeping their distributions independent. This sequential
+procedure preserves the law at every step.
+
+Each party now has at most $K^2$ possible incident-edge contexts.
+For every such context it has a local response function of $Z_i^n$.
+Form one enlarged local output whose coordinates give the responses
+for every context, sampling these coordinates independently
+conditionally on $Z_i^n$. This is a valid local stochastic strategy
+with output alphabet size at most $k_i^{K^2}$.
+Apply the assumed finite-sample approximation theorem to this enlarged
+strategy on the source $Z$. Marginalizing to any selected triple of
+contexts cannot increase total variation; mixing over the independent
+edge contexts also cannot increase it. Thus one compressed strategy
+works for the original, context-selected outputs.
+
+Each finite edge-seed distribution is simulated to arbitrary precision
+from fresh copies of its nonconstant edge variable. For example, if
+its largest atom is $p_e<1$, quantile binning of $\ell$ copies
+approximates any distribution on at most $K$ points with error at
+most $Kp_e^\ell$. Use disjoint fresh source blocks for different edges
+and for the compressed $Z$ strategy. These seeds are then mutually
+independent and independent of the main strategy. Both endpoints see
+the same seed; other parties ignore the block. A constant edge needs
+no seed.
+
+All alphabet sizes and all sample bounds depend only on the fixed
+source, the target output alphabet sizes, and the requested tolerance.
+They do not depend on $n$. Finite rational-table enumeration gives
+the stated gap decision algorithm.
+\end{proof}
+
+\paragraph{Scope.}
+The independence assumptions are part of the theorem. Caratheodory
+compression of one edge while retaining the other resources is not
+valid for an arbitrary correlated triple of common labels, nor when
+an edge label is correlated with the residual source. No such
+extension is claimed here.
+
+
+\section{The convention without supplied private randomness}
+When every marginal $\mu_i$ is nonconstant, local stochastic responses
+and deterministic responses have the same closure of achievable laws.
+This claim has an effective finite approximation. First round the finite
+response tables to denominator $M$. Give each party $i$ its own disjoint
+block of $L_i$ extra source samples, which the other parties ignore.
+If $\beta_i=\max_x\mu_i(x)<1$, cumulative rounding of this party's
+input words gives a seed on $[M]$ within TV
+$(M-1)\beta_i^{L_i}$ of uniform. The three seeds are independent of
+one another and of the main input block. They implement the rational
+responses with total additional error at most the sum of these three
+bounds. The $L_i$ are computably bounded at any positive accuracy.
+
+If a marginal is constant and private randomness is forbidden, that
+party's response must be a fixed output. Enumerate its finitely many
+possible outputs and restrict to these strategies throughout. Keep
+that response fixed and omit it from the regularity updates. The
+remaining compression arguments preserve this constant response, and
+the seed construction applies to the other parties. Consequently the
+same positive-gap decidability conclusion holds in this convention,
+with this restriction at constant parties. Explicitly, use
+$\varepsilon/16$ each for choosing an approximately optimal original
+strategy, compression, table rounding, and seed extraction. Their
+combined excess error is at most $\varepsilon/4$, still strictly
+below the decision threshold $3\varepsilon/2$. All four tolerances
+and their corresponding finite bounds are computable.
+
+
+\part{Reductions with an external inverse-theorem input}
+\noindent
+The reductions in this part retain a mathematical dependency on the
+global inverse theorem stated below. Its statement is included, and
+the support adaptation is verified, but its full analytic proof is
+not reproduced. The internal auxiliary results from Part I do not
+remove that dependency. In particular, the term \emph{complete reduction}
+below describes the deduction from this stated input, not a
+self-contained proof of the input itself.
+
+
+\section{Pairwise-connected sources: complete reduction}
+\paragraph{Scope.}
+Let $\nu$ be a rational distribution on finite
+$\mathcal X_1\times\mathcal X_2\times\mathcal X_3$, with positive marginal
+atoms after removing unused symbols. Assume that each of the three
+bipartite marginal support graphs is connected. Equivalently,
+$\rho(X_i;X_j)<1$ for every $i\ne j$, with the usual zero convention for a
+constant variable. No assumption is made on $\rho(X_i;X_{-i})$; these three
+numbers may all equal one.
+
+\begin{theorem}\label{thm:main}
+For every finite output alphabet vector $(k_1,k_2,k_3)$ and rational
+$0<\delta<1$, there is a computable integer
+$N=N(\nu,k_1,k_2,k_3,\delta)$ such that every joint output law of a local
+stochastic strategy using any finite number of independent $\nu$ samples
+is within total variation $\delta$ of a strategy using at most $N$
+samples of the same source. Consequently the usual positive-gap
+non-interactive simulation problem is decidable for this class of sources.
+The proof uses no invariance principle.
+\end{theorem}
+
+Write $\mu_i$ for the marginal distributions, $K=k_1k_2k_3$, and
+$\beta=\min_{x\in\supp\nu}\nu(x)>0$.
+For a complex-valued function on a product probability space define
+\[
+ \I(f)=\sum_{j=1}^n\|f-\E_jf\|_2^2
+       =\frac12\sum_{j=1}^n\E|f(X)-f(X^{(j)})|^2,
+\]
+where $\E_j$ averages coordinate $j$ and $X^{(j)}$ independently resamples
+that coordinate. Orthogonal product decomposition gives
+$\I(f)=\sum_S|S|\|f_S\|_2^2$.
+Viewing a local function as a function of the full independent source
+rows leaves its norm and energy unchanged.
+
+\paragraph{Inputs.}
+We use the following quantitative inverse theorem and the established
+energy version of the positive-unital dimension reduction.
+
+\begin{theorem}[Bhangale--Khot--Liu--Minzer, VI, Theorem 1]
+\label{thm:inverse}
+For a fixed finite pairwise-connected three-party source and every
+$\eta>0$, there are effective $d\in\mathbb N$ and $c>0$ such that:
+if $f_1,f_2,f_3$ are complex $1$-bounded functions and
+$|\E_{\nu^n} f_1f_2f_3|>\eta$, then the designated function $f_i$
+has correlation at least $c$ with $LP$, where
+\[
+ \deg L\le d,\qquad \|L\|_2\le1,\qquad
+ P(x)=\prod_{j=1}^n p_j(x_j),\qquad |p_j(a)|=1.
+\]
+The assertion may be applied after permuting the three roles.
+\end{theorem}
+The source is \emph{On Approximability of Satisfiable $k$-CSPs: VI},
+ECCC TR24-191, Theorem 1:
+\url{https://eccc.weizmann.ac.il/report/2024/191/download/}.
+Here effective means that upper and lower parameter bounds are extracted
+from the quantitative proof, not just from the asymptotic notation in
+the theorem statement. That proof uses finite support-path constructions
+and quantitative iteration and restriction arguments. Given a rational
+source and a rational accuracy, these parameter choices give computable
+bounds for $d$ and a positive rational lower bound for $c$. We do not
+claim particular numerical values for the exponents suppressed in the
+published statement.
+
+\begin{lemma}[Positive-unital energy compression]\label{lem:hash}
+For any fixed finite $t$-party source, any $E<\infty$ and $\epsilon>0$,
+there is an effective $D=D(\nu,\mathbf k,E,\epsilon)$ and oblivious
+random local positive unital linear maps $\Phi_{i,h}$ from $n$ samples
+to $D$ samples of the same source such that, for any simplex-valued
+responses $F_i$ with $\I(F_{i,a})\le E$,
+\[
+ \E_h\,\TV\left(
+   \big(\E_{\nu^n}\prod_iF_{i,a_i}\big)_{\mathbf a},
+   \big(\E_{\nu^D}\prod_i\Phi_{i,h}F_{i,a_i}\big)_{\mathbf a}
+ \right)\le\epsilon.
+\]
+The map distribution is independent of the selected responses.
+The estimate can therefore be integrated over any independent,
+correlated parameter $Z=(Z_1,\ldots,Z_t)$ when each $F_{i,Z_i}$ has
+the same energy bound; one fixed $h$ attains the averaged error.
+\end{lemma}
+
+For reference, if $\alpha$ is the smallest positive marginal atom and
+$Q=|\supp\nu|$, the established empirical-kernel estimate is
+\[
+ \E_h|Z_h-\gamma|^2\le
+ \frac{2(Q-1)^2+C_\nu^2E^2}{D},\qquad
+ C_\nu^2=\frac{(t+1)^2(3^t-1-2t)^2Q}{16\alpha^2}.
+\]
+Hence one can take
+$D\ge K^2(2(Q-1)^2+C_\nu^2E^2)/(4\epsilon^2)$ and $D\ge2$.
+This is the bounded-input proof of the positive-unital
+dimension reduction, with total influence in place of degree.
+The empirical-kernel proof is supplied in Section~\ref{app:energy}.
+No maximal-correlation hypothesis enters
+this lemma.
+
+\paragraph{Elementary energy facts.}
+For an $L$-Lipschitz map $H$ on a Euclidean domain,
+\[
+ \I(H(f_1,\ldots,f_s))\le L^2\sum_{\ell=1}^s\I(f_\ell).
+ \tag{16.1}
+\]
+Complex inputs are regarded as two real coordinates. For $|f_\ell|\le1$,
+\[
+ \I\left(\prod_{\ell=1}^s f_\ell\right)
+ \le s\sum_{\ell=1}^s\I(f_\ell).
+ \tag{16.2}
+\]
+Both follow directly from the resampling formula. Radial clipping to
+a closed complex disk is $1$-Lipschitz, and consequently clipping a
+degree-$d$, unit-$L^2$ function gives energy at most $d$.
+
+\begin{lemma}[Positive structured regularity]\label{lem:regularity}
+Every local simplex response $f_i$ admits a replacement $G_i$ such that,
+for each output $a$,
+\[
+ \sup_{|u_j|\le1,\ j\ne i}
+ \left|\E_{\nu^n}(f_{i,a}-G_{i,a})\prod_{j\ne i}u_j\right|\le\eta.
+ \tag{16.3}
+\]
+Moreover $G_i=H_i(B_i,P_i)$, where $B_i$ is a computably bounded family
+of complex $1$-bounded functions with computably bounded total energy,
+$P_i$ is a computably bounded family of unit-modulus product functions,
+and $H_i$ is a simplex-valued Lipschitz map on the corresponding closed
+complex disks, with an effective Lipschitz bound.
+All bounds are independent of $n$ and the original strategy.
+\end{lemma}
+\begin{proof}
+Start with the uniform response $G_i$. Obtain $d,c$ from the inverse
+theorem, decrease $c$ to at most one, and put $M=4/c$,
+$\gamma=c/(2M)$. If (16.3) fails for component $a$, apply the inverse theorem
+to $r=f_{i,a}-G_{i,a}$. It gives $L,P$ with
+$|\langle r,LP\rangle|\ge c$, with conjugation absorbed in the factors.
+For radial clipping $L_M$ at radius $M$,
+\[
+ |\langle r,P(L-L_M)\rangle|
+ \le \E|L|1_{\{|L|>M\}}\le1/M.
+\]
+Choose a constant phase so that
+$q=\operatorname{Re}(\zeta P L_M/M)$ satisfies $|q|\le1$ and
+$\langle r,q\rangle\ge\gamma$. Update pointwise by
+\[
+ G_i^{\rm new}=\Proj_{\Delta_{k_i}}(G_i+\gamma q e_a).
+ \tag{16.4}
+\]
+The potential $\E\|f_i-G_i\|_2^2$, initially at most one, drops by at
+least $\gamma^2$ because projection is nonexpansive relative to $f_i$:
+\[
+ \E\|f_i-G_i^{\rm new}\|_2^2
+ \le \E\|f_i-G_i\|_2^2-2\gamma\langle r,q\rangle+\gamma^2\E q^2.
+\]
+There are at most $\lceil\gamma^{-2}\rceil$ updates. Each supplies
+$B=L_M/M$, with $\I(B)\le d/M^2$, and one product phase.
+The finite composition (16.4) is a simplex-valued Lipschitz function of
+these features, with an effective bound: telescope its updates and
+use $|bz-b'z'|\le|b-b'|+|z-z'|$ on the unit disks.
+More explicitly, after $s$ updates its Lipschitz constant is at most
+$\gamma\sqrt{2s}$ on the joint feature vector, by Cauchy--Schwarz.
+Thus any uniform upper bound obtained from
+$s\le\lceil\gamma^{-2}\rceil$ may be used below.
+The process terminates with (16.3).
+\end{proof}
+
+Telescoping three factors shows that (16.3) changes the joint output law
+by at most $3K\eta/2$.
+
+\begin{lemma}[Bounded-energy and phase compression]\label{lem:phase}
+Fix any finite source with any finite number of parties, finitely many
+bounded features $B_i$ with bounded total energy, finitely many
+unit-modulus product phases $P_i$, and a bound on the Lipschitz constants
+of simplex maps $H_i(B_i,P_i)$. These strategies have an effective
+uniform finite-sample approximation using the same source.
+\end{lemma}
+\begin{proof}
+Let $R$ be the total number of phases, $L\ge1$ bound the Lipschitz
+constants, and $E_B$ bound the sum of all bounded-feature energies.
+If $R=0$, apply Lemma~\ref{lem:hash} and (16.1).
+Otherwise convolve each $H_i$ in its phase variables with product
+Fejer kernels, leaving $B_i$ unchanged. The result $T_i$ remains
+simplex valued and approximates $H_i$ uniformly within any
+$\epsilon_0>0$. Choose $N\ge2$. The order-$N$ kernel on $[-1/2,1/2]$ satisfies
+$\E\theta^2\le1/(4N)$; hence an error bound is
+$\pi L\sqrt{R/N}$. In particular the mode cutoff is effective.
+Write
+\[
+ T_{i,a}(b,z)=\sum_{m_i}c_{i,a,m_i}(b)z^{m_i}.
+ \tag{16.5}
+\]
+Every coefficient has modulus at most one and is $L$-Lipschitz in $b$.
+Let $\mathcal M\subset\mathbb Z^R$ be the finite box of combined modes,
+and $J=|\mathcal M\setminus\{0\}|$.
+For any output cell and mode,
+\[
+ Q_m(X)=\prod_i c_{i,a_i,m_i}(B_i(X_i))
+ \tag{16.6}
+\]
+is bounded by one and has full-row energy at most $E_Q=tL^2E_B$.
+
+Write $P_r=\prod_jp_{j,r}(X_{i(r),j})$, with $|p_{j,r}|=1$, and set
+\[
+ U_{j,m}(x)=\prod_rp_{j,r}(x_{i(r)})^{m_r},\quad
+ W_m=\prod_jU_{j,m},\quad
+ e_m=\sum_j(1-|\E_\nu U_{j,m}|^2).
+ \tag{16.7}
+\]
+The squared norm of the degree-at-most-$q$ part of $W_m$ equals
+\[
+ \|(W_m)_{\le q}\|_2^2
+ =\Pr\left[\sum_jZ_j\le q\right],\qquad
+ Z_j\sim{\rm Bernoulli}(1-|\E U_{j,m}|^2)
+ \text{ independently}.
+ \tag{16.8}
+\]
+Indeed each unit-norm factor has a constant and a centered component;
+their tensor-product squared norms give exactly these Bernoulli weights.
+Orthogonality and the energy tail bound give
+\[
+ |\E Q_mW_m|
+ \le\sqrt{E_Q/(q+1)}+
+       \sqrt{\Pr[\sum_jZ_j\le q]}.
+ \tag{16.9}
+\]
+Exponential Markov inequality bounds the probability by
+$\exp(q-(1-e^{-1})e_m)$. Thus, for every $\tau>0$, there is an
+effective $B_0\ge1$ such that $e_m\ge B_0$ forces
+$|\E Q_mW_m|\le\tau$, uniformly in all tested coefficients.
+
+Fix a supported reference tuple $x^*$. Divide each one-coordinate
+phase by its value at the reference local symbol. Express these
+normalized values as $v_j\in\T^A$, with $\T=\mathbb R/\mathbb Z$ and
+$A=\sum_r(|\mathcal X_{i(r)}|-1)$.
+For a subset $\mathcal S\subseteq\mathcal M\setminus\{0\}$ form the
+integer matrix $A_{\mathcal S}$ encoding
+\[
+ \sum_r m_r v_{r,x_{i(r)}}=0\pmod1
+ \quad(m\in\mathcal S,\ x\in\supp\nu),
+ \tag{16.10}
+\]
+with reference-symbol variables omitted.
+There is a computable constant $C_{\mathcal S}$ with
+\[
+ {\rm dist}(v,\ker A_{\mathcal S})
+ \le C_{\mathcal S}\,{\rm dist}(A_{\mathcal S}v,0).
+ \tag{16.11}
+\]
+To see this, put the integer matrix in Smith normal form. Unimodular
+integer transformations are Lipschitz on Euclidean flat tori.
+For a nonzero diagonal entry $d$, move its coordinate to the nearest
+multiple of $1/d$, changing it by at most
+$\operatorname{dist}(dy,\mathbb Z)/d$. Leave free coordinates fixed
+and transform back. This proves (16.11), including disconnected kernels.
+Take an effective common $C\ge1$ for every subset $\mathcal S$.
+
+For a unit phase $U$,
+\[
+ 1-|\E U|^2=\frac12\sum_{x,y}\nu(x)\nu(y)|U(x)-U(y)|^2.
+ \tag{16.12}
+\]
+The terms containing $x^*$ therefore imply
+\[
+ \sum_x|U_{j,m}(x)/U_{j,m}(x^*)-1|^2\le e_{j,m}/\beta^2.
+ \tag{16.13}
+\]
+Circle distance is bounded by chord distance. If all $m\in\mathcal S$
+have $e_m\le B$, choose $v'_j\in\ker A_{\mathcal S}$ in (16.11) and set
+$a_j=v_j-v'_j$ on the torus. Then
+\[
+ \sum_{j,r,x}{\rm dist}(a_{j,r,x},0)^2
+ \le C^2\beta^{-2}\sum_{m\in\mathcal S}e_m
+ \le C^2\beta^{-2}JB.
+ \tag{16.14}
+\]
+Put $E_{j,r}(x)=e^{2\pi i v'_{j,r,x}}$ and
+$R_r=\prod_j e^{2\pi i a_{j,r,X_{i(r),j}}}$. There are deterministic
+unit constants $c_r$ such that
+\[
+ P_r=c_rR_r\prod_jE_{j,r}(X_{i(r),j}),
+ \tag{16.15}
+\]
+and the exact embeddings satisfy
+\[
+ E_{j,r}(x^*_{i(r)})=1,\qquad
+ \prod_r E_{j,r}(x_{i(r)})^{m_r}=1
+ \quad(m\in\mathcal S,\ x\in\supp\nu).
+ \tag{16.16}
+\]
+Equation (16.14) and $|e^{2\pi ia}-1|\le2\pi\,{\rm dist}(a,0)$ give
+\[
+ \sum_r\I(R_r)\le C_0B,\qquad
+ C_0=4\pi^2C^2\beta^{-2}J.
+ \tag{16.17}
+\]
+
+Let $M_*=\max_{m\in\mathcal M}\|m\|_2^2$ and choose effectively
+$F>1+C_0M_*$. Of the $J+1$ intervals
+$(F^sB_0,F^{s+1}B_0)$, $0\le s\le J$, one contains none of the $J$
+nonzero-mode energies. Let $B$ be its lower endpoint and set
+$\mathcal S=\{m:e_m\le B\}$, excluding mode zero when forming the matrix.
+Every remaining mode has $e_m\ge FB\ge B_0$. Perform the rounding above.
+For each high mode $m$, some coordinate $j$ has a nonconstant phase
+\[
+ V_{j,m}(x)=\prod_r E_{j,r}(x_{i(r)})^{m_r}.
+ \tag{16.18}
+\]
+Otherwise all these phases, being one at $x^*$, would be identically
+one. The original mode would contain only residual phases up to
+constants; (16.14), the bound on circle chords, and Cauchy--Schwarz give
+$e_m\le C_0\|m\|_2^2B<FB$, a contradiction.
+The low threshold obeys the effective bound $B\le F^JB_0$.
+
+Choose one witness $j(m)$ for each high mode, using a separate block
+of fresh source samples for each witness. If $V$ is a nonconstant
+unit phase on the support, then
+\[
+ \lim_{L_0\to\infty}
+ \E_{c\ {\rm uniform\ on}\ [-L_0,L_0]\cap\mathbb Z}
+       |\E_\nu V^c|^2
+ =\Pr[V(X)=V(X')]\le1-2\beta^2.
+ \tag{16.19}
+\]
+Expand the square and use the Cesaro mean of powers of a nontrivial
+unit complex number. The last bound uses two distinct supported
+phase values, each having probability at least $\beta$.
+For a sufficiently large finite multiplier range, the expectation
+is at most $1-\beta^2$ for all the finitely many witness conditions.
+For every fresh row choose an independent integer multiplier from
+that range, as design randomness only. In each witness block, multiply
+the corresponding local phases $E_{j(m),r}$ raised to these multipliers,
+and multiply the results over blocks to obtain $Z_r$.
+Every low mode has $Z^m=1$ identically. If each block has $D_0$ rows,
+then
+\[
+ \E_{\rm design}\sum_{\text{high }m}|\E Z^m|^2
+ \le J(1-\beta^2)^{D_0}.
+ \tag{16.20}
+\]
+Indeed the mode's own witness block gives the displayed contraction;
+all other blocks have Fourier coefficients of modulus at most one.
+Choose effective $D_0$ making (16.20) at most $\tau^2$, then fix a design
+with $|\E Z^m|\le\tau$ for every high mode. At most $JD_0$ source rows
+are needed. The multiplier magnitudes may depend on the original
+phases; their magnitudes do not affect this sample bound. Their
+computation is unnecessary for the later enumeration of finite tables.
+With no high modes take all $Z_r=1$ and use no noise block.
+
+On the original $n$ rows and this independent noise block use
+\[
+ \widetilde G_i(X_i,Z_i)
+ =H_i\big(B_i(X_i),(c_rR_r(X_i)Z_r)_{i(r)=i}\big).
+ \tag{16.21}
+\]
+For low modes the original exact-embedding product is one by (16.16),
+as is the replacement noise moment, so the corresponding terms
+in (16.5) agree exactly. For high modes the original term has modulus
+at most $\tau$ by (16.9), while the replacement term has modulus at
+most $\tau$ by independence and (16.20). Each original and replacement
+response differs from its Fejer polynomial by at most $\epsilon_0$.
+Thus every output cell changes by at most
+\[
+ 2t\epsilon_0+2J\tau.
+ \tag{16.22}
+\]
+Choose $\epsilon_0$ first, giving the finite mode set, and then
+$\tau$ to make the total-variation error as small as required.
+The choices are noncircular.
+
+For every fixed noise value $z_i$, (16.21) is simplex valued and has
+per-output energy bounded by
+\[
+ E_{\rm fin}=L^2(E_B+C_0F^JB_0).
+ \tag{16.23}
+\]
+Apply the oblivious positive-unital map directly to these actual
+response functions, using the same hash distribution for every $z$.
+Integrate its expected error over the independent correlated noise
+block and fix a hash attaining the bound.
+The final local response is
+$\Phi_{i,h}[\widetilde G_i(\,\cdot\,,z_i)](y_i)$, so positivity and
+normalization hold exactly. It uses $D$ main rows and at most $JD_0$
+noise rows. Every parameter in the sample bound is effective and
+independent of $n$. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $\eta$ with $3K\eta/2\le\delta/4$ and use
+Lemma~\ref{lem:regularity}. Apply Lemma~\ref{lem:phase} with error
+at most $\delta/4$ for replacing exact phases and $\delta/4$ for
+the positive-unital compression. The total error is less than
+$\delta$. Pad all feature and parameter counts to their uniform
+effective bounds; the construction gives a computable uniform $N$.
+
+For gap decidability let the target distribution be rational and let $d_\infty$ be the infimum target distance
+over all finite strategies. Given the promise
+$d_\infty\le\varepsilon$ or $d_\infty\ge2\varepsilon$, use the sample
+bound with $\delta=\varepsilon/8$. Enumerate all response tables on
+these fixed finite input spaces with simplex entries of denominator
+$M$, taking $M\ge8\sum_i(k_i-1)/\varepsilon$ (and $M\ge1$).
+Rowwise rounding changes the joint law by at most $\varepsilon/8$.
+All output probabilities and distances are rational and can be
+evaluated exactly. Accept if some table has distance below
+$3\varepsilon/2$. In the YES case choose an original strategy
+within $\varepsilon+\varepsilon/8$, then compress and round; its
+distance is below $11\varepsilon/8$. In the NO case every table
+has distance at least $2\varepsilon$. The finite search terminates.
+\end{proof}
+
+\paragraph{Limits of the statement.}
+This proves the theorem for every pairwise-connected triple, including
+perfect correlation across any or all player--coalition cuts.
+It does not by itself cover a triple with a disconnected pairwise
+marginal graph. The inverse theorem has its stated pairwise-connected
+hypothesis; shared randomness available only to a pair does not
+permit treating that pair as a communicating player.
+
+
+
+
+\section{The designated-player inverse needs only incident connectivity}
+The proof of Theorem 1 of Bhangale--Khot--Liu--Minzer, VI, yields the
+following slightly stronger designated-player formulation. Let $\nu$ be
+a finite distribution on $X\times Y\times Z$. Assume only that its
+$XY$ and $XZ$ marginal support graphs are connected. If bounded
+$f(X^n),g(Y^n),h(Z^n)$ have correlation at least $\eta>0$, then $f$
+correlates with $LP$, where $L$ has bounded degree and unit $L^2$ norm
+and $P$ is a unit-modulus coordinate product. The degree and correlation
+bounds depend effectively on $\nu,\eta$, not on $n$. Connectivity of
+the opposite $YZ$ graph is unnecessary for this designated conclusion.
+
+\paragraph{Verification of the proof's support hypotheses.}
+The path-trick lemma (VI, Lemma 3.9) holds for every source, without a
+connectivity assumption. Choose its orientation so that the designated
+endpoint function $f$ is retained in each of the first two applications.
+
+First perform a sufficiently long $Y$-path trick, which walks on the
+$XZ$ marginal graph and replaces $Y$ by a finite word alphabet $Y^+$.
+The connectedness of $XZ$ makes the resulting $XZ$ marginal full.
+The new $XY^+$ marginal is connected: every old symbol $y$ occurs as
+the constant word $(y,\ldots,y)$, and every old $XY$ edge remains as an
+edge to that constant word. Hence all $X$ vertices and all constant
+words are in one component. Every other valid word has at least one
+neighbor in $X$, so it is in that same component.
+
+Second perform a sufficiently long $Z$-path trick on this connected
+$XY^+$ graph. Its new $XY^+$ marginal is full. Every supported tuple
+$(x,y,z)$ from the preceding stage remains supported as
+$(x,y,(z,\ldots,z))$.
+
+Third perform the $X$-path trick with the parameter $r=2$ used in VI.
+For any $a,b\in X$, choose an old $z$ and $y_a,y_b$ such that
+$(a,y_a,z)$ and $(b,y_b,z)$ were supported after the first stage; this
+is possible because that stage made $XZ$ full. After the second stage
+there is some $z'$ with $(a,y_b,z')$ supported because $XY^+$ is full.
+Writing $\vec z=(z,\ldots,z)$, the two length-three paths
+\[
+ y_b\longrightarrow z'\longrightarrow y_b\longrightarrow\vec z,
+ \qquad
+ y_b\longrightarrow\vec z\longrightarrow y_a\longrightarrow\vec z
+\]
+have respective $X$-labels $(a,a,b)$ and $(b,a,a)$ and share their
+endpoints. This is exactly VI, Lemma 3.10, the support-symmetry input
+needed for its swap-norm argument.
+
+The rest of VI, Theorem 7 derives large swap norm for random restrictions
+of the designated $f$ from this symmetry. The swap-norm inverse theorem
+and restriction-to-global inverse theorem are one-function statements
+and impose no further source-connectivity hypotheses. Consequently
+their subsequent combination proves the formulation above.
+
+This does not regularize the other two players when they share a
+nonconstant common variable. In particular it does not contradict the
+shared-addressing obstruction to a relative inverse theorem.
+
+
+\section{Positive multigauge regularity for a single disconnected pair}
+Let $C$ be the maximal common variable of $X_1,X_2$. In every positive
+$C=c$ fiber the bipartite support graph is connected. Fix a computable
+$r<1$ bounding the maximal correlations of these conditional pair
+sources. For a local function define conditional-coordinate energy by
+\[
+ \mathcal E_i^C(f)=\sum_j\|f-\mathbb E[f\mid C^n,X_{i,[n]\setminus j}]\|_2^2.
+\]
+Write $S_{i,\theta}^C$ for the product positive-unital refresh operator
+which retains each coordinate with probability $\theta$ and otherwise
+resamples it from $\mu_i(\cdot\mid C_j)$. It fixes the entire common
+string $C^n$. Conditional on that string, ordinary orthogonal product
+decomposition applies, with the same eigenvalues $\theta^{|S|}$.
+
+\subsection*{Conditional mixed refresh}
+If $|h|,|g|,|Q|\le1$, with $h$ local to player 1, $g$ local to player 2,
+and $Q$ any function of the full source rows with energy at most $E$,
+then for $0<u,w<1$,
+\[
+ |\mathbb E[(I-S_{1,1-u}^C)h\,gQ]|
+ \le\frac{2u}{w(1-r^2)}+2\sqrt{wE}.\tag{18.1}
+\]
+Here is a direct proof. Let $P_j$ condition a full-row function on
+$X_{2,j}$ and all other full rows, and put
+$R=\prod_j((1-w)I+wP_j)$. It is self-adjoint and commutes with
+multiplication by every player-2 function. On the conditional-mean-zero
+part of a player-1 coordinate, its norm is at most $q$, where
+\[
+ q^2=(1-w)^2+(2w-w^2)r^2.
+\]
+The conditional product decomposition, followed by integration over
+$C^n$, gives
+\[
+ \|R(I-S_{1,1-u}^C)h\|_2
+ \le\sup_{\ell\ge1}(1-(1-u)^\ell)q^\ell
+ \le\frac{u}{1-q}\le\frac{2u}{w(1-r^2)}.
+\]
+Also $\|(I-R)Q\|_2^2\le w\sum_j\|(I-P_j)Q\|_2^2\le wE$.
+For $d=(I-S_{1,1-u}^C)h$, self-adjointness and commutation give
+\[
+ \mathbb E[dgQ]=\mathbb E[(Rd)gQ]+\mathbb E[dg(I-R)Q].
+\]
+Cauchy--Schwarz proves (18.1); its factor 2 in the second term is harmless.
+The same statement holds with players 1 and 2 interchanged.
+
+\subsection*{Near-unit pair operators produce simultaneous exact gauges}
+Fix finitely many coordinate-product phases $P_{3,\ell}$ at player 3
+and a finite set of modes $m\in\mathbb Z^s$. At input coordinate $j$
+write $p_{j,m}(X_3)=\prod_\ell p_{j,\ell}(X_3)^{m_\ell}$.
+For each $c$, let $s_{j,m}(c)\le1$ be the norm of the bilinear form
+\[
+ (f,g)\longmapsto\mathbb E[f(X_1)g(X_2)p_{j,m}(X_3)\mid C=c]
+\]
+on the two conditional $L^2$ unit balls. Put
+$\kappa_{j,m}=\mathbb E_Cs_{j,m}(C)$ and
+$e_m=\sum_j(1-\kappa_{j,m})$.
+Suppose a finite collection $\mathcal L$ of modes satisfies $e_m\le B$.
+
+Before rounding, the following estimate discards all large-defect
+modes. If $|f_1|,|f_2|,|Q|\le1$ and $\mathcal E(Q)\le E$, then
+\[
+ |\mathbb E[f_1f_2QP_3^m]|
+ \le \exp(-v e_m)+\sqrt{vE}\qquad(0<v<1).\tag{18.2a}
+\]
+Indeed, conditional on $C^n$, the bilinear operator tensorizes, so
+the same expectation without $Q$ is at most $\prod_j\kappa_{j,m}$.
+Replace $Q$ by the full-row refresh $T_{1-v}Q$. The $L^2$ error is at
+most $\sqrt{v\mathcal E(Q)}$. This refresh is the average of
+$\mathbb E[Q\mid X_S]$, where each full row is retained in $S$ with
+probability $1-v$. After conditioning on the retained rows, the
+remaining restrictions of $f_1,f_2$ are still bounded by one, and the
+remaining rows still have independent law $\nu$. Their bilinear
+bound is $\prod_{j\notin S}\kappa_{j,m}$. Averaging $S$ gives
+$\prod_j(1-v+v\kappa_{j,m})\le e^{-ve_m}$, proving (18.2a).
+For example, $v=\tau^2/[4(E+1)]$ and
+$B=v^{-1}\log(2/\tau)$ ensure that every mode with $e_m\ge B$ has
+weighted correlation at most $\tau$.
+
+For each $(j,m,c)$ choose maximizing unit vectors $f,g$, rotating a
+constant phase so their bilinear correlation is $s=1-\epsilon$.
+Let $a=\mathbb E|f|$ and $b=\mathbb E|g|$ in that fiber. Maximal
+correlation and Cauchy--Schwarz imply
+\[
+ s\le\mathbb E|f||g|
+ \le ab+r\sqrt{1-a^2}\sqrt{1-b^2}
+ \le r+(1-r)(a^2+b^2)/2.
+\]
+Thus $\||f|-1\|_2^2,\||g|-1\|_2^2\le4\epsilon/(1-r)$.
+Normalize $f,g$ to unit phases $a_1,a_2$ (arbitrary phases at zeros).
+The triangle inequality in $L^2$, applied to
+$f(X_1)p_{j,m}(X_3)-\overline{g(X_2)}$, gives
+\[
+ \mathbb E[|a_1(X_1)a_2(X_2)p_{j,m}(X_3)-1|^2\mid C=c]
+ \le C_r\epsilon,\tag{18.2}
+\]
+where, for example, $C_r=30/(1-r)$ is safe. Averaging the fibers makes
+the right side $C_r(1-\kappa_{j,m})$. Since $C$ is locally known to
+both endpoints, $a_1,a_2$ are genuine one-coordinate local phases.
+
+Round these approximate phase equations \emph{simultaneously} for all
+$m\in\mathcal L$. At coordinate $j$, use variables for the auxiliary
+phases $a_{1,j,m},a_{2,j,m}$ and the original basic phases $p_{j,\ell}$.
+For every supported source tuple and every low mode impose the integer
+torus equation
+\[
+ q_{1,j,m}(X_1)q_{2,j,m}(X_2)
+       \prod_\ell q_{3,j,\ell}(X_3)^{m_\ell}=1.\tag{18.3}
+\]
+Smith normal form gives a computable global squared-distance bound to
+this torus kernel by the sum of squared equation errors. The minimum
+positive full-source atom converts the weighted errors (18.2) to unweighted
+matrix-row errors. Therefore the rounded phases can be chosen so that
+\[
+ \sum_{j,\ell}\mathbb E|p_{j,\ell}(X_3)/q_{3,j,\ell}(X_3)-1|^2
+ \le C_{\nu,\mathcal L}\sum_{m\in\mathcal L}e_m
+ \le C_{\nu,\mathcal L}|\mathcal L|B.\tag{18.4}
+\]
+Define
+\[
+ R_{3,\ell}=\prod_jp_{j,\ell}/q_{3,j,\ell},\qquad
+ A_{i,m}=\prod_j\overline{q_{i,j,m}}\quad(i=1,2).
+\]
+Then (18.3) gives the exact identity
+\[
+ P_3^m=A_{1,m}A_{2,m}R_3^m\qquad(m\in\mathcal L),\tag{18.5}
+\]
+and (18.4) bounds the sum of the ordinary energies of the basic residual
+phases $R_{3,\ell}$. Consequently every $R_3^m$ in the finite mode set
+has a uniform ordinary-energy bound. In particular, if $Q_m$ is bounded
+and has bounded ordinary energy, so does $Q_mR_3^m$.
+
+\subsection*{Positive projected-gradient regularity with these gauges}
+Fix any finite family of product gauges $A_{i,m}$ and full-row tests
+$Q'_m$ with $|Q'_m|\le1$ and $\mathcal E(Q'_m)\le E_*$. For any player-1
+simplex response $f_1$ and $\eta\in(0,1)$, there is a replacement $G_1$
+such that for every output $a$, mode $m$, and bounded player-2 function
+$g$,
+\[
+ |\mathbb E[(f_{1,a}-G_{1,a})A_{1,m}gA_{2,m}Q'_m]|\le\eta.\tag{18.6}
+\]
+Moreover $G_1$ is a computably Lipschitz simplex-valued function of
+finitely many bounded features of bounded \emph{conditional} energy
+and the finitely many product gauges $A_{1,m}$.
+
+Choose $w=\eta^2/(256(E_*+1))$ and
+$u=\eta w(1-r^2)/16$. Inequality (18.1) is then at most $\eta/2$.
+Start $G_1$ at the uniform simplex point. If (18.6) fails, put
+$h=(f_{1,a}-G_{1,a})A_{1,m}$. Mixed refresh gives
+$\|S_{1,1-u}^Ch\|_2\ge\eta/2$. Set
+\[
+ b=(S_{1,1-u}^C)^2h,\qquad
+ q=\operatorname{Re}(\overline{A_{1,m}}b).
+\]
+Both are bounded by one, and, because the residual is real,
+\[
+ \mathbb E[(f_{1,a}-G_{1,a})q]
+ =\|S_{1,1-u}^Ch\|_2^2\ge\eta^2/4.
+\]
+The positive refresh gives
+$\mathcal E_1^C(b)\le1/u$. Update
+\[
+ G_1\leftarrow\operatorname{Proj}_{\Delta_{k_1}}
+             (G_1+(\eta^2/4)q e_a).
+\]
+The squared $L^2$ distance to $f_1$, initially at most one, decreases
+by at least $\eta^4/16$. Thus at most $\lceil16\eta^{-4}\rceil$ updates
+are required, yielding (18.6). The finite composition is a simplex map
+with a computable Lipschitz modulus, exactly as in ordinary projected
+regularity. The analogous construction applies to player 2. Since
+(18.6) is uniform over the other player's bounded function, the two
+replacements may be telescoped safely.
+
+\subsection*{Complete entry from arbitrary three-party strategies}
+Suppose that the $13$ and $23$ support graphs are connected; the $12$
+graph may be disconnected. The designated-player form of the
+Bhangale--Khot--Liu--Minzer VI inverse theorem applies to player 3:
+only its two incident support graphs are needed. Positive projected
+regularity using that theorem replaces $f_3$ by
+$G_3=H_3(B_3,P_3)$, with boundedly many ordinary-energy features
+$B_3$, boundedly many unit coordinate-product phases $P_3$, and a
+computably Lipschitz simplex map $H_3$. For every output $a_3$ the
+correlation error is at most a chosen $\delta_0$, uniformly over all
+bounded local tests at the first two players.
+
+Convolve $H_3$ with a product Fejer kernel in its phase variables.
+For a chosen uniform error $\epsilon_0$, this gives the finite
+expansion
+\[
+ T_{3,a_3}(B_3,P_3)
+   =\sum_{m\in\mathcal M}Q_{a_3,m}(B_3)P_3^m,
+ \qquad |Q_{a_3,m}|\le1,\quad
+ \mathcal E(Q_{a_3,m})\le E_Q.
+\]
+Here $M=|\mathcal M|$ and $E_Q$ are computably bounded independently
+of the original sample length. Choose $\tau>0$, take $B$ as after
+(18.2a), and call $m$ low when $e_m\le B$.
+The zero mode has the trivial gauges and residual equal to one.
+For the remaining low modes apply the simultaneous rounding above.
+The torus matrices range over only finitely many subsets of the fixed
+mode box; the maximum of their computable constants is therefore a
+valid uniform bound, even though the low subset depends on the input
+strategy. Equations (18.4)--(18.5) give
+\[
+ Q_{a_3,m}(B_3)P_3^m
+ =A_{1,m}A_{2,m}Q'_{a_3,m},\qquad
+ Q'_{a_3,m}=Q_{a_3,m}(B_3)R_3^m,
+\]
+with a uniform ordinary-energy bound $E_*$ for every $Q'_{a_3,m}$.
+For instance, the product energy inequality gives
+$\mathcal E(Q'_{a_3,m})\le
+2E_Q+2\|m\|_2^2\sum_\ell\mathcal E(R_{3,\ell})$.
+
+Apply the positive multigauge construction simultaneously to the
+finite family of tests indexed by $(a_3,m)$, at tolerance $\eta$,
+first at player 1 and then at player 2. The resulting simplex
+responses have the form
+\[
+ G_i=H_i(B_i,A_i)\quad(i=1,2),
+ \qquad \sum_\ell\mathcal E_i^C(B_{i,\ell})\le E_i,
+\]
+with all feature counts, energy bounds, and Lipschitz moduli
+computably bounded. For every output cell, the full replacement
+$f_1f_2f_3\mapsto G_1G_2G_3$ changes its probability by at most
+\[
+ \delta_0+2\epsilon_0+2M\eta+2M\tau.\tag{18.7}
+\]
+The first term is designated-player regularity. The second term
+comes from inserting and removing the Fejer approximation.
+Each low mode has two telescoping errors at most $\eta$; each high
+mode is at most $\tau$ for both pairs of bounded local responses
+by (18.2a). Thus (18.7) is uniform over all output cells. Choosing these
+four tolerances against the finite number of output cells gives
+arbitrarily small total-variation error.
+
+All bounds above are independent of $n$. Together with the proved
+single-pair relative phase compression and conditional-energy hash
+compression, this establishes a uniform computable finite-sample
+bound whenever the $13$ and $23$ pair graphs are connected. Indeed
+$C$ and $X_3$ then have no nonconstant common function (such a
+function would be a common function of players 1 and 3). Hence the
+hypothesis of that relative phase-compression theorem is satisfied.
+
+\paragraph{Scope of this lemma.}
+This establishes the positive multigauge regularity step and the exact
+phase alignment identities. It does not by itself turn conditional
+energy into ordinary energy, or prove the final compression of the
+two responses while preserving all their phase couplings. Those are
+separate required steps; no such lifting is assumed here.
+
+
+
+
+\section{Product-phase compression relative to one pair-common label}
+
+Let $\nu$ be a finite rational three-party source, and let
+$C=c_1(X_1)=c_2(X_2)$ be a common label of the first two players.
+Assume that $C$ and $X_3$ have no nonconstant common function; for finite
+alphabets this is equivalent to $\rho(C;X_3)<1$ after deleting unused
+symbols. This assumption follows whenever the original source has
+no nonconstant all-party common variable.
+
+For a local function at player $i=1,2$, let
+\[
+ \I_C(f)=\sum_{j=1}^n
+ \left\|f-\E[f\mid X_{i,-j},C_j]\right\|_2^2.
+ \tag{19.RP1}
+\]
+On complete rows use the analogous coordinate projections retaining
+$C_j$ and all other rows. An ordinary energy bound for a function of
+$X_3^n$ bounds this full-row relative energy as well.
+
+\begin{theorem}[Single-pair relative phase compression]
+\label{thm:relative-phase-compression}
+Suppose local responses have the form
+\[
+ G_i=H_i(B_i,P_i)\in\Delta_{k_i},
+ \tag{19.RP2}
+\]
+where all features are bounded by one, each component of $P_i$ is a
+unit-modulus product function, the feature counts and Lipschitz
+constants of the simplex maps $H_i$ are bounded, and
+\[
+ \sum_{i=1}^2\sum_\ell\I_C(B_{i,\ell})
+       +\sum_\ell\I(B_{3,\ell})\le E_B.
+ \tag{19.RP3}
+\]
+Then these strategies admit a uniform computable finite-sample
+approximation using the same source. The bounds depend only on the
+source, the indicated feature counts, energies, Lipschitz constants,
+output alphabets, and requested accuracy, and not on the original
+sample length.
+\end{theorem}
+\begin{proof}
+We adapt the already proved ordinary phase-compression argument,
+specifying the additional algebraic step completely.
+Let $R$ be the total number of product phases, indexed by $r$ with
+owner $i(r)$, and let $L$ bound the Lipschitz constants.
+When there are phase variables, choose the Fejer order at least two. Product Fejer convolution in the phase variables produces uniformly
+accurate finite trigonometric polynomials
+\[
+ T_{i,a}(b,z)=\sum_{m_i}c_{i,a,m_i}(b)z^{m_i},
+ \tag{19.RP4}
+\]
+remaining simplex valued. The coefficients are bounded by one and
+$L$-Lipschitz. If $\mathcal M\subset\mathbb Z^R$ is the finite box of
+combined modes, the coefficient
+$Q_m=\prod_i c_{i,a_i,m_i}(B_i)$ has full-row relative energy at most
+$E_Q=3L^2E_B$. Write $J=|\mathcal M\setminus\{0\}|$.
+
+For the one-coordinate phase factors set
+\[
+ U_{j,m}(x)=\prod_r p_{j,r}(x_{i(r)})^{m_r},\qquad
+ e_m=\sum_{j=1}^n
+       \E_C\operatorname{Var}(U_{j,m}(X)\mid C).
+ \tag{19.RP5}
+\]
+Decompose each full-row coordinate space into the orthogonal subspaces
+$L^2(C)$ and its orthogonal complement. Tensorizing this decomposition
+defines relative degree and gives
+\[
+ \|(W_m)_{\le q}^{\,C}\|_2^2
+ =\Pr\left[\sum_j Z_j\le q\right],\qquad
+ W_m=\prod_jU_{j,m},\quad
+ Z_j\sim{\rm Bernoulli}
+ \left(\E_C\operatorname{Var}(U_{j,m}\mid C)\right),
+ \tag{19.RP6}
+\]
+independently. This follows because every $U_{j,m}$ has norm one and
+the squared norms of its two projected components sum to one.
+Consequently
+\[
+ |\E Q_mW_m|
+ \le \sqrt{E_Q/(q+1)}
+    +\sqrt{\Pr[\sum_jZ_j\le q]}.
+ \tag{19.RP7}
+\]
+As before, the probability is at most
+$\exp(q-(1-e^{-1})e_m)$.
+Thus an effective threshold $B_0\ge1$ makes every tested weighted
+moment at most $\tau$ whenever $e_m\ge B_0$.
+
+For each value $c$ choose a supported reference row $x^c$ in its
+fiber. For a subset $\mathcal S$ of the nonzero tested modes, form the
+integer matrix encoding the local phase equations
+\[
+ \sum_r m_r(v_{r,x_{i(r)}}-v_{r,x^c_{i(r)}})=0\pmod1
+ \quad(m\in\mathcal S,\ x\in\supp\nu,\ C(x)=c).
+ \tag{19.RP8}
+\]
+Its variables include all local phase values. Smith normal form gives
+a computable global torus error bound to its kernel. Take one bound
+$C_*$ valid for every one of the finitely many subsets $\mathcal S$.
+Writing $\beta=\min_{x\in\supp\nu}\nu(x)>0$, the variance identity
+within fibers gives
+\[
+ \E_C\operatorname{Var}(U\mid C)
+ =\frac12\sum_c\frac1{\nu_C(c)}
+      \sum_{x,y:C(x)=C(y)=c}
+      \nu(x)\nu(y)|U(x)-U(y)|^2.
+ \tag{19.RP9}
+\]
+The terms involving $x^c$ imply
+\[
+ \sum_c\sum_{x:C(x)=c}|U(x)/U(x^c)-1|^2
+ \le\beta^{-2}\E_C\operatorname{Var}(U\mid C).
+ \tag{19.RP10}
+\]
+Here the coefficient $\nu(x)\nu(x^c)/\nu_C(c)$ is at least $\beta^2$.
+
+If $e_m\le B$ for all $m\in\mathcal S$, apply the torus error bound
+coordinate by coordinate. It produces local exact phases $E_{j,r}$
+and small residual phases $r_{j,r}=p_{j,r}/E_{j,r}$ such that each
+low mode of $E_j$ is constant within every $C$ fiber, and
+\[
+ \sum_{j,r,x}
+     {\rm dist}_{\mathbb T}
+       \bigl(\arg(r_{j,r}(x))/(2\pi),0\bigr)^2
+ \le C_*^2\beta^{-2}JB.
+ \tag{19.RP11}
+\]
+Thus, before the following gauge adjustment, every residual product
+has bounded \emph{ordinary} energy.
+
+\emph{Removing the fiber-dependent constants locally.}
+Let $\Lambda\le\mathbb Z^R$ be the integer lattice generated by
+$\mathcal S$, not its rational span.
+For each coordinate $j$, each $m\in\Lambda$, and each $c$, write
+\[
+ \prod_r E_{j,r}(x_{i(r)})^{m_r}=a_{j,m}(c)
+       \quad(C(x)=c).
+ \tag{19.RP12}
+\]
+For fixed $j,c$, this is a character of the lattice $\Lambda$.
+Fix a fiber $c_0$. Let $\pi_{12}$ project a mode onto the phase
+coordinates owned by players 1 and 2. If
+$m\in\Lambda\cap\ker\pi_{12}$, then
+\[
+ \prod_{r:i(r)=3}E_{j,r}(X_3)^{m_r}=a_{j,m}(C).
+ \tag{19.RP13}
+\]
+The left side is a function of $X_3$ and the right side is a function
+of $C$. By the hypothesis on their common information, this function
+is constant. Therefore
+$a_{j,m}(c)/a_{j,m}(c_0)=1$.
+It follows that the character
+$m\mapsto a_{j,m}(c)/a_{j,m}(c_0)$ factors through
+the subgroup $\pi_{12}\Lambda\le\mathbb Z^{R_1+R_2}$.
+Every character of a subgroup of a finitely generated free abelian
+group extends to the group with values in the circle: put the
+subgroup in Smith normal form and take the required integer roots
+in the circle.
+Hence there exist local circle values $w_{j,r}(c)$, only for roles
+1 and 2, such that
+\[
+ \prod_{r:i(r)\le2}w_{j,r}(c)^{m_r}
+   =a_{j,m}(c_0)/a_{j,m}(c)
+       \quad(m\in\Lambda).
+ \tag{19.RP14}
+\]
+Replace $E_{j,r}(x)$ by $E_{j,r}(x)w_{j,r}(C(x))$ at the first two
+roles; their common label makes these genuine local phase maps.
+No modification involving $C$ is applied to role 3.
+Now all low-mode constants are independent of $C$.
+Finally divide each local phase by its value at a single supported
+reference row in fiber $c_0$. Every low mode then equals one on the
+whole support.
+
+Denote the resulting exact phases by $\widehat E_{j,r}$ and the
+new residual products by $\widehat R_r=\prod_jp_{j,r}/\widehat E_{j,r}$.
+At roles 1 and 2 these residuals differ from the original small
+residuals only by a unit function of $C^n$ and a constant; their
+relative energies are unchanged. At role 3 the difference is only
+a constant, preserving ordinary energy. Consequently, with
+$C_0=4\pi^2C_*^2\beta^{-2}J$,
+\[
+ \sum_{r:i(r)\le2}\I_C(\widehat R_r)
+       +\sum_{r:i(r)=3}\I(\widehat R_r)\le C_0B.
+ \tag{19.RP15}
+\]
+
+\emph{A finite energy gap and noise witnesses.}
+Let $M_*=\max_{m\in\mathcal M}\|m\|_2^2$ and fix
+$F>1+C_0M_*$. Among the $J+1$ intervals
+$(F^sB_0,F^{s+1}B_0)$ one contains no mode energy.
+Let $B$ be its lower endpoint, and take $\mathcal S=\{m:e_m\le B\}$.
+Every other mode has $e_m\ge FB$.
+For every such high mode, some coordinate has a nonconstant
+exact phase
+$\prod_r\widehat E_{j,r}(x_{i(r)})^{m_r}$.
+Otherwise the original phase mode, within each $C$ fiber, differs
+only by a constant from the combination of the original small
+residuals. The gauge factors in (19.RP14) are $C$-measurable and do not
+alter conditional variance. Equation (19.RP11) then gives
+$e_m\le C_0\|m\|_2^2B<FB$, a contradiction.
+The threshold $B$ is uniformly bounded by $F^JB_0$.
+
+Use the corresponding exact local phase map as a noise witness for
+each high mode. On boundedly many fresh source rows, raise these
+maps to fixed integer multipliers and multiply them. The same
+Cesaro argument as in ordinary phase compression gives local noise
+$Z_r$ with
+\[
+ Z^m=1\text{ identically for low modes},\qquad
+ |\E Z^m|\le\tau\text{ for all high modes}.
+ \tag{19.RP16}
+\]
+Explicitly, for any nonconstant unit phase $V$,
+the mean over integer $b\in[-L_0,L_0]$ of $|\E V^b|^2$ tends to
+$\Pr[V(X)=V(X')]\le1-2\beta^2$.
+Using $D_0$ independent rows per witness yields expected sum of
+squared high-mode moments at most $J(1-\beta^2)^{D_0}$.
+Choose an effective $D_0$ making this at most $\tau^2$ and fix one
+design. Only the number of rows, not the phase-dependent sizes of
+the fixed integer multipliers, enters the sample bound.
+
+Replace the strategy by
+\[
+ \widetilde G_i
+   =H_i\bigl(B_i,(\widehat R_rZ_r)_{i(r)=i}\bigr),
+ \tag{19.RP17}
+\]
+retaining the original $n$ source rows for the residuals and using
+an independent block for the noise.
+Low Fourier terms agree exactly by the gauged identities; original
+high terms are at most $\tau$ by (19.RP7), and replacement high terms
+are at most $\tau$ by independence and (19.RP16).
+If the Fejer approximation error was $\epsilon_0$, each output cell
+therefore changes by at most $6\epsilon_0+2J\tau$.
+First choose $\epsilon_0$ and its mode box, then choose $\tau$, to
+make the total-variation error arbitrarily small.
+
+For every fixed local noise value $z_i$, the actual simplex response
+in (19.RP17) has relative energy at most
+$L^2(E_B+C_0F^JB_0)$ at the first two roles and ordinary energy at
+most the same number at the third role.
+Apply the proved single-pair conditional-energy compression
+directly to these response functions. Its maps and pair-shared
+design seeds are oblivious to the fixed noise parameter.
+Integrate the expected error over the independent correlated
+noise block and fix one hash. Any independent pair-shared seed
+required by that compression can be reduced to at most $K$ values
+by Caratheodory applied to the final output law, and implemented
+approximately from an additional bounded block of the original
+common label $C$.
+Thus the complete construction is local, positive, normalized,
+and uses a uniform computable number of copies of the original
+source. This proves the theorem.
+\end{proof}
+
+
+
+
+\section{Independent pair resources: a complete reduction and its limit}
+
+\begin{theorem}\label{thm:independent-edge-resources}
+Suppose a finite rational source is a product of a pairwise-connected
+three-party source $\nu_0$ and three independent pair resources
+$U_{12},U_{13},U_{23}$, each observed identically by the endpoints of
+its edge and independent of $\nu_0$ and of the other resources.
+Then three-party Gap-NIS is decidable, without an invariance principle.
+\end{theorem}
+\begin{proof}
+Fix any $n$-sample strategy with output alphabet sizes $k_i$ and put
+$K=k_1k_2k_3$. Let $W_e=U_e^n$ denote the entire edge resource.
+Holding all response functions and all other source distributions
+fixed, the joint output law is affine in the distribution of $W_e$.
+It is a point in the convex hull of the output laws obtained by fixing
+$W_e=w$. This hull lies in a probability simplex of affine dimension
+$K-1$. Caratheodory's theorem therefore permits replacing the
+distribution of $W_e$ by one supported on at most $K$ of its original
+values, preserving the complete output law exactly.
+Apply this argument successively to the three edges. Independence is
+preserved because only one marginal distribution is changed at a time.
+
+Now every player has at most $K^2$ possible pairs of incident edge
+values. For each such pair, retain its conditional stochastic response
+to the original $\nu_0^n$ observations. Define a super-response that
+samples, independently given those observations, an output for every
+incident-edge choice. Its output alphabet has size at most
+$k_i^{K^2}$. Apply the proved pairwise-connected compression theorem to
+the three super-responses. The resulting joint super-output law is
+close in total variation using a uniform computable number of
+$\nu_0$ samples.
+
+Independently generate the finite edge labels with the Caratheodory
+weights and let every player select the super-output corresponding
+to its incident labels. This is local postprocessing of the
+super-output law and independent labels, and hence does not increase
+total variation. A nonconstant pair resource can generate a shared
+finite uniform seed to any prescribed accuracy using a computably
+bounded number of samples: its largest block atom is at most
+$p_*^L$, where $p_*<1$ is its largest one-sample atom. Partitioning
+block atoms and then using cumulative rounding implements any
+probability vector on at most $K$ labels. Constant resources need
+no seed. Separate source blocks ensure independence.
+
+The total number of samples depends only on the original source,
+the output alphabet sizes, and the required accuracy. The usual
+finite rational-table search therefore decides the positive-gap
+problem.
+\end{proof}
+
+\paragraph{Closure under independent pair resources.}
+The preceding proof only uses that the residual source has a
+computable approximation bound for every finite output alphabet.
+Consequently the same conclusion holds with any such residual source,
+including the one-disconnected-pair and hub sources proved here.
+The enlarged alphabets remain $k_i^{K^2}$ and the identical argument
+applies. Independence from the residual and between the adjoined
+resources is still required.
+
+The independence hypothesis cannot be obtained by a general
+resource-equivalence decomposition of arbitrary sources.
+
+\begin{proposition}\label{prop:factorization-obstruction}
+Let $C,D$ be uniform signs with $\E CD=s$, where $0<s<1$, and consider
+the source $(C,C,D)$. It cannot be asymptotically simulated by any
+fixed product source of the form in
+Theorem~\ref{thm:independent-edge-resources}.
+\end{proposition}
+\begin{proof}
+Let the proposed product resource have pairwise-connected residual
+$\nu_0$, and write $r=\rho((\nu_0)_1;(\nu_0)_2)<1$.
+Consider any finite-block local binary outputs $A,B,T$ of its three
+players, and condition on the entire common resource $U_{12}$ seen
+by the first two players. All remaining sources of their observations,
+including their independent private randomness, have maximal
+correlation at most $r$: the other two pair resources are independent
+of one another and of $\nu_0$, and maximal correlation tensorizes.
+For each common-resource value, the covariance bound gives
+\[
+ \E[(A-B)^2\mid U_{12}]
+ \ge (1-r)\bigl(\operatorname{Var}(A\mid U_{12})
+               +\operatorname{Var}(B\mid U_{12})\bigr).
+\]
+If $p=\Pr[A\ne B]$, then
+\[
+ \E\operatorname{Var}(A\mid U_{12})\le\frac{4p}{1-r}.
+ \tag{20.F1}
+\]
+The entire resource $U_{12}$ is independent of the third player's
+observations and private randomness. Thus $\E[A\mid U_{12}]$ is
+independent of $T$, and Cauchy--Schwarz yields
+\[
+ |\operatorname{Cov}(A,T)|
+ \le 2\sqrt{\frac{p}{1-r}}.
+ \tag{20.F2}
+\]
+If the output law approached $(C,C,D)$, then $p\to0$, whereas
+$\operatorname{Cov}(A,T)\to s>0$, contradicting (20.F2).
+\end{proof}
+
+This is an obstruction to the proposed independent-resource
+factorization, not to decidability of the example. The example itself
+has identical observations at the first two parties and is a much
+simpler special case.
+
+
+\part{Limits of the results and proved obstructions}
+
+\section{A concrete remaining configuration}
+Let $A,B,C\in\{-1,1\}$ have the strictly positive rational law
+\[
+ \Pr[A=a,B=b,C=c]=\frac{1+\tfrac12abc}{8}.
+\]
+Give the three players the observations
+\[
+ X_1=(A,B),\qquad X_2=(B,C),\qquad X_3=(C,A).
+\]
+Each pair of players shares a nonconstant bit, so all three pairwise
+maximal correlations are one. Each observation is a deterministic
+function of the other two observations, so all three coalition-cut
+maximal correlations are also one.
+
+There is nevertheless no nonconstant all-party common variable.
+Indeed full support implies that any identity
+$f(A,B)=g(B,C)$ holds for every $a,b,c$, forcing both sides to depend
+only on $B$. Requiring equality also with $h(C,A)$ forces a constant.
+The three edge bits are pairwise independent but not jointly
+independent: $\mathbb E[ABC]=1/2$.
+
+It cannot even be asymptotically simulated by any fixed product
+resource in Theorem~\ref{thm:independent-edge-resources}. Indeed let
+the first two players output their common sign $B$, and let the third
+output $D=CA$. Then $B,D$ are uniform signs with
+$\mathbb E[BD]=1/2$. Approximating the full observation law would
+therefore approximate $(B,B,D)$ by local postprocessing, contradicting
+Proposition~\ref{prop:factorization-obstruction}.
+
+Thus all three shared strings can have joint dependence that must be
+preserved. The independent-edge reduction cannot be applied to these
+given edge variables, and the hub hypothesis also fails. This example
+is a remaining test case for the arguments here, not a counterexample
+to decidability.
+
+\paragraph{Perfect pairwise correlations do not give universal simulation.}
+For this same example, the target $(U,U,U)$ with $U$ a uniform sign
+cannot even be approximated within total variation $1/20$.
+To prove this, consider arbitrary local binary outputs $V_1,V_2,V_3$
+from any number of samples, allowing independent private coins.
+Conditional on $B^n$, the remaining observations of players 1 and 2
+have maximal correlation $1/2$, by tensorization of the conditional
+binary sources. The disagreement--variance estimate used above gives
+\[
+ \mathbb E\operatorname{Var}(V_1\mid B^n)
+ \le 8\Pr[V_1\ne V_2].
+\]
+The analogous estimate conditional on $A^n$ gives
+\[
+ \mathbb E\operatorname{Var}(V_1\mid A^n)
+ \le 8\Pr[V_1\ne V_3].
+\]
+Because $A^n$ and $B^n$ are independent, their centered
+conditional-expectation subspaces are orthogonal. Consequently
+\[
+ \operatorname{Var}(V_1)
+ \le \mathbb E\operatorname{Var}(V_1\mid A^n)
+    +\mathbb E\operatorname{Var}(V_1\mid B^n).
+\]
+If the output law were within $\delta$ of $(U,U,U)$, the two
+disagreement probabilities would be at most $\delta$ and
+$|\mathbb E V_1|\le2\delta$. The preceding inequalities would imply
+\[
+ 1-4\delta^2\le16\delta,
+\]
+which is false for $\delta\le1/20$. This explains precisely why the
+two-player perfect-correlation observation does not provide universal
+three-player simulation. It does not decide the general target problem.
+
+For comparison, the unduplicated edge-label source $(A,B,C)$ has
+all three coalition maximal correlations equal to $1/2$:
+$\mathbb E[A\mid B,C]=BC/2$, and similarly for the other roles.
+The theorem for that source gives each player only one edge label.
+It cannot be applied to the present responses, each of which uses two.
+
+\paragraph{The precise missing assertion.}
+For a general source in this remaining class, the missing statement
+is a computable function $N(\nu,k_1,k_2,k_3,\delta)$ such that, for every
+$n$ and every collection of local simplex responses $f_i$ on
+$\mathcal X_i^n$, there exist local simplex responses $g_i$ on at most
+$N$ samples satisfying
+\[
+ \operatorname{TV}\!\left(
+   \bigl(\mathbb E_{\nu^{\otimes n}}\prod_i f_{i,a_i}\bigr)_{a_1,a_2,a_3},
+   \bigl(\mathbb E_{\nu^{\otimes N}}\prod_i g_{i,a_i}\bigr)_{a_1,a_2,a_3}
+ \right)\le\delta .
+\]
+The positive-unital theorem controls bounded ordinary energy.
+The relative version proved here additionally preserves one pair's
+common component. Neither result supplies the displayed bound for
+arbitrary functions of two overlapping shared strings at each player.
+Treating those strings as independent, or revealing all of them to
+each player, changes the allowed resource.
+
+\paragraph{Why finite enumeration alone does not close the argument.}
+For each fixed sample length, rational response tables can be
+enumerated and their output laws computed. This provides arbitrarily
+good lower-distance witnesses when they exist. It does not certify a
+positive lower bound on the distance at every larger sample length.
+That certification is exactly what the uniform computable sample
+bound supplies in the proved cases and what remains absent here.
+
+
+\section{Two limits of direct Fourier smoothing for a correlated triangle}
+Work over $\mathbb F_2^n$ and write $Z=A+B+C$.
+For even $n$, let
+\[
+ q(z)=\sum_{j=1}^{n/2}z_{2j-1}z_{2j},\qquad
+ B(x,y)=q(x+y)+q(x)+q(y).
+\]
+The three legitimate cylinder phases
+\[
+ f_1(a,b)=(-1)^{q(a)+B(a,b)},\quad
+ f_2(b,c)=(-1)^{q(b)+B(b,c)},\quad
+ f_3(c,a)=(-1)^{q(c)+B(c,a)}
+\]
+have product $(-1)^{q(a+b+c)}$. Conditional on $Z=z$, their
+product is therefore exactly $H(z)=(-1)^{q(z)}$.
+Each two-bit factor $(-1)^{xy}$ has four Walsh coefficients of
+absolute value $1/2$. Hence every Walsh coefficient of $H$ has
+absolute value $2^{-n/2}$, and
+\[
+ \sum_{S\subseteq[n]}|\widehat H(S)|=2^{n/2}.
+\]
+Thus no dimension-independent coefficient-$\ell_1$ bound for these
+conditional cylinder tests is available. This does not itself disprove
+a uniform real-parameter continuity theorem. For this particular
+quadratic, if the bits of $Z$ have probability $p$ of being one, then
+$\mathbb E H(Z)=(1-2p^2)^{n/2}$; its derivative is uniformly bounded
+on compact subintervals of $0<p<1$.
+
+A separate complex-analytic shortcut also fails on the entire unit
+disk. Already for one coordinate, the phase
+\[
+ H(a+b+c)=i^{a+b+c\pmod2}
+ =i^{a+b+c}(-1)^{ab+bc+ca}
+\]
+is a product of three local cylinder phases. Under the complex
+one-row weight $2^{-3}(1+z(-1)^{a+b+c})$ its expectation is
+\[
+ \Gamma(z)=\frac{1+i}{2}+\frac{1-i}{2}z.
+\]
+Independent tensor powers give the cylinder expectation $\Gamma(z)^n$.
+At $z=i/2$, $|\Gamma(z)|=3\sqrt2/4>1$, so these expectations are
+unbounded in $n$ even though $|z|<1$. This rules out a uniform
+unit-disk bound as a route to Cauchy derivative estimates. It does not
+rule out a smaller complex neighborhood of a fixed real interior
+parameter; establishing tensor-stability on such a neighborhood would
+be an additional required theorem.
+
+
+
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{bklmvi}
+A. Bhangale, S. Khot, Y. P. Liu, and D. Minzer.
+\emph{On Approximability of Satisfiable $k$-CSPs: VI}.
+arXiv:2411.15133, 2024.
+\url{https://arxiv.org/abs/2411.15133}.
+The global inverse theorem and its designated-player adaptation are
+the external analytic dependencies of Part II; their full proofs
+are not contained in this document.
+\end{thebibliography}
+\end{document}

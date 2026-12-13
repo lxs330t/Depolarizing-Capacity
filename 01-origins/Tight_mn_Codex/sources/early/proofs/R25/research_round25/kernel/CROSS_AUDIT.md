@@ -1,0 +1,7 @@
+# Cross-audit notes
+
+- Root independently verified the all-p K4 minimum selection and polynomial alpha-star formula. The exact script now checks all projector identities, each weight-Gram reconstruction, the dual partial trace and objective, and the physical logical-Y Pauli weight distribution.
+- Path role independently checked the RLD/BKM resolvent commutator identity and complete-memory congruence. I independently checked its near-singular Schmidt example: at the product marginal root, ln(2) times RLD is 1/[q(1−q)]−1, whereas ln(2) times BKM is 1+4q(1−q)ln[(1−q)/q]/(1−2q), bounded by 3. This confirms that the two modular corrections must be compared before bounding them separately.
+- Audit role independently verified the testing loss bound, its Schatten Cauchy–Schwarz steps, the cross-Gram/receiver Hilbert–Schmidt identity, and the qualification excluding an arbitrary untouched memory from the strict scalar coefficient.
+- Audit role proposed the singlet Klein-four weight improvement. I independently checked the global-Pauli orbit proof, its parity refinement, and the A6 dimension argument. Section 2c records the joint derivation of the exact scalar coefficient; it is not a claim about the optimum BKM or testing bound. The audit folder also supplies an independent n6 diagnostic confirming the analytic weight distribution.
+- The main deficit-compensated signed inequality and effective G tail remain open. None of the cross-checks is substituted for that missing proof.

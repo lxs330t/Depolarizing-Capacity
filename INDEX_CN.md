@@ -2,11 +2,11 @@
 
 [返回总报告](HANDOFF_CN.md) · [复算范围](VERIFY_CN.md)
 
-本索引区分主分支可读内容与原始研究包中的路径。读者可直接使用总报告的 §§1–9。带数字的目录是原始材料展开后的约定位置。若目录尚未出现在当前分支，按末节的文件名定位对应研究包。本文不依赖历史在线页面权限。
+[直接打开原稿、附录和验证器](CATALOG_CN.md)。目录 01–05 是展开的正式材料，06 保存额外历史合稿及试探源文件。全部 1301 项按 [SOURCES.sha256](SOURCES.sha256) 核对。阅读不需要历史页面权限。
 
 ## 1　原始问题与有效尾
 
-主目录为 `01-origins/Tight_mn_Codex/`。顺序是 `README_START_HERE.md`、`notes/01_model.md`、`notes/02_ledger.md`、`notes/03_root.md`、`notes/04_transfer.md` 及实验笔记。R01–R35 的底稿索引是 `sources/early/HISTORY.md`、`PROOF_LEDGER.md`、`PROOF_CATALOG.md`，后两篇也在同一 early 目录。R36–R54 位于 `sources/rounds/`。较早独立原稿中 R24 已缺失，按日期查到 R23 和 R25，仍未找到 R24 的独立文件。不能把后续回顾当作补齐原稿。
+主目录为 `01-origins/Tight_mn_Codex/`。顺序是 `README_START_HERE.md`、`notes/01_model.md`、`notes/02_ledger.md`、`notes/03_root.md`、`notes/04_transfer.md` 及实验笔记。R01–R35 的底稿索引是 `sources/early/HISTORY.md`、`PROOF_LEDGER.md`、`evidence/REPORT_INDEX.json`，后两篇也在同一 early 目录。R36–R54 位于 `sources/rounds/`。较早独立原稿中 R24 已缺失，按日期查到 R23 和 R25，仍未找到 R24 的独立文件。另据 [早期来源说明](01-origins/Tight_mn_Codex/sources/early/COVERAGE_AND_PROVENANCE.md)，R03 的一份旧 ZIP 当年损坏，曾恢复 93 个通过 CRC 校验的条目，另有 R03 报告副本。无法断言损坏容器中没有其他条目。历史说明所指早期全量语料和当前摘编目录不同，当前覆盖以 SOURCES.sha256 为准。不能把后续回顾当作补齐原稿。
 
 | 阶段 | 可重用的对象 | 边界或已发生的修订 |
 |---|---|---|
@@ -58,7 +58,7 @@
 
 | 研究包 | 展开位置 | 内容关系 |
 |---|---|---|
-| `Tight_mn_Research_Handoff_20261212.zip` | `01-origins/` | 旧路线及 122 份后续文件，另附内容恢复版 ZIP |
+| `Tight_mn_Research_Handoff_20261212.zip` | `01-origins/` | 旧路线及 122 份后续文件，旧容器的恢复版由 `python3 -B verify.py --restore` 按需重建 |
 | `Tight_mn_Old_Route_Dimension_Reduction_Codex_20261119.zip` | `01-origins/` 的早期部分 | 原始清单和 843 个文件。若使用此版，后续内容可另从 02 的 baseline 查找，不能假设所有目录完全相同 |
 | `Tight_mn_p010_Proofs_20261212.zip` | `02-hashing/history/` | 175 个文件已与较晚版本的对应目录逐字节比对 |
 | `Hashing_Strong_Conjecture_20261213.zip` | `02-hashing/` | 228 个文件，等同于 03 的 previous.zip |
@@ -66,4 +66,4 @@
 | `Double_BKT_20261213.zip` | `04-double-bkt/` | 23 个文件。解开两层 previous.zip 即有 02、03、04 |
 | `R_p_bounds_20261212.zip` | `05-bounds/` | 独立补充，未嵌入 04 |
 
-可先用最新双端点包展开 04、03、02 以复查主要解析命题，再调用 01 的历史原件和 05 的区间曲线补充。总报告第 9 节的接续指令只依赖明确给出的定义及任务。
+直接克隆本仓库已含这些稿件，无须再次展开。额外的合稿与参数试探见 [06-notebooks](06-notebooks/README.md)。总报告第 9 节的接续指令只依赖明确给出的定义及任务。

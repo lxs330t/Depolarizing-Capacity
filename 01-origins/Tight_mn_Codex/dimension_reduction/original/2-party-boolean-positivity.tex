@@ -1,0 +1,529 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.04in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\unif}{\mathrm{unif}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\corr}{\operatorname{corr}}
+\newcommand{\id}{\mathbf 1}
+
+\title{Two-Party Boolean Positivity and Dimension Reduction:\\
+Quadratic Hashing Obstructions and Positive Linear Sketches}
+\author{}
+\date{October 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We consider preservation of the mixed correlation
+$\E_{(X,Y)\sim\mu^{\otimes n}}[f_1(X)f_2(Y)]$ for nonnegative
+functions of low product-space degree.  First, a degree-$d$ Boolean
+example shows that ordinary random signed coordinate hashing requires
+$D=\Omega(d^2)$ for fixed error and failure probability, even for
+strictly positive normalized inputs.  Second, for every fixed
+nonproduct finite-alphabet source $\mu$, we construct separate,
+shared-randomness, positive linear maps producing functions on $D$
+coordinates such that their mixed correlation is approximated with
+high probability.  The construction achieves
+$D=O_\mu(d+\log(1/\varepsilon)+\log(1/\eta))$ after making the
+source-dependent constants explicit.  Its limitations are equally
+important: output degree can reach $D$, and means, marginal norms, and
+$[0,1]$-valued ranges are not generally preserved.  An elementary
+finite-product-space fourth-moment inequality is proved in an appendix.
+\end{abstract}
+
+\section{Setup and the two kinds of reduction}
+
+Let $\mu$ be a probability measure on a finite set $\X\times\Y$,
+with marginals $\mu_1,\mu_2$.  Remove zero-probability atoms from
+both marginal supports.  For
+$f_1:\X^n\to\R$ and $f_2:\Y^n\to\R$, put
+\begin{equation}\label{eq:Gamma}
+ \Gamma=\E_{(X,Y)\sim\mu^{\otimes n}}[f_1(X)f_2(Y)],\qquad
+ N=\norm{f_1}_{L^2(\mu_1^{\otimes n})}
+   \norm{f_2}_{L^2(\mu_2^{\otimes n})}.
+\end{equation}
+The \emph{product degree} of $f_i$ is its largest Efron--Stein
+support size with nonzero orthogonal component: expand
+$L^2(\mu_i)=\R\id\oplus L^2_0(\mu_i)$ and take tensor products.
+We write $\deg(f_i)\le d$ when all components of size exceeding $d$
+vanish.  For the uniform Boolean marginal this is ordinary Fourier
+degree.
+
+Two distinct requirements should not be conflated:
+\begin{enumerate}[leftmargin=2em]
+\item An \emph{oblivious pointwise folding} is a prescribed random
+substitution of $D$ variables into $n$ variables.  Such a substitution
+preserves nonnegativity and, in the Boolean case, the degree upper bound.
+\item A \emph{positive linear sketch} is allowed to use a source-dependent
+family of positive functions and random evaluations of each input.  This
+allows smaller $D$ but does not give a degree-$d$ or mean-preserving map.
+\end{enumerate}
+We establish a quantitative result for each model.
+
+\section{A quadratic obstruction for ordinary signed hashing}
+
+Let the source be the Boolean equality coupling $\mu(X=Y)=1$ with
+$X$ uniform on $\{-1,1\}$.  Consider
+\begin{equation}\label{eq:spike}
+ f(x)=2^{d/2}\prod_{i=1}^d\frac{1+x_i}{2}
+     =2^{d/2}\id_{\{x_1=\cdots=x_d=1\}},\qquad n\ge d.
+\end{equation}
+It is nonnegative, has Fourier degree $d$, and $\norm f_2=1$.
+Take $f_1=f_2=f$, so $\Gamma=1$.  Draw a hash
+$h:[n]\to[D]$ uniformly and independent uniform signs
+$\sigma_i\in\{-1,1\}$, and define
+\begin{equation}\label{eq:booleanfold}
+ F(z)=f\bigl(\sigma_1z_{h(1)},\ldots,\sigma_nz_{h(n)}\bigr),
+ \qquad z\in\{-1,1\}^D.
+\end{equation}
+By construction, $F\ge0$ and $\deg(F)\le d$.
+
+\begin{proposition}[Birthday-collision obstruction]\label{prop:lower}
+For every $0<\varepsilon<1$,
+\begin{equation}\label{eq:failure}
+ \Prob_{h,\sigma}\!\left[\left|\norm F_2^2-1\right|>
+ \varepsilon\right]=1-\frac{(D)_d}{D^d},
+\end{equation}
+where $(D)_d=D(D-1)\cdots(D-d+1)$ for $D\ge d$, and $(D)_d=0$
+for $D<d$.  If the failure probability is at most $\eta<1$,
+then necessarily
+\begin{equation}\label{eq:hash-lower}
+ D\ge \frac{d(d-1)}{2\log\bigl(1/(1-\eta)\bigr)}.
+\end{equation}
+For $d\ge2$, the same collision event creates squared-norm error at
+least $1/2$ for the strictly positive, normalized function
+$\widetilde f=(1+f)/\norm{1+f}_2$.
+\end{proposition}
+\begin{proof}
+Let $k=|h([d])|$.  If a hash bucket contains two of the first $d$
+coordinates whose signs disagree, the equations
+$\sigma_i z_{h(i)}=1$ are inconsistent and $F\equiv0$.  Otherwise
+they impose exactly $k$ independent conditions on $z$, so
+\begin{equation}\label{eq:normfold}
+ \norm F_2^2=2^d\,2^{-k}=2^{d-k}.
+\end{equation}
+If $h$ is injective on $[d]$, then $k=d$, no equations conflict,
+and $\norm F_2^2=1$.  If there is a collision, either
+$\norm F_2^2=0$ or $\norm F_2^2\ge2$; in both cases the error is
+at least $1$.  This proves \eqref{eq:failure}.  For $D\ge d$,
+\[
+ \frac{(D)_d}{D^d}
+ =\prod_{j=0}^{d-1}\left(1-\frac jD\right)
+ \le\exp\left(-\frac{d(d-1)}{2D}\right).
+\]
+If the success probability is at least $1-\eta$, taking logarithms
+gives \eqref{eq:hash-lower}; if $D<d$ success is zero.
+
+To make the input strictly positive, note that
+$a:=\E f=2^{-d/2}$ and $\norm{1+f}_2^2=2+2a$.
+If the sign constraints conflict, the folded version of $1+f$ is
+identically $1$, so the normalized squared norm is $(2+2a)^{-1}$,
+which differs from $1$ by at least $1/2$.  If they are consistent
+and collide, $k\le d-1$ and the squared norm is
+\[
+ \frac{1+2^{1+d/2-k}+2^{d-k}}{2+2a}
+ \ge \frac{3+4a}{2+2a}
+ \ge\frac32.
+\]
+Thus any collision makes the squared-norm error at least $1/2$.
+\end{proof}
+
+\begin{remark}
+The lower bound concerns the \emph{specified uniform signed-hash
+construction}; it does not rule out function-adapted or source-adapted
+reductions.  In fact, the next theorem uses a different positive map.
+\end{remark}
+
+\section{Positive linear sketches for arbitrary finite sources}
+
+Define the smallest positive marginal masses
+\begin{equation}\label{eq:alpha}
+ \alpha_1=\min_{x\in\X}\mu_1(x),\qquad
+ \alpha_2=\min_{y\in\Y}\mu_2(y).
+\end{equation}
+Suppose first that $\mu$ is not a product source.  Then there exist
+centered functions $u_1:\X\to[-1/2,1/2]$ and
+$u_2:\Y\to[-1/2,1/2]$ such that
+\begin{equation}\label{eq:kappa}
+ \E_{\mu_1}u_1=\E_{\mu_2}u_2=0,\qquad
+ \kappa:=\E_\mu[u_1(X)u_2(Y)]>0.
+\end{equation}
+Section~\ref{sec:alphabet} makes this choice explicit.
+In particular, $0<\kappa\le1/4$.
+
+Put
+\begin{equation}\label{eq:H}
+ H=\frac9{\sqrt{\alpha_1\alpha_2}}.
+\end{equation}
+
+\begin{theorem}[Positive two-party dimension reduction]
+\label{thm:positive}
+Let $\mu$ be a nonproduct finite source, and let
+$f_i\ge0$ have product-space degree at most $d$.
+For $0<\varepsilon,\eta<1$, choose
+\begin{equation}\label{eq:mD}
+ m=\left\lceil\frac{8H^d}{\eta\varepsilon^2}\right\rceil,
+ \qquad
+ D=\left\lceil\frac{\log(4m/(\eta\varepsilon))}
+                        {\log(1+\kappa)}\right\rceil.
+\end{equation}
+There exist shared-randomness, \emph{separate linear maps}
+\[
+ \mathcal R_i:L^2_{\le d}(\mu_i^{\otimes n})
+    \longrightarrow L^2(\mu_i^{\otimes D}),\qquad
+ F_i=\mathcal R_i f_i,
+\]
+with the following properties for every fixed realization of the
+randomness:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $f_i\ge0$ implies $F_i\ge0$ pointwise, and $f_i>0$
+      implies $F_i>0$ pointwise;
+\item $F_i$ depends only on $f_i$, on the source $\mu$, and on
+      shared randomness, not on the other input function;
+\item $\deg(F_i)\le D$ (but not necessarily $\le d$).
+\end{enumerate}
+Moreover,
+\begin{equation}\label{eq:probguar}
+ \Prob_{\mathcal R}\left[
+ \left|\ip{F_1}{F_2}_{\mu^{\otimes D}}-
+                \ip{f_1}{f_2}_{\mu^{\otimes n}}\right|
+ >\varepsilon\norm{f_1}_2\norm{f_2}_2
+ \right]\le\eta.
+\end{equation}
+If $\mu=\mu_1\otimes\mu_2$, the constant outputs
+$F_i=\E f_i$ preserve the correlation exactly with $D=1$.
+\end{theorem}
+
+\subsection{Positive templates}
+
+For $s\in\{-1,1\}^D$, define
+\begin{equation}\label{eq:template}
+ V_{i,s}(z)=\prod_{\ell=1}^D
+          \frac{1+s_\ell u_i(z_\ell)}{\sqrt{1+\kappa}}
+ \qquad (i=1,2).
+\end{equation}
+Every factor belongs to
+$[\tfrac12,\tfrac32]/\sqrt{1+\kappa}$; hence $V_{i,s}>0$.
+For sign strings $s,t$,
+\begin{align}
+ \ip{V_{1,s}}{V_{2,t}}_{\mu^{\otimes D}}
+ &=\prod_{\ell=1}^D
+ \frac{\E_\mu[(1+s_\ell u_1(X))(1+t_\ell u_2(Y))]}
+      {1+\kappa} \notag\\
+ &=\prod_{\ell=1}^D\frac{1+\kappa s_\ell t_\ell}{1+\kappa}.
+ \label{eq:templatecorr}
+\end{align}
+Consequently
+\begin{equation}\label{eq:matchindep}
+ \ip{V_{1,s}}{V_{2,s}}_{\mu^{\otimes D}}=1,
+ \qquad
+ \E_{s,t\ \mathrm{i.i.d.\ unif}}
+ \ip{V_{1,s}}{V_{2,t}}_{\mu^{\otimes D}}
+ =(1+\kappa)^{-D}.
+\end{equation}
+These two identities replace orthogonality of signed Fourier
+characters.  The cross-inner products are not zero, but are
+nonnegative and exponentially small on average.
+
+\subsection{Separate maps and decomposition of the error}
+
+Independently for $r=1,\ldots,m$, sample
+\[
+ (A_r,B_r)\sim\mu^{\otimes n},\qquad
+ s_r\sim\operatorname{Unif}(\{-1,1\}^D),
+\]
+independently across $r$, and define
+\begin{equation}\label{eq:maps}
+ F_1(x)=\frac1{\sqrt m}\sum_{r=1}^m
+                 f_1(A_r)V_{1,s_r}(x),\qquad
+ F_2(y)=\frac1{\sqrt m}\sum_{r=1}^m
+                 f_2(B_r)V_{2,s_r}(y).
+\end{equation}
+For fixed samples, each operation is linear in its own input function,
+and pointwise positivity is immediate.  Each $V_{i,s}$ is a function on
+$D$ coordinates, hence has degree at most $D$.  The maps are
+source-dependent: the random samples $(A_r,B_r)$ are \emph{jointly}
+drawn from $\mu^{\otimes n}$, although $F_1$ uses only the $A_r$
+values and $F_2$ only the $B_r$ values.
+
+Expanding the mixed inner product and using \eqref{eq:matchindep},
+\begin{align}
+ \ip{F_1}{F_2}_{\mu^{\otimes D}}
+ &=\underbrace{\frac1m\sum_{r=1}^m f_1(A_r)f_2(B_r)}_{\widehat\Gamma}
+ \label{eq:decomp}\\[-2pt]
+ &\quad+\underbrace{\frac1m\sum_{r\ne q}
+ f_1(A_r)f_2(B_q)\,
+ \ip{V_{1,s_r}}{V_{2,s_q}}_{\mu^{\otimes D}}}_{R}.\notag
+\end{align}
+The extra term $R$ is nonnegative because all the inputs and all the
+templates are nonnegative.  We next bound the errors of
+$\widehat\Gamma$ and $R$.
+
+\subsection{Sampling error}
+
+We use the following finite-product fourth-moment inequality.  Its
+proof is included in Appendix~\ref{sec:hyper}.
+\begin{lemma}[Finite-alphabet fourth-moment bound]
+\label{lem:fourth}
+Suppose a finite marginal has smallest positive atom $\alpha$.
+For every product-degree-$d$ function $q$ on $n$ independent copies,
+\begin{equation}\label{eq:hyper}
+ \norm q_4\le
+ \left(\sqrt3\,\alpha^{-1/4}\right)^d\norm q_2.
+\end{equation}
+\end{lemma}
+
+By Cauchy--Schwarz under the \emph{joint} source, and then
+Lemma~\ref{lem:fourth} under each marginal,
+\begin{align}
+ \E_{\mu^{\otimes n}}[f_1(X)^2f_2(Y)^2]
+ &\le \norm{f_1}_4^2\norm{f_2}_4^2\notag\\
+ &\le \left(\frac9{\sqrt{\alpha_1\alpha_2}}\right)^d
+     \norm{f_1}_2^2\norm{f_2}_2^2
+ =H^dN^2.\label{eq:secondmoment}
+\end{align}
+The $m$ sample pairs are independent, so
+\[
+ \E\widehat\Gamma=\Gamma,\qquad
+ \Var(\widehat\Gamma)\le\frac{H^dN^2}{m}.
+\]
+For $N>0$, Chebyshev gives
+\begin{equation}\label{eq:cheb}
+ \Prob\left[|\widehat\Gamma-\Gamma|>
+          \frac\varepsilon2N\right]
+ \le\frac{4H^d}{m\varepsilon^2}\le\frac\eta2.
+\end{equation}
+If $N=0$, one input vanishes on its marginal support, and both the
+original and reduced mixed correlations are identically zero; this
+case is automatic.
+
+\subsection{Controlling the extra positive term}
+
+For $r\ne q$, the variables $A_r$ and $B_q$ are independent, and
+the signs $s_r,s_q$ are independent of all the samples.  Thus
+\begin{align}
+ \E R
+ &=(m-1)(1+\kappa)^{-D}(\E f_1)(\E f_2)\notag\\
+ &\le m(1+\kappa)^{-D}N.
+ \label{eq:Rmean}
+\end{align}
+Markov's inequality (using $R\ge0$) yields
+\begin{equation}\label{eq:markov}
+ \Prob\left[R>\frac\varepsilon2N\right]
+ \le\frac{2m}{\varepsilon(1+\kappa)^D}
+ \le\frac\eta2
+\end{equation}
+by the definition of $D$.  Outside the exceptional events in
+\eqref{eq:cheb} and \eqref{eq:markov},
+\[
+ |\ip{F_1}{F_2}_{\mu^{\otimes D}}-\Gamma|
+ \le |\widehat\Gamma-\Gamma|+R\le\varepsilon N.
+\]
+The union bound proves Theorem~\ref{thm:positive}.
+
+\section{Explicit dependence on the source and alphabet size}
+\label{sec:alphabet}
+
+The \emph{maximal correlation} of $\mu$ is
+\begin{equation}\label{eq:rho}
+ \rho(\mu)=\max\left\{\E_\mu[a(X)b(Y)]:
+ \begin{array}{l}
+ \E_{\mu_1}a=\E_{\mu_2}b=0,\\
+ \norm a_2=\norm b_2=1
+ \end{array}\right\}.
+\end{equation}
+For a nonproduct source, $\rho(\mu)>0$.  Indeed, if all centered
+covariances were zero, every product of one-coordinate functions
+would factor, implying $\mu=\mu_1\otimes\mu_2$.  The maximum is
+attained because the spaces are finite-dimensional; changing the
+sign of one maximizer ensures the maximum is nonnegative.
+
+Choose maximizers $a,b$.  Since the smallest marginal atoms are
+$\alpha_1,\alpha_2$, the norm identities imply
+\[
+ |a(x)|\le\alpha_1^{-1/2},\qquad
+ |b(y)|\le\alpha_2^{-1/2}.
+\]
+Thus
+\begin{equation}\label{eq:uchoice}
+ u_1=\tfrac12\sqrt{\alpha_1}\,a,
+ \qquad u_2=\tfrac12\sqrt{\alpha_2}\,b
+\end{equation}
+obey the hypotheses in \eqref{eq:kappa}, with
+\begin{equation}\label{eq:kappa-explicit}
+ \kappa=\frac{\rho(\mu)\sqrt{\alpha_1\alpha_2}}4.
+\end{equation}
+We now spell out the coordinate bound with no unspecified constants.
+Since $H\ge1$ and $0<\eta,\varepsilon<1$,
+\[
+ m=\left\lceil\frac{8H^d}{\eta\varepsilon^2}\right\rceil
+ \le\frac{9H^d}{\eta\varepsilon^2}.
+\]
+It follows that
+\[
+ \log\frac{4m}{\eta\varepsilon}
+ \le d\log H+\log36+2\log\frac1\eta
+                  +3\log\frac1\varepsilon.
+\]
+For $0<\kappa\le 1/4$, we have
+$\log(1+\kappa)\ge\kappa/2$.  Hence, by
+\eqref{eq:mD} and \eqref{eq:kappa-explicit},
+\begin{equation}\label{eq:Dexplicit}
+ \boxed{\displaystyle
+ D\le1+\frac{8}{\rho(\mu)\sqrt{\alpha_1\alpha_2}}
+ \left[
+ d\log\!\left(\frac9{\sqrt{\alpha_1\alpha_2}}\right)
+ +\log64+2\log\frac1\eta+3\log\frac1\varepsilon
+ \right].}
+\end{equation}
+The harmless $\log64$ instead of $\log36$ allows a simpler
+numerical statement.
+
+\begin{corollary}[Uniform marginals]
+If $\mu_1,\mu_2$ are uniform on alphabets of sizes $q_1,q_2$ and
+$\mu$ is not a product source, then
+\begin{equation}\label{eq:Duniform}
+ \boxed{\displaystyle
+ D\le1+\frac{8\sqrt{q_1q_2}}{\rho(\mu)}
+ \left[
+ d\log\!\left(9\sqrt{q_1q_2}\right)
+ +\log64+2\log\frac1\eta+3\log\frac1\varepsilon
+ \right].}
+\end{equation}
+In particular, if $q_1=q_2=q$ and $\eta,\varepsilon$ are fixed,
+$D=O\bigl(qd\log(9q)/\rho(\mu)\bigr)$.
+\end{corollary}
+
+\section{What is and is not preserved}
+
+The conclusions of Theorem~\ref{thm:positive} are deliberately
+limited to \emph{pointwise nonnegativity} and \emph{approximate mixed
+correlation}.  In general, they do not imply
+\begin{equation}\label{eq:unproved}
+ \deg(F_i)\le d,\qquad
+ \E F_i=\E f_i,\qquad
+ \norm{F_i}_2=\norm{f_i}_2,\qquad
+ f_i\in[0,1]\Longrightarrow F_i\in[0,1].
+\end{equation}
+For example, directly from \eqref{eq:template} and \eqref{eq:maps},
+\[
+ \E_{\mu_i^{\otimes D}}F_i
+ =\frac{(1+\kappa)^{-D/2}}{\sqrt m}
+   \sum_{r=1}^m f_i(A_{i,r}),
+ \qquad A_{1,r}=A_r,\quad A_{2,r}=B_r,
+\]
+which is typically different from $\E f_i$.  Also, the sketch uses
+$m$ samples in an $n$-coordinate space and thus need not have small
+runtime or description size even when its target coordinate dimension
+$D$ is small.
+
+The precise comparison is:
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Uniform signed substitution:} nonnegativity, $[0,1]$
+range, and degree bound are preserved, but a uniform $D=O(d)$
+guarantee fails for constant error/failure in the degree-$d$
+Boolean example above.
+\item \textbf{Positive source-adapted sketch:} nonnegativity and
+mixed correlation are preserved (the latter with high probability)
+with $D=O_\mu(d)$ for fixed error/failure, but output degree,
+means, marginal norms, and bounded ranges need not be preserved.
+\end{itemize}
+In particular, the existence of a map satisfying \emph{all} the
+conditions in \eqref{eq:unproved} with $D=O(d)$ for arbitrary
+finite sources does not follow from this argument.
+
+\appendix
+\section{A self-contained fourth-moment inequality}
+\label{sec:hyper}
+
+We prove Lemma~\ref{lem:fourth} for completeness.  On a
+one-coordinate finite probability space $(\Omega,\pi)$, define
+$T_\theta q=\E q+\theta(q-\E q)$.  We first show
+\begin{equation}\label{eq:oneHC}
+ \norm{T_\theta q}_4\le\norm q_2,
+ \qquad \theta=\frac{\alpha^{1/4}}{\sqrt3},
+\end{equation}
+where $\alpha$ is the smallest positive atom.  If the support has
+only one point, this is immediate.  Otherwise $\alpha\le1/2$.
+Write $q=a+v$ with $\E v=0$ and $b^2=\E v^2$.
+Because $\|v\|_\infty\le\alpha^{-1/2}b$,
+\[
+ |\E v^3|\le\alpha^{-1/2}b^3,
+ \qquad \E v^4\le\alpha^{-1}b^4.
+\]
+Expanding the fourth power,
+\begin{align*}
+ \E|a+\theta v|^4
+ &=a^4+6a^2\theta^2b^2
+    +4a\theta^3\E v^3+\theta^4\E v^4\\
+ &\le a^4+2\sqrt\alpha\,a^2b^2
+  +\frac{4\alpha^{1/4}}{3\sqrt3}|a|b^3
+  +\frac19b^4.
+\end{align*}
+The elementary inequality $xy\le(x^2+y^2)/2$ implies
+\[
+ \frac{4\alpha^{1/4}}{3\sqrt3}|a|b^3
+ \le\frac12 a^2b^2+\frac8{27}\sqrt\alpha\,b^4.
+\]
+Hence
+\[
+ \E|a+\theta v|^4
+ \le a^4+\left(2\sqrt\alpha+\frac12\right)a^2b^2
+       +\left(\frac19+\frac8{27}\sqrt\alpha\right)b^4
+ \le(a^2+b^2)^2,
+\]
+where the last inequality uses $\alpha\le1/2$.  This proves
+\eqref{eq:oneHC}.
+
+\emph{Tensorization.}  For operators $T_X:L^2(X)\to L^4(X)$ and
+$T_Y:L^2(Y)\to L^4(Y)$ with operator norms at most one,
+$T_X\otimes T_Y$ is again an $L^2\to L^4$ contraction.
+Indeed, the one-coordinate estimates and Minkowski's mixed-norm
+inequality give
+\begin{align*}
+ \norm{(T_X\otimes T_Y)q}_{L^4_{x,y}}
+ &\le \norm{(T_Yq)}_{L^4_y(L^2_x)}\\
+ &\le \norm{(T_Yq)}_{L^2_x(L^4_y)}
+ \le\norm q_{L^2_{x,y}}.
+\end{align*}
+By induction, $T_\theta^{\otimes n}$ is an $L^2\to L^4$
+contraction on the product space.  The product Efron--Stein
+components $q_S$ diagonalize it:
+$T_\theta^{\otimes n}q_S=\theta^{|S|}q_S$.
+If $q=\sum_{|S|\le d}q_S$, then
+\begin{align*}
+ \norm q_4
+ &=\norm{T_\theta^{\otimes n}
+    \left(\sum_{|S|\le d}\theta^{-|S|}q_S\right)}_4\\
+ &\le \left(\sum_{|S|\le d}\theta^{-2|S|}
+         \norm{q_S}_2^2\right)^{1/2}
+ \le\theta^{-d}\norm q_2
+ =\left(\sqrt3\,\alpha^{-1/4}\right)^d\norm q_2.
+\end{align*}
+This proves Lemma~\ref{lem:fourth} without an external
+hypercontractivity theorem.\qed
+
+\end{document}

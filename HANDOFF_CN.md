@@ -1,10 +1,10 @@
 # 单向 noisy-EPR 蒸馏与退极化信道容量
 
-**总报告与独立接续说明 · 2026-12-13**　[GitHub 项目](https://github.com/lxs330t/Depolarizing-Capacity) · [逐篇索引](INDEX_CN.md) · [来源与复算](VERIFY_CN.md)
+**总报告与独立接续说明 · 2026-12-13**　[GitHub 项目](https://github.com/lxs330t/Depolarizing-Capacity) · [逐篇索引](INDEX_CN.md) · [原稿直达](CATALOG_CN.md) · [来源与复算](VERIFY_CN.md)
 
 **目标**　对每个总 Pauli 错误率 $0\le p\le 1/4$，确定任意单向编码可达的最优渐近比率 $\mathsf R_\to(p)$。项目也追求一个稍弱但可检验的目标，即给定 $p$ 和误差预算，能证明收敛并实际输出任意窄的上下界。端点、正性、临界渐近和逐点精确值是四个不同的问题。
 
-> **结论的可信范围**　下文“项目证明”指历轮研究稿提供了相应解析推导，仍待独立同行复核。标准结果、外部报告、有限检验和猜想分开记录。全区间函数尚未解出。以下正文给出贯穿全项目的推导，带目录的文件名用于定位原稿中的逐行证明、常数与计算。材料可用情况见逐篇索引。历史稿按原版本解读，其中“最新”“已证”“下一步”等措辞只描述当时的研究状态。
+> **结论的可信范围**　下文“项目证明”指仓库有相应解析推导，仍待独立同行复核。标准结果、外部报告、有限检验和猜想分开记录。全区间函数尚未解出。以下正文给出贯穿全项目的推导，各节链接指向逐行证明、常数与计算。历史文件保持原貌，其中“最新”“已证”“下一步”等措辞只描述当时的研究状态。
 
 ## 1　从物理任务到正则化的量
 
@@ -33,7 +33,7 @@ R(p)=D_\to(\omega_p)=Q(\mathcal N_p)
  I_c(\rho,\mathcal N_p^{\otimes n}).
 $$
 
-此处允许任意全局本征基、任意谱及秩。取 bit 为速率单位，$I_c=(S(B)-S(E))/\ln 2$，本报告无下标的 $S,D$ 均以 nat 计，$h_2$ 以 bit 计。早期 singlet 原文的熵通常全以 bit 计。参见原模型与编号（`01-origins/Tight_mn_Codex/notes/01_model.md`）、标准文献与近期来源（`04-double-bkt/09_Research_CN.md`）。
+此处允许任意全局本征基、任意谱及秩。取 bit 为速率单位，$I_c=(S(B)-S(E))/\ln 2$，本报告无下标的 $S,D$ 均以 nat 计，$h_2$ 以 bit 计。早期 singlet 原文的熵通常全以 bit 计。参见[原模型与编号](01-origins/Tight_mn_Codex/notes/01_model.md)、[标准文献与近期来源](04-double-bkt/09_Research_CN.md)。
 
 ### 1.1　统一参数与两个相反的单调性
 
@@ -98,11 +98,11 @@ $$
 
 $p_L=0.0315832758935584\ldots$ 来自第 3 节的充分不等式。$p_\times=0.1838417503149804\ldots$ 来自 $\nu=\eta^2$。代入 $q=(1-\eta)/4$，移项得 $\sqrt{(1+3\eta)(1-\eta)}=2\eta^2+\eta-1$，在所需区间右边非负，平方化简为 $\eta^3+\eta^2=1$。$p_h=0.1892896249\ldots$ 解 $H=0$，由 $H'=\log_2[p/(3(1-p))]<0$ 得唯一性。$p_{\rm AD}=1/4$ 即 $\eta=2/3$。该点有对称的 $1\to2$ 通用克隆等距，其两个克隆边缘恰是此收缩。环境可产生 Bob 的副本，故数据处理给 $I_c\le0$，纯输入取等。这个论证只钉住零容量一侧。
 
-目前 $p_L\le p_{\rm on}\le p_\times$，$p_h<p_0\le1/4$。采用文献表（`04-double-bkt/09_Research_CN.md`）列出的 45 位有限证书可写 $p_0>0.194868$。项目还记录约 $0.2029$ 的数值研究和 $0.2072$ 的外部报告。后者的极小正数指极限信道相干信息，未在本次整理中独立重跑。详见第 8 节。
+目前 $p_L\le p_{\rm on}\le p_\times$，$p_h<p_0\le1/4$。采用[文献表](04-double-bkt/09_Research_CN.md)列出的 45 位有限证书可写 $p_0>0.194868$。项目还记录约 $0.2029$ 的数值研究和 $0.2072$ 的外部报告。后者的极小正数指极限信道相干信息，未在本次整理中独立重跑。详见第 8 节。
 
 ## 3　精确低噪声段的证明
 
-完整中文证明（`02-hashing/main/Hashing_Exact_CN.md`） · 英文 LaTeX（`02-hashing/main/Hashing_Unital_Qubits.tex`） · 私密通信与文献（`02-hashing/lit/literature_CN.md`）
+[完整中文证明](02-hashing/main/Hashing_Exact_CN.md) · [英文 LaTeX](02-hashing/main/Hashing_Unital_Qubits.tex) · [私密通信与文献](02-hashing/lit/literature_CN.md)
 
 设 $a=1-2q,\ b=2q,\ C=a^{2/3}+b^{2/3}$。在 $[0,1/4]$ 上，$\nu$ 与 $C$ 都递增。定义唯一根
 
@@ -174,13 +174,28 @@ $$
 
 截到 $j=m$ 后余项介于 $(\log_2e)p^{m+1}/[m(m+1)]$ 与该数除以 $1-p$ 之间。$p\ln p$ 仍导致原点非解析。先前“小于任何幂次”的误差已被项目等号在此段消去。
 
-2. 只要 $Q=H$，无辅助私密经典容量满足 $P_{\rm priv}(\mathcal N_p)=H+Q(\mathcal N_p^c)$。系综私密信息等于平均输入相干信息减分量相干信息的均值。前项至多 $nH$，后项的负值至多互补信道单块最优值。对使互补量最大的态取均匀 Pauli 轨道，两侧同时取等。故 $0<p\le p_L$ 有严格 $P_{\rm priv}>Q$。单次私密增益的 $p\ln(P^{(1)}-Q)/\ln(1/p)$ 极限为 $-1/2$，见互补信道附录（`02-hashing/lit/literature_CN.md`）。正则化增益的精确渐近需另证。
+2. 只要 $Q=H$，无辅助私密经典容量满足 $P_{\rm priv}(\mathcal N_p)=H+Q(\mathcal N_p^c)$。系综私密信息等于平均输入相干信息减分量相干信息的均值。前项至多 $nH$，后项的负值至多互补信道单块最优值。对使互补量最大的态取均匀 Pauli 轨道，两侧同时取等。故 $0<p\le p_L$ 有严格 $P_{\rm priv}>Q$。单次私密增益的 $p\ln(P^{(1)}-Q)/\ln(1/p)$ 极限为 $-1/2$，见[互补信道附录](02-hashing/lit/literature_CN.md)。正则化增益的精确渐近需另证。
 
-3. 主稿第 7 节（`02-hashing/main/Hashing_Exact_CN.md`）把方法推广到归一化 Choi 态最大本征值至少为 $1-p_L$ 的单比特保幺信道。经输入输出酉化为 Pauli 形式，按三条轴分别分配比较参数，给 $Q=1-S(J)/\ln2$，并对满足条件的有限个因子可加。不能直接外推到一般非保幺或更高维信道。
+3. [主稿第 7 节](02-hashing/main/Hashing_Exact_CN.md)把方法推广到归一化 Choi 态最大本征值至少为 $1-p_L$ 的单比特保幺信道。经输入输出酉化为 Pauli 形式，按三条轴分别分配比较参数，给 $Q=1-S(J)/\ln2$，并对满足条件的有限个因子可加。不能直接外推到一般非保幺或更高维信道。
+
+另有几项容易混淆的[单次优化结果](02-hashing/prev/lit.md)。在低噪声极限，项目稿给出
+
+$$
+\begin{aligned}
+Q^{(1)}(\mathcal N_p^c)&\sim
+\frac{3e^{1/3}}{2^{2/3}\ln 2}
+\left(\frac3{2p}\right)^{2/9}\left(\frac{2p}3\right)^{1/(2p)},\\
+P^{(1)}(\mathcal N_p^c)&=\frac{16x(1-x)}{3\ln 2}p^3
+\left[1+\left(\frac{26}9+\frac{4x}3\right)p+O(p^2|\ln p|)\right],
+\qquad \ln x=2(x-1),\quad 0<x<1/2 .
+\end{aligned}
+$$
+
+主信道单次私密信息在 $p_\star\simeq.211678130942563$ 附近从左按二次律消失。单次量不决定正则化私密容量，更不能用来定位 $p_0$。
 
 ## 4　为什么原始尾界仍然重要
 
-逐轮账本（`01-origins/Tight_mn_Codex/notes/02_ledger.md`） · 原式 (4a)（`01-origins/Tight_mn_Codex/continuation/cmi_next.md`） · 有符号支付（`01-origins/Tight_mn_Codex/continuation/sector_payment.md`） · 速率桥（`01-origins/Tight_mn_Codex/continuation/rate_bridge.md`）
+[逐轮账本](01-origins/Tight_mn_Codex/notes/02_ledger.md) · [原式 (4a)](01-origins/Tight_mn_Codex/continuation/cmi_next.md) · [有符号支付](01-origins/Tight_mn_Codex/continuation/sector_payment.md) · [速率桥](01-origins/Tight_mn_Codex/continuation/rate_bridge.md)
 
 ### 4.1　完整 singlet 空间与两个尾
 
@@ -192,7 +207,7 @@ R=\frac{a_n}n+T_G(n)+T_\lambda(n),\quad
 T_f(n)=\sum_{j\ge0}\frac{f(2^jn)}{2^{j+1}n}. \tag{C}
 $$
 
-有限式只用 $a_{2n}-2a_n=G_n+\lambda_n$ 望远镜求和。无限式另需 R03、R46 与同长度转移证明（`01-origins/Tight_mn_Codex/notes/01_model.md`）。完整 singlet 的维数估计本身不够。具体地，物理全域最大 $t$ 与 $a_n$ 的差至多
+有限式只用 $a_{2n}-2a_n=G_n+\lambda_n$ 望远镜求和。无限式另需 [R03、R46 与同长度转移证明](01-origins/Tight_mn_Codex/notes/01_model.md)。完整 singlet 的维数估计本身不够。具体地，物理全域最大 $t$ 与 $a_n$ 的差至多
 
 $$
 E_n=\min\{n,\ 14\min(n/2,\lceil\sqrt{2n\ln(n+1)}\rceil)+6+12\log_2(n+1)\}.
@@ -210,7 +225,7 @@ $$
 -\sum_j(c_k^{\mathscr D}-I_c(\rho_j)).
 $$
 
-对各块作合法局部读出，令 $L_V$ 为 $V=B,E$ 的总相关损失，$\delta_{V,i}$ 为当前块与块外记录的相关损失，$H_i$ 为原单块最优值减去条件竞争输入的平均得分。按原量词与符号（`01-origins/Tight_mn_Codex/continuation/sector_payment.md`），足以沿逼近 $Q(K_k)$ 的一列输入和同一切割的读出证明
+对各块作合法局部读出，令 $L_V$ 为 $V=B,E$ 的总相关损失，$\delta_{V,i}$ 为当前块与块外记录的相关损失，$H_i$ 为原单块最优值减去条件竞争输入的平均得分。按[原量词与符号](01-origins/Tight_mn_Codex/continuation/sector_payment.md)，足以沿逼近 $Q(K_k)$ 的一列输入和同一切割的读出证明
 
 $$
 \limsup_{t\to\infty}
@@ -228,7 +243,7 @@ $$
 -\frac{D_B}{2kt\ln2},\qquad k-\log_2d_k\le2\log_2(k+1).
 $$
 
-这给原有符号余量一个趋零模量，见主稿式 (11)（`02-hashing/main/Hashing_Exact_CN.md`）。不能由此断言有限 $n$ 的 $G_n$ 或 $\lambda_n$ 恒为零。举例，$p=.10$ 时 $K_4$ 和 $K_4^{\otimes2}$ 的最大相干信息恰可加，全混态唯一最优，但原分数有 $a_4=0$，$0.212530150318<G_4<0.713519055934$，双块最优平坦根全为秩二。七偏置读出后相干信息竞争余量至少 $0.02398978685576$ bit，见有限块报告（`01-origins/Tight_mn_Codex/continuation/sector_round.md`）。
+这给原有符号余量一个趋零模量，见[主稿式 (11)](02-hashing/main/Hashing_Exact_CN.md)。不能由此断言有限 $n$ 的 $G_n$ 或 $\lambda_n$ 恒为零。举例，$p=.10$ 时 $K_4$ 和 $K_4^{\otimes2}$ 的最大相干信息恰可加，全混态唯一最优，但原分数有 $a_4=0$，$0.212530150318<G_4<0.713519055934$，双块最优平坦根全为秩二。七偏置读出后相干信息竞争余量至少 $0.02398978685576$ bit，见[有限块报告](01-origins/Tight_mn_Codex/continuation/sector_round.md)。
 
 ## 5　内点 $p=0.10$ 与全区间可算界
 
@@ -236,10 +251,10 @@ $$
 
 | 推导 | 对 $R(.10)$ 的严格上端 | 证据 |
 |---|---:|---|
-| 96 维可降解扩展 | 0.410917907119177 | 原试点（`01-origins/Tight_mn_Codex/continuation/sector_pilot/REPORT.md`） |
-| 谱筛选与纯化 | 0.374559468631865 | 证明（`02-hashing/history/main/proof_CN.md`） · 核心尾（`02-hashing/history/02_TAIL_CN.md`） |
-| 更换参数与失败分支估计 | 0.374554996286 | 全区间曲线附录（`05-bounds/00_START_HERE_CN.md`） |
-| 保留迹对数余项与谱交叠对称性 | **0.372718934084078** | 全域证明（`02-hashing/prev/p10.md`） · 整数证书（`02-hashing/prev/verify_p10.js`） |
+| 96 维可降解扩展 | 0.410917907119177 | [原试点](01-origins/Tight_mn_Codex/continuation/sector_pilot/REPORT.md) |
+| 谱筛选与纯化 | 0.374559468631865 | [证明](02-hashing/history/main/proof_CN.md) · [核心尾](02-hashing/history/02_TAIL_CN.md) |
+| 更换参数与失败分支估计 | 0.374554996286 | [全区间曲线附录](05-bounds/00_START_HERE_CN.md) |
+| 保留迹对数余项与谱交叠对称性 | **0.372718934084078** | [全域证明](02-hashing/prev/p10.md) · [整数证书](02-hashing/prev/verify_p10.js) |
 
 下端为 $H(.10)=1+0.9\log_2(0.9)+0.1\log_2(1/30)=\frac{17}{10}\log_2 3-\log_2 5$。因此
 
@@ -249,7 +264,7 @@ $$
 
 左边严格小于来自十进制截断。至今没有 $R(.10)>H(.10)$ 的证书。局部有恒等式 $H(p)=H(.10)-\log_2(27)(p-.10)+D_{\rm bit}(\mathrm{Bern}(p)\Vert\mathrm{Bern}(.10))$，这里是以 2 为底的 KL 散度。不能据此赋予 $R$ 相同的导数。
 
-以 $n=2^{48}$ 代入 (C)，旧证书（`01-origins/Tight_mn_Codex/continuation/cmi_next.md`）给 $a_n/n>0.372508088486227$。结合最新上端，直接相减可更新为
+以 $n=2^{48}$ 代入 (C)，[旧证书](01-origins/Tight_mn_Codex/continuation/cmi_next.md)给 $a_n/n>0.372508088486227$。结合最新上端，直接相减可更新为
 
 $$
 0\le T_G(n)\le T_G(n)+T_\lambda(n)<0.000210845597851,\qquad
@@ -273,11 +288,11 @@ $$
 J(y)=\int_0^1\frac{(1-s)\ln(1+26s)}{s[1+(y-1)s]}\,ds .
 $$
 
-在 $.10$，按附录第 2 至 4 节（`02-hashing/prev/p10.md`）保留本征向量对称性项及 $y\ge2601$ 时至少 $0.029/y$ 的可减项。整数区间验证剩余核上端 $487/10^7$，乘二阶矩界 3，得超额不超过 $0.0001461/\ln2<0.000210777745474$ bit。若一项为正，则必须有 $y>1500$ 的交叠，旁信息边缘谱条件数至多 375 足以排除。旧式中 $31$ 是更粗的安全分界，不能作为真实物理阈值。核心困难在于小质量的大谱比是否能在整条真实切割中支付其余负项。
+在 $.10$，按[附录第 2 至 4 节](02-hashing/prev/p10.md)保留本征向量对称性项及 $y\ge2601$ 时至少 $0.029/y$ 的可减项。整数区间验证剩余核上端 $487/10^7$，乘二阶矩界 3，得超额不超过 $0.0001461/\ln2<0.000210777745474$ bit。若一项为正，则必须有 $y>1500$ 的交叠，旁信息边缘谱条件数至多 375 足以排除。旧式中 $31$ 是更粗的安全分界，不能作为真实物理阈值。核心困难在于小质量的大谱比是否能在整条真实切割中支付其余负项。
 
 ### 5.3　保留全区间的上界，避免把拟合当数据
 
-曲线附录及有理节点（`05-bounds/00_START_HERE_CN.md`）给 $0\le p\le1/8$ 时 $\Delta\le (10p)^{11}/480$，$1/8\le p\le1/4$ 时 $R\le(14/25)(1-4p)$。前者在小参数用指数估计，中间在各有理节点控制标量核，用 $I_{\rm cc}-H$ 单调性覆盖间隔。后者用 $Q_{\rm ss}$ 的凸性在 $1/8$ 和反可降解点之间取弦。这里不假设 $Q$ 凸。把 $\Delta$ 单调性和最新证书也并入，得到可直接复用的一组外界
+[曲线附录及有理节点](05-bounds/00_START_HERE_CN.md)给 $0\le p\le1/8$ 时 $\Delta\le (10p)^{11}/480$，$1/8\le p\le1/4$ 时 $R\le(14/25)(1-4p)$。前者在小参数用指数估计，中间在各有理节点控制标量核，用 $I_{\rm cc}-H$ 单调性覆盖间隔。后者用 $Q_{\rm ss}$ 的凸性在 $1/8$ 和反可降解点之间取弦。这里不假设 $Q$ 凸。把 $\Delta$ 单调性和最新证书也并入，得到可直接复用的一组外界
 
 $$
 \begin{aligned}
@@ -291,16 +306,16 @@ H(p)+(10p)^{11}/480,&.10<p<1/8,\\
 \end{aligned}
 $$
 
-还可用 $\inf_{u\le p}U(u)$ 收紧，右端再取第 7 节显式上界的最小值。下端可用第 6 节的任一真实块提高。取 $(U+L)/2$ 仅是最坏绝对误差至多 $(U-L)/2$ 的估计。十一阶幂是包络选择。它没有描述真实超额的首项。历史上还有三阶对数和指数界（`02-hashing/history/00_START_HERE_CN.md`），对 $0<p\le .10$ 给出 $0.01000344(10p)^3[(1-\ln(4p/3))/(1-\ln(2/15))]^2$ 的超额上界。
+还可用 $\inf_{u\le p}U(u)$ 收紧，右端再取第 7 节显式上界的最小值。下端可用第 6 节的任一真实块提高。取 $(U+L)/2$ 仅是最坏绝对误差至多 $(U-L)/2$ 的估计。十一阶幂是包络选择。它没有描述真实超额的首项。历史上还有[三阶对数和指数界](02-hashing/history/00_START_HERE_CN.md)，对 $0<p\le .10$ 给出 $0.01000344(10p)^3[(1-\ln(4p/3))/(1-\ln(2/15))]^2$ 的超额上界。
 
-低噪声辅助量有另一条研究线。令 $\ell=\ln(w/q)$，$v=(1,1,1+3\eta)/(3(1+\eta))$，$H_{\rm nat}$ 是 Shannon 熵。项目的谱局部化主稿（`02-hashing/prev/main.md`）推导
+低噪声辅助量有另一条研究线。令 $\ell=\ln(w/q)$，$v=(1,1,1+3\eta)/(3(1+\eta))$，$H_{\rm nat}$ 是 Shannon 熵。项目的[谱局部化主稿](02-hashing/prev/main.md)推导
 
 $$
 I_{\rm cc}-H\sim Q_{\rm ss}-H\sim A(p),\qquad
 A(p)=\frac{\exp[H_{\rm nat}(v)-\eta\ell/(1-\eta^2)]}{\ln2},\qquad p\downarrow0 .
 $$
 
-详见上篇（`02-hashing/prev/upper1.md`）、下篇（`02-hashing/prev/upper2.md`）、全阶余项（`02-hashing/prev/upper3.md`）、更强的平滑分谱草稿（`02-hashing/prev/upper4.md`）。后两篇额外的维数一致性待复核。结合 (B)，辅助系统允许的非微扰增益在无辅助初始段为零。另有可降解扩展下限（`02-hashing/history/00_START_HERE_CN.md`），有限维可降解扩展容量的下确界 $U_{\rm deg}(.10)>.382347095222419$。这是对该方法精度的限制，不能用作 $Q$ 的下界。
+详见[上篇](02-hashing/prev/upper1.md)、[下篇](02-hashing/prev/upper2.md)、[全阶余项](02-hashing/prev/upper3.md)、[更强的平滑分谱草稿](02-hashing/prev/upper4.md)。后两篇额外的维数一致性待复核。结合 (B)，辅助系统允许的非微扰增益在无辅助初始段为零。另有[可降解扩展下限](02-hashing/history/00_START_HERE_CN.md)，有限维可降解扩展容量的下确界 $U_{\rm deg}(.10)>.382347095222419$。[严格比较](02-hashing/history/extension/comparison_CN.md)在 $0<p\le .10$ 给出 $I_{\rm cc}<U_{\rm deg}$。结合新上端，试点两种上界相差超过 $.009628161138341$ bit，连同[扩展可加性](02-hashing/history/extension/extension_additivity_CN.md)可控制联合扩展。这是对该方法精度的限制，不能用作 $Q$ 的下界。
 
 ## 6　左端的机制与逆命题
 
@@ -322,7 +337,7 @@ $$
 
 在 $p_\times$ 对**每一个输入**二阶量完全相同。它解释了三次根的普遍性，但二阶相等不能决定 von Neumann 熵的次序。
 
-夹心 Rényi 放大引理（`02-hashing/lit/renyi_lift_CN.md`）给出 $0<p<1/4$ 的精确等价
+[夹心 Rényi 放大引理](02-hashing/lit/renyi_lift_CN.md)给出 $0<p<1/4$ 的精确等价
 
 $$
 R=H\quad\Longleftrightarrow\quad
@@ -339,14 +354,14 @@ $$
 
 故存在 $t>0$ 使加权的 $F(tX)$ 与 $F(tY)$ 之迹差为正。由 pinching 数据处理，真实输入 $(\pi_n^{\otimes k}+t\rho^{\otimes k})/(1+t)$ 严格超过 hashing。**因此在根处找任意一次严格违反就足以否定强猜想。** 可从 $\alpha=2$ 向左看 $\ln Z_{\alpha,E}-\ln Z_{\alpha,B}$ 的导数，若该导数在 2 严格为负，立刻得到反例。反向的导数符号只提供局部检验。
 
-在 $.10$ 可先攻正交投影充分判据（`02-hashing/main/projectors_CN.md`），$\mathcal D_t$ 是 Bloch 乘子 $t$ 的单比特信道。对所有 $n$ 和非零投影 $\Pi$ 证明
+在 $.10$ 可先攻[正交投影充分判据](02-hashing/main/projectors_CN.md)，$\mathcal D_t$ 是 Bloch 乘子 $t$ 的单比特信道。对所有 $n$ 和非零投影 $\Pi$ 证明
 
 $$
 \ln\operatorname{Tr}[\Pi\mathcal D_\nu^{\otimes n}(\Pi)]
 \le\max_{\rho\ll\Pi}\{2S(\rho)-S(\mathcal N_p^{\otimes n}\rho)\}. \tag{E}
 $$
 
-这里 $\rho\ll\Pi$ 表示支撑包含。右侧严格凹，因为 Jensen 差为 $2\chi_{\rm in}-\chi_B\ge\chi_{\rm in}$。一般阶用 $F_\alpha(\Pi)=\max_{\rho\ll\Pi}\{(\alpha-1)D(B\Vert\pi_n)-\alpha D(\rho\Vert\Pi)\}$，则 $[\,\ln Z_\alpha(\Phi_n(\Pi)\Vert W_n)-F_\alpha(\Pi)\,]/[n(\alpha-1)]$ 对块长和投影的上确界控制 $\Delta\ln2$。代入二阶即得 (E)。其失败只是否定充分条件。更强的任意振幅轴无损推广在 $.10$ 已失败，对真实谱投影拉回的推广从约 $.100071$ 有障碍，不平滑二阶量从约 $.1247366$ 有纯态障碍，详见反例与量词（`02-hashing/global/obstruction_CN.md`）。
+这里 $\rho\ll\Pi$ 表示支撑包含。右侧严格凹，因为 Jensen 差为 $2\chi_{\rm in}-\chi_B\ge\chi_{\rm in}$。一般阶用 $F_\alpha(\Pi)=\max_{\rho\ll\Pi}\{(\alpha-1)D(B\Vert\pi_n)-\alpha D(\rho\Vert\Pi)\}$，则 $[\,\ln Z_\alpha(\Phi_n(\Pi)\Vert W_n)-F_\alpha(\Pi)\,]/[n(\alpha-1)]$ 对块长和投影的上确界控制 $\Delta\ln2$。代入二阶即得 (E)。其失败只是否定充分条件。更强的任意振幅轴无损推广在 $.10$ 已失败，对真实谱投影拉回的推广从约 $.100071$ 有障碍，不平滑二阶量从约 $.1247366$ 有纯态障碍，详见[反例与量词](02-hashing/global/obstruction_CN.md)。
 
 ### 6.2　已排除哪些候选反例
 
@@ -354,17 +369,19 @@ $$
 
 | 输入限制 | 保证到至少 | 原始推导 |
 |---|---:|---|
-| 任意五次及以下，另有 Bob 谱判据 | .10 | 全谱分析（`02-hashing/prev/n5.md`） |
-| 每个物理约化态在支撑上全混、若干带私有支撑非稳定子族 | .103 或文中细分条件 | 光锥、支撑与反例（`02-hashing/prev/light.md`） |
-| 同一稳定子共同本征基的任意概率混合及局域酉像 | .12473663331 | 四元桥（`02-hashing/abupper/FOUR_CN.md`） · 基础（`02-hashing/abupper/AB_CN.md`） |
-| 稳定子码空间归一化投影及局域酉像 | .133771911029 | Arimoto 熵（`02-hashing/stabs/arimoto_CN.md`） · 直线掩码（`02-hashing/stabs/line_masks_CN.md`） |
-| 同一乘积基内任意相关分布 | .13777856457022 | 二元矩阵比较（`02-hashing/abupper/ARIMOTO_CN.md`） |
-| 至多三个独立稳定子生成元的投影 | $p_\times$ | 有限型归约（`02-hashing/stabs/rank3_CN.md`） |
-| 两两反对易 Pauli 字的允许叠加及文中收缩 | $p_\times$ | 非交换比较（`02-hashing/nonstab/anti_check.md`） |
-| 根处 Bob 谱上端不超过均匀值两倍且重量 1–15 的系数为零 | $p_\times$ | 第 4 节（`02-hashing/stabs/rank3_CN.md`） |
-| $2^n\lVert\rho\rVert_\infty\le1+\tau_*$，某个与块长无关的正 $\tau_*$ | $p_\times$ | 邻域定理（`03-endpoints/04_Left_CN.md`） |
+| 任意五次及以下，另有 Bob 谱判据 | .10 | [全谱分析](02-hashing/prev/n5.md) |
+| 每个物理约化态在支撑上全混、若干带私有支撑非稳定子族 | .103 或文中细分条件 | [光锥、支撑与反例](02-hashing/prev/light.md) |
+| 同一稳定子共同本征基的任意概率混合及局域酉像 | .12473663331 | [四元桥](02-hashing/abupper/FOUR_CN.md) · [基础](02-hashing/abupper/AB_CN.md) |
+| 稳定子码空间归一化投影及局域酉像 | .133771911029 | [Arimoto 熵](02-hashing/stabs/arimoto_CN.md) · [直线掩码](02-hashing/stabs/line_masks_CN.md) |
+| 同一乘积基内任意相关分布 | .13777856457022 | [二元矩阵比较](02-hashing/abupper/ARIMOTO_CN.md) |
+| 至多三个独立稳定子生成元的投影 | $p_\times$ | [有限型归约](02-hashing/stabs/rank3_CN.md) |
+| 两两反对易 Pauli 字的允许叠加及文中收缩 | $p_\times$ | [非交换比较](02-hashing/nonstab/anti_check.md) |
+| 根处 Bob 谱上端不超过均匀值两倍且重量 1–15 的系数为零 | $p_\times$ | [第 4 节](02-hashing/stabs/rank3_CN.md) |
+| $2^n\lVert\rho\rVert_\infty\le1+\tau_*$，某个与块长无关的正 $\tau_*$ | $p_\times$ | [邻域定理](03-endpoints/04_Left_CN.md) |
 
-特别地，$.10$ 反例至少要六位并有 Bob 最大本征值超过均匀值八倍。谱尾必要条件（`02-hashing/prev/block.md`）给早期 $n_{\min}$ 的低噪声下界，(B) 已把充分小噪声下的 $n_{\min}$ 提高为无穷。受限族端点不能按数值大小排成一般定理的递进链。
+特别地，$.10$ 反例至少要六位并有 Bob 最大本征值超过均匀值八倍。[谱尾必要条件](02-hashing/prev/block.md)给早期 $n_{\min}$ 的低噪声下界，(B) 已把充分小噪声下的 $n_{\min}$ 提高为无穷。受限族端点不能按数值大小排成一般定理的递进链。
+
+若所有坐标上的稳定子投影均为零或单条局域直线，[Arimoto 估计](02-hashing/stabs/arimoto_CN.md)本身保证到 $.136409621151$，更广的同一乘积基结论继续推进至 $.13777856457022$。在 $p\le .133771911029$ 上，对于稳定子编码空间投影配任意解码，反向由相干信息数据处理、正向由稳定子 hashing 给出受限渐近率的等号。对将 $k$ 个全混逻辑位和 $r=M-k>0$ 个纯辅助位酉编码的电路，正超额还要求辅助位平均前向光锥满足 $\bar d>\ln(1-p_h)/\ln(1-p)$，见[支撑分析](02-hashing/prev/light.md)。这个条件约束给定输入的编码器。
 
 ### 6.3　从一条长校验到许多相互重叠的校验
 
@@ -383,11 +400,11 @@ $$
 [\ln(1/g)+\ln\ln(1/g)+O(1)].
 $$
 
-此邻域对张量幂不封闭。它的最佳超额远小于下面的真实编码族。参见单校验（`02-hashing/prev/one.md`）、随机多校验（`02-hashing/prev/rnd.md`）、两层（`02-hashing/random/two_level_CN.md`）、逐层子空间（`02-hashing/main/multilevel_CN.md`）、去掉对数损失（`02-hashing/random/multilevel_nolog_CN.md`）、显式常数 950（`02-hashing/random/constant950_CN.md`）。这些构造已推出 $\limsup_{g\downarrow0}(-\sqrt g\ln\Delta)\le950$，由此排除所有 $\ln\Delta\sim-a\ln(1/g)/g$ 且 $a>0$ 的全容量拟合。下一步随机图把指数常数和前因子的阶也确定下来。
+此邻域对张量幂不封闭。它的最佳超额远小于下面的真实编码族。参见[单校验](02-hashing/prev/one.md)、[随机多校验](02-hashing/prev/rnd.md)、[两层](02-hashing/random/two_level_CN.md)、[逐层子空间](02-hashing/main/multilevel_CN.md)、[去掉对数损失](02-hashing/random/multilevel_nolog_CN.md)、[显式常数 950](02-hashing/random/constant950_CN.md)。这些构造已推出 $\limsup_{g\downarrow0}(-\sqrt g\ln\Delta)\le950$，由此排除所有 $\ln\Delta\sim-a\ln(1/g)/g$ 且 $a>0$ 的全容量拟合。下一步随机图把指数常数和前因子的阶也确定下来。
 
 ### 6.4　随机环空间码的精确临界律
 
-图模型、插值和对数极限（`04-double-bkt/05_Cycle_CN.md`） · 允许 Bob 正成本的优化（`04-double-bkt/06_Optimize_CN.md`） · 常数倍双侧界（`04-double-bkt/07_Sharp_Cycle_CN.md`） · 有限长度、误差和证书（`04-double-bkt/08_Finite_CN.md`）
+[图模型、插值和对数极限](04-double-bkt/05_Cycle_CN.md) · [允许 Bob 正成本的优化](04-double-bkt/06_Optimize_CN.md) · [常数倍双侧界](04-double-bkt/07_Sharp_Cycle_CN.md) · [有限长度、误差和证书](04-double-bkt/08_Finite_CN.md)
 
 取 $n$ 条边，每条边放一个 qubit。$m_2,m_4$ 个顶点的度分别为 2 和 4，$2m_2+4m_4=2n$。半边均匀配对，允许自环、重边。对关联矩阵 $\partial_G$ 取模二核
 
@@ -407,10 +424,10 @@ $C$ 是环空间，$C^\perp$ 是割空间。共同正本征投影经归一化给
 $$
 \mathbb E_G\sum_{c\in C}t^{|c|}
 =\sum_{j=0}^n\frac{\binom nj t^j}{\binom{2n}{2j}}
- [x^{2j}](1+x^2)^{m_2}(1+6x^2+x^4)^{m_4}.
+ \left[x^{2j}\right]\,(1+x^2)^{m_2}(1+6x^2+x^4)^{m_4}.
 $$
 
-第 05 篇第 2 节（`04-double-bkt/05_Cycle_CN.md`）的系数估计在 $zt\le1$ 给次指数增长，取对数除以 $n$ 即为零。因此 $z\eta^2\le1$ 时 Bob 成本密度消失，$z\nu\le1$ 时环境收益密度消失。这只给一侧。另一侧必须用条件熵下界。
+[第 05 篇第 2 节](04-double-bkt/05_Cycle_CN.md)的系数估计在 $zt\le1$ 给次指数增长，取对数除以 $n$ 即为零。因此 $z\eta^2\le1$ 时 Bob 成本密度消失，$z\nu\le1$ 时环境收益密度消失。这只给一侧。另一侧必须用条件熵下界。
 
 设 $h=\ln(z\nu)>0$，$\ell=\ln(w/q)$。对发送零时的全对数似然 $L$，三个步长 $\ell,-\ell,0$ 分别有概率 $w,q,2q$。用 $e^{-L/2}/\nu$ 倾斜后步长对称，方差 $\sigma_p^2=2\sqrt{wq}\ell^2/\nu$。在有限窗口的最低余弦模中，步长算子乘子是 $2q+2\sqrt{wq}\cos\theta$，临界方程为 $z(2q+2\sqrt{wq}\cos\theta)=1$，故
 
@@ -443,11 +460,11 @@ $$
 \Delta(p)\ge c' e^{-B_L/\sqrt{s}}\qquad(0<s\text{ 充分小}).
 $$
 
-有限插值余量可取 $100/\sqrt n$ bit/次，存在 $n=O(e^{2B_L/\sqrt{s}})$ 的内块达到此量级。单点证书给 $\Delta(.184)>5.49622\times10^{-47}$，更新原两层构造的 $10^{-108}$。这是可达下界，不能把这个极小量当成容量与 hashing 的实际差。若全容量指数常数恰为 $B_L$，正幂 $s^\alpha$ 乘同一指数且其余因子有界的形式已被下界排除。
+有限插值余量可取 $100/\sqrt n$ bit/次，存在 $n=O(e^{2B_L/\sqrt{s}})$ 的内块达到此量级。[单点证书表](04-double-bkt/08_Finite_CN.md)给 $\Delta(.184)>5.49622\times10^{-47}$，继早期 $10^{-469}$、两层构造 $10^{-108}$ 后再次提高。这是可达下界，不能把这个极小量当成容量与 hashing 的实际差。若全容量指数常数恰为 $B_L$，正幂 $s^\alpha$ 乘同一指数且其余因子有界的形式已被下界排除。
 
 ## 7　右端的机制、物理限制与尚缺的方向
 
-令 $\epsilon=1/4-p,\ d=\sqrt\epsilon$。以下明确区分 $R$、辅助容量 $Q_{\rm ss}$ 和固定块最优值。参见初版上界（`03-endpoints/01_Upper_CN.md`）、初版辅助构造（`03-endpoints/02_Assisted_CN.md`）、初版固定块（`03-endpoints/03_Physical_blocks_CN.md`）、改进上界（`04-double-bkt/01_Upper_CN.md`）、改进辅助构造（`04-double-bkt/02_Lower_CN.md`）。
+令 $\epsilon=1/4-p,\ d=\sqrt\epsilon$。以下明确区分 $R$、辅助容量 $Q_{\rm ss}$ 和固定块最优值。参见[初版上界](03-endpoints/01_Upper_CN.md)、[初版辅助构造](03-endpoints/02_Assisted_CN.md)、[初版固定块](03-endpoints/03_Physical_blocks_CN.md)、[改进上界](04-double-bkt/01_Upper_CN.md)、[改进辅助构造](04-double-bkt/02_Lower_CN.md)。
 
 ### 7.1　一般上界与旧闭式的反例
 
@@ -470,7 +487,7 @@ $$
 R_\star=H+b x\exp[-2r(x^{-1/2}-1)] .
 $$
 
-令 $x\uparrow1$，常数和一次项消去，二次系数为 $b(r/4+r^2/2)>0$。在 $p=.2499999999$ 该式大于 $10^{-20}$，显式上界小于 $2\times10^{-48}$，见有理区间脚本（`03-endpoints/verify_point.py`）。旧闭式已被项目上界排除。
+令 $x\uparrow1$，常数和一次项消去，二次系数为 $b(r/4+r^2/2)>0$。在 $p=.2499999999$ 该式大于 $10^{-20}$，显式上界小于 $2\times10^{-48}$，见[有理区间脚本](03-endpoints/verify_point.py)。旧闭式已被项目上界排除。
 
 ### 7.2　为什么会出现平方根指数
 
@@ -510,7 +527,7 @@ $$
 
 第 01 篇以删除一位后的散度损失控制总散度，权范数代价因子趋于 $7/3$。故任意 $a<b_-/\ln(7/3)=1.52852\ldots$，充分小 $\epsilon$ 时所有 $n\le a/\sqrt\epsilon$ 都有 $\max I_c=P^{(1)}=0$。初版另给 $\epsilon\le(16384 n)^{-2}$ 的显式版本。若要求以纠缠保真度至少 $.9$ 传一逻辑 qubit，输出 twirl 后再 hashing 给 $nR\ge H(.1)$，从而 $\liminf\sqrt\epsilon\ln n_{.9}\ge b_-$。出现任意微小正相干信息和实际发送一个高保真 qubit 所需的块长不能混用。
 
-真实码判据和三类计算（`04-double-bkt/03_Physical_CN.md`）令 $N=\mathcal N_p^{\otimes n}$，取归一化纯码字 $|u\rangle,|v\rangle$，
+[真实码判据和三类计算](04-double-bkt/03_Physical_CN.md)令 $N=\mathcal N_p^{\otimes n}$，取归一化纯码字 $|u\rangle,|v\rangle$，
 
 $$
 P=N(|u\rangle\langle u|),\quad Q_v=N(|v\rangle\langle v|),\quad C=N(|u\rangle\langle v|).
@@ -532,9 +549,19 @@ $$
 
 若 $A_E>A_B$，充分大 $m$ 时右端正。此式是可达率，$\Gamma(p)=\sup_{n,u,v}n^{-1}\ln(A_E/A_B)$ 只提供正性等价。可取相同码字故 $\Gamma\ge0$，又由上界稿的相对亲和度比较 $A_E\le(1+e^{-b/d})^n A_B$ 得 $\Gamma\le e^{-b/d}$。数值搜索应控制相对误差，尤其两个亲和度都很小时。
 
-纯乘积码字对在且仅在 $p<.1819182569824\ldots$ 可通过此测试，根由 $\eta^2/(1-2p/3)=\sqrt{1-\eta^2}$ 给出。更一般地，共同局域平面定理（`04-double-bkt/04_Plane_CN.md`）给出 $p_{\rm pl}=.243651847075015\ldots$，满足 $32p^3-144p^2+144p-27=0$。若每一位置都能对整族选同一遗漏轴 $Y_i$，使 $\operatorname{Tr}_i[(Y_i\otimes I)\rho]=0$ 作为其余全部系统上的矩阵恒等式成立，则在 $p_{\rm pl}\le p\le1/4$，态对有 $D_B(\rho\Vert\sigma)\le D_E(\rho\Vert\sigma)$ 和 $A_{\alpha,B}\ge A_{\alpha,E}$，$0<\alpha<1$。相应系综私密信息非正。对有这种纯乘积系综分解的输入也有 $I_c\le0$。单个混态的平面条件不保证任一纯分解都在该平面。寻找逼近 $1/4$ 的码字应保留三轴相关。
+纯乘积码字对在且仅在 $p<.1819182569824\ldots$ 可通过此测试，根由 $\eta^2/(1-2p/3)=\sqrt{1-\eta^2}$ 给出。更一般地，[共同局域平面定理](04-double-bkt/04_Plane_CN.md)给出 $p_{\rm pl}=.243651847075015\ldots$，满足 $32p^3-144p^2+144p-27=0$。若每一位置都能对整族选同一遗漏轴 $Y_i$，使 $\operatorname{Tr}_i[(Y_i\otimes I)\rho]=0$ 作为其余全部系统上的矩阵恒等式成立，则在 $p_{\rm pl}\le p\le1/4$，态对有 $D_B(\rho\Vert\sigma)\le D_E(\rho\Vert\sigma)$ 和 $A_{\alpha,B}\ge A_{\alpha,E}$，$0<\alpha<1$。相应系综私密信息非正。对有这种纯乘积系综分解的输入也有 $I_c\le0$。单个混态的平面条件不保证任一纯分解都在该平面。寻找逼近 $1/4$ 的码字应保留三轴相关。
+
+另有三项可直接用于搜索的简化与限制，见[第 03 篇第 3–4 节](04-double-bkt/03_Physical_CN.md)。
+
+- 同一极大稳定子基内两字相差 $P_v$ 时，按极大各向同性空间的陪集 $s$ 定义 $W_s=\sum_{e\in s}w_e$ 和 $Z_s=\sum_{e\in s}w_e(-1)^{[v,e]}$。由块对角与相位字符，$A_B=\sum_s\sqrt{W_sW_{s+v}}$，$A_E=\sum_s Z_s^2/W_s$。
+- 对置换不变纯码字，三个算符 $P,Q_v,C$ 可按 Schur–Weyl 分块。令 $K(x,y)=\mathcal N_p[(|0\rangle+x|1\rangle)(\langle0|+y\langle1|)]$。总自旋 $j$ 上的 Dicke 矩阵单位 $|D_r^n\rangle\langle D_t^n|$ 的输出由 $\left[x^ry^t\right]\,(\det K)^{n/2-j}\operatorname{Sym}^{2j}(K)/\sqrt{\binom nr\binom nt}$ 给出，各块按重数求和。这将 (H) 的一类检验降到多项式规模，但必须控制小本征值。
+- 两字若共享同一分块且跨块均为纯乘积，每块大小至多 $a/\sqrt\epsilon$，其中 $a<b_-/\ln(7/3)$，则充分靠近右端时，无论总长度多大都不能满足严格亲和度优势。理由是逐块比较后亲和度相乘。分割对两字必须相同。
 
 ## 8　物理图像、可证伪猜想和外部证据
+
+![两端的余弦模与尺度](04-double-bkt/Double_BKT_Modes.png)
+
+图为两项推导的机制示意。左端对应图码，右端对应对称侧信道辅助模型。
 
 ### 8.1　物理上最值得区分的三个转变
 
@@ -565,7 +592,7 @@ $$
 - [Smith–Smolin–Winter](https://arxiv.org/abs/quant-ph/0607039)、[Cross–Li–Smith](https://arxiv.org/abs/1601.05434) 给辅助量的框架。[Leung–Watrous](https://arxiv.org/abs/1510.01366) 和[互补容量关系](https://arxiv.org/abs/2202.11688)用于私密性分离。
 - [Montanari](https://arxiv.org/abs/cs/0407060)、[面积定理](https://arxiv.org/abs/2610.22710)、[植入匹配](https://arxiv.org/abs/2103.09383)分别启发校验插值、坐标揭示积分和 Bhattacharyya 阈值附近的本质奇点。证明仍需核对本题的观测结构。
 - [Krohn-Grimberghe](https://arxiv.org/abs/2608.15870)的 45 位证书按 $3\times0.064956$ 换算成 $p=.194868$。[Ahmed 等](https://arxiv.org/abs/2609.39747)的对称子空间极限报告约 $.2029$。[Henry 的 Zenodo 条目](https://zenodo.org/records/24990550)另报 $n=90,p=.19675$ 以及极限通道 $p=.2072$ 的结果，后者的正量级约为 $10^{-96}$。这些资料的独立验证程度不同。一次极限模式的正值只有在证明某个有限内块保留正性后，才给出原信道的正容量，且要除以实际使用次数。
-- 上轮固定激发极限分析（`03-endpoints/05_Literature_CN.md`）指出相应热衰减极限在 $p\ge(3/4)(1-1/\sqrt2)\approx.2196699$ 反可降解。若沿此思路逼近 $1/4$，需要控制非一致截断或更换输入极限。[项目日志](https://www.gokhanmergen.com/agentic-information-theory/problems/quantum-capacity-depolarizing.html)中的中点测试和辅助参考扩张是研究启发。项目第 01、02 篇中的维数一致上界与滤波下界须分别审查。
+- 上轮[固定激发极限分析](03-endpoints/05_Literature_CN.md)指出相应热衰减极限在 $p\ge(3/4)(1-1/\sqrt2)\approx.2196699$ 反可降解。若沿此思路逼近 $1/4$，需要控制非一致截断或更换输入极限。[项目日志](https://www.gokhanmergen.com/agentic-information-theory/problems/quantum-capacity-depolarizing.html)中的中点测试和辅助参考扩张是研究启发。项目第 01、02 篇中的维数一致上界与滤波下界须分别审查。
 
 ## 9　独立 Codex Work 的接续任务
 
@@ -582,3 +609,19 @@ $$
 5. **整个中段。** 沿 (C) 求对实际近容量序列统一有效的 $r_{\rm s}(k)$。与同长转换误差一起取偶数 $k\to\infty,\ k=o(n)$，同时夹住有限 $a_n$。也可以换新的全域变分方法，但需明确证明上确界可交换、收敛模量及真实可达的下界。单纯获得新的光滑拟合不足以结束。
 
 后续研究记录建议固定包含假设域、熵单位、固定参数与极限顺序、直接依赖的原文编号、证明或反例、有限检验及剩余命题。历史原稿保留原结论和旧数据，新增修订应在总报告的状态表与对应原文旁同时注明。
+
+
+### 9.2　把新证书接入全区间
+
+运行 `python3 -B envelope.py 0.10 0.184 0.18928962491524 1/4`。程序直接读取十进制或分数，输出 $p$、下界与上界，显示 18 位小数并向外取整。脚本只使用仓库内的解析结论与有限证书，不把外部报告的正率点当作已复算的输入。参见[计算器源码](envelope.py)、[单点整数界](02-hashing/prev/p10.md)、[十个图码下界](04-double-bkt/08_Finite_CN.md)、[曲线包络](05-bounds/00_START_HERE_CN.md)及[右端有限界](03-endpoints/01_Upper_CN.md)。
+
+任一新证书 $l_i\le R(p_i)\le u_i$ 均可用同一规则传播。记 $[t]_+=\max(t,0)$。由 $R$ 不增和 $\Delta$ 不减分别在 $p_i$ 的两侧使用可得
+
+$$
+\max_i \{l_i-[H(p_i)-H(p)]_+\}\le R(p)
+\le\min_i \{u_i+[H(p)-H(p_i)]_+\}.
+$$
+
+例如图码证书 $\Delta(x)>d$ 给 $R(p)>H(\max\{p,x\})+d$。在 $x=0.1892896249$ 取 $d=1.24925\times10^{-13}$，代入 $p=0.18928962491524$，得到 $R(p)\ge 9.4582\times10^{-14}$。这只是同一证书的传播示例。更大的正性范围见 §8.3。若所有节点宽度至多 $\delta$，相邻节点的 $H$ 值间隔至多 $\gamma$，且含两端点，则任意 $p$ 选最近的 $H$ 节点，上下界宽度至多 $\delta+\gamma/2$。因此能给出有效收敛的单点算法就足以产生全区间一致误差保证。
+
+脚本以正确舍入的十进制整数对数的两个邻数作外界，其余比较都用有理数。右端指数上界中的 $e^{-x}$ 用 $1/\sum_{j=0}^{256}t^j/j!$ 上界，其中 $t=\lfloor10^{12}x\rfloor/10^{12}$。小于显示精度的量请直接调用 `bounds('0.2499999999')` 读取分数。网格检验只验证数值相容性。解析假设仍以各篇证明为准。

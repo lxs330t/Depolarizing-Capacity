@@ -1,0 +1,1379 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% These explicit maps make the source portable on minimal TeX installations.
+\pdfmapfile{=lm.map}
+\pdfmapfile{+symbols.map}
+
+\geometry{margin=1in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.52em}
+\setlist[itemize]{leftmargin=1.8em,itemsep=0.22em,topsep=0.25em}
+\allowdisplaybreaks
+
+\definecolor{linkblue}{RGB}{29,76,133}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdftitle={Weyl folding dimension reduction},
+  pdfauthor={}
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\fancyhead[L]{Weyl folding dimension reduction}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\T}{\mathbb T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Part}{\operatorname{Part}}
+\newcommand{\Fib}{\operatorname{Fib}}
+\newcommand{\Corr}{\operatorname{Corr}}
+\newcommand{\Val}{\operatorname{Val}}
+\newcommand{\id}{\operatorname{id}}
+
+\title{\textbf{Weyl Folding Dimension Reduction}\\[0.35em]
+\large A self-contained qudit extension of Pauli folding}
+\author{}
+\date{August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove a dimension-reduction theorem for low-degree operators on tensor
+powers of a $d$-dimensional qudit.  The proof extends randomized Pauli
+folding from qubits to the Weyl label group $G_d=\mathbb Z_d^2$.  It works
+for every integer $d\geq2$, including even and composite $d$.  Two
+qubit-specific shortcuts require correction: the Weyl section must be
+chosen so that $W_s^\dagger=W_{-s}$, and the four-label constraint is
+$t_1+t_2-t_3-t_4=0$, rather than an unsigned sum.
+
+For degree-$k$ operators $A,B\in M_d^{\otimes n}$, folding $n$
+coordinates into $m$ coordinates satisfies
+\[
+ \E\|\Phi(AB)-\Phi(A)\Phi(B)\|_2^2
+ \leq \frac{C d^{12}k^{16}}{m}\|A\|_4^2\|B\|_4^2
+\]
+when $m\geq C d^{12}k^{16}$.  A weaker $k^{64}$ form has exactly the
+same interface as the qubit theorem.  We include all Fourier, cocycle,
+partition-cumulant, polynomial, normalization, and correlation arguments.
+For Weyl-diagonal resource states this yields the complete low-degree
+dimension-reduction step.  We finally explain why this algebraic theorem
+does not by itself give a canonical form for arbitrary unital qudit noise.
+\end{abstract}
+
+\tableofcontents
+
+\section{Statement of the result}
+
+Let $d\geq2$ be the local qudit dimension and let $m$ denote the number
+of output qudits.  We deliberately avoid using the same letter for these
+two parameters.  The normalized trace and Schatten norms on
+$M_d^{\otimes n}$ are
+\[
+ \tau_n(A)=d^{-n}\operatorname{Tr}(A),
+ \qquad \|A\|_{p,n}=\tau_n(|A|^p)^{1/p}.
+\]
+The subscript is omitted when the tensor power is clear.
+
+The Weyl basis and the folding map are constructed in Sections~2 and~3.
+The main algebraic theorem is the following.
+
+\begin{theorem}[Qudit Weyl folding]
+\label{thm:main-folding}
+There is a universal constant $C\geq1$ with the following property.
+Let $d\geq2$, $n,m,k\geq1$, and let $A,B\in M_d^{\otimes n}$ have
+Weyl degree at most $k$.  Choose a hash $h:[n]\to[m]$ uniformly and a
+random product character $r\in(\mathbb Z_d^2)^n$ uniformly and
+independently.  If
+\[
+ m\geq 2C d^{12}k^{16},
+\]
+then
+\begin{equation}
+\label{eq:main-mult}
+ \E_{h,r}\bigl\|\Phi_{h,r}(AB)
+       -\Phi_{h,r}(A)\Phi_{h,r}(B)\bigr\|_{2,m}^2
+ \leq \frac{C d^{12}k^{16}}{m}
+       \|A\|_{4,n}^2\|B\|_{4,n}^2.
+\end{equation}
+Moreover, $\Phi_{h,r}$ is unital and adjoint-preserving, and for every
+fixed $h$,
+\begin{equation}
+\label{eq:expected-isometry-intro}
+ \E_r\,\tau_m\!\left(\Phi_{h,r}(A)^\dagger
+                     \Phi_{h,r}(B)\right)
+ =\tau_n(A^\dagger B).
+\end{equation}
+Consequently, for every degree-$k$ operator $Q$,
+\begin{equation}
+\label{eq:square-corollary-intro}
+ \E_{h,r}\bigl\|\Phi_{h,r}(Q^\dagger Q)
+  -\Phi_{h,r}(Q)^\dagger\Phi_{h,r}(Q)\bigr\|_2^2
+ \leq \frac{C d^{12}k^{16}}m\|Q\|_4^4.
+\end{equation}
+\end{theorem}
+
+The proof actually gives the convergent collision-rank expansion
+\begin{equation}
+\label{eq:rank-series-intro}
+ \sum_{q\geq1}\left(\frac{C d^{12}k^{16}}m\right)^q.
+\end{equation}
+The letter $q$ in this display is a collision rank; it is unrelated to
+the qudit dimension.
+
+\begin{corollary}[Paper-compatible coarse form]
+\label{cor:k64}
+There are universal constants $C_0,C_1$ such that
+\[
+ m\geq C_0d^{12}k^{64}
+\]
+implies
+\[
+ \E\|\Phi(AB)-\Phi(A)\Phi(B)\|_2^2
+ \leq \frac{C_1d^{12}k^{64}}m
+       \|A\|_4^2\|B\|_4^2.
+\]
+The exponent $64$ is a deliberate weakening of the $k^{16}$ estimate;
+it is not the cardinality of a generalized four-label alphabet and does
+not change with $d$.
+\end{corollary}
+
+\section{An adjoint-symmetric Weyl system}
+
+\subsection{The phase convention}
+
+Put $G=\mathbb Z_d^2$, written additively, and
+$\omega=e^{2\pi i/d}$.  On the standard basis of $\mathbb C^d$, define
+\[
+ X|x\rangle=|x+1\rangle,
+ \qquad Z|x\rangle=\omega^x|x\rangle,
+\]
+where all indices are modulo $d$.  Then $ZX=\omega XZ$.  The raw Weyl
+operators $V_{(a,b)}=X^aZ^b$ obey
+\begin{equation}
+\label{eq:raw-adjoint}
+ V_{(a,b)}^\dagger=\omega^{ab}V_{(-a,-b)}.
+\end{equation}
+For $d>2$, they are generally not Hermitian.
+
+The raw gauge is unsuitable for folding: when several labels enter one
+hash bucket, the adjoint phase in~\eqref{eq:raw-adjoint} does not factor
+over the input coordinates.  We therefore rephase the basis.
+
+\begin{lemma}[Adjoint-symmetric Weyl section]
+\label{lem:adjoint-gauge}
+There are phases $u_s\in\T$, $s=(a,b)\in G$, with $u_0=1$, such that
+the operators
+\[
+ W_s=u_sX^aZ^b
+\]
+satisfy
+\begin{equation}
+\label{eq:weyl-basic}
+ W_0=I,\qquad W_s^\dagger=W_{-s},\qquad
+ \tau_1(W_s^\dagger W_t)=\1_{\{s=t\}}.
+\end{equation}
+They form a projective representation
+\begin{equation}
+\label{eq:cocycle}
+ W_sW_t=\kappa(s,t)W_{s+t},
+ \qquad
+ \kappa((a,b),(c,e))
+ =\frac{u_{a,b}u_{c,e}}{u_{a+c,b+e}}\omega^{bc},
+\end{equation}
+where $\kappa:G\times G\to\T$ is a normalized two-cocycle.
+\end{lemma}
+
+\begin{proof}
+Partition $G$ into orbits under $s\mapsto-s$.  On every two-element
+orbit choose $u_s$ arbitrarily and define
+\[
+ u_{-s}=\omega^{ab}\overline{u_s}.
+\]
+If $s=-s$, choose either square root $u_s^2=\omega^{ab}$.  Such a
+square root always exists in $\T$.  Equation~\eqref{eq:raw-adjoint}
+then gives $W_s^\dagger=W_{-s}$.  Rephasing does not affect trace
+orthogonality.  Multiplying two raw Weyl operators gives
+$V_{(a,b)}V_{(c,e)}=\omega^{bc}V_{(a+c,b+e)}$, which proves
+\eqref{eq:cocycle}.  Associativity of matrix multiplication is exactly
+the cocycle identity
+\[
+ \kappa(s,t)\kappa(s+t,v)
+ =\kappa(t,v)\kappa(s,t+v).
+\]
+Normalization follows from $W_0=I$.
+\end{proof}
+
+For odd $d$, one may take $u_{a,b}=\omega^{ab/2}$, using the inverse
+of $2$ in $\mathbb Z_d$.  The orbit construction is essential for a
+uniform statement covering even $d$; primality is never needed.
+
+\subsection{Characters implemented by conjugation}
+
+For $\rho=(\rho_1,\rho_2)\in G$, define
+\[
+ \chi_\rho(a,b)=\omega^{\rho_1a+\rho_2b}.
+\]
+These are all characters of $G$.
+
+\begin{lemma}[Weyl implementation of characters]
+\label{lem:character-implementation}
+Let $U_\rho=W_{(-\rho_2,\rho_1)}$.  Then
+\[
+ U_\rho W_sU_\rho^\dagger=\chi_\rho(s)W_s
+ \qquad(s\in G).
+\]
+Consequently, the coefficient multiplier
+\[
+ T_\rho\!\left(\sum_s a_sW_s\right)
+ =\sum_s\chi_\rho(s)a_sW_s
+\]
+is a trace-preserving inner $^{*}$-automorphism and an isometry on
+every Schatten class.
+\end{lemma}
+
+\begin{proof}
+The phase used to define $W_s$ cancels in a conjugation.  For raw Weyl
+operators,
+\[
+ V_{(p,q)}V_{(a,b)}V_{(p,q)}^\dagger
+ =\omega^{qa-bp}V_{(a,b)}.
+\]
+Taking $p=-\rho_2$ and $q=\rho_1$ gives the claimed character.
+Unitary conjugation preserves the trace and all Schatten norms.
+\end{proof}
+
+\subsection{Weyl strings and twisted convolution}
+
+For $\alpha=(\alpha_1,\ldots,\alpha_n)\in G^n$, set
+\[
+ W_\alpha=\bigotimes_{i=1}^nW_{\alpha_i},
+ \qquad
+ \supp(\alpha)=\{i:\alpha_i\ne0\},
+ \qquad |\alpha|=|\supp(\alpha)|.
+\]
+The strings form an orthonormal basis of $M_d^{\otimes n}$.  Thus
+\[
+ A=\sum_{\alpha\in G^n}\widehat A(\alpha)W_\alpha,
+ \qquad
+ \widehat A(\alpha)=\tau_n(W_\alpha^\dagger A),
+\]
+and Parseval gives
+\begin{equation}
+\label{eq:parseval}
+ \tau_n(A^\dagger B)=
+ \sum_\alpha\overline{\widehat A(\alpha)}\widehat B(\alpha),
+ \qquad
+ \|A\|_2^2=\sum_\alpha|\widehat A(\alpha)|^2.
+\end{equation}
+Define
+\[
+ \kappa_n(\alpha,\beta)=\prod_{i=1}^n\kappa(\alpha_i,\beta_i).
+\]
+Then
+\begin{equation}
+\label{eq:twisted-convolution}
+ W_\alpha W_\beta
+ =\kappa_n(\alpha,\beta)W_{\alpha+\beta},
+ \qquad
+ \widehat{AB}(\gamma)
+ =\sum_{\alpha+\beta=\gamma}
+   \widehat A(\alpha)\widehat B(\beta)
+   \kappa_n(\alpha,\beta).
+\end{equation}
+The Weyl degree is
+\[
+ \deg(A)=\max\{|\alpha|:\widehat A(\alpha)\ne0\}.
+\]
+In particular, $\deg(AB)\leq\deg(A)+\deg(B)$.
+
+\section{The randomized fold}
+
+Let $h:[n]\to[m]$.  Define the group homomorphism $H_h:G^n\to G^m$
+by
+\begin{equation}
+\label{eq:H-def}
+ (H_h\alpha)_j=\sum_{i:h(i)=j}\alpha_i.
+\end{equation}
+For $r=(r_1,\ldots,r_n)\in G^n$, put
+\[
+ \chi_r(\alpha)=\prod_{i=1}^n\chi_{r_i}(\alpha_i).
+\]
+
+\begin{definition}[Weyl fold]
+\label{def:fold}
+The linear map $\Phi_{h,r}:M_d^{\otimes n}\to M_d^{\otimes m}$ is
+defined on Weyl strings by
+\begin{equation}
+\label{eq:fold-def}
+ \Phi_{h,r}(W_\alpha)=\chi_r(\alpha)W_{H_h\alpha}.
+\end{equation}
+\end{definition}
+
+The map need not be positive and is not an algebra homomorphism.  Those
+properties are not asserted or used.
+
+\begin{proposition}[Adjoints and expected isometry]
+\label{prop:isometry}
+For every $h,r$, the map $\Phi_{h,r}$ is unital, adjoint-preserving,
+and degree nonincreasing.  For every fixed $h$ and all $A,B$,
+\[
+ \E_r\,\tau_m\!\left(\Phi_{h,r}(A)^\dagger
+                     \Phi_{h,r}(B)\right)
+ =\tau_n(A^\dagger B).
+\]
+The same identity holds for Hilbert-space-valued or block-valued Weyl
+coefficients.
+\end{proposition}
+
+\begin{proof}
+Since $H_h0=0$ and $\chi_r(0)=1$, the identity is fixed.  Moreover,
+using Lemma~\ref{lem:adjoint-gauge},
+\[
+ \Phi(W_\alpha^\dagger)
+ =\Phi(W_{-\alpha})
+ =\chi_r(-\alpha)W_{-H_h\alpha}
+ =\Phi(W_\alpha)^\dagger.
+\]
+Also $|H_h\alpha|\leq|\alpha|$.
+
+Write $A=\sum_\alpha a_\alpha W_\alpha$ and
+$B=\sum_\beta b_\beta W_\beta$.  Orthogonality at the output gives
+\[
+ \tau_m(\Phi(A)^\dagger\Phi(B))
+ =\sum_{\alpha,\beta}
+   \overline{a_\alpha}b_\beta
+   \overline{\chi_r(\alpha)}\chi_r(\beta)
+   \1_{\{H_h\alpha=H_h\beta\}}.
+\]
+Character orthogonality in each source coordinate says
+\[
+ \E_r\overline{\chi_r(\alpha)}\chi_r(\beta)
+ =\1_{\{\alpha=\beta\}}.
+\]
+Taking expectation leaves $\sum_\alpha\overline{a_\alpha}b_\alpha$,
+which equals $\tau_n(A^\dagger B)$ by Parseval.  Replacing scalar
+products of coefficients by Hilbert-space inner products proves the
+block-valued form.
+\end{proof}
+
+\section{Reduction of multiplication error to four inputs}
+
+For $\xi\in\{0,h\}$, define
+\begin{align}
+ m_0(A,B)_\gamma
+ &=\sum_{\alpha+\beta=\gamma}
+   \widehat A(\alpha)\widehat B(\beta)
+   \kappa_n(\alpha,\beta),
+ \label{eq:m0}\\
+ m_h(A,B)_\gamma
+ &=\sum_{\alpha+\beta=\gamma}
+   \widehat A(\alpha)\widehat B(\beta)
+   \kappa_m(H_h\alpha,H_h\beta).
+ \label{eq:mh}
+\end{align}
+Linearity of $H_h$ and multiplicativity of $\chi_r$ give
+\begin{align*}
+ \Phi(AB)&=\sum_\gamma\chi_r(\gamma)m_0(A,B)_\gamma W_{H_h\gamma},\\
+ \Phi(A)\Phi(B)&=
+ \sum_\gamma\chi_r(\gamma)m_h(A,B)_\gamma W_{H_h\gamma}.
+\end{align*}
+Proposition~\ref{prop:isometry}, applied to the coefficient vector indexed
+by the source label $\gamma$, yields
+\begin{equation}
+\label{eq:error-l2}
+ \E_r\|\Phi(AB)-\Phi(A)\Phi(B)\|_2^2
+ =\|m_0(A,B)-m_h(A,B)\|_{\ell_2(G^n)}^2.
+\end{equation}
+
+For four inputs, set
+\begin{equation}
+\label{eq:Lambda}
+ \Lambda_{\xi,\zeta}(A_1,A_2,A_3,A_4)
+ =\sum_\gamma m_\xi(A_1,A_2)_\gamma
+             \overline{m_\zeta(A_3,A_4)_\gamma}.
+\end{equation}
+Expanding the square in~\eqref{eq:error-l2} gives
+\begin{equation}
+\label{eq:four-Lambda}
+ \E_r\|\Phi(AB)-\Phi(A)\Phi(B)\|_2^2
+ =\Lambda_{0,0}-\Lambda_{0,h}-\Lambda_{h,0}+\Lambda_{h,h},
+\end{equation}
+with inputs $A,B,A,B$.
+
+The summation defining $\Lambda$ is supported on
+\begin{equation}
+\label{eq:signed-constraint}
+ \alpha_1+\alpha_2=\alpha_3+\alpha_4.
+\end{equation}
+For such a four-tuple, define
+\begin{align}
+ c(\boldsymbol\alpha)
+ &:=\widehat A_1(\alpha_1)\widehat A_2(\alpha_2)
+    \overline{\widehat A_3(\alpha_3)\widehat A_4(\alpha_4)}
+ \notag\\[-0.25em]
+ &\hspace{2.5em}\cdot
+    \kappa_n(\alpha_1,\alpha_2)
+    \overline{\kappa_n(\alpha_3,\alpha_4)}.
+ \label{eq:c-alpha}
+\end{align}
+Then
+\begin{equation}
+\label{eq:Lambda00-trace}
+ \Lambda_{0,0}=
+ \sum_{\substack{\boldsymbol\alpha:\\
+       \alpha_1+\alpha_2=\alpha_3+\alpha_4}}
+ c(\boldsymbol\alpha)
+ =\tau_n\!\left((A_3A_4)^\dagger A_1A_2\right),
+\end{equation}
+and Schatten H\"older gives
+\begin{equation}
+\label{eq:base-holder}
+ |\Lambda_{0,0}|\leq\prod_{j=1}^4\|A_j\|_4.
+\end{equation}
+We must estimate the signed Fourier sum without replacing it by
+$\sum|c(\boldsymbol\alpha)|$, which would introduce dependence on $n$.
+
+\section{Fiber phases and the first partition inversion}
+
+\subsection{Exact fiber phases}
+
+For two source labels define the cocycle ratio
+\[
+ R_h(\alpha,\beta)
+ =\frac{\kappa_m(H_h\alpha,H_h\beta)}
+        {\kappa_n(\alpha,\beta)}.
+\]
+For a nonempty coordinate set $B\subseteq[n]$, put
+\begin{equation}
+\label{eq:theta}
+ \theta_B(\alpha_B,\beta_B)
+ =\frac{\kappa(\sum_{i\in B}\alpha_i,
+                    \sum_{i\in B}\beta_i)}
+        {\prod_{i\in B}\kappa(\alpha_i,\beta_i)}.
+\end{equation}
+If $\Fib(h)$ denotes the nonempty hash fibers, then
+\begin{equation}
+\label{eq:R-fiber-product}
+ R_h(\alpha,\beta)
+ =\prod_{B\in\Fib(h)}\theta_B(\alpha_B,\beta_B).
+\end{equation}
+This is an exact identity, with no pairwise decomposition of the phase.
+
+For switches $\xi,\zeta\in\{0,h\}$, and local four-tuples
+\[
+ t_i=(\alpha_{1,i},\alpha_{2,i},\alpha_{3,i},\alpha_{4,i}),
+\]
+define
+\begin{equation}
+\label{eq:Theta}
+ \Theta_B^{\xi,\zeta}(t_B)
+ =\theta_B((\alpha_1)_B,(\alpha_2)_B)^{\1_{\{\xi=h\}}}
+  \overline{\theta_B((\alpha_3)_B,(\alpha_4)_B)}^{\1_{\{\zeta=h\}}}.
+\end{equation}
+Equations~\eqref{eq:R-fiber-product} and~\eqref{eq:c-alpha} give
+\begin{equation}
+\label{eq:Lambda-fiber}
+ \Lambda_{\xi,\zeta}
+ =\sum_{\substack{\boldsymbol\alpha:\\
+       \alpha_1+\alpha_2=\alpha_3+\alpha_4}}
+   c(\boldsymbol\alpha)
+   \prod_{B\in\Fib(h)}\Theta_B^{\xi,\zeta}(t_B).
+\end{equation}
+
+The following elementary facts drive the combinatorics:
+\begin{equation}
+\label{eq:Theta-properties}
+ |\Theta_B|=1,\qquad
+ \Theta_\varnothing=\Theta_{\{i\}}=1,
+ \qquad
+ t_x=0\Longrightarrow
+ \Theta_B(t_B)=\Theta_{B\setminus\{x\}}(t_{B\setminus\{x\}}).
+\end{equation}
+They follow immediately from~\eqref{eq:theta}.  The phase is also invariant
+under simultaneous permutation of the coordinates and their local tuples.
+
+\subsection{Partition M\"obius inversion}
+
+For a finite set $B$, let $\Part(B)$ be its partition lattice, ordered
+by refinement.  Define the cumulant of the fiber phase by
+\begin{equation}
+\label{eq:cumulant}
+ K_B(t_B)=
+ \sum_{\pi\in\Part(B)}
+ (-1)^{|\pi|-1}(|\pi|-1)!
+ \prod_{C\in\pi}\Theta_C(t_C).
+\end{equation}
+The superscripts $\xi,\zeta$ are suppressed.  The elementary partition
+inversion lemma proved in Appendix~\ref{app:partition} gives the reverse
+identity
+\begin{equation}
+\label{eq:moment-cumulant}
+ \Theta_B(t_B)=
+ \sum_{\pi\in\Part(B)}\prod_{C\in\pi}K_C(t_C).
+\end{equation}
+
+\begin{lemma}[Inactive-coordinate cancellation]
+\label{lem:cumulant-zero}
+If $ |B|\geq2$ and $t_x=0$ for some $x\in B$, then
+$K_B(t_B)=0$.  For a singleton, $K_{\{i\}}=1$.
+\end{lemma}
+
+\begin{proof}
+Fix a partition $\rho$ of $B\setminus\{x\}$ with $q$ blocks.  The
+partitions of $B$ reducing to $\rho$ after deletion of $x$ are: one
+partition with $\{x\}$ as a singleton, and $q$ partitions obtained by
+inserting $x$ into one block of $\rho$.  By~\eqref{eq:Theta-properties}
+all corresponding products of $\Theta$-factors agree.  Their total
+coefficient in~\eqref{eq:cumulant} is
+\[
+ (-1)^q q!+q(-1)^{q-1}(q-1)!=0.
+\]
+Thus every group cancels.  The singleton assertion follows directly from
+$\Theta_{\{i\}}=1$.
+\end{proof}
+
+For a Fourier four-tuple, let
+\[
+ S=S(\boldsymbol\alpha)=\{i:t_i\ne0\}.
+\]
+Delete inactive coordinates from each fiber and apply
+\eqref{eq:moment-cumulant}.  Choosing a partition inside every hash fiber
+is the same as choosing a global $\pi\in\Part(S)$ for which $h$ is
+constant on each block.  Hence
+\begin{equation}
+\label{eq:fixed-h-partitions}
+ \prod_{B\in\Fib(h)}\Theta_B(t_B)
+ =\sum_{\pi\in\Part(S)}
+   \1_{\{h|_C\text{ constant for every }C\in\pi\}}
+   \prod_{C\in\pi}K_C(t_C).
+\end{equation}
+For disjoint blocks the required events depend on disjoint hash variables.
+A block $C$ is constant with probability $m^{-(|C|-1)}$; different
+blocks are allowed to choose the same bucket.  Thus, with
+\[
+ q(\pi)=\sum_{C\in\pi}(|C|-1)=|S|-|\pi|,
+\]
+we obtain the exact identity
+\begin{equation}
+\label{eq:average-partitions}
+ \E_h\prod_{B\in\Fib(h)}\Theta_B(t_B)
+ =\sum_{\pi\in\Part(S)}m^{-q(\pi)}
+   \prod_{C\in\pi}K_C(t_C).
+\end{equation}
+The all-singleton partition contributes $1$, hence
+\begin{equation}
+\label{eq:Delta-physical}
+ \Delta_{\xi,\zeta}:=E_h\Lambda_{\xi,\zeta}-\Lambda_{0,0}
+ =\sum_{\substack{\boldsymbol\alpha:\\
+       \alpha_1+\alpha_2=\alpha_3+\alpha_4}}
+   c(\boldsymbol\alpha)
+   \sum_{\substack{\pi\in\Part(S)\\\pi\ne\widehat0_S}}
+   m^{-q(\pi)}\prod_{C\in\pi}K_C(t_C).
+\end{equation}
+
+\section{Separating collision patterns from physical coordinates}
+
+Let $\pi_{\mathrm{ns}}$ be the non-singleton blocks of $\pi$, and put
+\[
+ V(\pi)=\bigcup_{C\in\pi_{\mathrm{ns}}}C,
+ \qquad v=|V(\pi)|,
+ \qquad b=|\pi_{\mathrm{ns}}|.
+\]
+Singletons do not affect the rank, so
+\begin{equation}
+\label{eq:rank-v-b}
+ q=q(\pi)=v-b.
+\end{equation}
+Every non-singleton block has at least two elements.  Therefore
+\begin{equation}
+\label{eq:v-ranges}
+ q+1\leq v\leq2q.
+\end{equation}
+Moreover $V(\pi)\subseteq S(\boldsymbol\alpha)$, and the four operators
+have degree at most $k$, so
+\begin{equation}
+\label{eq:v-degree}
+ v\leq |S(\boldsymbol\alpha)|
+ \leq\sum_{j=1}^4|\alpha_j|\leq4k.
+\end{equation}
+
+Label $V(\pi)$ by an injection $\iota:[v]\hookrightarrow[n]$ and pull
+the non-singleton blocks back to a partition $\mathcal C$ of $[v]$.
+Let
+\[
+ \mathcal P_{v,q}
+ =\{\mathcal C\in\Part([v]):
+       |B|\geq2\ \forall B\in\mathcal C,
+       |\mathcal C|=v-q\}.
+\]
+Each physical structure has $v!$ labelings.  Lemma~\ref{lem:cumulant-zero}
+allows us to sum over all injections without separately requiring their
+images to be active.  Thus~\eqref{eq:Delta-physical} becomes
+\begin{equation}
+\label{eq:abstract-expansion}
+ \Delta_{\xi,\zeta}
+ =\sum_{q\geq1}m^{-q}
+   \sum_{v=q+1}^{\min(2q,4k)}
+   \frac1{v!}\sum_{\mathcal C\in\mathcal P_{v,q}}R_{\mathcal C},
+\end{equation}
+where
+\begin{equation}
+\label{eq:R-C}
+ R_{\mathcal C}
+ =\sum_{\substack{\boldsymbol\alpha:\\
+       \alpha_1+\alpha_2=\alpha_3+\alpha_4}}
+   c(\boldsymbol\alpha)
+  \sum_{\iota:[v]\hookrightarrow[n]}
+  \prod_{B\in\mathcal C}
+  K_B\bigl((t_{\iota(a)})_{a\in B}\bigr).
+\end{equation}
+The pattern $\mathcal C$ is now independent of the Fourier tuple.  This
+is the point at which a dimension-free analytic estimate becomes possible.
+
+\section{Fourier and polynomial estimate for a fixed pattern}
+
+\subsection{The signed four-label group}
+
+Define
+\begin{equation}
+\label{eq:H-group}
+ \mathcal H=
+ \{(t_1,t_2,t_3,t_4)\in G^4:
+        t_1+t_2-t_3-t_4=0\}.
+\end{equation}
+Projection onto the first three coordinates identifies
+$\mathcal H\cong G^3$, so
+\begin{equation}
+\label{eq:H-size}
+ L:=|\mathcal H|=|G|^3=d^6.
+\end{equation}
+Every $\phi\in\widehat{\mathcal H}$ has the form
+\begin{equation}
+\label{eq:H-char-factor}
+ \phi(t_1,t_2,t_3,t_4)=\prod_{j=1}^4\chi_{\nu_j}(t_j)
+\end{equation}
+for suitable $\nu_j\in G$.  Indeed, pull $\phi$ back to $G^3$,
+factor the resulting product character, and take $\nu_4=0$.  Two such
+representations differ by multiplying the first two component characters
+by a common character and the last two by its inverse.
+
+Character orthogonality gives, for $s\ne0$,
+\begin{equation}
+\label{eq:point-mass}
+ \delta_s(t)
+ =\frac1L\sum_{\phi\in\widehat{\mathcal H}}
+   \overline{\phi(s)}\bigl(\phi(t)-1\bigr).
+\end{equation}
+The subtraction of $1$ is valid because
+$\sum_\phi\overline{\phi(s)}=0$.  This is the complex-character
+replacement for the real sign identity used for qubits.
+
+\subsection{Expansion of the pattern function}
+
+For $\mathcal C\in\mathcal P_{v,q}$, define
+\[
+ \mathcal W_{\mathcal C}(t_1,\ldots,t_v)
+ =\prod_{B\in\mathcal C}K_B((t_a)_{a\in B}).
+\]
+Lemma~\ref{lem:cumulant-zero} implies that this function vanishes whenever
+some $t_a=0$.  Hence its exact point-mass expansion is
+\[
+ \mathcal W_{\mathcal C}(t)
+ =\sum_{s\in(\mathcal H\setminus\{0\})^v}
+   \mathcal W_{\mathcal C}(s)
+   \prod_{a=1}^v\delta_{s_a}(t_a).
+\]
+Substitute~\eqref{eq:point-mass} into~\eqref{eq:R-C}.  Interchanging finite
+sums gives
+\begin{equation}
+\label{eq:RC-mM}
+ R_{\mathcal C}
+ =\sum_{\boldsymbol\phi\in\widehat{\mathcal H}^{,v}}
+   m_{\boldsymbol\phi}M_{\boldsymbol\phi},
+\end{equation}
+where
+\begin{align}
+ m_{\boldsymbol\phi}
+ &=L^{-v}\sum_{s\in(\mathcal H\setminus\{0\})^v}
+   \mathcal W_{\mathcal C}(s)
+   \prod_{a=1}^v\overline{\phi_a(s_a)},
+ \label{eq:m-phi}\\
+ M_{\boldsymbol\phi}
+ &=\sum_{\substack{\boldsymbol\alpha:\\
+       \alpha_1+\alpha_2=\alpha_3+\alpha_4}}
+   c(\boldsymbol\alpha)
+   \sum_{i_1,\ldots,i_v\ \mathrm{distinct}}
+   \prod_{a=1}^v\bigl(\phi_a(t_{i_a})-1\bigr).
+ \label{eq:M-phi}
+\end{align}
+
+For $s=|B|$, the definition~\eqref{eq:cumulant} gives
+\begin{equation}
+\label{eq:K-sup}
+ \|K_B\|_\infty
+ \leq\sum_{\pi\in\Part(B)}(|\pi|-1)!
+ \leq s^{2s}.
+\end{equation}
+Indeed there are at most $s^s$ partitions and
+$(|\pi|-1)!\leq s!\leq s^s$.  Consequently,
+\begin{equation}
+\label{eq:W-sup}
+ \|\mathcal W_{\mathcal C}\|_\infty
+ \leq\prod_{B\in\mathcal C}|B|^{2|B|}
+ \leq v^{2v}.
+\end{equation}
+The factor $L^{-v}$ in~\eqref{eq:m-phi} is canceled by the $L^v$
+character tuples.  Thus
+\begin{equation}
+\label{eq:mphi-l1}
+ \sum_{\boldsymbol\phi}|m_{\boldsymbol\phi}|
+ \leq(L-1)^v v^{2v}.
+\end{equation}
+
+\subsection{The auxiliary polynomial}
+
+We next bound $M_{\boldsymbol\phi}$ without taking absolute values of
+the Weyl coefficients.  First consider arbitrary characters
+$\psi_1,\ldots,\psi_b\in\widehat{\mathcal H}$ and define
+\begin{equation}
+\label{eq:F-poly}
+ F(z_1,\ldots,z_b)
+ =\sum_{\substack{\boldsymbol\alpha:\\
+       \alpha_1+\alpha_2=\alpha_3+\alpha_4}}
+   c(\boldsymbol\alpha)
+  \prod_{a=1}^b\prod_{i=1}^n
+  \bigl(1-z_a+z_a\psi_a(t_i)\bigr).
+\end{equation}
+
+\begin{lemma}[Auxiliary-polynomial bound]
+\label{lem:aux-poly}
+If all $A_j$ have degree at most $k$, then
+\begin{equation}
+\label{eq:F-sup}
+ \sup_{z\in[0,1]^b}|F(z)|\leq\prod_{j=1}^4\|A_j\|_4,
+\end{equation}
+and
+\begin{equation}
+\label{eq:F-derivative}
+ |\partial_{z_1}\cdots\partial_{z_b}F(0)|
+ \leq(256k^3)^b\prod_{j=1}^4\|A_j\|_4.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Factor each character as in~\eqref{eq:H-char-factor}:
+$\psi_a(t)=\prod_{j=1}^4\chi_{\nu_{a,j}}(t_j)$.  Fix
+$z\in[0,1]^b$, and let $\varepsilon_{a,i}$ be independent Bernoulli
+variables with mean $z_a$.  Then
+\[
+ \prod_{a,i}(1-z_a+z_a\psi_a(t_i))
+ =\E_\varepsilon\prod_{j=1}^4
+   \prod_{i=1}^n\chi_{\rho_{j,i}(\varepsilon)}(\alpha_{j,i}),
+\]
+where $\rho_{j,i}=\sum_a\varepsilon_{a,i}\nu_{a,j}\in G$.  By
+Lemma~\ref{lem:character-implementation}, these coefficient multipliers
+are unitary conjugations.  Use the inverse character on $A_3,A_4$,
+whose coefficients occur conjugate-linearly in $c$.  Parseval and
+\eqref{eq:Lambda00-trace} therefore identify $F(z)$ with an expectation
+of expressions
+\[
+ \tau_n\!\left((A_3^{\varepsilon}A_4^{\varepsilon})^\dagger
+                    A_1^{\varepsilon}A_2^{\varepsilon}\right),
+\]
+where every $A_j^{\varepsilon}$ is a unitary conjugate of $A_j$.
+Schatten H\"older proves~\eqref{eq:F-sup}.
+
+For any Fourier tuple occurring in~\eqref{eq:F-poly}, a coordinate outside
+$S(\boldsymbol\alpha)$ contributes the constant $1$.  Thus the degree
+in each variable is at most
+$ |S(\boldsymbol\alpha)|\leq4k$.  The one-variable Markov inequality on
+$[0,1]$, proved in Appendix~\ref{app:markov}, says
+\[
+ \|p'\|_{L_\infty[0,1]}
+ \leq4(\deg p)^3\|p\|_{L_\infty[0,1]}.
+\]
+Apply it successively in the $b$ variables and use
+\eqref{eq:F-sup}.  This gives
+$(4(4k)^3)^b=(256k^3)^b$, proving~\eqref{eq:F-derivative}.
+\end{proof}
+
+\subsection{The second partition inversion}
+
+The sum in~\eqref{eq:M-phi} requires distinct physical coordinates.
+The injection formula proved in Appendix~\ref{app:partition} says that for
+arbitrary functions $f_a:[n]\to\mathbb C$,
+\begin{equation}
+\label{eq:injection-formula}
+ \sum_{i_1,\ldots,i_v\ \mathrm{distinct}}\prod_{a=1}^vf_a(i_a)
+ =\sum_{\sigma\in\Part([v])}\mu(\widehat0,\sigma)
+   \prod_{B\in\sigma}\left(\sum_{i=1}^n\prod_{a\in B}f_a(i)\right),
+\end{equation}
+where
+\begin{equation}
+\label{eq:mobius-zero}
+ \mu(\widehat0,\sigma)
+ =\prod_{B\in\sigma}(-1)^{|B|-1}(|B|-1)!.
+\end{equation}
+
+Apply~\eqref{eq:injection-formula} with
+$f_a(i)=\phi_a(t_i)-1$.  For $B\in\sigma$, put
+\[
+ g_B(t)=\prod_{a\in B}(\phi_a(t)-1).
+\]
+The Fourier $\ell_1$ norm on $\mathcal H$ is submultiplicative, so
+\[
+ \|\widehat g_B\|_1\leq2^{|B|}.
+\]
+Also $g_B(0)=0$, and hence
+\[
+ g_B(t)=\sum_{\psi\ne1}\widehat g_B(\psi)(\psi(t)-1).
+\]
+Expanding one such expression for every $B\in\sigma$, and applying
+Lemma~\ref{lem:aux-poly} with $b=|\sigma|$, shows that the contribution
+$M_{\boldsymbol\phi,\sigma}$ of $\sigma$ satisfies
+\begin{equation}
+\label{eq:M-sigma}
+ |M_{\boldsymbol\phi,\sigma}|
+ \leq(256k^3)^{|\sigma|}2^v
+       \prod_{j=1}^4\|A_j\|_4
+ \leq(512k^3)^v\prod_{j=1}^4\|A_j\|_4.
+\end{equation}
+The identity
+\begin{equation}
+\label{eq:mu-sum-factorial}
+ \sum_{\sigma\in\Part([v])}|\mu(\widehat0,\sigma)|=v!
+\end{equation}
+is also proved in Appendix~\ref{app:partition}.  Since $v\leq4k$,
+\eqref{eq:injection-formula} and~\eqref{eq:M-sigma} yield the convenient
+bound
+\begin{equation}
+\label{eq:M-final}
+ |M_{\boldsymbol\phi}|
+ \leq v!(512k^3)^v\prod_{j=1}^4\|A_j\|_4
+ \leq(2048k^4)^v\prod_{j=1}^4\|A_j\|_4.
+\end{equation}
+
+\section{Summing collision ranks}
+
+Combining~\eqref{eq:RC-mM}, \eqref{eq:mphi-l1}, and
+\eqref{eq:M-final} gives
+\begin{equation}
+\label{eq:RC-bound}
+ |R_{\mathcal C}|
+ \leq(L-1)^v v^{2v}(2048k^4)^v
+       \prod_{j=1}^4\|A_j\|_4.
+\end{equation}
+There are at most $v^v$ partitions of $[v]$, hence at most $v^v$
+patterns in $\mathcal P_{v,q}$.  Discarding the favorable factor $1/v!$
+in~\eqref{eq:abstract-expansion}, the coefficient of $m^{-q}$ is at most
+\[
+ \sum_{v=q+1}^{\min(2q,4k)}
+ \bigl(2048(L-1)k^4v^3\bigr)^v
+ \prod_{j=1}^4\|A_j\|_4.
+\]
+Because $v\leq4k$ and $v\leq2q$, and because the number of admissible
+$v$'s is at most $2q\leq4^q$, a universal enlargement of constants
+gives
+\begin{equation}
+\label{eq:rank-coefficient}
+ \left(C L^2k^{16}\right)^q
+ \prod_{j=1}^4\|A_j\|_4.
+\end{equation}
+Recall that $L=d^6$.  Therefore
+\begin{equation}
+\label{eq:Delta-series}
+ |\E_h\Lambda_{\xi,\zeta}-\Lambda_{0,0}|
+ \leq\sum_{q\geq1}
+ \left(\frac{C d^{12}k^{16}}m\right)^q
+ \prod_{j=1}^4\|A_j\|_4.
+\end{equation}
+If $m\geq2Cd^{12}k^{16}$, this is at most
+\[
+ \frac{2Cd^{12}k^{16}}m\prod_{j=1}^4\|A_j\|_4.
+\]
+Apply this estimate to the three deviations in~\eqref{eq:four-Lambda},
+with $A_1=A_3=A$ and $A_2=A_4=B$.  This proves
+Theorem~\ref{thm:main-folding}, after changing the universal constant.
+Setting $A=Q^\dagger$, $B=Q$, and using adjoint preservation proves
+\eqref{eq:square-corollary-intro}.  Corollary~\ref{cor:k64} follows from
+$k^{16}\leq k^{64}$ for $k\geq1$.
+
+\section{Block normalization}
+
+Let $Q=(Q_1,\ldots,Q_t)^T$ be a block operator, with every entry of
+degree at most $k$, and put
+\[
+ C_a=Q_a^\dagger Q_a,
+ \qquad S=\sum_{a=1}^tC_a=Q^\dagger Q.
+\]
+For one random seed, define
+\[
+ \widetilde Q_a=\Phi(Q_a),
+ \qquad
+ E_a=\widetilde Q_a^\dagger\widetilde Q_a-\Phi(C_a),
+ \qquad
+ \widetilde S=\sum_a\widetilde Q_a^\dagger\widetilde Q_a.
+\]
+Since $\Phi(I)=I$,
+\[
+ \widetilde S-I=\Phi(S-I)+\sum_aE_a.
+\]
+Expected isometry, Theorem~\ref{thm:main-folding}, and
+$\|\sum_aE_a\|_2^2\leq t\sum_a\|E_a\|_2^2$ imply
+\begin{equation}
+\label{eq:block-normalization}
+ \E\|\widetilde S-I\|_2^2
+ \leq2\|S-I\|_2^2
+ +\frac{Ctd^{12}k^{16}}m\sum_a\|Q_a\|_4^4.
+\end{equation}
+Because $C_a\succeq0$,
+\[
+ \sum_a\|Q_a\|_4^4
+ =\sum_a\tau(C_a^2)
+ \leq\tau\!\left((\sum_aC_a)^2\right)=\|S\|_2^2.
+\]
+Here $\tau(C_aC_b)\geq0$ for positive $C_a,C_b$, since it equals
+$\tau(C_a^{1/2}C_bC_a^{1/2})$.  Thus approximate normalization is
+preserved whenever $m$ dominates $td^{12}k^{16}$.
+
+\section{Weyl-diagonal correlations}
+
+The folding theorem is state-independent.  To preserve a game value, the
+resource must have a correlation basis compatible with the Weyl product.
+Let
+\begin{equation}
+\label{eq:weyl-diagonal-state}
+ \rho_\lambda
+ =\frac1{d^2}\sum_{s\in G}
+   \lambda_s W_s^\dagger\otimes W_s^T
+\end{equation}
+be a density operator, where $\lambda_0=1$.  Hermiticity implies
+$\lambda_{-s}=\overline{\lambda_s}$, and positivity implies
+$|\lambda_s|\leq1$.  Its marginals are maximally mixed.
+
+For Hermitian coordinate operators $C,D\in M_d^{\otimes n}$, define
+\[
+ \Corr_{\lambda,n}(C,D)
+ =\operatorname{Tr}\!\left[(C\otimes D^T)\rho_\lambda^{\otimes n}\right].
+\]
+Expanding in the Weyl basis gives
+\begin{equation}
+\label{eq:correlation-diagonal}
+ \Corr_{\lambda,n}(C,D)
+ =\sum_{\alpha\in G^n}
+   \widehat C(\alpha)\overline{\widehat D(\alpha)}
+   w_\lambda(\alpha),
+ \qquad
+ w_\lambda(\alpha)=\prod_{i=1}^n\lambda_{\alpha_i}.
+\end{equation}
+The complex conjugate is essential for $d>2$.  It follows from
+$\widehat D(-\alpha)=\overline{\widehat D(\alpha)}$ for Hermitian $D$.
+
+\begin{proposition}[Correlation collision bound]
+\label{prop:correlation-bound}
+If $C,D$ are Hermitian and have Weyl degree at most $\ell$, then
+\begin{equation}
+\label{eq:correlation-bound}
+ \left|\E_{h,r}\Corr_{\lambda,m}(\Phi C,\Phi D)
+       -\Corr_{\lambda,n}(C,D)\right|
+ \leq\frac{\ell^2}{m}\|C\|_2\|D\|_2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Using the same seed on both sides and averaging the product
+$\chi_r(\alpha)\overline{\chi_r(\beta)}$ gives
+\[
+ \E_r\Corr_{\lambda,m}(\Phi C,\Phi D)
+ =\sum_\alpha\widehat C(\alpha)
+   \overline{\widehat D(\alpha)}w_\lambda(H_h\alpha).
+\]
+If $h$ is injective on $\supp(\alpha)$, each nonzero label occupies a
+separate output coordinate; since $\lambda_0=1$,
+$w_\lambda(H_h\alpha)=w_\lambda(\alpha)$.  The collision probability is
+at most $\binom{|\alpha|}{2}/m\leq\ell^2/(2m)$.  On a collision,
+$|w_\lambda(H_h\alpha)-w_\lambda(\alpha)|\leq2$.  Average over $h$,
+then use Cauchy--Schwarz and Parseval:
+\[
+ \sum_\alpha|\widehat C(\alpha)||\widehat D(\alpha)|
+ \leq\|C\|_2\|D\|_2.
+\]
+This proves~\eqref{eq:correlation-bound}.
+\end{proof}
+
+For physical Bob operators, use the transpose-transported map
+\[
+ \Phi^B_{h,r}=\mathrm t_m\circ\Phi_{h,r}\circ\mathrm t_n,
+ \qquad \mathrm t_j(X)=X^T.
+\]
+Transposition reverses multiplication, so Theorem~\ref{thm:main-folding}
+applies with the two factors exchanged.
+
+\section{Low-degree game dimension reduction}
+
+We state the complete interface used after low-degree approximation.  A
+two-player game has a question distribution $p(x,y)$, answer sets of
+sizes at most $t$, and predicates $0\leq V(a,b|x,y)\leq1$.  For each
+Alice question $x$, let $Q^x=(Q^x_a)_a$, and for each Bob question $y$,
+let $R^y=(R^y_b)_b$, where all entries have Weyl degree at most $k$.
+Bob's entries are written in the transposed-coordinate copy.  The value
+of these factors is
+\[
+ \Val(Q,R)=
+ \sum_{x,y}p(x,y)\sum_{a,b}V(a,b|x,y)
+ \Corr_{\lambda,n}\bigl((Q^x_a)^\dagger Q^x_a,
+                        (R^y_b)^\dagger R^y_b\bigr).
+\]
+Suppose
+\begin{equation}
+\label{eq:input-normalization}
+ \|(Q^x)^\dagger Q^x-I\|_2,
+ \quad\|(R^y)^\dagger R^y-I\|_2
+ \leq C\varepsilon^3
+\end{equation}
+for every question.
+
+Let
+\[
+ \mu=\frac{Cd^{12}k^{64}}m.
+\]
+For a seed $\zeta=(h,r)$, define
+\[
+ N_A(\zeta)=
+ \E_{x\sim p_X}
+ \bigl\|(\widetilde Q^x)^\dagger\widetilde Q^x-I\bigr\|_2^2,
+ \qquad
+ N_B(\zeta)=
+ \E_{y\sim p_Y}
+ \bigl\|(\widetilde R^y)^\dagger\widetilde R^y-I\bigr\|_2^2.
+\]
+The coarse form of Theorem~\ref{thm:main-folding} and
+\eqref{eq:block-normalization} give, after averaging questions,
+\begin{equation}
+\label{eq:expected-normalization-game}
+ \E N_A,\ \E N_B\leq C(\varepsilon^6+t\mu),
+\end{equation}
+where $N_A,N_B$ are the two average squared normalization errors after
+folding.
+
+Expand each folded effect as
+\[
+ \widetilde Q_a^\dagger\widetilde Q_a
+ =\Phi(Q_a^\dagger Q_a)+E_a,
+ \qquad
+ \widetilde R_b^\dagger\widetilde R_b
+ =\Phi(R_b^\dagger R_b)+F_b.
+\]
+Proposition~\ref{prop:correlation-bound} controls the term with no
+multiplication errors.  To spell out the remaining estimate, for fixed
+questions and one seed put
+\[
+ X=\sum_a\|E_a\|_2^2,\qquad
+ Y=\sum_b\|\Phi(R_b^\dagger R_b)\|_2^2.
+\]
+The diagonal correlation formula, matrix Cauchy--Schwarz in the answer
+indices, and $\|V\|_{\mathrm{op}}\leq t$ give
+\[
+ \left|\sum_{a,b}V_{ab}
+ \Corr_\lambda(E_a,\Phi(R_b^\dagger R_b))\right|
+ \leq tX^{1/2}Y^{1/2}.
+\]
+Expected isometry gives $\E Y=\sum_b\|R_b^\dagger R_b\|_2^2=O(1)$,
+while Theorem~\ref{thm:main-folding} gives $\E X\leq C\mu$.
+Cauchy--Schwarz over the seed therefore bounds a term containing exactly
+one error family by $Ct\sqrt\mu$.  The analogous Bob term has the same
+bound, and a second Cauchy--Schwarz estimate bounds the term containing
+both error families by $Ct\mu$.
+
+For the principal term, Proposition~\ref{prop:correlation-bound} and
+$\sum_a\|Q_a^\dagger Q_a\|_2^2\leq\|Q^\dagger Q\|_2^2=O(1)$ give
+$Ctk^2/m$.  Hence the expected one-sided value bias satisfies
+\begin{equation}
+\label{eq:value-bias}
+ \E\Val(\widetilde Q,\widetilde R)-\Val(Q,R)
+ \geq-C\left(t\sqrt\mu+t\mu+\frac{tk^2}{m}\right).
+\end{equation}
+For completeness, the only game-specific fact used here is that the
+predicate matrix has operator norm at most $t$; it follows from its
+entries lying in $[0,1]$ and the bound
+$\|V\|_{\mathrm{op}}\leq\sqrt{|A||B|}\leq t$.
+
+For a fixed seed, let $\widetilde S_x$ and $\widetilde T_y$ be the total
+Alice and Bob effects.  Since $0\leq V(a,b|x,y)\leq1$, the conditional
+value is at most
+$\Corr_\lambda(\widetilde S_x,\widetilde T_y)
+\leq\|\widetilde S_x\|_2\|\widetilde T_y\|_2$.
+Cauchy--Schwarz over the joint question distribution and Minkowski's
+inequality therefore give the pointwise estimate
+\begin{equation}
+\label{eq:value-upper-seed}
+ \Val(\widetilde Q,\widetilde R)
+ \leq(1+\sqrt{N_A})(1+\sqrt{N_B}).
+\end{equation}
+
+We use the following elementary seed-selection statement.
+
+\begin{lemma}[One seed]
+\label{lem:one-seed}
+Let $V,N_A,N_B\geq0$ be random variables such that
+\[
+ V\leq(1+\sqrt{N_A})(1+\sqrt{N_B}),
+ \qquad \E V\geq v_0-\delta,
+ \qquad \E N_A,\E N_B\leq\alpha.
+\]
+If $\beta>2\alpha$, some outcome satisfies
+\[
+ N_A,N_B\leq\beta,
+ \qquad
+ V\geq v_0-\delta
+ -C\left(\frac\alpha\beta+\frac\alpha{\sqrt\beta}+\alpha\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal G=\{N_A\leq\beta,N_B\leq\beta\}$.  Markov's inequality
+gives $\Pr(\mathcal G^c)\leq2\alpha/\beta<1$.  On $\mathcal G^c$, use
+the pointwise upper bound for $V$, split into the two bad events, and
+apply Cauchy--Schwarz.  For example,
+\[
+ \E[\sqrt{N_A}\,\1_{\{N_A>\beta\}}]
+ \leq\frac{\E N_A}{\sqrt\beta},
+ \qquad
+ \E[\sqrt{N_A}\,\1_{\{N_B>\beta\}}]
+ \leq\sqrt{\alpha}\sqrt{\frac\alpha\beta}.
+\]
+Also $\E\sqrt{N_AN_B}\leq\alpha$.  Thus
+\[
+ \E[V\1_{\mathcal G^c}]
+ \leq C\left(\frac\alpha\beta+\frac\alpha{\sqrt\beta}+\alpha\right).
+\]
+Subtract from $\E V$.  Since $\mathcal G$ is nonempty, some outcome
+in $\mathcal G$ attains at least the resulting conditional average.
+\end{proof}
+
+Take $\beta=C\varepsilon^4$.  Equations
+\eqref{eq:expected-normalization-game}, \eqref{eq:value-bias}, and
+Lemma~\ref{lem:one-seed} prove the following.
+
+\begin{corollary}[Dimension reduction for Weyl-diagonal resources]
+\label{cor:game-dimred}
+Under~\eqref{eq:input-normalization}, if
+\begin{equation}
+\label{eq:output-m}
+ m\geq C d^{12}k^{64}
+ \max\left\{\frac{t^2}{\varepsilon^2},
+             \frac{t}{\varepsilon^6}\right\},
+\end{equation}
+then one deterministic common seed $(h,r)$ produces $m$-qudit block
+factors satisfying
+\[
+ N_A,N_B\leq C\varepsilon^4,
+ \qquad
+ \Val(\widetilde Q,\widetilde R)
+ \geq\Val(Q,R)-C\varepsilon.
+\]
+The constants are independent of $n$, the number of questions, and the
+particular Weyl-diagonal coefficients $\lambda_s$.
+\end{corollary}
+
+Polar decomposition turns the approximately normalized factors into
+genuine POVMs.  Indeed, if $Q=U\sqrt{Q^\dagger Q}$ and $U$ is extended
+to an isometry, then
+\[
+ A_a=U^\dagger(|a\rangle\langle a|\otimes I)U
+\]
+is a POVM, and the scalar inequality
+$(\sqrt x-1)^4\leq(x-1)^2$ shows
+\[
+ \|Q-U\|_4^4\leq\|Q^\dagger Q-I\|_2^2.
+\]
+Expanding the four factors in a game correlation then gives an additional
+$O(\varepsilon)$ loss.
+
+\section{Scope and the obstruction for arbitrary unital noise}
+
+Theorem~\ref{thm:main-folding} is purely algebraic and applies to every
+operator on qudits.  Corollary~\ref{cor:game-dimred} additionally requires
+the correlation functional to be diagonal in compatible Weyl bases.  More
+generally, the proof works for an abelian nice error basis indexed by a
+group of order $d^2$, provided its projective cocycle is nondegenerate,
+an adjoint-symmetric section is chosen, and every label character is
+implemented by an inner automorphism.
+
+For $d=2$, every real rotation of the traceless Hermitian subspace is
+implemented by a unitary, because the adjoint action of $SU(2)$ covers
+$SO(3)$.  This is exceptional.  When $d\geq3$, an operator-Schmidt
+diagonalization of a general state with maximally mixed marginals need not
+produce unitary, multiplication-closed bases, and a generic orthogonal
+change of the $d^2-1$ traceless coordinates is not a unitary adjoint
+action.
+
+There is also a direct operational obstruction.  A Weyl-diagonal quantum
+channel is mixed unitary: its complete-positivity conditions are exactly
+the nonnegativity of the Fourier coefficients giving a convex combination
+of Weyl conjugations.  The qutrit Werner--Holevo channel
+\[
+ \mathcal W(X)=\frac{\operatorname{Tr}(X)I-X^T}{2}
+\]
+is completely positive, trace preserving, and unital, but is not mixed
+unitary.  Its Choi support is the antisymmetric subspace; a vector in that
+subspace corresponds to a $3\times3$ skew-symmetric matrix, which is
+singular and therefore cannot be proportional to a unitary.  Hence no
+convex decomposition into unitary Choi vectors exists.  Pre- and
+post-unitary equivalence preserves the mixed-unitary property, so this
+channel cannot be put into Weyl-diagonal form by local unitaries.
+
+Thus Weyl folding itself generalizes completely.  Extending a full theorem
+from Weyl-diagonal noise to arbitrary unital qudit noise requires a new
+correlation-preserving canonicalization or a dimension-reduction map that
+handles non-diagonal structure constants.  The qubit canonical-form
+argument cannot simply be reused.
+
+\appendix
+
+\section{Partition identities}
+\label{app:partition}
+
+For partitions $\pi\leq\sigma$, let $m_B$ be the number of blocks of
+$\pi$ contained in a block $B$ of $\sigma$.  The M\"obius function of
+the partition lattice is
+\begin{equation}
+\label{eq:partition-mobius}
+ \mu(\pi,\sigma)
+ =\prod_{B\in\sigma}(-1)^{m_B-1}(m_B-1)!.
+\end{equation}
+To verify it, note first that an interval $[\pi,\sigma]$ is the product,
+over $B\in\sigma$, of partition lattices on $m_B$ points.  It therefore
+suffices to check
+\[
+ \sum_{\rho\in\Part([s])}(-1)^{|\rho|-1}(|\rho|-1)!
+ =\1_{\{s=1\}}.
+\]
+Group partitions by their number of blocks.  A partition with $j$ blocks
+contributes $(-1)^{j-1}(j-1)!$.  Writing
+$S(s,j)$ for the number of such partitions, the exponential generating
+function of the displayed sum is
+\[
+ \sum_{s\geq1}\frac{z^s}{s!}
+ \sum_{j=1}^sS(s,j)(-1)^{j-1}(j-1)!
+ =\sum_{j\geq1}\frac{(-1)^{j-1}}j(e^z-1)^j
+ =\log(e^z)=z.
+\]
+Here
+$\sum_{s\geq j}S(s,j)z^s/s!=(e^z-1)^j/j!$, obtained by assigning a
+nonempty labeled set to each of $j$ unlabeled blocks.  Thus the
+coefficient is $1$ for $s=1$ and $0$ thereafter, which is precisely the
+M\"obius recursion.  This proves~\eqref{eq:partition-mobius}.
+
+The ordinary inversion rules now read
+\[
+ g(\sigma)=\sum_{\pi\leq\sigma}f(\pi)
+ \quad\Longleftrightarrow\quad
+ f(\sigma)=\sum_{\pi\leq\sigma}\mu(\pi,\sigma)g(\pi).
+\]
+Applying this separately inside every block proves the moment-cumulant
+identity~\eqref{eq:moment-cumulant}.
+
+For the injection formula, assign to a map
+$i=(i_1,\ldots,i_v):[v]\to[n]$ its equality partition
+$\ker i$.  If
+\[
+ E_\rho=\sum_{\ker i=\rho}\prod_af_a(i_a),
+\]
+then
+\[
+ \prod_{B\in\sigma}\left(\sum_i\prod_{a\in B}f_a(i)\right)
+ =\sum_{\rho\geq\sigma}E_\rho.
+\]
+Upward M\"obius inversion at the discrete partition $\widehat0$ gives
+\eqref{eq:injection-formula}.  Finally,
+\[
+ |\mu(\widehat0,\sigma)|
+ =\prod_{B\in\sigma}(|B|-1)!,
+\]
+which counts the permutations whose cycle-support partition is $\sigma$.
+Summing over $\sigma$ counts all $v!$ permutations and proves
+\eqref{eq:mu-sum-factorial}.
+
+\section{An elementary polynomial derivative bound}
+\label{app:markov}
+
+\begin{lemma}[Chebyshev derivative bound]
+\label{lem:chebyshev-derivative}
+If $p$ is a complex polynomial of degree at most $N$, then
+\[
+ \max_{x\in[-1,1]}|p'(x)|
+ \leq2N^3\max_{x\in[-1,1]}|p(x)|.
+\]
+After the affine change $x=2t-1$,
+\[
+ \max_{t\in[0,1]}|p'(t)|
+ \leq4N^3\max_{t\in[0,1]}|p(t)|.
+\]
+\end{lemma}
+
+\begin{proof}
+Write the Chebyshev expansion
+\[
+ p(x)=\sum_{j=0}^Na_jT_j(x),
+ \qquad T_j(\cos\theta)=\cos(j\theta).
+\]
+Fourier orthogonality on $[0,\pi]$ gives
+\[
+ a_0=\frac1\pi\int_0^\pi p(\cos\theta)\,d\theta,
+ \qquad
+ a_j=\frac2\pi\int_0^\pi
+       p(\cos\theta)\cos(j\theta)\,d\theta\quad(j\geq1).
+\]
+Thus $|a_0|\leq\|p\|_\infty$ and
+$|a_j|\leq2\|p\|_\infty$ for $j\geq1$.  Also
+\[
+ T_j'(x)=jU_{j-1}(x),\qquad
+ U_{j-1}(\cos\theta)=\frac{\sin(j\theta)}{\sin\theta}.
+\]
+The elementary inequality $|\sin(j\theta)|\leq
+j|\sin\theta|$ gives $\|T_j'\|_\infty\leq j^2$.  Therefore
+\[
+ \|p'\|_\infty
+ \leq2\|p\|_\infty\sum_{j=1}^Nj^2
+ \leq2N^3\|p\|_\infty.
+\]
+The coefficient formulas and estimates are valid for complex $p$ as
+written.  Rescaling from $[-1,1]$ to $[0,1]$ contributes the factor $2$.
+\end{proof}
+
+Successive application in different variables gives: if a polynomial
+$P(z_1,\ldots,z_b)$ has degree at most $N$ in each variable, then
+\[
+ |\partial_{z_1}\cdots\partial_{z_b}P(0)|
+ \leq(4N^3)^b\sup_{z\in[0,1]^b}|P(z)|,
+\]
+which is the form used in Lemma~\ref{lem:aux-poly}.
+
+\end{document}

@@ -1,0 +1,1140 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Optimized dimension reduction over finite alphabets},pdfauthor={}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\Ss}{\mathcal S}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\Id}{\mathrm{Id}}
+\title{\textbf{Optimized Dimension Reduction\\over Finite Alphabets}\\[5pt]
+\large Spectral recoding, degree-wise sketches, and explicit constants}
+\author{}
+\date{Revised mathematical note\quad\textbar\quad 13 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an arbitrary finite-alphabet coupling $\mu$, we optimize a
+shared-randomness linear reduction for mixed correlations
+$\E_{\mu^n}f(X)g(Y)$ of degree-$\le d$ functions. Two different guarantees
+must be distinguished. If the map may depend on $\mu$ and mix Fourier
+levels, a Gaussian sketch can be encoded into the positive singular modes
+of the target product space. With $r$ the centered rank of the coupling,
+it suffices that
+\[
+ \sum_{k=1}^{\min(d,D)}\binom Dk r^k\ge m,
+ \qquad m=O(\varepsilon^{-2}\log(1/\eta)).
+\]
+For sufficiently large $d$ this gives $D=O(\log(1/\varepsilon)+
+\log\log(1/\eta))$, with an explicit beneficial dependence on $r$.
+This map need not preserve marginal norms or individual Fourier levels.
+If those structural properties are required, a coupling-independent
+support sketch instead gives
+$D=O(d+\varepsilon^{-2}\log(1/\eta))$, with no alphabet-size factor.
+We prove both constructions, exact variance formulas, explicit tail
+constants, and corrected bounds for the original pruned folding.
+All outputs remain on the original finite alphabets; neither construction
+asserts preservation of a Boolean or other pointwise range.
+\end{abstract}
+
+\section{Statement and scope}
+Throughout, all logarithms are natural. Remove marginal atoms of probability
+zero and set
+\[
+ q_X=\abs{\supp(\mu_X)},\qquad q_Y=\abs{\supp(\mu_Y)}.
+\]
+Every norm on an $X$-space or a $Y$-space is with respect to the corresponding
+marginal product measure. The mixed inner product is
+\[
+ I_\mu(f,g)=\ip{f}{g}_{\mu^n}:=\E_{(X,Y)\sim\mu^n}[f(X)g(Y)].
+\]
+Write $f^\circ=f-\E f$, $g^\circ=g-\E g$, and
+\[
+ L=\norm{f^\circ}_2\norm{g^\circ}_2\le\norm{f}_2\norm{g}_2.
+\]
+The error below is relative to a product of norms, not relative to
+$\abs{I_\mu(f,g)}$, which can vanish.
+
+\subsection{Strongest bound for the correlation problem as stated}
+The first construction is allowed to use the given coupling and to mix
+homogeneous degrees, while keeping output degree at most $d$.
+Let
+\[
+ T_0:L^2_0(\mu_Y)\to L^2_0(\mu_X),\qquad
+ (T_0v)(x)=\E[v(Y)\mid X=x],
+\]
+where the subscript $0$ denotes mean zero. Put
+\begin{equation}
+ r=\operatorname{rank}(T_0),\qquad \rho=\norm{T_0}_{\op}\le1,
+ \qquad \psi(t)=t-\log(1+t).
+ \label{eq:spectral-parameters}
+\end{equation}
+Here $0\le r\le\min(q_X-1,q_Y-1)$. The contraction assertion follows
+also from the elementary proof in Section~\ref{sec:spectral-proof}.
+For $r\ge1$ define the number of nonconstant positive singular modes
+available on $D$ coordinates at degree at most $d$:
+\begin{equation}
+ R_d(D;r)=\sum_{k=1}^{\min(d,D)}\binom Dk r^k.
+ \label{eq:mode-capacity}
+\end{equation}
+
+\begin{theorem}[Coupling-aware spectral recoding]
+\label{thm:spectral}
+Assume $d\ge1$, $0<\varepsilon\le1$, and $0<\eta<1$.
+If $\rho\le\varepsilon$, the constant outputs $F=\E f$, $G=\E g$
+already have error at most $\varepsilon L$ deterministically.
+Otherwise set
+\begin{equation}
+ m_\mu=\left\lceil\frac{2\log(2/\eta)}{\psi(\varepsilon/\rho)}\right\rceil,
+ \qquad
+ D_\mu=\min\{D\ge1:R_d(D;r)\ge m_\mu\}.
+ \label{eq:spectral-D}
+\end{equation}
+There are shared-randomness linear maps, chosen from $\mu,n,d,\varepsilon,\eta$
+independently of the input pair, producing functions on
+$\X^{D_\mu},\Y^{D_\mu}$ such that their degrees are at most $d$, their means
+are preserved exactly, and
+\begin{equation}
+ \E\ip{F}{G}_{\mu^{D_\mu}}=I_\mu(f,g),\qquad
+ \Pp\left[\abs{\ip{F}{G}_{\mu^{D_\mu}}-I_\mu(f,g)}
+                       >\varepsilon L\right]\le\eta.
+ \label{eq:spectral-guarantee}
+\end{equation}
+The source and target functions are still on the same alphabets.
+One may instead use the identity if $n\le D_\mu$, giving at most
+$\min\{n,D_\mu\}$ coordinates. No output range or output norm
+preservation is asserted by the spectral construction.
+The maps use the joint coupling, not just its marginals.
+\end{theorem}
+
+The exact capacity \eqref{eq:spectral-D} is often substantially smaller
+than an inverse-square coordinate bound. Two explicit consequences are
+\begin{equation}
+ D_\mu\le\min_{1\le k\le d}
+      \left\lceil k\max\{1,m_\mu^{1/k}/r\}\right\rceil,
+ \label{eq:spectral-explicit}
+\end{equation}
+and, if
+$\ell=\lceil\log(m_\mu+1)/\log(r+1)\rceil\le d$, then
+\begin{equation}
+ D_\mu=\ell.
+ \label{eq:spectral-log}
+\end{equation}
+Thus logarithmic dependence on $1/\varepsilon$ is possible when the
+degree budget is at least $\ell$. For fixed $d,r,\rho>0$, and fixed
+$\eta$, the capacity bound instead grows on the order of
+$\varepsilon^{-2/d}$ as $\varepsilon\downarrow0$.
+These statements concern spectral recoding, not the earlier coordinate
+hash or a map preserving every homogeneous level.
+The theorem and both capacity formulas are proved in
+Section~\ref{sec:spectral-proof}.
+
+\subsection{A stronger structural guarantee with a larger coordinate bound}
+The next result does not use the joint coupling in constructing its
+maps and preserves each homogeneous degree separately. It also
+preserves squared norms in expectation. These additional properties
+are useful when one map must be reused across different couplings.
+
+\begin{theorem}[Explicit degree-preserving reduction]
+\label{thm:main}
+Assume $1\le d\le n$, $0<\varepsilon\le1$, and $0<\eta<1$.
+Define
+\begin{equation}
+ \psi(\varepsilon)=\varepsilon-\log(1+\varepsilon),\qquad
+ m=\left\lceil\frac{2\log(2/\eta)}{\psi(\varepsilon)}\right\rceil,
+ \qquad D_*=\max\{d+1,m\}.
+ \label{eq:main-D}
+\end{equation}
+There is a distribution of pairs of linear maps
+\[
+ \mathcal R_X:L^2_{\le d}(\mu_X^n)\to L^2_{\le d}(\mu_X^{D_*}),
+ \qquad
+ \mathcal R_Y:L^2_{\le d}(\mu_Y^n)\to L^2_{\le d}(\mu_Y^{D_*})
+\]
+chosen independently of $f,g$, such that, for $F=\mathcal R_X f$ and
+$G=\mathcal R_Y g$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+ \item constants and homogeneous degrees are preserved; in particular
+       $\E F=\E f$ and $\E G=\E g$ for every realization;
+ \item $\E_{\mathcal R}\ip{F}{G}_{\mu^{D_*}}=I_\mu(f,g)$;
+ \item for every fixed pair $f,g$,
+ \begin{equation}
+ \Pp_{\mathcal R}\left[\abs{\ip{F}{G}_{\mu^{D_*}}-I_\mu(f,g)}
+                 >\varepsilon L\right]\le\eta.
+ \label{eq:main-prob}
+ \end{equation}
+\end{enumerate}
+If $L=0$, the mixed inner product is preserved exactly. One may use the
+identity map when $n\le D_*$, so the actual number of coordinates can be
+$\min\{n,D_*\}$. Constants ($d=0$) need no random reduction.
+\end{theorem}
+
+A simpler, slightly larger sufficient choice is
+\begin{equation}
+ D=\max\left\{d+1,
+       \left\lceil 8\varepsilon^{-2}\log(2/\eta)\right\rceil\right\}.
+ \label{eq:simple-D}
+\end{equation}
+Indeed,
+\begin{equation}
+ \psi(\varepsilon)=\int_0^\varepsilon\frac{t}{1+t}\,dt
+ \ge\frac{\varepsilon^2}{2(1+\varepsilon)}
+ \ge\frac{\varepsilon^2}{4}.
+ \label{eq:psi-bound}
+\end{equation}
+The sharper expression in \eqref{eq:main-D} has leading row count
+$4\varepsilon^{-2}\log(2/\eta)$ as $\varepsilon\downarrow0$.
+
+\paragraph{What changes from the previous construction.}
+The earlier map hashed original coordinates and deleted a support when an
+internal collision occurred. Here the objects being mixed are whole
+Fourier support components, and different components can contribute to
+many output supports. The maps are still separate and oblivious: Alice
+uses only $f$, Bob uses only $g$, and they share random scalar matrices.
+The distribution of these matrices does not use the coupling $\mu$.
+The marginal spaces determine the Fourier decompositions.
+
+\paragraph{What is not asserted.}
+Theorem~\ref{thm:spectral} may mix degrees and enlarge marginal norms;
+Theorem~\ref{thm:main} preserves homogeneous levels and has no such
+expected norm inflation. Neither construction is a pointwise map
+$x\mapsto\Phi(x)$ or a range-preserving map.
+Boolean, nonnegative, or simplex-valued inputs need not retain those ranges.
+A fixed draw is not claimed to preserve every input pair simultaneously.
+No efficient black-box implementation is asserted when the Fourier
+components are unavailable. The construction is related to signed feature
+hashing and Hilbert-space random projections \cite{weinberger,dirksen};
+all estimates needed for the result above are proved below.
+
+\section{Product decomposition and ordered support tensors}
+Let
+\[
+ \Hh_X=\{u\in L^2(\mu_X):\E u=0\},\qquad
+ \Hh_Y=\{v\in L^2(\mu_Y):\E v=0\}.
+\]
+These are real Hilbert spaces of dimensions $q_X-1$ and $q_Y-1$.
+Choose orthonormal bases with the constant function first. Products of
+these one-coordinate bases form orthonormal bases on every product space:
+this follows by factoring the expectation of the product of two basis
+elements coordinate by coordinate.
+
+Grouping terms by their nonconstant coordinates gives the unique
+orthogonal decompositions
+\begin{equation}
+ f=\sum_{S\subseteq[n]}f_S,\qquad
+ g=\sum_{S\subseteq[n]}g_S.
+ \label{eq:decomposition}
+\end{equation}
+The component $f_S$ depends on $S$ and has mean zero in each coordinate of
+$S$, with all other coordinates held fixed. The analogous statement holds
+for $g_S$. Degree at most $d$ means that components indexed by larger
+supports vanish. Orthogonality gives
+\begin{equation}
+ \norm{f}_2^2=\sum_S\norm{f_S}_2^2,\qquad
+ \norm{g}_2^2=\sum_S\norm{g_S}_2^2.
+ \label{eq:parseval}
+\end{equation}
+In particular, this definition of degree does not depend on the choice
+of the one-coordinate mean-zero orthonormal bases.
+
+If $S=\{s_1<\cdots<s_k\}$, identify $f_S$ with its ordered kernel
+\[
+ a_S\in\Hh_X^{\otimes k},\qquad
+ f_S(x)=a_S(x_{s_1},\ldots,x_{s_k}).
+\]
+Likewise write $b_S\in\Hh_Y^{\otimes k}$ for $g_S$.
+For $k\ge1$ define the bilinear form
+\begin{equation}
+ B_k(a,b)=\E_{(X_1,Y_1),\ldots,(X_k,Y_k)\sim\mu^{\otimes k}}
+                   [a(X_1,\ldots,X_k)b(Y_1,\ldots,Y_k)].
+ \label{eq:Bk}
+\end{equation}
+By Cauchy--Schwarz on the joint probability space,
+\begin{equation}
+ \abs{B_k(a,b)}\le\norm{a}_2\norm{b}_2.
+ \label{eq:contraction}
+\end{equation}
+No supremum norm of a basis element, atom probability, or alphabet size
+occurs in this inequality.
+
+\begin{lemma}[Support orthogonality and relabeling]
+\label{lem:orth}
+Under a product coupling, components on different supports have mixed
+inner product zero. If $U=\{u_1<\cdots<u_k\}\subseteq[D]$, the map
+\[
+ (J_U^X a)(x)=a(x_{u_1},\ldots,x_{u_k})
+\]
+is an isometry from $\Hh_X^{\otimes k}$ into the support-$U$ component;
+define $J_U^Y$ analogously. For supports $U,V$,
+\[
+ \ip{J_U^X a}{J_V^Y b}_{\mu^D}=
+ \begin{cases} B_k(a,b),&U=V,\\0,&U\ne V.\end{cases}
+\]
+The second case also covers supports of different cardinalities.
+\end{lemma}
+\begin{proof}
+If a coordinate occurs only in the $X$-support, integrate that coordinate
+pair first. The $Y$-factor does not depend on it, and the integral of the
+$X$-factor against its marginal is zero. A coordinate occurring only in
+the $Y$-support is handled symmetrically. Equal supports give
+\eqref{eq:Bk} after relabeling; the norm identity follows by the same
+relabeling under the marginal product measure.
+\end{proof}
+Consequently,
+\begin{equation}
+ I_\mu(f,g)=(\E f)(\E g)+
+             \sum_{k=1}^d\sum_{\abs{S}=k}B_k(a_S,b_S).
+ \label{eq:original}
+\end{equation}
+
+\section{The Gaussian support sketch}
+We give the construction with general row counts. Let
+$\Ss_k(n)=\{S\subseteq[n]:\abs{S}=k\}$ and $N_k=\binom nk$.
+Choose integers
+\begin{equation}
+ 1\le m_k\le\binom Dk\qquad(1\le k\le d)
+ \label{eq:capacities}
+\end{equation}
+and, for each $k$, choose distinct supports
+$U_{k,1},\ldots,U_{k,m_k}\in\Ss_k(D)$.
+Supports chosen for different degrees may overlap in their coordinates;
+this is harmless because they are different supports.
+
+Choose independent standard real Gaussian variables
+\[
+ \gamma_{k,r,S}\sim N(0,1),\qquad
+ 1\le k\le d,\quad 1\le r\le m_k,\quad S\in\Ss_k(n).
+\]
+Exactly the same variables are used on the two marginal spaces. Define
+\begin{equation}
+ \begin{aligned}
+ A_{k,r}&=\frac1{\sqrt{m_k}}\sum_{S\in\Ss_k(n)}\gamma_{k,r,S}a_S,
+ &B_{k,r}'&=\frac1{\sqrt{m_k}}\sum_{S\in\Ss_k(n)}\gamma_{k,r,S}b_S,\\
+ F&=\E f+\sum_{k=1}^d\sum_{r=1}^{m_k}J_{U_{k,r}}^X A_{k,r},
+ &G&=\E g+\sum_{k=1}^d\sum_{r=1}^{m_k}J_{U_{k,r}}^Y B_{k,r}'.
+ \end{aligned}
+ \label{eq:construction}
+\end{equation}
+The Gaussian variables are coefficients of the random map, not input
+variables: $F$ and $G$ remain functions on the original finite alphabets.
+Every summand in level $k$ still has homogeneous degree $k$.
+
+In basis coordinates, \eqref{eq:construction} says that the entire array
+of $(q_X-1)^k$ basis coefficients on each support is mixed by the same
+$m_k\times N_k$ scalar matrix. It is essential to apply the same scalar
+matrix to every basis label and to both sides of the coupling. Independent
+sketches on the two sides would not preserve the required diagonal terms.
+
+\begin{lemma}[Enough output supports]
+\label{lem:capacity}
+If $D\ge d+1$, then $\binom Dk\ge D$ for every $1\le k\le d$.
+Thus $D=\max\{d+1,m\}$ permits $m_k=m$ at every degree.
+\end{lemma}
+\begin{proof}
+The ratio $\binom D{k+1}/\binom Dk=(D-k)/(k+1)$ shows that the binomial
+coefficients increase up to the middle and then decrease. By symmetry,
+the minimum over $1\le k\le D-1$ is attained at an endpoint, where the
+value is $D$.
+\end{proof}
+This reuse of coordinates across different supports is why the coordinate
+count is a maximum, rather than $d$ times the number of sketch rows.
+
+\section{Exact expectation and variance}
+Define the energy at level $k$ by
+\[
+ \alpha_k=\sum_{\abs{S}=k}\norm{a_S}_2^2,\qquad
+ \beta_k=\sum_{\abs{S}=k}\norm{b_S}_2^2.
+\]
+Thus $\sum_k\alpha_k=\norm{f^\circ}_2^2$ and
+$\sum_k\beta_k=\norm{g^\circ}_2^2$.
+For each $k$ form the real $N_k\times N_k$ matrices
+\begin{equation}
+ (M_k)_{S,T}=B_k(a_S,b_T),\qquad C_k=\frac{M_k+M_k^{\mathsf T}}2.
+ \label{eq:Ck}
+\end{equation}
+There is no symmetry assumption on $\mu$, $f$, or $g$; $C_k$ is simply
+the symmetric part of a matrix representing a scalar quadratic form.
+
+\begin{lemma}[Matrix norm estimates]
+\label{lem:matrix}
+For every $k$,
+\begin{equation}
+ \tr C_k=\sum_{\abs{S}=k}B_k(a_S,b_S),\qquad
+ \norm{C_k}_{\Frob}^2\le\alpha_k\beta_k,\qquad
+ \norm{C_k}_{\op}\le\sqrt{\alpha_k\beta_k}.
+ \label{eq:matrix-bounds}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The trace identity is immediate. Equation \eqref{eq:contraction} gives
+\[
+ \norm{M_k}_{\Frob}^2
+ =\sum_{S,T}\abs{B_k(a_S,b_T)}^2
+ \le\sum_{S,T}\norm{a_S}_2^2\norm{b_T}_2^2
+ =\alpha_k\beta_k.
+\]
+Symmetrization cannot increase the Frobenius norm, since
+$\norm{(M+M^{\mathsf T})/2}_{\Frob}\le\norm{M}_{\Frob}$.
+Finally $\norm{C_k}_{\op}\le\norm{C_k}_{\Frob}$.
+\end{proof}
+
+Put $Z=\ip{F}{G}_{\mu^D}$. By Lemma~\ref{lem:orth},
+\begin{equation}
+ Z=(\E f)(\E g)+\sum_{k=1}^d\frac1{m_k}
+       \sum_{r=1}^{m_k}\gamma_{k,r}^{\mathsf T}C_k\gamma_{k,r},
+ \label{eq:quadratic-representation}
+\end{equation}
+where $\gamma_{k,r}=(\gamma_{k,r,S})_{S\in\Ss_k(n)}$.
+In particular, no terms involving two different output supports remain.
+Let $Q$ be the block-diagonal real symmetric matrix with $m_k$ copies of
+$C_k/m_k$ for each $k$, and concatenate all the $\gamma_{k,r}$ into a
+standard Gaussian vector $\xi$. Then
+\begin{equation}
+ Z-I_\mu(f,g)=\xi^{\mathsf T}Q\xi-\tr Q.
+ \label{eq:Q}
+\end{equation}
+Its matrix norms are
+\begin{equation}
+ V^2:=\norm{Q}_{\Frob}^2=\sum_{k=1}^d\frac{\norm{C_k}_{\Frob}^2}{m_k},
+ \qquad
+ b:=\norm{Q}_{\op}=\max_{1\le k\le d}
+                     \frac{\norm{C_k}_{\op}}{m_k}.
+ \label{eq:exact-parameters}
+\end{equation}
+
+\begin{proposition}[Unbiasedness and exact variance]
+\label{prop:variance}
+The construction satisfies
+\begin{equation}
+ \E Z=I_\mu(f,g),\qquad
+ \Var(Z)=2\sum_{k=1}^d\frac{\norm{C_k}_{\Frob}^2}{m_k}=2V^2.
+ \label{eq:exact-variance}
+\end{equation}
+If $m_k\ge m$ for every $k$, then
+\begin{equation}
+ V^2\le\frac{L^2}{m},\qquad b\le\frac{L}{m},\qquad
+ \Var(Z)\le\frac{2L^2}{m}.
+ \label{eq:uniform-parameters}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Diagonalize $Q$ orthogonally. An orthogonal transformation preserves the
+standard Gaussian density, so \eqref{eq:Q} has the same distribution as
+$\sum_j\lambda_j(\zeta_j^2-1)$ for independent $\zeta_j\sim N(0,1)$.
+Here $\E\zeta_j^2=1$ and $\E\zeta_j^4=3$, by integration of the Gaussian
+density, so each centered square has variance $2$. This proves
+\eqref{eq:exact-variance}. Lemma~\ref{lem:matrix} yields
+\[
+ V^2\le\frac1m\sum_k\alpha_k\beta_k
+ \le\frac1m\left(\sum_k\alpha_k\right)\left(\sum_k\beta_k\right)
+ =\frac{L^2}{m}.
+\]
+Also $\sqrt{\alpha_k\beta_k}\le L$ for every $k$, which proves the
+operator-norm bound. If $L=0$, all the matrices $C_k$ vanish and the error
+is identically zero.
+\end{proof}
+There is no union bound over degrees or basis labels in this argument.
+This is essential for avoiding extra factors of $d$ or the alphabet sizes.
+
+\section{A self-contained concentration calculation}
+We prove the needed Gaussian quadratic-form bound directly. Related
+positive-semidefinite and subgaussian formulations appear in
+\cite{hsu}; the present proof covers a real symmetric matrix of either sign.
+
+\begin{lemma}[Two quadratic-form bounds]
+\label{lem:tail}
+Let $Q$ be real symmetric, let $\xi$ be standard Gaussian, and set
+$W=\xi^{\mathsf T}Q\xi-\tr Q$.
+Write $V=\norm{Q}_{\Frob}$ and $b=\norm{Q}_{\op}$.
+For every $t>0$,
+\begin{equation}
+ \Pp\big[\abs{W}\ge2V\sqrt t+2bt\big]\le2e^{-t}
+ \label{eq:tail-general}
+\end{equation}
+unless $Q=0$, in which case $W=0$ deterministically.
+If $L>0$, $V^2\le L^2/m$, and $b\le L/m$, then for every $u>0$,
+\begin{equation}
+ \Pp[\abs{W}>uL]
+ \le2\exp\!\left[-\frac m2\{u-\log(1+u)\}\right].
+ \label{eq:tail-sharp}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\lambda_j$ be the eigenvalues of $Q$. As above,
+$W$ has the distribution of $\sum_j\lambda_j(\zeta_j^2-1)$.
+The one-dimensional Gaussian integral gives
+\[
+ \E\exp(s\lambda(\zeta^2-1))
+ =e^{-s\lambda}(1-2s\lambda)^{-1/2}
+ \quad\text{when }1-2s\lambda>0.
+\]
+Thus, when $2\abs{s}b<1$, expanding $-\log(1-z)$ gives the absolutely
+convergent series
+\begin{equation}
+ \log\E e^{sW}
+ =\sum_{r=2}^{\infty}\frac{2^{r-1}s^r}{r}\sum_j\lambda_j^r.
+ \label{eq:mgf-series}
+\end{equation}
+Since $\sum_j\abs{\lambda_j}^r\le b^{r-2}V^2$ and $1/r\le1/2$ for
+$r\ge2$, this implies
+\begin{equation}
+ \log\E e^{sW}\le\frac{s^2V^2}{1-2\abs{s}b}.
+ \label{eq:mgf-bernstein}
+\end{equation}
+For $V>0$, put $s=\sqrt t/(V+2b\sqrt t)$ and apply the elementary
+exponential Markov bound to the event $W\ge2V\sqrt t+2bt$.
+Substitution in \eqref{eq:mgf-bernstein} gives exponent at most $-t$.
+Apply the same argument to $-Q$ for the lower tail and add the two bounds.
+This proves \eqref{eq:tail-general}.
+
+For the sharper normalized bound, set $\theta_j=\lambda_j/L$. The
+hypotheses give, for all integers $r\ge2$,
+\[
+ \sum_j\abs{\theta_j}^r
+ \le\left(\max_j\abs{\theta_j}\right)^{r-2}
+                  \sum_j\theta_j^2
+ \le m^{-(r-1)}.
+\]
+Keeping $1/r$ in \eqref{eq:mgf-series}, for $0\le s<m/2$ we obtain
+\begin{equation}
+ \log\E\exp(sW/L)
+ \le\frac m2\left[-\log\left(1-\frac{2s}{m}\right)-\frac{2s}{m}\right].
+ \label{eq:mgf-chi}
+\end{equation}
+For the upper tail at $uL$, choose
+$s=mu/(2(1+u))$. Exponential Markov and \eqref{eq:mgf-chi} then give
+\[
+ \Pp[W>uL]\le
+ \exp\left[-\frac m2\{u-\log(1+u)\}\right].
+\]
+The same estimate applies to $-W$, because all the bounds used absolute
+values of eigenvalues. This proves \eqref{eq:tail-sharp}.
+\end{proof}
+
+\section{Completion and further optimization}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $D_*,m$ as in \eqref{eq:main-D}. Lemma~\ref{lem:capacity} permits
+$m_k=m$ in \eqref{eq:construction}. Each map is linear, independent of
+the input functions, preserves constants, and sends each homogeneous
+level into itself. Lemma~\ref{lem:orth} proves exact preservation of means.
+Proposition~\ref{prop:variance} proves unbiasedness and supplies the two
+bounds in \eqref{eq:uniform-parameters}. Lemma~\ref{lem:tail}, with
+$u=\varepsilon$, gives
+\[
+ \Pp[\abs{Z-I_\mu(f,g)}>\varepsilon L]
+ \le2e^{-m\psi(\varepsilon)/2}\le\eta.
+\]
+The zero-$L$ case and the option of using the identity were already
+noted. This completes the proof.
+\end{proof}
+
+\subsection{Adaptive row counts based on level energies}
+Without replacing everything by the worst-case $m$, the proof gives
+\begin{equation}
+ \begin{split}
+ \Pp\big[\abs{Z-I_\mu(f,g)}&>2\sqrt{t\sum_k\norm{C_k}_{\Frob}^2/m_k}
+                  +2t\max_k\norm{C_k}_{\op}/m_k\big]\le\eta,\\
+ &\hspace{35mm}t=\log(2/\eta).
+ \end{split}
+ \label{eq:level-tail}
+\end{equation}
+The computable upper bounds $\norm{C_k}_{\Frob}^2\le\alpha_k\beta_k$
+and $\norm{C_k}_{\op}\le\sqrt{\alpha_k\beta_k}$ may be substituted.
+Thus known weak levels can receive fewer rows, subject to
+\eqref{eq:capacities}. If row counts are chosen from the input functions,
+this is a data-dependent variant, not the oblivious theorem above.
+
+\subsection{Pure homogeneous levels can use far fewer coordinates}
+If the only nonconstant level present on both sides is $k$, the capacity
+condition is just $\binom Dk\ge m$. There is no degree-one bottleneck.
+Consequently
+\begin{equation}
+ D_k=\min\{D\ge k:\binom Dk\ge m\}
+ \le\left\lceil k\,m^{1/k}\right\rceil
+ \label{eq:homogeneous-D}
+\end{equation}
+is sufficient. To verify the last inequality, for $D\ge k$ observe that
+\[
+ \binom Dk=\prod_{i=0}^{k-1}\frac{D-i}{k-i}\ge(D/k)^k.
+\]
+Thus at a fixed homogeneous degree $k$, the sufficient coordinate bound is
+\[
+ D_k=O\!\left(k(\varepsilon^{-2}\log(1/\eta))^{1/k}\right).
+\]
+The full degree-$\le d$ theorem retains the degree-one level and hence
+cannot use this improvement uniformly within the construction.
+
+\subsection{Several prescribed queries and norm preservation}
+For $Q_0$ fixed mixed-inner-product queries, use the same matrices and
+replace $\log(2/\eta)$ by $\log(2Q_0/\eta)$ in \eqref{eq:main-D}.
+A union bound gives simultaneous success. The inputs and couplings in
+this statement must be chosen independently of the random draw.
+
+In particular, the maps also approximate $\norm{f}_2^2$ and
+$\norm{g}_2^2$: apply the theorem with the diagonal self-coupling on each
+marginal space. To preserve both squared norms and the mixed inner
+product with total failure probability $\eta$, use $\log(6/\eta)$.
+No range or pointwise feasibility conclusion follows from this fact.
+
+\section{Spectral recoding: proof of the smallest capacity bound}
+\label{sec:spectral-proof}
+This section proves Theorem~\ref{thm:spectral}. Unlike the preceding
+support-level construction, it allows Fourier levels and basis labels
+to be mixed after accounting for the coupling's singular values.
+
+\subsection{Diagonalizing the mixed inner product}
+Choose mean-zero orthonormal bases on the marginal spaces and form the
+one-coordinate matrix $K_{ab}=\E_\mu[\phi_a(X)\psi_b(Y)]$.
+By Cauchy--Schwarz, for coefficient vectors $u,v$,
+$\abs{u^{\mathsf T}Kv}\le\norm{u}_2\norm{v}_2$; hence
+$\norm{K}_{\op}\le1$.
+A singular value decomposition, obtained by diagonalizing
+$K^{\mathsf T}K$ and completing orthonormal bases, gives positive singular
+values
+\[
+ 1\ge\lambda_1=\rho\ge\lambda_2\ge\cdots\ge\lambda_r>0
+\]
+and new mean-zero orthonormal basis functions, still denoted by
+$\phi_j,\psi_j$, with
+\begin{equation}
+ \E_\mu[\phi_i(X)\psi_j(Y)]=\lambda_i\ind_{i=j}
+       \quad(1\le i,j\le r).
+ \label{eq:svd-pairing}
+\end{equation}
+All pairings involving the remaining, unpaired basis directions are
+zero. The constant basis elements pair to $1$ and pair to $0$ with
+mean-zero elements. Such a basis change on a single coordinate does
+not change product Fourier degree.
+
+Let $\mathcal A_{n,d,r}$ be the set of nonzero multi-indices
+$\alpha\in\{0,1,\ldots,r\}^n$ with at most $d$ nonzero coordinates.
+For $\alpha\in\mathcal A_{n,d,r}$ put
+\[
+ \Phi_\alpha(x)=\prod_{i:\alpha_i\ne0}\phi_{\alpha_i}(x_i),\quad
+ \Psi_\alpha(y)=\prod_{i:\alpha_i\ne0}\psi_{\alpha_i}(y_i),\quad
+ \lambda_\alpha=\prod_{i:\alpha_i\ne0}\lambda_{\alpha_i}.
+\]
+Let $\widehat f_\alpha,\widehat g_\alpha$ be the corresponding Fourier
+coefficients. Coordinatewise factorization of \eqref{eq:svd-pairing}
+shows that
+\begin{equation}
+ I_\mu(f,g)-(\E f)(\E g)
+       =\sum_{\alpha\in\mathcal A_{n,d,r}}
+                          \lambda_\alpha\widehat f_\alpha\widehat g_\alpha.
+ \label{eq:svd-product}
+\end{equation}
+All other Fourier coefficients contribute zero to this mixed inner
+product, though they can contribute to the marginal norms.
+Since each $\alpha$ is nonconstant, $0<\lambda_\alpha\le\rho$.
+Define real vectors indexed by $\mathcal A_{n,d,r}$:
+\begin{equation}
+ u_\alpha=\sqrt{\lambda_\alpha}\,\widehat f_\alpha,
+ \qquad v_\alpha=\sqrt{\lambda_\alpha}\,\widehat g_\alpha.
+ \label{eq:weighted-vectors}
+\end{equation}
+Then
+\begin{equation}
+ I_\mu(f,g)=(\E f)(\E g)+\ip{u}{v},\qquad
+ \norm{u}_2\norm{v}_2\le\rho L.
+ \label{eq:weighted-norms}
+\end{equation}
+This also proves the deterministic constant-output assertion when
+$\rho\le\varepsilon$. If $r=0$, all nonconstant pairings vanish and
+constants are exact.
+
+\subsection{Sketching and encoding into low-degree output modes}
+Assume $\rho>\varepsilon$ and abbreviate $m_\mu$ by $m$.
+Choose $m$ distinct target multi-indices
+$\beta^{(1)},\ldots,\beta^{(m)}\in\mathcal A_{D,d,r}$, which is possible
+exactly when $R_d(D;r)\ge m$.
+Write $\nu_j=\lambda_{\beta^{(j)}}>0$ for their singular values.
+Draw an $m\times\abs{\mathcal A_{n,d,r}}$ matrix $A$ with independent
+$N(0,1/m)$ entries, shared by the two maps. Define
+\begin{equation}
+ \begin{split}
+ F(x)&=\E f+\sum_{j=1}^m\frac{(Au)_j}{\sqrt{\nu_j}}
+                                      \Phi_{\beta^{(j)}}(x),\\
+ G(y)&=\E g+\sum_{j=1}^m\frac{(Av)_j}{\sqrt{\nu_j}}
+                                      \Psi_{\beta^{(j)}}(y).
+ \end{split}
+ \label{eq:spectral-map}
+\end{equation}
+Each map is linear in its own input. Its bases, weights, and random
+matrix can all be chosen before $f,g$ are given. The output means are
+exact and the output degree is at most $d$.
+The paired target modes satisfy
+\[
+ \E_{\mu^D}[\Phi_{\beta^{(i)}}(X)\Psi_{\beta^{(j)}}(Y)]
+                              =\nu_i\ind_{i=j}.
+\]
+Consequently the rescaling in \eqref{eq:spectral-map} cancels these
+singular values and gives the exact identity
+\begin{equation}
+ \ip{F}{G}_{\mu^D}=(\E f)(\E g)+\ip{Au}{Av}.
+ \label{eq:spectral-output}
+\end{equation}
+
+For independent standard Gaussian row vectors $\gamma_j$, the centered
+error in \eqref{eq:spectral-output} is
+\[
+ \frac1m\sum_{j=1}^m
+ \left[\gamma_j^{\mathsf T}C\gamma_j-\tr C\right],
+ \qquad C=\frac{uv^{\mathsf T}+vu^{\mathsf T}}2.
+\]
+Here $\tr C=\ip{u}{v}$ and
+\[
+ \norm{C}_{\Frob}^2
+ =\tfrac12\big(\norm{u}_2^2\norm{v}_2^2+\ip{u}{v}^2\big)
+ \le\rho^2L^2,\qquad \norm{C}_{\op}\le\rho L.
+\]
+The matrix with $m$ copies of $C/m$ therefore has squared Frobenius
+norm at most $\rho^2L^2/m$ and operator norm at most $\rho L/m$.
+Lemma~\ref{lem:tail}, with normalization $\rho L$ and threshold
+$\varepsilon/\rho$, proves
+\[
+ \Pp\left[\abs{\ip{F}{G}_{\mu^D}-I_\mu(f,g)}>\varepsilon L\right]
+ \le2\exp[-m\psi(\varepsilon/\rho)/2]\le\eta.
+\]
+Its expectation is exactly zero. If either weighted vector vanishes,
+this conclusion holds deterministically. This proves
+Theorem~\ref{thm:spectral}.
+
+\subsection{Optimizing the number of coordinates}
+The number of usable target modes is exactly
+$R_d(D;r)=\sum_{k=1}^{\min(d,D)}\binom Dk r^k$, so taking its inverse
+as in \eqref{eq:spectral-D} is the smallest coordinate choice for this
+$m$-row encoding. This is not a claim of global optimality among all
+maps or all input pairs.
+For $D\ge k$,
+\[
+ R_d(D;r)\ge\binom Dk r^k\ge(Dr/k)^k\qquad(1\le k\le d).
+\]
+Taking $D=\lceil k\max\{1,m^{1/k}/r\}\rceil$ proves
+\eqref{eq:spectral-explicit}.
+If $D\le d$, the binomial theorem gives
+$R_d(D;r)=(1+r)^D-1$.
+For every $D$, $R_d(D;r)\le(1+r)^D-1$.
+These two facts prove \eqref{eq:spectral-log} whenever the indicated
+integer $\ell$ is at most $d$.
+
+For fixed $d,r$ and $m\to\infty$,
+$R_d(D;r)\sim r^dD^d/d!$, and hence
+\begin{equation}
+ D_\mu\sim\frac{(d!\,m_\mu)^{1/d}}{r},\qquad
+ m_\mu\sim4\rho^2\varepsilon^{-2}\log(2/\eta)
+ \quad(\varepsilon\downarrow0).
+ \label{eq:spectral-asymptotics}
+\end{equation}
+Alternatively the integer formulas above can be used without asymptotic
+notation. If $\mu$ is the equality coupling on a uniform $q$-point
+alphabet, then $r=q-1$ and all positive singular values equal $1$.
+In the regime $d\ge\lceil\log_q(m_\mu+1)\rceil$, the coordinate
+bound is exactly
+\begin{equation}
+ D_\mu=\lceil\log_q(m_\mu+1)\rceil.
+ \label{eq:equality-alphabet}
+\end{equation}
+For a general coupling with full centered rank,
+$r=\min(q_X-1,q_Y-1)$ can be inserted in the same capacity formulas.
+Alphabet cardinalities alone do not determine $r$: even very large
+alphabets can have a rank-one centered coupling. In all cases, there
+is no adverse alphabet-size factor in the worst-case coordinate bound.
+
+\subsection{The price of spectral recoding}
+The division by $\sqrt{\nu_j}$ in \eqref{eq:spectral-map} can enlarge
+marginal norms. Precisely,
+\begin{equation}
+ \E\norm{F-\E f}_2^2=\frac{\norm{u}_2^2}{m}\sum_{j=1}^m\nu_j^{-1},
+ \qquad
+ \E\norm{G-\E g}_2^2=\frac{\norm{v}_2^2}{m}\sum_{j=1}^m\nu_j^{-1}.
+ \label{eq:norm-price}
+\end{equation}
+If $s=\min_{1\le i\le r}\lambda_i>0$, then
+$\nu_j\ge s^{\min(d,D)}$. Thus a crude upper bound on the first
+quantity is $\rho s^{-\min(d,D)}\norm{f^\circ}_2^2$, and similarly
+for $g$. Selecting target modes with the largest singular values
+reduces this cost, but does not in general remove it.
+These norms and numerical conditioning, rather than $D$, can depend
+adversely on the coupling. No assertion about range-valued noise
+stability optimizers or Boolean protocols follows without further work.
+For the equality coupling all $\nu_j=1$, and this particular norm
+inflation disappears. More generally, if $r_{\mathrm{iso}}>0$ centered
+singular values are exactly $1$, using only modes generated by these
+directions replaces $r$ by $r_{\mathrm{iso}}$ in the capacity formula
+and makes every chosen $\nu_j=1$. The resulting expected squared norms
+do not increase. Thus norm amplification is a tradeoff of the general
+positive-singular-mode encoding, not an unavoidable feature of every
+small-coordinate encoding.
+
+There is also a stable coupling-aware option between the two main
+constructions. Use only the top singular mode $\phi_1(x_j),\psi_1(y_j)$
+on $m$ distinct coordinates and take $\nu_j=\rho$ in
+\eqref{eq:spectral-map}. Then $D=m_\mu$, the output degree is $1$,
+and \eqref{eq:weighted-norms} and \eqref{eq:norm-price} imply
+\[
+ \E\norm{F-\E f}_2^2\le\norm{f^\circ}_2^2,
+ \qquad
+ \E\norm{G-\E g}_2^2\le\norm{g^\circ}_2^2.
+\]
+This removes all $d$-dependence without amplifying expected squared
+norms, but still depends on the joint coupling and does not preserve
+individual Fourier levels. By contrast, Theorem~\ref{thm:main}
+preserves every level and preserves squared norms in expectation.
+
+\section{A sparse support-level alternative}
+The $d^2$ factor can already be removed before using Gaussian tails.
+For each nonempty support $S$ of size $k$, independently choose a uniform
+$U_S\in\Ss_k(D)$ and an independent sign $\tau_S\in\{-1,1\}$.
+Use shared choices on both sides and set
+\[
+ F=\E f+\sum_{S\ne\varnothing}\tau_S J_{U_S}^X a_S,
+ \qquad
+ G=\E g+\sum_{S\ne\varnothing}\tau_S J_{U_S}^Y b_S.
+\]
+No support is deleted, and every support is relabeled in increasing order.
+Notice that these signs are independent across supports; they are not
+products of one sign per original coordinate.
+
+\begin{proposition}[Sparse support sketch]
+For $D\ge d+1$ the preceding maps are unbiased and satisfy
+\[
+ \E\abs{\ip{F}{G}_{\mu^D}-I_\mu(f,g)}^2\le\frac{2L^2}{D}.
+\]
+Thus $D\ge\max\{d+1,\lceil2/(\eta\varepsilon^2)\rceil\}$ suffices.
+\end{proposition}
+\begin{proof}
+Fix $k$ and abbreviate $B_k(a_S,b_T)$ as $B_{S,T}$. The error at that
+level equals
+\[
+ \sum_{S<T}\tau_S\tau_T\ind_{U_S=U_T}(B_{S,T}+B_{T,S}),
+\]
+where $<$ is any fixed ordering of $\Ss_k(n)$. The products
+$\tau_S\tau_T$ are orthogonal for distinct unordered pairs. Also
+$\Pp[U_S=U_T]=1/\binom Dk$ for $S\ne T$. Therefore its second moment is
+\[
+ \frac1{\binom Dk}\sum_{S<T}(B_{S,T}+B_{T,S})^2
+ \le\frac2{\binom Dk}\sum_{S\ne T}B_{S,T}^2
+ \le\frac{2\alpha_k\beta_k}{\binom Dk}.
+\]
+Errors at different levels have zero covariance by sign independence.
+Sum over $k$ and use Lemma~\ref{lem:capacity} and
+$\sum_k\alpha_k\beta_k\le L^2$. The failure bound is Markov's inequality
+applied to the squared error.
+\end{proof}
+This is a tensor-valued version of the signed feature-hashing second-moment
+calculation; see \cite{weinberger} for the vector setting. Gaussian mixing
+is what provides the uniform logarithmic, rather than inverse, dependence
+on the failure probability without assumptions on coefficient spread.
+
+\section{Alphabet dependence and implementation cost}
+The coupling-independent dimension in Theorem~\ref{thm:main} is
+\begin{equation}
+ D=O\!\left(q_X^0q_Y^0
+       [d+\varepsilon^{-2}\log(1/\eta)]\right).
+ \label{eq:alphabet}
+\end{equation}
+Neither $q_X,q_Y$ nor $\min_x\mu_X(x),\min_y\mu_Y(y)$ occurs in the
+constants. In particular, the coupling can have zero entries, singular
+conditional-expectation operators, or deterministic common information.
+The proof needs only its $L^2$ contraction \eqref{eq:contraction}.
+
+This coordinate statement is not a bound independent of the alphabets
+on the number of real coefficients. The entire degree-$\le d$ target
+space on $X$ has dimension
+\begin{equation}
+ P_X(D,d)=\sum_{k=0}^d\binom Dk(q_X-1)^k,
+ \qquad
+ P_Y(D,d)=\sum_{k=0}^d\binom Dk(q_Y-1)^k.
+ \label{eq:full-coefficients}
+\end{equation}
+Using only the $m_k$ selected supports in \eqref{eq:construction}, the
+output representation needs at most
+\begin{equation}
+ 1+\sum_{k=1}^d m_k(q_X-1)^k
+ \quad\text{and}\quad
+ 1+\sum_{k=1}^d m_k(q_Y-1)^k
+ \label{eq:used-coefficients}
+\end{equation}
+real coefficients. The same scalar matrix is reused for all labels.
+A direct dense implementation uses $\sum_k m_k\binom nk$ Gaussian
+scalars and, in basis coordinates, arithmetic work of order
+\[
+ \sum_{k=1}^d m_k\binom nk
+                  \big[(q_X-1)^k+(q_Y-1)^k\big].
+\]
+For spectral recoding, the input vector has
+$\sum_{k=1}^d\binom nk r^k$ relevant coordinates, the Gaussian matrix
+has $m_\mu$ rows, and each output uses only $m_\mu$ nonconstant Fourier
+coefficients. Extracting these vectors additionally requires the
+one-coordinate singular bases. Its conditioning is described in
+\eqref{eq:norm-price}.
+The sparse alternative uses one sign and one support choice for every
+input support instead. These are explicit costs, not polynomial-time
+claims in $n$ when $d$ varies. Gaussian real arithmetic in the dense
+construction is idealized; a finite-precision implementation requires
+its own numerical-error budget.
+
+\section{Obstructions and corrected lower-bound scope}
+\subsection{Why the original pruning needs inverse failure dependence}
+For the original pruned signed-coordinate hash, take the Boolean diagonal
+coupling $Y=X$ and a unit character $f=g=\chi_S$, $\abs{S}=d$.
+If the hash is injective on $S$, the reduced inner product is $1$;
+otherwise the component is deleted and the inner product is $0$.
+For any $0<\varepsilon<1$, its failure probability is exactly
+\begin{equation}
+ 1-p_d(D),\qquad
+ p_d(D)=\frac{(D)_d}{D^d}
+       =\prod_{j=0}^{d-1}\left(1-\frac jD\right)
+ \quad(D\ge d).
+ \label{eq:pruning-lower}
+\end{equation}
+Here $(D)_d=D(D-1)\cdots(D-d+1)$.
+Since $1-x\le e^{-x}$,
+\[
+ p_d(D)\le e^{-d(d-1)/(2D)}.
+\]
+Thus success probability at least $1-\eta$ requires
+\begin{equation}
+ D\ge\frac{d(d-1)}{2[-\log(1-\eta)]},
+ \label{eq:pruning-necessary}
+\end{equation}
+which is asymptotically $d(d-1)/(2\eta)$ as $\eta\downarrow0$.
+A uniform logarithmic failure bound for this single-hash pruning map
+cannot be obtained merely by a better tail analysis.
+
+\subsection{The accuracy scale for the new Gaussian construction}
+In the Boolean diagonal coupling take any unit, mean-zero, degree-one
+$f=g$. The $k=1$ output coefficients in the dense construction are
+independent $N(0,1/m_1)$ variables. Consequently
+\begin{equation}
+ Z=\frac1{m_1}\sum_{r=1}^{m_1}\zeta_r^2,
+ \quad
+ \E(Z-1)^2=\frac2{m_1},
+ \quad
+ \E(Z-1)^4=\frac{12}{m_1^2}+\frac{48}{m_1^3}.
+ \label{eq:chi-example}
+\end{equation}
+For completeness, if $Y_r=\zeta_r^2-1$, Gaussian moment recursion gives
+$\E Y_r^2=2$ and $\E Y_r^4=60$. Independence gives
+$\E(\sum_rY_r)^4=60m_1+12m_1(m_1-1)$, proving the last formula.
+
+Let $T=(Z-1)^2$. Since $\E T=2/m_1$, Cauchy--Schwarz gives
+\[
+ \frac1{m_1}
+ \le \E[T\ind_{T\ge1/m_1}]
+ \le\sqrt{\E T^2\,\Pp[T\ge1/m_1]}.
+\]
+Hence
+\begin{equation}
+ \Pp[\abs{Z-1}\ge1/\sqrt{m_1}]
+ \ge\frac1{12+48/m_1}\ge\frac1{60}.
+ \label{eq:chi-anticoncentration}
+\end{equation}
+Since $m_1\le D$, this construction cannot give error
+$\varepsilon$ with failure below $1/60$ when $D<\varepsilon^{-2}$.
+Also, a map that retains a nonzero homogeneous degree-$d$ component in
+that same degree requires $D\ge d$.
+These facts explain the $d$ and $\varepsilon^{-2}$ scales for the present
+degree-preserving family; they are not a proof of a general minimax theorem.
+
+\subsection{Why unrestricted optimality would be a different question}
+The earlier hashing example only restricted that hashing construction;
+it did not establish an impossibility result for every dimension
+reduction map. Without separate oblivious maps or feasibility constraints,
+preserving one scalar is vacuous: jointly knowing $I_\mu(f,g)$, one can
+output constants $F\equiv1$ and $G\equiv I_\mu(f,g)$.
+Those constants are not the separate, mean-preserving maps proved here.
+More importantly, Theorem~\ref{thm:spectral} is a genuine oblivious
+linear construction giving logarithmic accuracy dependence in coordinate
+count when the degree budget is large enough. It can map a degree-one
+input into higher-degree output modes, which is precisely why
+\eqref{eq:chi-anticoncentration}, when applied to a degree-preserving
+map with only $D$ linear features, does not rule it out. Any broader lower bound must first specify which
+such requirements are imposed.
+
+\appendix
+\section{A sharpened and corrected bound for the original folding}
+\label{app:old}
+This appendix preserves the original construction rather than the dense
+support sketch. It is included to make the comparison explicit and to
+correct a matching-event issue in the previous argument.
+
+Let $h:[n]\to[D]$ have independent uniform values and let
+$\sigma_1,\ldots,\sigma_n$ be independent signs. Keep $f_S,g_S$ only if
+$h$ is injective on $S$, then relabel coordinates by $h$ and multiply by
+$\sigma_S=\prod_{i\in S}\sigma_i$.
+Here relabeling follows $h$, not the increasing-order map of the main
+construction. Let $Z_h$ denote the resulting mixed inner product and put
+$L_0=\norm{f}_2\norm{g}_2$.
+
+\begin{proposition}[Sharper one-hash estimate]
+\label{prop:old}
+For every $D\ge1$,
+\begin{equation}
+ \E\abs{Z_h-I_\mu(f,g)}^2
+ \le L_0^2\left[
+ \frac{d(d-1)}{2D}
+ +\sum_{r=1}^d\binom{2r}{r}\frac{r!}{D^r}\binom dr^2
+ \right].
+ \label{eq:old-exact}
+\end{equation}
+In particular, when $D\ge4d^2$,
+\begin{equation}
+ \E\abs{Z_h-I_\mu(f,g)}^2\le\frac{4d^2}{D}L_0^2.
+ \label{eq:old-four}
+\end{equation}
+Therefore $D\ge4d^2/(\eta\varepsilon^2)$ suffices for this original map.
+\end{proposition}
+\begin{proof}
+Normalize $\norm{f}_2,\norm{g}_2\le1$.
+Write the error as $E_{\mathrm{diag}}+E_{\mathrm{off}}$ according to
+whether its input supports coincide. For
+$c_S=\ip{f_S}{g_S}_{\mu^S}$, one has $\sum_S\abs{c_S}\le1$ and
+\[
+ E_{\mathrm{diag}}=-\sum_S\ind_{h\text{ not injective on }S}c_S.
+\]
+The union bound gives probability at most $d(d-1)/(2D)$ for deletion of
+any fixed support of size at most $d$. Since
+$\abs{E_{\mathrm{diag}}}\le1$, it follows that
+\begin{equation}
+ \E E_{\mathrm{diag}}^2\le\frac{d(d-1)}{2D}.
+ \label{eq:old-diag}
+\end{equation}
+
+For the off-diagonal term, condition on $h$ and group by nonempty
+$U=S\mathbin{\triangle}T$. The signs $\sigma_U$ are orthogonal, so
+\[
+ \E_\sigma[E_{\mathrm{off}}^2\mid h]=\sum_{U\ne\varnothing}C_U(h)^2.
+\]
+A contributing pair must have $h$ injective on both $S,T$ and
+$h(S)=h(T)$, by support orthogonality. Thus $\abs{S}=\abs{T}$.
+Write $U=A\sqcup B$, $\abs{A}=\abs{B}=r$, and
+$S=R\sqcup A$, $T=R\sqcup B$, where $R$ is disjoint from $U$.
+Let $C_{A,B}(h)$ be the sum over such $R$, including the two injectivity
+indicators and the mixed inner product of relabeled components.
+
+Define the matching event
+\[
+ \mathcal E_{A,B}=\{\text{there is a bijection }\pi:A\to B
+                         \text{ with }h(a)=h(\pi(a))\text{ for all }a\in A\}.
+\]
+Every nonzero contribution to $C_{A,B}(h)$ implies this event.
+For each fixed bijection, the $r$ disjoint matched pairs have equal hashes
+with probability $D^{-r}$, and therefore
+\begin{equation}
+ \Pp(\mathcal E_{A,B})\le r!D^{-r}.
+ \label{eq:correct-matching}
+\end{equation}
+The unrestricted event $h(A)=h(B)$ need not imply a bijection matching
+hash values when multiplicities differ. It should not be substituted
+for $\mathcal E_{A,B}$ in this probability bound. The injectivity
+requirements on contributing terms are what justify the matching event.
+
+Set
+\[
+ a_A=\sum_{S\supseteq A}\norm{f_S}_2^2,\qquad
+ b_B=\sum_{T\supseteq B}\norm{g_T}_2^2.
+\]
+Relabeling an injective support preserves its marginal $L^2$ norm.
+Cauchy--Schwarz, first in the joint space and then in $R$, gives
+\[
+ \abs{C_{A,B}(h)}^2\le\ind_{\mathcal E_{A,B}}a_A b_B,
+ \qquad
+ \E_h C_{A,B}(h)^2\le r!D^{-r}a_A b_B.
+\]
+There are $\binom{2r}{r}$ ordered choices of $A$ within a fixed $U$.
+Cauchy--Schwarz over those choices and then summation yield
+\begin{align*}
+ \sum_{\abs{U}=2r}\E_h C_U(h)^2
+ &\le\binom{2r}{r}\frac{r!}{D^r}
+       \sum_{\substack{\abs{A}=\abs{B}=r\\A\cap B=\varnothing}}a_A b_B\\
+ &\le\binom{2r}{r}\frac{r!}{D^r}
+       \left(\sum_{\abs{A}=r}a_A\right)
+       \left(\sum_{\abs{B}=r}b_B\right)\\
+ &\le\binom{2r}{r}\frac{r!}{D^r}\binom dr^2.
+\end{align*}
+The last line uses, for example,
+$\sum_{\abs{A}=r}a_A=\sum_S\binom{\abs{S}}r\norm{f_S}_2^2\le\binom dr$.
+Also $\E_\sigma[E_{\mathrm{off}}\mid h]=0$, so its covariance with
+$E_{\mathrm{diag}}$ vanishes. This proves \eqref{eq:old-exact}.
+
+For the simpler constant, put $x=d^2/D$.
+For $r\ge1$,
+$\binom{2r}{r}\le4^r/2$ and $\binom dr\le d^r/r!$.
+The first inequality holds at $r=1$ with equality and its left-to-right
+ratio decreases, since consecutive ratios of
+$\binom{2r}{r}/4^r$ equal $(2r+1)/(2r+2)$.
+Consequently the off-diagonal series is at most
+\[
+ \frac12\sum_{r=1}^{\infty}\frac{(4x)^r}{r!}
+ =\frac12(e^{4x}-1).
+\]
+If $4x\le1$, convexity gives $e^{4x}-1\le4x(e-1)$.
+The elementary bound $e<11/4$ follows, for example, by bounding its
+series after the cubic term by a geometric series:
+$e\le8/3+(1/24)/(1-1/5)=87/32<11/4$.
+Thus the off-diagonal part is at most $7x/2$, and
+\eqref{eq:old-diag} contributes at most $x/2$.
+Restoring $L_0$ proves \eqref{eq:old-four}; Markov gives the probability
+statement.
+\end{proof}
+
+\paragraph{Comparison.}
+The original coordinate hash now has sufficient dimension
+$4d^2/(\eta\varepsilon^2)$, rather than the earlier constant $9$.
+The sparse support sketch removes the $d^2$ multiplier but retains inverse
+failure dependence. The dense support sketch in the main theorem gives
+$\max\{d+1,O(\varepsilon^{-2}\log(1/\eta))\}$.
+Spectral recoding further replaces the row count by the coordinate
+capacity inverse in \eqref{eq:spectral-D}, at the cost of coupling
+dependence and possible norm inflation. These are bounds for different
+maps, not interchangeable tail analyses of the same random variable.
+
+\begin{thebibliography}{9}
+\bibitem{weinberger}
+K. Weinberger, A. Dasgupta, J. Attenberg, J. Langford, and A. Smola.
+\emph{Feature Hashing for Large Scale Multitask Learning}.
+2009; revised arXiv version 5, 2010.
+\url{https://arxiv.org/abs/0902.2206}.
+
+\bibitem{hsu}
+D. Hsu, S. M. Kakade, and T. Zhang.
+\emph{A Tail Inequality for Quadratic Forms of Subgaussian Random Vectors}.
+2011.
+\url{https://arxiv.org/abs/1110.2842}.
+
+\bibitem{dirksen}
+S. Dirksen.
+\emph{Dimensionality Reduction with Subgaussian Matrices: A Unified Theory}.
+2014 preprint.
+\url{https://arxiv.org/abs/1402.3973}.
+\end{thebibliography}
+\end{document}

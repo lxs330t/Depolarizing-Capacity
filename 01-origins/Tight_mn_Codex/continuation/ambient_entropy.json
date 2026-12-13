@@ -1,0 +1,35 @@
+{
+  "exponent": {
+    "BKM_per_site_strict_lower": "31/640",
+    "binary_typical_information_strict_lower": "8/25",
+    "transverse_cover_exponent_strict_lower": "19/100"
+  },
+  "four_qubit_floating": {
+    "M": 4,
+    "p": 0.1,
+    "GHZ_weight": "1/7",
+    "cut": [
+      0,
+      2
+    ],
+    "cutoff": "2/16",
+    "raw": {
+      "mass": 1.0000000000000002,
+      "H_XG_given_RB": 0.008713039257417017,
+      "H_Xall_given_RB": 0.010330279336186354
+    },
+    "good": {
+      "mass": 0.8519269841269841,
+      "H_XG_given_RB": 0.00918897354769296,
+      "H_Xall_given_RB": 0.01074604869076623
+    },
+    "bad": {
+      "mass": 0.1480730158730158,
+      "H_XG_given_RB": 0.1764572166600505,
+      "H_Xall_given_RB": 0.227190307709486
+    },
+    "actual_weighted_conditional": 0.03395688676512054,
+    "information_loss_from_Bob_pinching": 0.025243847507703525,
+    "independent_full_minus_marginal_deficit": 0.008713039257416177
+  }
+}

@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{RoundTwentyTwoSerifSubset.otf}[Path=assets/,AutoFakeBold=2,ItalicFont=RoundTwentyTwoSerifSubset.otf,ItalicFeatures={FakeSlant=.15}]
+\setmonofont{RoundTwentyTwoSerifSubset.otf}[Path=assets/,AutoFakeBold=2,Scale=.94]
+\newfontfamily\latinextended{Latin Modern Roman}
+\newcommand{\latinchar}[1]{{\latinextended #1}}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs,booktabs,longtable,array,calc,xcolor,fancyhdr,hyperref,xurl,graphicx,fvextra,enumitem}
+\setkeys{Gin}{keepaspectratio}
+\definecolor{ink}{HTML}{153D57}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,breaklinks=true,pdftitle={单向 tight rate 第二十二轮：真实支撑、共同量子边界与联合收益尾},pdfauthor={协作研究记录}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{单向 tight rate：第二十二轮完整研究记录}
+\fancyhead[R]{2026-10-22}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\setlist{nosep,leftmargin=1.5em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,fontsize=\small}
+\title{\color{ink}真实支撑、共同量子边界与联合收益尾\\单向 tight \(\sup m/n\) 第二十二轮完整研究报告}
+\author{四路推导、独立交叉审查与主控整合}
+\date{2026 年 10 月 22 日（Asia/Shanghai）}
+\allowdisplaybreaks[2]
+\begin{document}
+\maketitle
+\begin{abstract}
+固定正噪声的实际联合增益有效尾界与最终 tight rate 仍开放。本轮证明真实稀有历史核可因新支撑的来源模糊而具有一阶项；建立完整加权环境的 Schur 补、三角层结构与共同输入 instrument；对联合最优态和外部局部最优态构造同一边界，将尾表示误差改善至显式 O(log n/n²)。另给出二值根的完整未来重求和及恢复证书，以及任意有限每层放大下的条件性多项式尾定理。实际均匀过程、parity、cat 和满秩修复检验划清可用接口；尚未证明的是层内带符号量子熵流的次线性累计界。全文保留详细证明、独立交叉审查和证书范围。
+\end{abstract}
+\clearpage
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{-1}
+\tableofcontents
+\clearpage
+$body$
+\end{document}

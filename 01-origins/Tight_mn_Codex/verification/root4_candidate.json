@@ -1,0 +1,60 @@
+{
+  "p": 0.13,
+  "rank": 2,
+  "block_dimension": 16,
+  "ell_root": 0.6677690135689325,
+  "true_root_score": -0.33553802713786496,
+  "half_target": -0.16776901356893248,
+  "cuts": [
+    {
+      "measured_half": 2,
+      "basis": "eigenbasis",
+      "h_X": 0.1098359372671236,
+      "start_score": -0.3402052328897101,
+      "exact_gain": 0.15653118344077127,
+      "reduced_gain": 0.046006773376185445,
+      "m_X": 0.17243621932077763,
+      "external_score": 0.0,
+      "feasible_lower": 0.0,
+      "positive_residual": 0.0
+    },
+    {
+      "measured_half": 2,
+      "basis": "fourier",
+      "h_X": 0.321434498777345,
+      "start_score": -0.274261496682084,
+      "exact_gain": 0.12633073748467022,
+      "reduced_gain": 0.04322090469506621,
+      "m_X": 0.10649248311315151,
+      "external_score": 0.0,
+      "feasible_lower": 0.0,
+      "positive_residual": 0.0
+    },
+    {
+      "measured_half": 1,
+      "basis": "eigenbasis",
+      "h_X": 0.049304457621516695,
+      "start_score": -0.3596325791170904,
+      "exact_gain": 0.16484067801139424,
+      "reduced_gain": 0.044243585045814465,
+      "m_X": 0.19186356554815792,
+      "external_score": 0.0,
+      "feasible_lower": 0.0,
+      "positive_residual": 0.0
+    },
+    {
+      "measured_half": 1,
+      "basis": "fourier",
+      "h_X": 0.34633692763093826,
+      "start_score": -0.263259235613184,
+      "exact_gain": 0.12038626320669683,
+      "reduced_gain": 0.038842292555460706,
+      "m_X": 0.0954902220442515,
+      "external_score": 0.0,
+      "feasible_lower": 0.0,
+      "positive_residual": 0.0
+    }
+  ],
+  "smallest_tested_residual": 0.0,
+  "status": "given feasible point; global optimality not certified"
+}
